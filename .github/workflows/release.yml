@@ -69,12 +69,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       # Auf GitHub ist das Android SDK vorinstalliert, auf Gitea-Runnern meist nicht.
       - name: Android SDK prüfen
         id: sdk
         run: if [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ]; then echo "missing=true" >> "$GITHUB_OUTPUT"; fi
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         if: steps.sdk.outputs.missing == 'true'
 
       - name: Signaturschlüssel einrichten

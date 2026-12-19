@@ -39,12 +39,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       # Auf GitHub ist das Android SDK vorinstalliert, auf Gitea-Runnern meist nicht.
       - name: Android SDK prüfen
         id: sdk
         run: if [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ]; then echo "missing=true" >> "$GITHUB_OUTPUT"; fi
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         if: steps.sdk.outputs.missing == 'true'
       # GitHub: Dienst über localhost:8080. Gitea (act_runner): Dienst über seinen Namen im Job-Netz.
       - name: Auf Nextcloud warten
@@ -65,7 +65,7 @@ jobs:
         if: always()
         # Ältere Gitea-Versionen kennen upload-artifact v4 nicht; die Berichte sind nur eine Hilfe.
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: android-tests
           path: |
@@ -89,7 +89,7 @@ jobs:
           git clone --depth 1 "${SERVER/:\/\//://x-access-token:${TOKEN}@}/${{ github.repository }}.git" src
           git -C src fetch --depth 1 origin "${{ github.sha }}" && git -C src checkout --quiet "${{ github.sha }}"
           shopt -s dotglob && mv src/* . && rmdir src
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
