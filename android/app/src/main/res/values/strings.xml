@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Zeiterfassung</string>
+    <string name="app_name">tikr</string>
     <string name="widget_description">Ein- und Ausstempeln mit laufender Zeit</string>
     <string name="tile_label">Stempeln</string>
 </resources>

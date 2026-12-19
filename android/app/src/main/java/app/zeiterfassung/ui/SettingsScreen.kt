@@ -271,7 +271,7 @@ fun SettingsScreen(onEditConnector: (String) -> Unit, onOpenNextcloud: () -> Uni
                     OutlinedButton(onClick = {
                         scope.launch {
                             pendingSave = format to container.exporter.render(format, null, null)
-                            saveLauncher.launch("zeiterfassung.${format.extension}")
+                            saveLauncher.launch("tikr.${format.extension}")
                         }
                     }) { Icon(Icons.Default.Save, "Speichern") }
                 }

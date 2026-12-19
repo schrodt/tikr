@@ -65,7 +65,7 @@ object Exporters {
         val sb = StringBuilder()
         sb.line("BEGIN:VCALENDAR")
         sb.line("VERSION:2.0")
-        sb.line("PRODID:-//Zeiterfassung//DE")
+        sb.line("PRODID:-//tikr//DE")
         sb.line("CALSCALE:GREGORIAN")
         for (e in entries) {
             val end = e.end ?: continue

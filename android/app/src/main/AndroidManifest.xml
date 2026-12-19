@@ -50,7 +50,7 @@
         <receiver
             android:name=".timer.TimerWidget"
             android:exported="false"
-            android:label="Zeiterfassung">
+            android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

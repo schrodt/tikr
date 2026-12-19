@@ -1,4 +1,4 @@
-"""Zeiterfassung-Server: nimmt Ereignisse der Android-App entgegen und stellt Auswertungen bereit.
+"""tikr-Server: nimmt Ereignisse der Android-App entgegen und stellt Auswertungen bereit.
 
 Konfiguration über Umgebungsvariablen:
   ZE_API_TOKEN     Pflicht. Bearer-Token, das App und Abfragen mitsenden müssen.
@@ -189,7 +189,7 @@ def verify_signature(body: bytes, timestamp: str, signature: str) -> None:
 
 # ---------------------------------------------------------------- App
 
-app = FastAPI(title="Zeiterfassung-Server", version="1.0.0")
+app = FastAPI(title="tikr-Server", version="1.0.0")
 
 
 @app.get("/health")

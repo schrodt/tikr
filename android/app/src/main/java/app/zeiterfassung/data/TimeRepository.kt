@@ -397,7 +397,7 @@ class TimeRepository(
                 durationSeconds = 3600,
                 running = false,
                 billable = false,
-                note = "Testereignis aus der Zeiterfassung",
+                note = "Testereignis aus tikr",
                 tags = listOf("test"),
                 project = null,
                 createdAt = EventMapper.isoAt(now, zone),

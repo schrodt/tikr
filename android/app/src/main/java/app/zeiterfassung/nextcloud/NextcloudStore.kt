@@ -14,7 +14,7 @@ data class NextcloudSettings(
     val calendarHref: String? = null,
     val calendarName: String = "",
     /** Ordner in "Dateien", relativ zum Benutzerordner. */
-    val folder: String = "Zeiterfassung",
+    val folder: String = "tikr",
     /** Monatsberichte (PDF + CSV) in den Ordner legen. */
     val uploadReports: Boolean = false,
     /** Alle Daten als Backup ablegen und mit anderen Geräten abgleichen. */

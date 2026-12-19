@@ -67,7 +67,7 @@ object PdfReport {
         var y = 0f
 
         fun header() {
-            c.drawText("Zeiterfassung", M, 50f, paint(9f, color = accent))
+            c.drawText("tikr", M, 50f, paint(9f, color = accent))
             c.drawText(title, M, 72f, paint(18f, bold = true))
             val sub = listOfNotNull(name.takeIf { it.isNotBlank() },
                 "${sheet.from.format(dateFmt)} – ${sheet.to.format(dateFmt)}").joinToString("  ·  ")

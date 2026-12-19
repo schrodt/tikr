@@ -99,7 +99,7 @@ fun ReportsScreen() {
         if (uri != null && p != null) scope.launch { ExportActions.save(context, uri, p.second) }
         pendingSave = null
     }
-    val baseName = "zeiterfassung_${period.from}_${period.to}"
+    val baseName = "tikr_${period.from}_${period.to}"
 
     Scaffold(topBar = { TopAppBar(title = { Text("Auswertung") }) }) { padding ->
         Column(

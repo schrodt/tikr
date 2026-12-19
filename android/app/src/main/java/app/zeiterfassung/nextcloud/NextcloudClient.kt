@@ -54,7 +54,7 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
     private fun request(path: String) = Request.Builder()
         .url(if (path.startsWith("http")) path else base + path)
         .header("Authorization", auth)
-        .header("User-Agent", "Zeiterfassung-Android")
+        .header("User-Agent", "tikr-Android")
         .header("OCS-APIRequest", "true")
 
     /** Wie [callOnce], wiederholt aber kurze Aussetzer (Netz, 5xx) bis zu zweimal. Alle Anfragen hier sind idempotent. */
@@ -290,7 +290,7 @@ class NextcloudLoginFlow(private val http: OkHttpClient) {
     suspend fun start(server: String): Started = withContext(Dispatchers.IO) {
         val base = NextcloudClient.normalizeServer(server)
         val req = Request.Builder().url("$base/index.php/login/v2")
-            .header("User-Agent", "Zeiterfassung-Android")
+            .header("User-Agent", "tikr-Android")
             .post(ByteArray(0).toRequestBody(null)).build()
         val resp = try { http.newCall(req).execute() } catch (e: IOException) {
             throw NextcloudException(0, "Server nicht erreichbar: ${e.message}")
@@ -310,7 +310,7 @@ class NextcloudLoginFlow(private val http: OkHttpClient) {
     /** @return Konto, sobald der Nutzer im Browser zugestimmt hat; sonst null (noch warten). */
     suspend fun poll(started: Started): NextcloudAccount? = withContext(Dispatchers.IO) {
         val req = Request.Builder().url(started.pollEndpoint)
-            .header("User-Agent", "Zeiterfassung-Android")
+            .header("User-Agent", "tikr-Android")
             .post("token=${URLEncoder.encode(started.token, "UTF-8")}".toRequestBody("application/x-www-form-urlencoded".toMediaType()))
             .build()
         val resp = try { http.newCall(req).execute() } catch (e: IOException) { return@withContext null }

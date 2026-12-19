@@ -36,7 +36,7 @@ class WebhookConnector(
         }
 
         val headers = buildMap {
-            put("User-Agent", "Zeiterfassung/${event.appVersion}")
+            put("User-Agent", "tikr/${event.appVersion}")
             put("X-ZE-Event", event.event)
             put("X-ZE-Event-Id", event.eventId)
             put("Idempotency-Key", event.eventId)
