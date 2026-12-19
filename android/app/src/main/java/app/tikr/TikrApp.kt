@@ -11,6 +11,7 @@ import app.tikr.export.ExportService
 import app.tikr.integration.ConnectorFactory
 import app.tikr.integration.DeliveryEngine
 import app.tikr.integration.DeliveryScheduler
+import app.tikr.nextcloud.CalendarImportScheduler
 import app.tikr.nextcloud.CalendarImporter
 import app.tikr.nextcloud.NextcloudScheduler
 import app.tikr.nextcloud.NextcloudService
@@ -78,7 +79,13 @@ class AppContainer(
         DeliveryScheduler.ensurePeriodic(app)
         DeliveryScheduler.kick(app)
         NextcloudScheduler.ensurePeriodic(app)
-        if (nextcloudStore.current.let { it.syncData || it.importCalendars.isNotEmpty() }) NextcloudScheduler.soon(app)
+        if (nextcloudStore.current.syncData) NextcloudScheduler.soon(app)
+        appScope.launch {
+            nextcloudStore.settings
+                .map { (it.connected && it.importCalendars.isNotEmpty()) to it.importIntervalMinutes }
+                .distinctUntilChanged()
+                .collect { (enabled, minutes) -> CalendarImportScheduler.update(app, enabled, minutes) }
+        }
         appScope.launch {
             repository.observeConnectors()
                 .map { TMetricTimerPull.enabled(it) }
@@ -109,6 +116,23 @@ class AppContainer(
     }
 
     /** Nach Erteilen der Benachrichtigungsberechtigung erneut anzeigen. */
+    private var lastOpenImport = 0L
+
+    /**
+     * Beim Öffnen der App (auch beim Zurückkehren aus dem Hintergrund) die Kalender abrufen.
+     * Mehrfaches Öffnen innerhalb einer Minute löst nur einen Abruf aus.
+     */
+    fun onAppOpened() {
+        val s = nextcloudStore.current
+        if (!s.connected || s.importCalendars.isEmpty()) return
+        val now = System.currentTimeMillis()
+        if (now - lastOpenImport < 60_000) return
+        lastOpenImport = now
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            calendarImport.fetchAndRecord().onFailure { android.util.Log.w("tikr", "Kalenderabruf fehlgeschlagen", it) }
+        }
+    }
+
     fun refreshNotification() {
         appScope.launch {
             repository.getRange(0, Long.MAX_VALUE).lastOrNull { it.entry.endEpochMs == null }

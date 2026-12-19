@@ -28,6 +28,8 @@ data class NextcloudSettings(
     val importExclude: String = "privat",
     /** Wie viele Tage zurück Termine vorgeschlagen werden. */
     val importDays: Int = 14,
+    /** Abstand des Kalenderabrufs im Hintergrund in Minuten (Android erlaubt mindestens 15). */
+    val importIntervalMinutes: Int = 360,
     val importLastRunAt: Long = 0,
     val importMessage: String = "",
     val importFailed: Boolean = false,

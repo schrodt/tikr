@@ -163,7 +163,6 @@ class NextcloudService(
     suspend fun runScheduled(): Result<String> {
         val s = store.current
         if (!s.connected) return Result.success("")
-        if (s.importCalendars.isNotEmpty()) importer?.fetchAndRecord()
         if (!s.syncData && !s.uploadReports) return Result.success("")
         val result = runCatching {
             buildList {
@@ -195,6 +194,57 @@ class NextcloudWorker(context: Context, params: WorkerParameters) : CoroutineWor
         val result = service.runScheduled()
         val temporary = (result.exceptionOrNull() as? NextcloudException)?.temporary ?: false
         return if (result.isFailure && temporary && runAttemptCount < 5) Result.retry() else Result.success()
+    }
+}
+
+/** Ruft die Kalender für Terminvorschläge im Hintergrund ab (eigener Abstand, siehe [CalendarImportScheduler]). */
+class CalendarImportWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val container = (applicationContext as app.tikr.TikrApp).container
+        val s = container.nextcloudStore.current
+        if (!s.connected || s.importCalendars.isEmpty()) return Result.success()
+        val r = container.calendarImport.fetchAndRecord()
+        val temporary = (r.exceptionOrNull() as? NextcloudException)?.temporary ?: false
+        return if (r.isFailure && temporary && runAttemptCount < 3) Result.retry() else Result.success()
+    }
+}
+
+object CalendarImportScheduler {
+    private const val PERIODIC = "calendar-import-periodic"
+    private const val NOW = "calendar-import-now"
+    /** Auswahl in den Einstellungen; Android führt Hintergrundjobs höchstens alle 15 Minuten aus. */
+    val INTERVALS = listOf(15, 30, 60, 120, 360, 720, 1440)
+    private val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+    fun label(minutes: Int): String = when {
+        minutes < 60 -> "alle $minutes Minuten"
+        minutes == 60 -> "jede Stunde"
+        minutes == 1440 -> "einmal am Tag"
+        else -> "alle ${minutes / 60} Stunden"
+    }
+
+    /** Hintergrundabruf an die Einstellungen anpassen: aus, wenn nicht verbunden oder kein Kalender gewählt. */
+    fun update(context: Context, enabled: Boolean, intervalMinutes: Int) {
+        val wm = WorkManager.getInstance(context)
+        if (!enabled) {
+            wm.cancelUniqueWork(PERIODIC)
+            return
+        }
+        val minutes = intervalMinutes.coerceIn(15, 1440).toLong()
+        wm.enqueueUniquePeriodicWork(
+            PERIODIC, ExistingPeriodicWorkPolicy.UPDATE,
+            PeriodicWorkRequestBuilder<CalendarImportWorker>(minutes, TimeUnit.MINUTES)
+                .setInitialDelay(minutes, TimeUnit.MINUTES)
+                .setConstraints(network).build(),
+        )
+    }
+
+    /** Einmal bald abrufen, z. B. nach geänderter Kalenderauswahl. */
+    fun now(context: Context) {
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            NOW, ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<CalendarImportWorker>().setConstraints(network).build(),
+        )
     }
 }
 

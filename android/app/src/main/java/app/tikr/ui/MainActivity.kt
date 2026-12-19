@@ -66,6 +66,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         val container = (application as TikrApp).container
+        // Kalender für Terminvorschläge bei jedem Öffnen der App abrufen.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { container.onAppOpened() }
+        }
         // „Timer aus TMetric übernehmen“: solange die App sichtbar ist, jede Minute nachfragen.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {

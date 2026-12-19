@@ -205,7 +205,7 @@ Unter *Optionen → Nextcloud → Termine als Arbeitszeit* wählst du einen oder
 nur lesbare). Das darf auch der Kalender sein, in den die App selbst schreibt: ihre eigenen Termine (UID
 `…@zeiterfassung`) erkennt sie und schlägt sie nicht noch einmal vor.
 
-- **Abruf**: beim App-Start, alle 6 Stunden, beim Öffnen der Vorschläge und über „Abrufen“. Gelesen werden
+- **Abruf**: bei jedem Öffnen der App (höchstens einmal pro Minute), im Hintergrund im eingestellten Abstand („Im Hintergrund abrufen“, 15 Minuten bis einmal am Tag, Standard 6 Stunden), beim Öffnen der Vorschläge, nach Änderung der Kalenderauswahl und über „Abrufen“. Gelesen werden
   Termine der letzten 7, 14, 30 oder 60 Tage, die bereits vorbei sind. Serientermine liefert die Nextcloud als
   einzelne Vorkommen.
 - **Übersprungen** werden ganztägige Termine, abgesagte (`STATUS:CANCELLED`), als „frei“ markierte

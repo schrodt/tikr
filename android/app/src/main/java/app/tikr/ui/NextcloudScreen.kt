@@ -185,11 +185,24 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                         load = { service.client().listCalendars() },
                         onChange = { list ->
                             store.update { it.copy(importCalendars = list) }
-                            if (list.isNotEmpty()) NextcloudScheduler.soon(context)
+                            if (list.isNotEmpty()) app.tikr.nextcloud.CalendarImportScheduler.now(context)
                         },
                         onError = { error = it },
                     )
                     if (nc.importCalendars.isNotEmpty()) {
+                        SimpleDropdown(
+                            label = "Im Hintergrund abrufen",
+                            options = app.tikr.nextcloud.CalendarImportScheduler.INTERVALS,
+                            selected = nc.importIntervalMinutes,
+                            optionLabel = { app.tikr.nextcloud.CalendarImportScheduler.label(it) },
+                            onSelect = { m -> store.update { it.copy(importIntervalMinutes = m) } },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(
+                            "Außerdem bei jedem Öffnen der App. Android kann den Abruf im Hintergrund verzögern, " +
+                                "z. B. im Energiesparmodus.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                        )
                         Text(
                             "Übersprungen werden ganztägige, abgesagte, abgelehnte und als „frei“ markierte Termine " +
                                 "sowie Termine mit einem Ausschluss-Stichwort (unter „Erweitert“).",
