@@ -83,6 +83,7 @@ jobs:
             ${{ steps.meta.outputs.image }}:latest
           labels: |
             org.opencontainers.image.title=tikr-server
+            org.opencontainers.image.licenses=Apache-2.0
             org.opencontainers.image.description=Empfangs-Server für die Zeiterfassungs-App tikr
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ steps.meta.outputs.version }}

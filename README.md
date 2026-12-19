@@ -192,3 +192,8 @@ sync/         Datenstand (Snapshot) und Zusammenführen mehrerer Geräte
 
 Neue Schnittstellen-Typen (z. B. eine direkte Anbindung an ein bestimmtes Tool) implementieren das Interface
 `Connector` (`integration/ConnectorApi.kt`) und werden in `ConnectorFactory` registriert.
+
+## Lizenz
+
+tikr steht unter der [Apache License 2.0](LICENSE). Hinweise zum Urheber stehen in [NOTICE](NOTICE).
+Die Lizenz erlaubt nicht, Name und Logo „tikr“ als eigene Marke zu verwenden (Abschnitt 6 der Lizenz).
