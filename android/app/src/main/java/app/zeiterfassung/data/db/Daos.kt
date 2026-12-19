@@ -109,6 +109,9 @@ interface IntegrationDao {
     @Query("DELETE FROM remote_links WHERE connectorId = :connectorId AND entryId = :entryId")
     suspend fun deleteLink(connectorId: String, entryId: String)
 
+    @Query("SELECT entryId FROM remote_links WHERE connectorId = :connectorId")
+    suspend fun linkedEntryIds(connectorId: String): List<String>
+
     @Query("DELETE FROM remote_links WHERE connectorId = :connectorId")
     suspend fun deleteLinks(connectorId: String)
     @Delete suspend fun deleteConnector(connector: ConnectorEntity)

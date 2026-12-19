@@ -128,4 +128,21 @@ class RepositoryTest {
         db.execSQL("INSERT INTO assignment_rules (id, keyword, projectId, learned, createdAt) VALUES ('r', 'x', 'p1', 0, 0)")
         db.query("SELECT name FROM projects").use { c -> assertTrue(c.moveToFirst()); assertEquals("Projekt", c.getString(0)) }
     }
+
+    @Test
+    fun migrationFrom4To5AddsTMetricFlag() {
+        migrations.createDatabase("mig5.db", 4).apply {
+            execSQL(
+                "INSERT INTO time_entries (id, projectId, startEpochMs, endEpochMs, breakSeconds, note, billable, zoneId, createdAt, updatedAt) " +
+                    "VALUES ('e1', NULL, 0, 1000, 0, 'bleibt', 0, 'Europe/Berlin', 0, 0)",
+            )
+            close()
+        }
+        val db = migrations.runMigrationsAndValidate("mig5.db", 5, true)
+        db.query("SELECT note, sendToTMetric FROM time_entries").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("bleibt", c.getString(0))
+            assertTrue(c.isNull(1))
+        }
+    }
 }

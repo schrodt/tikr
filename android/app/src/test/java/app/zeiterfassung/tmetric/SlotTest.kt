@@ -64,4 +64,18 @@ class SlotTest {
         assertEquals(1L, TMetricConnector.matchProject("WEBSITE ", null, list)?.id)
         assertNull(TMetricConnector.matchProject("Intern", null, list))
     }
+
+    @Test
+    fun sendRules() {
+        val c = TMetricConfig(excludedProjects = setOf("privat"), sendWithoutProject = false)
+        assertEquals(true, c.shouldSend("arbeit", null))
+        assertEquals(false, c.shouldSend("privat", null))
+        assertEquals(false, c.shouldSend(null, null))
+        assertEquals(true, c.shouldSend("privat", true))
+        assertEquals(false, c.shouldSend("arbeit", false))
+        assertEquals(true, c.shouldSend(null, true))
+        val next = c.copy(excludedProjects = setOf("arbeit"), sendWithoutProject = true)
+        assertEquals(setOf("arbeit", "privat", null), next.changedProjects(c))
+        assertEquals(emptySet<String?>(), c.changedProjects(c))
+    }
 }

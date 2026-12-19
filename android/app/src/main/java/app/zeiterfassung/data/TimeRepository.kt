@@ -37,6 +37,10 @@ data class EntryDraft(
     val tagNames: List<String> = emptyList(),
     /** null = vom Projekt übernehmen. */
     val billable: Boolean? = null,
+    /** Abweichung von der TMetric-Vorgabe des Projekts (null = Vorgabe); nur wirksam mit [setSendToTMetric]. */
+    val sendToTMetric: Boolean? = null,
+    /** false = bisherigen Wert des Eintrags behalten. */
+    val setSendToTMetric: Boolean = false,
 )
 
 /**
@@ -194,6 +198,7 @@ class TimeRepository(
                     createdAt = existing?.createdAt ?: now,
                     updatedAt = now,
                     pauseStartedAtMs = if (draft.endEpochMs == null) existing?.pauseStartedAtMs else null,
+                    sendToTMetric = if (draft.setSendToTMetric) draft.sendToTMetric else existing?.sendToTMetric,
                 ),
             )
             setTags(id, draft.tagNames)
@@ -325,9 +330,26 @@ class TimeRepository(
      * Schickt vorhandene, abgeschlossene Einträge ab [fromMs] erneut an genau eine Schnittstelle
      * (z. B. nach dem Einrichten). @return Anzahl der Einträge.
      */
-    suspend fun resendEntries(connectorId: String, fromMs: Long): Int {
+    suspend fun resendEntries(connectorId: String, fromMs: Long): Int =
+        resend(connectorId, entries.getRange(fromMs, Long.MAX_VALUE).filter { it.entry.endEpochMs != null })
+
+    /**
+     * Nach geänderten Übertragungsregeln: Einträge der betroffenen Projekte ([projectIds], null = ohne Projekt)
+     * erneut an die Schnittstelle geben – bereits übertragene (damit sie dort ggf. gelöscht werden) und alle
+     * ab [fromMs] (damit nun eingeschlossene nachgeliefert werden). @return Anzahl.
+     */
+    suspend fun resendProjects(connectorId: String, projectIds: Set<String?>, fromMs: Long): Int {
+        if (projectIds.isEmpty()) return 0
+        val linked = integration.linkedEntryIds(connectorId).toSet()
+        val list = entries.getAll().filter {
+            it.entry.endEpochMs != null && it.entry.projectId in projectIds &&
+                (it.entry.id in linked || it.entry.startEpochMs >= fromMs)
+        }
+        return resend(connectorId, list)
+    }
+
+    private suspend fun resend(connectorId: String, list: List<EntryWithDetails>): Int {
         val now = clock()
-        val list = entries.getRange(fromMs, Long.MAX_VALUE).filter { it.entry.endEpochMs != null }
         db.withTransaction {
             for (details in list) {
                 val eventId = UUID.randomUUID().toString()

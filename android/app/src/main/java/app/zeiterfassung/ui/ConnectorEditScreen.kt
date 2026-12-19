@@ -95,7 +95,9 @@ private val presets = listOf(
 
 @Composable
 fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
-    val repo = LocalContainer.current.repository
+    val container = LocalContainer.current
+    val repo = container.repository
+    val snackbar = LocalSnackbar.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val isNew = idOrNewType.startsWith("new-")
@@ -326,7 +328,21 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                 ) { Text(if (testing) "Sende …" else "Test senden") }
                 Button(
                     enabled = valid && loaded,
-                    onClick = { scope.launch { repo.saveConnector(build()); onDone() } },
+                    onClick = {
+                        scope.launch {
+                            val entity = build()
+                            val old = repo.getConnector(entity.id)
+                            repo.saveConnector(entity)
+                            if (type == ConnectorType.TMETRIC && old != null) {
+                                // Geänderte Projektvorgaben auch auf vorhandene Einträge anwenden.
+                                val changed = PayloadJson.decodeFromString(TMetricConfig.serializer(), entity.configJson)
+                                    .changedProjects(PayloadJson.decodeFromString(TMetricConfig.serializer(), old.configJson))
+                                val n = repo.resendProjects(entity.id, changed, System.currentTimeMillis() - 30L * 24 * 3600 * 1000)
+                                if (n > 0) container.appScope.launch { snackbar.showSnackbar("$n Einträge werden in TMetric nachgezogen") }
+                            }
+                            onDone()
+                        }
+                    },
                     modifier = Modifier.weight(1f),
                 ) { Text("Speichern") }
             }

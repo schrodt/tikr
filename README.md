@@ -30,7 +30,8 @@ docs/      Schnittstellen-Referenz
   - Backup & Abgleich: alle Daten in `Zeiterfassung/zeiterfassung-daten.json`; ein zweites Gerät übernimmt sie,
     Änderungen beider Geräte werden zusammengeführt (neueste Änderung gewinnt, Löschungen bleiben gelöscht)
 - **TMetric**: abgeschlossene Einträge landen in deinem TMetric-Konto (API-Token), mit Projektzuordnung und Tags;
-  Änderungen und Löschungen werden nachgezogen
+  Änderungen und Löschungen werden nachgezogen. Projekte lassen sich von der Übertragung ausnehmen, einzelne
+  Einträge abweichend ein- oder ausschließen
 - **Schnittstellen** (beliebig viele, mit Ereignisfilter):
   - Webhook/REST mit Bearer-Token, HMAC-Signatur, eigenen Headern und Body-Vorlagen
   - Android-Broadcasts für Tasker und Co.

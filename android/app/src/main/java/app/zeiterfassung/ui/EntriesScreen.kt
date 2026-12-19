@@ -48,6 +48,7 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
     val entries by remember(period) { repo.observeRange(period.startMs(zone), period.endMs(zone)) }
         .collectAsStateWithLifecycle(emptyList())
     val now = System.currentTimeMillis()
+    val tmetric = rememberTMetricConfig()
 
     val byDay = entries
         .groupBy { Instant.ofEpochMilli(it.entry.startEpochMs).atZone(zone).toLocalDate() }
@@ -101,7 +102,7 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
                         HorizontalDivider()
                     }
                     items(list.sortedBy { it.entry.startEpochMs }, key = { it.entry.id }) { e ->
-                        EntryRow(e, now, onClick = { onEdit(e.entry.id) })
+                        EntryRow(e, now, onClick = { onEdit(e.entry.id) }, tmetric = tmetric)
                         HorizontalDivider()
                     }
                 }

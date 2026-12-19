@@ -13,7 +13,9 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import app.zeiterfassung.integration.ConnectorFactory
 import app.zeiterfassung.integration.ConnectorType
+import app.zeiterfassung.integration.PayloadJson
 import app.zeiterfassung.tmetric.TMetricClient
+import app.zeiterfassung.tmetric.TMetricConfig
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
@@ -64,12 +66,20 @@ class TMetricScreenTest {
         compose.onNodeWithText("Verbinden").performClick()
         waitForText("Konto:", substring = true)
         waitForText("Automatisch: Sample Project")
+        // Internes Projekt von der Übertragung ausnehmen
+        compose.onNodeWithText("Kein TMetric-Projekt").performScrollTo().performClick()
+        compose.onNodeWithText("Nicht übertragen").performClick()
+        waitForText("Einträge ohne Projekt übertragen")
+        compose.onNodeWithText("Nicht übertragen").performScrollTo()
         shot("30_tmetric")
         compose.onNodeWithText("Speichern").performScrollTo().performClick()
         compose.waitUntil(10_000) { runBlocking { app.container.repository.getConnector("x") } == null }
         waitForText("Einstellungen")
         val saved = runBlocking { app.container.database.integrationDao().getEnabledConnectors() }.single()
         assertEquals(ConnectorType.TMETRIC.name, saved.type)
+        val internal = runBlocking { app.container.repository.findProject("Interne Besprechungen") }!!
+        val config = PayloadJson.decodeFromString(TMetricConfig.serializer(), saved.configJson)
+        assertEquals(setOf(internal.id), config.excludedProjects)
         shot("31_tmetric_gespeichert")
     }
 }

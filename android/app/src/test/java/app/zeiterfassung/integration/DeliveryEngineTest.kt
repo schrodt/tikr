@@ -28,6 +28,7 @@ private class FakeDao : IntegrationDao {
     override suspend fun upsertLink(link: app.zeiterfassung.data.db.RemoteLinkEntity) = Unit
     override suspend fun deleteLink(connectorId: String, entryId: String) = Unit
     override suspend fun deleteLinks(connectorId: String) = Unit
+    override suspend fun linkedEntryIds(connectorId: String) = emptyList<String>()
     override suspend fun insertEvent(event: OutboxEventEntity) { events[event.eventId] = event }
     override suspend fun insertDeliveries(deliveries: List<DeliveryEntity>) { this.deliveries += deliveries }
     override suspend fun getPending() = deliveries.filter { it.status == DeliveryStatus.PENDING }

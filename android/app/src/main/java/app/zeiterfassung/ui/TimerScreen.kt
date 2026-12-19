@@ -29,6 +29,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.CloudOff
+import app.zeiterfassung.tmetric.TMetricConfig
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Edit
@@ -105,6 +107,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
     val running by repo.observeRunning().collectAsStateWithLifecycle(null)
     val projects by repo.observeProjects().collectAsStateWithLifecycle(emptyList())
     val recentIds by repo.observeRecentProjectIds().collectAsStateWithLifecycle(emptyList())
+    val tmetric = rememberTMetricConfig()
     val suggestions by container.calendarImport.observeSuggestions().collectAsStateWithLifecycle(emptyList())
     val weekEntries by remember(week) { repo.observeRange(week.startMs(zone), week.endMs(zone)) }
         .collectAsStateWithLifecycle(emptyList())
@@ -324,7 +327,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                     color = MaterialTheme.colorScheme.primary)
                 Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(horizontal = 12.dp)) {
-                        todayEntries.forEach { e -> EntryRow(e, now, onClick = { onEdit(e.entry.id) }) }
+                        todayEntries.forEach { e -> EntryRow(e, now, onClick = { onEdit(e.entry.id) }, tmetric = tmetric) }
                     }
                 }
             }
@@ -454,7 +457,7 @@ private fun WeekCard(
 fun netSeconds(e: EntryWithDetails, now: Long): Long = e.entry.entryNetSeconds(now)
 
 @Composable
-fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit) {
+fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit, tmetric: TMetricConfig? = null) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -484,6 +487,13 @@ fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit) {
             }.joinToString(" · ")
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (tmetric != null && !tmetric.shouldSend(e.entry.projectId, e.entry.sendToTMetric)) {
+            Icon(
+                Icons.Default.CloudOff, "Nicht an TMetric",
+                tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
         }
         Text(
             Fmt.duration(netSeconds(e, now)),

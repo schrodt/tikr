@@ -69,6 +69,8 @@ data class EntryDto(
     val project: ProjectDto?,
     @SerialName("created_at") val createdAt: String,
     @SerialName("updated_at") val updatedAt: String,
+    /** Abweichung von der TMetric-Vorgabe des Projekts; null = Vorgabe. */
+    @SerialName("send_to_tmetric") val sendToTMetric: Boolean? = null,
 )
 
 @OptIn(ExperimentalSerializationApi::class)

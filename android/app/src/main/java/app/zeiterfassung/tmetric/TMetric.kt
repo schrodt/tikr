@@ -47,7 +47,23 @@ data class TMetricConfig(
     val sendTags: Boolean = true,
     /** Zeitzone aus dem TMetric-Profil; TMetric versteht alle Uhrzeiten in dieser Zone. Leer = beim Senden abfragen. */
     val timeZone: String = "",
-)
+    /** Lokale Projekte, deren Einträge nicht übertragen werden. */
+    val excludedProjects: Set<String> = emptySet(),
+    /** Einträge ohne Projekt übertragen. */
+    val sendWithoutProject: Boolean = true,
+) {
+    /** Vorgabe für Einträge eines Projekts (null = ohne Projekt). */
+    fun projectDefault(projectId: String?) = if (projectId == null) sendWithoutProject else projectId !in excludedProjects
+
+    /** Ob ein Eintrag übertragen wird: eigene Einstellung des Eintrags, sonst die Vorgabe seines Projekts. */
+    fun shouldSend(projectId: String?, override: Boolean?) = override ?: projectDefault(projectId)
+
+    /** Projekte (null = ohne Projekt), für die sich die Vorgabe gegenüber [old] geändert hat. */
+    fun changedProjects(old: TMetricConfig): Set<String?> = buildSet {
+        addAll((excludedProjects - old.excludedProjects) + (old.excludedProjects - excludedProjects))
+        if (sendWithoutProject != old.sendWithoutProject) add(null)
+    }
+}
 
 data class TMetricAccount(val id: Long, val name: String)
 data class TMetricUser(
@@ -241,6 +257,11 @@ class TMetricConnector(
                 event.event == EventType.TEST.wire -> client.user()
                 entry == null -> Unit
                 event.event == EventType.ENTRY_DELETED.wire -> {
+                    clear(storedSlots(entry.id))
+                    links.deleteLink(connectorId, entry.id)
+                }
+                // Ausgeschlossen (Projektvorgabe oder eigene Einstellung): ggf. schon Übertragenes wieder entfernen.
+                !config.shouldSend(entry.project?.id, entry.sendToTMetric) -> {
                     clear(storedSlots(entry.id))
                     links.deleteLink(connectorId, entry.id)
                 }

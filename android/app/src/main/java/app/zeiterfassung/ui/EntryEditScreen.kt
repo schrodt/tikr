@@ -69,6 +69,8 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
     var note by rememberSaveable { mutableStateOf("") }
     var tags by rememberSaveable { mutableStateOf("") }
     var billable by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var sendToTMetric by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val tmetric = rememberTMetricConfig()
     var picker by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -91,6 +93,7 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
             note = d.entry.note
             tags = d.tags.joinToString(", ") { it.name }
             billable = d.entry.billable
+            sendToTMetric = d.entry.sendToTMetric
             loaded = true
         }
     }
@@ -185,6 +188,23 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                 Text("Abrechenbar", modifier = Modifier.weight(1f))
                 Switch(checked = effectiveBillable, onCheckedChange = { billable = it })
             }
+            if (tmetric != null) {
+                val default = tmetric.projectDefault(projectId)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("An TMetric senden")
+                        Text(
+                            if (sendToTMetric == null) "Vorgabe des Projekts" else "Abweichend von der Projektvorgabe",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                        )
+                    }
+                    Switch(
+                        checked = sendToTMetric ?: default,
+                        // Zurück auf den Wert der Vorgabe = wieder der Vorgabe folgen.
+                        onCheckedChange = { sendToTMetric = if (it == default) null else it },
+                    )
+                }
+            }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(
                 onClick = {
@@ -206,6 +226,8 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                                     note = note,
                                     tagNames = tags.split(','),
                                     billable = effectiveBillable,
+                                    sendToTMetric = sendToTMetric,
+                                    setSendToTMetric = true,
                                 ),
                             )
                         } catch (e: IllegalArgumentException) {

@@ -82,6 +82,8 @@ data class TimeEntryEntity(
     val updatedAt: Long,
     /** Gesetzt, solange gerade eine Pause läuft (Beginn der Pause). */
     @ColumnInfo(defaultValue = "NULL") val pauseStartedAtMs: Long? = null,
+    /** An TMetric senden: true/false weicht von der Projektvorgabe ab, null = Vorgabe des Projekts. */
+    @ColumnInfo(defaultValue = "NULL") val sendToTMetric: Boolean? = null,
 )
 
 /** Merkt sich Löschungen, damit sie beim Gerätesync auf andere Geräte übertragen werden. */

@@ -46,6 +46,7 @@ object EventMapper {
             project = project,
             createdAt = isoAt(e.createdAt, zone),
             updatedAt = isoAt(e.updatedAt, zone),
+            sendToTMetric = e.sendToTMetric,
         )
     }
 

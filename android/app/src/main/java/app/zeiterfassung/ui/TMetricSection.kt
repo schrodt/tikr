@@ -113,27 +113,46 @@ fun TMetricSection(
             Text("Projektzuordnung", style = MaterialTheme.typography.titleSmall)
             Text(
                 "Ohne Zuordnung wird das TMetric-Projekt mit gleichem Namen genommen. Gibt es keins, landet der " +
-                    "Projektname in der Notiz.",
+                    "Projektname in der Notiz. Mit „Nicht übertragen“ bleiben die Einträge eines Projekts nur in " +
+                    "der App; einzelne Einträge lassen sich beim Bearbeiten abweichend ein- oder ausschließen.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
             )
             val none = TMetricProject(-1, "", null)
+            val skip = TMetricProject(-2, "", null)
             localProjects.filter { !it.project.archived }.forEach { p ->
-                val explicit = config.projectMap[p.project.id]?.let { id -> list.firstOrNull { it.id == id } }
+                val pid = p.project.id
+                val explicit = config.projectMap[pid]?.let { id -> list.firstOrNull { it.id == id } }
                 val auto = TMetricConnector.matchProject(p.project.name, p.client?.name, list)
                 SimpleDropdown(
                     projectLabel(p),
-                    listOf(none) + list,
-                    explicit ?: none,
+                    listOf(none, skip) + list,
+                    if (pid in config.excludedProjects) skip else explicit ?: none,
                     { o ->
-                        if (o.id == -1L) auto?.let { "Automatisch: ${it.name}" } ?: "Kein TMetric-Projekt"
-                        else listOfNotNull(o.name, o.client).joinToString(" · ")
+                        when (o.id) {
+                            -1L -> auto?.let { "Automatisch: ${it.name}" } ?: "Kein TMetric-Projekt"
+                            -2L -> "Nicht übertragen"
+                            else -> listOfNotNull(o.name, o.client).joinToString(" · ")
+                        }
                     },
                     onSelect = { o ->
-                        val map = if (o.id == -1L) config.projectMap - p.project.id else config.projectMap + (p.project.id to o.id)
-                        onChange(config.copy(projectMap = map))
+                        onChange(
+                            when (o.id) {
+                                -2L -> config.copy(projectMap = config.projectMap - pid, excludedProjects = config.excludedProjects + pid)
+                                -1L -> config.copy(projectMap = config.projectMap - pid, excludedProjects = config.excludedProjects - pid)
+                                else -> config.copy(projectMap = config.projectMap + (pid to o.id), excludedProjects = config.excludedProjects - pid)
+                            },
+                        )
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Einträge ohne Projekt übertragen")
+                    Text("Gilt, solange beim Eintrag nichts anderes eingestellt ist", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.outline)
+                }
+                Switch(config.sendWithoutProject, { onChange(config.copy(sendWithoutProject = it)) })
             }
         }
 
@@ -161,6 +180,17 @@ fun TMetricSection(
                     }
                 },
             ) { Text("Einträge der letzten 30 Tage übertragen") }
+        }
+    }
+}
+
+/** Einstellungen der eingeschalteten TMetric-Schnittstelle; null, wenn keine eingerichtet ist. */
+@Composable
+fun rememberTMetricConfig(): TMetricConfig? {
+    val connectors by LocalContainer.current.repository.observeConnectors().collectAsStateWithLifecycle(emptyList())
+    return remember(connectors) {
+        connectors.firstOrNull { it.enabled && it.type == app.zeiterfassung.integration.ConnectorType.TMETRIC.name }?.let {
+            runCatching { app.zeiterfassung.integration.PayloadJson.decodeFromString(TMetricConfig.serializer(), it.configJson) }.getOrNull()
         }
     }
 }

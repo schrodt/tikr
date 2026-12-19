@@ -58,7 +58,8 @@ Jede Änderung an einem Eintrag schreibt in derselben Datenbanktransaktion ein E
       "external_ref": "JIRA-42"
     },
     "created_at": "2026-12-01T08:00:00+01:00",
-    "updated_at": "2026-12-01T10:00:00+01:00"
+    "updated_at": "2026-12-01T10:00:00+01:00",
+    "send_to_tmetric": null
   }
 }
 ```
@@ -242,6 +243,15 @@ auf der TMetric-Webseite (auch Firmen-SSO wie Microsoft) spielt dafür keine Rol
 - **Achtung, Überschneidungen**: TMetric erlaubt keine überlappenden Einträge. Überträgt die App eine Zeit, die
   sich mit einem bestehenden TMetric-Eintrag überschneidet, kürzt oder ersetzt TMetric den bestehenden Eintrag.
   Wer parallel direkt in TMetric erfasst, sollte das beachten.
+- **Was nicht übertragen wird**: In der Projektzuordnung kann jedes Projekt auf „Nicht übertragen“ stehen; dazu
+  kommt der Schalter „Einträge ohne Projekt übertragen“. Beim Bearbeiten eines Eintrags lässt sich mit „An TMetric
+  senden“ davon abweichen; steht der Schalter wieder auf dem Wert der Projektvorgabe, folgt der Eintrag wieder der
+  Vorgabe. Nicht übertragene Einträge tragen in den Listen ein Wolken-Symbol. Im Ereignis steht die Abweichung in
+  `entry.send_to_tmetric` (`true`/`false`, `null` = Vorgabe).
+- **Nachträglich**: Wird ein bereits übertragener Eintrag ausgeschlossen (Schalter, Projektwechsel oder geänderte
+  Projektvorgabe), löscht die App ihn in TMetric; wird er eingeschlossen, überträgt sie ihn. Nach dem Ändern der
+  Projektvorgaben gilt das für alle bereits übertragenen Einträge der betroffenen Projekte und für deren Einträge
+  der letzten 30 Tage.
 - „Einträge der letzten 30 Tage übertragen“ schickt bestehende Einträge nachträglich an diese Schnittstelle.
 
 ## Mitgelieferter Server
