@@ -159,6 +159,12 @@ In der App: *Optionen → Erweitert → Webhook / REST*, Vorlage „Eigener Serv
 `https://dein-server.de/api/v1/events` und das Token als Bearer-Token eintragen, optional das HMAC-Geheimnis,
 dann „Test senden“.
 
+**Weboberfläche:** Im Browser `http://<server>:8000/` öffnen und mit dem Token anmelden. Sie zeigt Einträge,
+Summen nach Projekt, Kunde, Tag oder Schlagwort, den abrechenbaren Betrag und die zuletzt empfangenen
+Ereignisse, mit Zeitraumwahl und CSV-Download. Sie ist nur zum Ansehen; bearbeitet wird in der App. Das Token
+bleibt im Browser (nur für die Sitzung, oder mit „Angemeldet bleiben“ dauerhaft). Alle Abfragen lassen sich
+außerdem unter `/docs` ausprobieren.
+
 Ohne Docker:
 
 ```bash

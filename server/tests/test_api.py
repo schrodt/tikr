@@ -105,3 +105,22 @@ def test_hmac(client, monkeypatch):
     assert client.post("/api/v1/events", content=body, headers=h).status_code == 200
     h["X-ZE-Signature"] = "sha256=" + "0" * 64
     assert client.post("/api/v1/events", content=body, headers=h).status_code == 401
+
+
+def test_web_ui_is_served_with_security_headers(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/html")
+    assert "app.js" in r.text
+    csp = r.headers["content-security-policy"]
+    assert "default-src 'self'" in csp and "frame-ancestors 'none'" in csp
+    assert r.headers["x-content-type-options"] == "nosniff"
+    for name, media in [("app.js", "text/javascript"), ("app.css", "text/css"), ("mark.svg", "image/svg+xml")]:
+        a = client.get(f"/{name}")
+        assert a.status_code == 200 and a.headers["content-type"].startswith(media)
+    # Keine Daten ohne Token, keine fremden Dateien, API-Pfade haben Vorrang.
+    assert client.get("/main.py").status_code == 404
+    assert client.get("/..%2Fmain.py").status_code == 404
+    assert client.get("/api/v1/entries").status_code == 401
+    assert client.get("/health").json()["status"] == "ok"
+    assert client.get("/docs").status_code == 200

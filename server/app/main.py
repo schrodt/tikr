@@ -22,7 +22,7 @@ from datetime import date, datetime, timezone
 from typing import Iterator, Literal, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import PlainTextResponse, Response
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
 SCHEMA_VERSION = 1
@@ -190,6 +190,28 @@ def verify_signature(body: bytes, timestamp: str, signature: str) -> None:
 # ---------------------------------------------------------------- App
 
 app = FastAPI(title="tikr-Server", version="1.0.0")
+
+# ---------------------------------------------------------------- Weboberfläche (nur Ansicht)
+
+WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+WEB_FILES = {
+    "": ("index.html", "text/html; charset=utf-8"),
+    "app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "app.css": ("app.css", "text/css; charset=utf-8"),
+    "mark.svg": ("mark.svg", "image/svg+xml"),
+}
+WEB_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+                               "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-cache",
+}
+
+
+def _web(name: str) -> FileResponse:
+    file, media = WEB_FILES[name]
+    return FileResponse(os.path.join(WEB_DIR, file), media_type=media, headers=WEB_HEADERS)
 
 
 @app.get("/health")
@@ -412,3 +434,17 @@ def list_events(limit: int = Query(default=50, le=500)) -> list[dict]:
             "ORDER BY received_at DESC LIMIT ?", (limit,)
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+# Zuletzt registriert, damit die API-Pfade (und /health) Vorrang haben.
+@app.get("/", include_in_schema=False)
+def web_index() -> FileResponse:
+    """Weboberfläche. Die Seite selbst ist öffentlich, alle Daten lädt sie mit dem Token über die API."""
+    return _web("")
+
+
+@app.get("/{name}", include_in_schema=False)
+def web_asset(name: str) -> FileResponse:
+    if name not in WEB_FILES or not name:
+        raise HTTPException(404, "Nicht gefunden")
+    return _web(name)

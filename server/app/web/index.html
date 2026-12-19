@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tikr-Server</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="16 16 64 64" aria-hidden="true"><path d="M48 22 A26 26 0 1 1 22.58 42.55" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M48 48 L60 36" fill="none" stroke="#5FFF00" stroke-width="8" stroke-linecap="round"/><circle cx="48" cy="48" r="5" fill="#5FFF00"/></svg>
+    <span class="word">tikr</span><span class="sub">Server</span>
+  </div>
+  <div class="top-actions" id="top-actions" hidden>
+    <span id="health" class="pill">…</span>
+    <button id="logout" class="ghost">Abmelden</button>
+  </div>
+</header>
+
+<main>
+  <section id="login" class="card narrow" hidden>
+    <h1>Anmelden</h1>
+    <p class="muted">Gib das Token ein, das du beim Einrichten des Servers als <code>ZE_API_TOKEN</code> festgelegt hast.</p>
+    <form id="login-form">
+      <label for="token">Token</label>
+      <input id="token" type="password" autocomplete="current-password" required>
+      <label class="check"><input id="remember" type="checkbox"> Angemeldet bleiben (in diesem Browser speichern)</label>
+      <p id="login-error" class="error" hidden></p>
+      <button type="submit">Anmelden</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <section class="toolbar card">
+      <div class="ranges" id="ranges" role="group" aria-label="Zeitraum">
+        <button data-range="this-week">Diese Woche</button>
+        <button data-range="last-week">Letzte Woche</button>
+        <button data-range="this-month">Dieser Monat</button>
+        <button data-range="last-month">Letzter Monat</button>
+      </div>
+      <div class="custom">
+        <label>von <input type="date" id="from"></label>
+        <label>bis <input type="date" id="to"></label>
+        <button id="refresh" class="ghost">Aktualisieren</button>
+        <button id="csv">CSV herunterladen</button>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="card stat"><div class="label">Arbeitszeit</div><div class="value" id="total">–</div></div>
+      <div class="card stat"><div class="label">Einträge</div><div class="value" id="count">–</div></div>
+      <div class="card stat"><div class="label">Abrechenbar</div><div class="value" id="amount">–</div></div>
+      <div class="card stat"><div class="label">Zuletzt empfangen</div><div class="value small" id="last">–</div></div>
+    </section>
+
+    <section class="card">
+      <div class="head">
+        <h2>Summen</h2>
+        <select id="group" aria-label="Gruppieren nach">
+          <option value="project">nach Projekt</option>
+          <option value="client">nach Kunde</option>
+          <option value="day">nach Tag</option>
+          <option value="tag">nach Schlagwort</option>
+        </select>
+      </div>
+      <div id="groups"></div>
+      <p class="muted small">Laufende Timer zählen erst mit, wenn sie gestoppt sind.</p>
+    </section>
+
+    <section class="card">
+      <h2>Einträge</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Datum</th><th>Zeit</th><th class="num">Pause</th><th class="num">Dauer</th><th>Projekt</th><th>Notiz</th><th>Tags</th><th>€</th></tr></thead>
+          <tbody id="entries"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Zuletzt empfangene Ereignisse</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Empfangen</th><th>Ereignis</th><th>Eintrag</th><th>Gerät</th></tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <p id="error" class="error banner" hidden></p>
+</main>
+<footer class="muted small">Nur Ansicht – Einträge bearbeitest du in der tikr-App. · <a href="docs">API</a></footer>
+</body>
+</html>
