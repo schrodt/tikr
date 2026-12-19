@@ -181,12 +181,14 @@ private fun ListRow(title: String, subtitle: String?, color: Long?, onClick: () 
 }
 
 @Composable
-private fun ProjectDialog(
+internal fun ProjectDialog(
     project: ProjectEntity,
     clients: List<ClientEntity>,
     onDismiss: () -> Unit,
     onSave: (ProjectEntity) -> Unit,
     onDelete: (() -> Unit)?,
+    title: String? = null,
+    confirmLabel: String = "Speichern",
 ) {
     var name by remember { mutableStateOf(project.name) }
     var clientId by remember { mutableStateOf(project.clientId) }
@@ -199,7 +201,7 @@ private fun ProjectDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (project.id.isEmpty()) "Neues Projekt" else "Projekt bearbeiten") },
+        title = { Text(title ?: if (project.id.isEmpty()) "Neues Projekt" else "Projekt bearbeiten") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
@@ -265,7 +267,7 @@ private fun ProjectDialog(
                     )
                     onDismiss()
                 },
-            ) { Text("Speichern") }
+            ) { Text(confirmLabel) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
     )

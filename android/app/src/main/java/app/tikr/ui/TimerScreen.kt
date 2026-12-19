@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -45,7 +44,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -109,7 +107,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
     val week = Period.of(PeriodKind.WEEK, today)
     val running by repo.observeRunning().collectAsStateWithLifecycle(null)
     val projects by repo.observeProjects().collectAsStateWithLifecycle(emptyList())
-    val recentIds by repo.observeRecentProjectIds().collectAsStateWithLifecycle(emptyList())
+    val recentIds by repo.observeRecentProjectIds(QuickSwitchSize + 4).collectAsStateWithLifecycle(emptyList())
     val tmetric = rememberTMetricConfig()
     val suggestions by container.calendarImport.observeSuggestions().collectAsStateWithLifecycle(emptyList())
     val weekEntries by remember(week) { repo.observeRange(week.startMs(zone), week.endMs(zone)) }
@@ -273,25 +271,14 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                 }
             }
 
-            // ------------------------------------------------------------ Projekt wechseln
-            val recent = recentIds.mapNotNull { id -> projects.firstOrNull { it.project.id == id && !it.project.archived } }
-            if (recent.isNotEmpty()) {
-                Column {
-                    Text(if (r == null) "Schnellstart" else "Projekt wechseln",
-                        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        recent.forEach { p ->
-                            val active = r?.entry?.projectId == p.project.id
-                            FilterChip(
-                                selected = active,
-                                onClick = { if (!active) scope.launch { repo.startTimer(p.project.id) } },
-                                label = { Text(p.project.name) },
-                                leadingIcon = { ColorDot(p.project.color) },
-                            )
-                        }
-                    }
-                }
-            }
+            // ------------------------------------------------------------ Schnellstart / Projekt wechseln
+            QuickSwitch(
+                recent = recentIds.mapNotNull { id -> projects.firstOrNull { it.project.id == id && !it.project.archived } }
+                    .take(QuickSwitchSize),
+                all = projects,
+                runningProjectId = r?.entry?.projectId,
+                running = r != null,
+            )
 
             // ------------------------------------------------------------ Terminvorschläge
             if (suggestions.isNotEmpty()) {
