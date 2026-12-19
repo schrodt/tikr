@@ -133,6 +133,11 @@ fun TMetricSection(
                     }
                 },
             )
+            if (connectorId != null) {
+                TMetricEntryImportCard(connectorId, config, onConfigUpdated = { cfg ->
+                    onChange(config.copy(projectMap = config.projectMap + cfg.projectMap, excludedProjects = config.excludedProjects - cfg.projectMap.keys))
+                })
+            }
 
             val unmatched = config.withUnmatched(localProjects, list).unmatched
             val unmatchedNames = localProjects.filter { it.project.id in unmatched }.map { it.project.name }
@@ -350,6 +355,141 @@ private fun TMetricImportCard(
                         }
                     },
                 ) { Text("${selected.size} übernehmen") }
+            }
+        }
+    }
+}
+
+/** Zeiträume für die Übernahme von Einträgen. */
+private enum class ImportRange(val label: String) {
+    THIS_WEEK("Diese Woche"), LAST_WEEK("Letzte Woche"), THIS_MONTH("Dieser Monat"), LAST_MONTH("Letzter Monat"), LAST_30("Letzte 30 Tage");
+
+    fun dates(today: java.time.LocalDate): Pair<java.time.LocalDate, java.time.LocalDate> {
+        val monday = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        return when (this) {
+            THIS_WEEK -> monday to today
+            LAST_WEEK -> monday.minusWeeks(1) to monday.minusDays(1)
+            THIS_MONTH -> today.withDayOfMonth(1) to today
+            LAST_MONTH -> today.withDayOfMonth(1).minusMonths(1) to today.withDayOfMonth(1).minusDays(1)
+            LAST_30 -> today.minusDays(29) to today
+        }
+    }
+}
+
+/** Übernahme fertiger Einträge aus TMetric für einen Zeitraum. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun TMetricEntryImportCard(connectorId: String, config: TMetricConfig, onConfigUpdated: (TMetricConfig) -> Unit) {
+    val container = LocalContainer.current
+    val scope = rememberCoroutineScope()
+    val snackbar = LocalSnackbar.current
+    var open by remember { mutableStateOf(false) }
+    var range by remember { mutableStateOf(ImportRange.THIS_WEEK) }
+    var loaded by remember { mutableStateOf<app.tikr.tmetric.TMetricEntryImport.Loaded?>(null) }
+    var selected by remember { mutableStateOf(emptySet<Long>()) }
+    var working by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    if (!open) {
+        OutlinedButton(onClick = { open = true }) { Text("Einträge aus TMetric übernehmen") }
+        return
+    }
+    fun load() {
+        working = true
+        error = null
+        scope.launch {
+            try {
+                val (from, to) = range.dates(java.time.LocalDate.now())
+                val result = container.tmetricEntryImport.load(connectorId, config, from, to)
+                loaded = result
+                selected = result.candidates.filter { it.state == app.tikr.tmetric.TMetricEntryImport.State.NEW }.map { it.remote.id }.toSet()
+            } catch (e: Exception) {
+                error = e.message ?: "Laden fehlgeschlagen"
+            } finally {
+                working = false
+            }
+        }
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Einträge aus TMetric übernehmen", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Fertige Einträge aus TMetric werden in tikr angelegt und bleiben mit TMetric verknüpft. Fehlende " +
+                    "Projekte legt tikr an. Einträge, die tikr schon kennt, werden nicht angeboten.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+            )
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                ImportRange.entries.forEach { r ->
+                    androidx.compose.material3.FilterChip(
+                        selected = range == r, enabled = !working,
+                        onClick = { range = r; loaded = null },
+                        label = { Text(r.label) },
+                    )
+                }
+            }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            val result = loaded
+            if (result != null) {
+                val fmtDay = java.time.format.DateTimeFormatter.ofPattern("EE dd.MM.", java.util.Locale.GERMANY)
+                val fmtTime = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+                Text(
+                    buildString {
+                        append(if (result.candidates.isEmpty()) "Keine neuen Einträge" else "${result.candidates.size} neu")
+                        if (result.known > 0) append(" · ${result.known} schon in tikr")
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                result.candidates.forEach { c ->
+                    val e = c.remote
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Checkbox(
+                            checked = e.id in selected, enabled = !working,
+                            onCheckedChange = { on -> selected = if (on) selected + e.id else selected - e.id },
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text("${fmtDay.format(e.start)} ${fmtTime.format(e.start)}–${fmtTime.format(e.end)} · ${e.project?.name ?: "Ohne Projekt"}")
+                            val sub = listOfNotNull(
+                                e.note.takeIf { it.isNotBlank() },
+                                e.project?.client,
+                                if (c.state == app.tikr.tmetric.TMetricEntryImport.State.OVERLAP) "überschneidet sich mit tikr-Eintrag" else null,
+                            ).joinToString(" · ")
+                            if (sub.isNotEmpty()) {
+                                Text(
+                                    sub, style = MaterialTheme.typography.bodySmall,
+                                    color = if (c.state == app.tikr.tmetric.TMetricEntryImport.State.OVERLAP) MaterialTheme.colorScheme.error
+                                    else MaterialTheme.colorScheme.outline,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(enabled = !working, onClick = { open = false; loaded = null }) { Text("Schließen") }
+                if (result == null) {
+                    Button(enabled = !working, onClick = { load() }) { Text("Laden") }
+                } else {
+                    Button(
+                        enabled = !working && selected.isNotEmpty(),
+                        onClick = {
+                            working = true
+                            scope.launch {
+                                try {
+                                    val chosen = result.candidates.map { it.remote }.filter { it.id in selected }
+                                    val (n, cfg) = container.tmetricEntryImport.apply(connectorId, result.zone, chosen)
+                                    onConfigUpdated(cfg)
+                                    loaded = null
+                                    open = false
+                                    snackbar.showSnackbar(if (n == 1) "1 Eintrag übernommen" else "$n Einträge übernommen")
+                                } catch (e: Exception) {
+                                    error = e.message ?: "Übernahme fehlgeschlagen"
+                                } finally {
+                                    working = false
+                                }
+                            }
+                        },
+                    ) { Text(if (selected.size == 1) "1 übernehmen" else "${selected.size} übernehmen") }
+                }
             }
         }
     }

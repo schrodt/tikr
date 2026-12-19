@@ -233,6 +233,13 @@ auf der TMetric-Webseite (auch Firmen-SSO wie Microsoft) spielt dafür keine Rol
   „Abrechenbar“ wird übernommen. Als bereits vorhanden gilt ein Projekt, das schon zugeordnet ist oder gleich
   heißt (gleicher Kunde oder ohne Kunde). Die Übernahme läuft nur auf Knopfdruck, nicht laufend; Änderungen in
   TMetric danach werden nicht nachgezogen.
+- **Einträge übernehmen**: Mit „Einträge aus TMetric übernehmen“ lädt tikr die fertigen Einträge eines
+  Zeitraums (diese/letzte Woche, dieser/letzter Monat, letzte 30 Tage) und legt die gewählten in tikr an.
+  Einträge, die tikr schon kennt (eigene Übertragungen, frühere Übernahmen), werden nicht angeboten;
+  Überschneidungen mit vorhandenen tikr-Einträgen sind markiert und nicht vorausgewählt. Fehlende Projekte legt
+  tikr an. Übernommene Einträge bleiben mit ihrem TMetric-Eintrag verknüpft: tikr schickt sie nicht erneut,
+  Änderungen und Löschungen in tikr ersetzen bzw. löschen genau diesen Eintrag. Laufende Timer werden hier nicht
+  übernommen, Änderungen direkt in TMetric danach ebenfalls nicht.
 - **Projekte ohne Gegenstück**: Ein tikr-Projekt wird dem fest zugeordneten TMetric-Projekt zugeordnet, sonst
   dem mit gleichem Namen (bei mehreren entscheidet der Kunde) oder per Kennung `tmetric:<id>`. Findet sich keins,
   zeigt die App das in den TMetric-Einstellungen und in der Optionen-Übersicht an. Unter *Erweitert* legst du fest,

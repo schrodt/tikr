@@ -136,6 +136,12 @@ data class TMetricLink(
     val pieces: List<Slot> = emptyList(),
     /** Beginn des Timers, der gerade in TMetric läuft (lokale Zeit in der TMetric-Zeitzone). */
     val running: String? = null,
+    /**
+     * Inhalt (Projekt, Notiz, Tags, abrechenbar), mit dem [slots] zuletzt geschrieben wurden; siehe
+     * [TMetricConnector.fingerprint]. Stimmen Zeiträume und Inhalt überein, wird nichts erneut gesendet –
+     * so bleiben aus TMetric übernommene Einträge dort unangetastet.
+     */
+    val sent: String? = null,
 )
 
 /** Ein Zeitraum innerhalb eines Tages, so wie er in TMetric liegt (lokale Zeit). */
@@ -242,8 +248,11 @@ class TMetricClient(
             )
         }
 
-    suspend fun entries(accountId: Long, day: LocalDate): List<TMetricEntry> =
-        call("GET", "/accounts/$accountId/timeentries", query = mapOf("startDate" to day.toString(), "endDate" to day.toString()))!!
+    suspend fun entries(accountId: Long, day: LocalDate): List<TMetricEntry> = entries(accountId, day, day)
+
+    /** Einträge von [from] bis einschließlich [to]. */
+    suspend fun entries(accountId: Long, from: LocalDate, to: LocalDate): List<TMetricEntry> =
+        call("GET", "/accounts/$accountId/timeentries", query = mapOf("startDate" to from.toString(), "endDate" to to.toString()))!!
             .jsonArray.map { e ->
                 val o = e.jsonObject
                 TMetricEntry(
@@ -459,10 +468,12 @@ class TMetricConnector(
         clear(link.slots.filter { it !in slots })
         val projectId = resolveProject(entry)
         val note = note(entry, projectId)
+        val fp = fingerprint(projectId, note, tags(entry), entry.billable)
+        if (link.running == null && link.pieces.isEmpty() && link.slots == slots && link.sent == fp) return
         for (slot in slots) {
             client.create(config.accountId, slot, note, projectId, tags(entry), entry.billable)
         }
-        save(entry.id, TMetricLink(slots = slots))
+        save(entry.id, TMetricLink(slots = slots, sent = fp))
     }
 
     /** Löscht in TMetric alles, was vollständig in den angegebenen Zeiträumen liegt. */
@@ -490,6 +501,11 @@ class TMetricConnector(
     companion object {
         const val MAX_EVENT_AGE_MS = 15 * 60 * 1000L
         const val MAX_RUN_AGE_MS = 24 * 60 * 60 * 1000L
+
+        /** Kurzform des Inhalts eines Eintrags, wie er in TMetric liegt (für [TMetricLink.sent]). */
+        fun fingerprint(projectId: Long?, note: String, tags: List<String>, billable: Boolean): String =
+            listOf(projectId?.toString().orEmpty(), note.trim(), tags.map { it.trim().lowercase() }.sorted().joinToString(","), billable.toString())
+                .joinToString("|")
 
         /** Gleicher Name (ohne Groß/Klein), bei mehreren Treffern der mit passendem Kunden. */
         fun matchProject(name: String, client: String?, list: List<TMetricProject>): TMetricProject? {

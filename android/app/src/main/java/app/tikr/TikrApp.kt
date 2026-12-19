@@ -1,5 +1,6 @@
 package app.tikr
 
+import app.tikr.tmetric.TMetricEntryImport
 import app.tikr.tmetric.TMetricPullScheduler
 import app.tikr.tmetric.TMetricTimerPull
 import android.app.Application
@@ -65,6 +66,7 @@ class AppContainer(
     )
 
     val tmetricPull = TMetricTimerPull(database.integrationDao(), repository, ConnectorFactory.sharedHttpClient)
+    val tmetricEntryImport = TMetricEntryImport(database.integrationDao(), repository, ConnectorFactory.sharedHttpClient)
 
     val deliveryEngine = DeliveryEngine(
         dao = database.integrationDao(),

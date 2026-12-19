@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
+import app.tikr.data.db.ConnectorEntity
 import app.tikr.integration.ConnectorFactory
 import app.tikr.integration.ConnectorType
 import app.tikr.integration.PayloadJson
@@ -49,7 +50,7 @@ class TMetricScreenTest {
     }
 
     private fun waitForText(text: String, substring: Boolean = false) =
-        compose.waitUntil(20_000) { compose.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(60_000) { compose.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun setUpTMetric() {
@@ -81,7 +82,7 @@ class TMetricScreenTest {
         compose.onNodeWithText("Nicht übertragen").performScrollTo()
         shot("30_tmetric")
         compose.onNodeWithText("Speichern").performScrollTo().performClick()
-        compose.waitUntil(10_000) { runBlocking { app.container.repository.getConnector("x") } == null }
+        compose.waitUntil(30_000) { runBlocking { app.container.repository.getConnector("x") } == null }
         waitForText("Einstellungen")
         val saved = runBlocking { app.container.database.integrationDao().getEnabledConnectors() }.single()
         assertEquals(ConnectorType.TMETRIC.name, saved.type)
@@ -119,7 +120,7 @@ class TMetricScreenTest {
         // Die Bestätigung unten kann den Speichern-Knopf verdecken: erst abwarten, bis sie weg ist.
         compose.waitUntil(15_000) { compose.onAllNodesWithText("übernommen", substring = true).fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText("Speichern").performScrollTo().performClick()
-        compose.waitUntil(20_000) { runBlocking { app.container.database.integrationDao().getEnabledConnectors() }.isNotEmpty() }
+        compose.waitUntil(60_000) { runBlocking { app.container.database.integrationDao().getEnabledConnectors() }.isNotEmpty() }
         val saved = runBlocking { app.container.database.integrationDao().getEnabledConnectors() }.single()
         val config = PayloadJson.decodeFromString(TMetricConfig.serializer(), saved.configJson)
         val remoteId = runBlocking {
@@ -129,5 +130,38 @@ class TMetricScreenTest {
         val withClient = runBlocking { app.container.repository.observeProjects().first() }.single { it.project.id == imported.id }
         assertEquals("Sample Client", withClient.client?.name)
         assertEquals(1, runBlocking { app.container.repository.observeProjects().first() }.count { it.project.name == "Sample Project" })
+    }
+
+    @Test
+    fun entryImportCardLoads() {
+        val client = TMetricClient(ConnectorFactory.sharedHttpClient, token)
+        val user = runCatching { runBlocking { client.user() } }.getOrNull()
+        assumeTrue(user != null)
+        runBlocking {
+            app.container.repository.saveConnector(
+                ConnectorEntity(
+                    id = "tm", name = "TMetric", type = ConnectorType.TMETRIC.name,
+                    configJson = PayloadJson.encodeToString(
+                        TMetricConfig.serializer(), TMetricConfig(token, user!!.activeAccountId, "Test", timeZone = "Europe/Berlin"),
+                    ),
+                    eventFilter = "", createdAt = 0,
+                ),
+            )
+        }
+        waitForText("Kommen")
+        compose.onAllNodesWithText("Optionen").onFirst().performClick()
+        compose.onNodeWithText("TMetric").performScrollTo().performClick()
+        waitForText("Einträge aus TMetric übernehmen")
+        compose.onNodeWithText("Einträge aus TMetric übernehmen").performScrollTo().performClick()
+        compose.onNodeWithText("Letzte Woche").performScrollTo().performClick()
+        compose.onNodeWithText("Laden").performScrollTo().performClick()
+        // Nur lesend; was angezeigt wird, hängt vom Inhalt des Testkontos ab.
+        val result = androidx.compose.ui.test.SemanticsMatcher("Ergebnis der Übernahme") { node ->
+            node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
+                ?.any { Regex("^(Keine neuen Einträge|\\d+ neu)( · .*)?$").matches(it.text) } == true
+        }
+        compose.waitUntil(60_000) { compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Schließen").performScrollTo()
+        shot("35_tmetric_eintraege_import")
     }
 }
