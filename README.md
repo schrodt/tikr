@@ -37,6 +37,28 @@ docs/      Schnittstellen-Referenz
 
 Details zu Formaten, Headern, Platzhaltern und Intents: [docs/SCHNITTSTELLEN.md](docs/SCHNITTSTELLEN.md)
 
+## Neue Version veröffentlichen
+
+Eine neue Version entsteht automatisch, sobald es auf GitHub einen Tag mit Versionsnummer gibt (`0.2.0` oder
+`v0.2.0`). Am einfachsten: *Releases → Draft a new release*, Tag `0.2.0` eintippen, „Publish release“. Der
+Workflow `.github/workflows/release.yml` führt die Tests aus, baut die APK mit dieser Versionsnummer und hängt
+`tikr-0.2.0.apk` samt Prüfsumme an das Release. Versionen 0.x und Tags mit Bindestrich (`0.2.0-beta.1`) werden
+als Vorabversion markiert. Ein vorhandener Tag lässt sich unter *Actions → Release → Run workflow* nachbauen.
+
+Damit Updates sich über die vorige Version installieren lassen, muss jede APK mit demselben Schlüssel signiert
+sein. Einmalig einen Schlüssel erzeugen und unter *Settings → Secrets and variables → Actions* hinterlegen:
+
+```bash
+keytool -genkeypair -keystore tikr.jks -alias tikr -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 tikr.jks   # Ausgabe als Secret TIKR_KEYSTORE_BASE64
+```
+
+Weitere Secrets: `TIKR_KEYSTORE_PASSWORD`, `TIKR_KEY_ALIAS` (hier `tikr`), optional `TIKR_KEY_PASSWORD`. Die Datei
+`tikr.jks` und das Passwort sicher aufbewahren: Geht der Schlüssel verloren, lassen sich keine Updates mehr
+installieren. Ohne Secrets wird mit einem Wegwerf-Schlüssel signiert; das Release weist dann darauf hin.
+
+Lokal funktioniert dasselbe über Umgebungsvariablen (`TIKR_KEYSTORE_FILE` usw.) und `-PappVersion=0.2.0`.
+
 ## App bauen
 
 Voraussetzungen: Android Studio (Ladybug oder neuer) oder JDK 17+ mit Android SDK (Plattform 35).

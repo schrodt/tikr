@@ -6,6 +6,21 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Version kommt beim automatischen Release aus dem Git-Tag (-PappVersion=0.2.0), sonst gilt der Standard.
+val appVersion = (findProperty("appVersion") as String?)?.removePrefix("v")?.takeIf { it.isNotBlank() } ?: "0.1.0"
+
+/** 1.2.3 → 10203; Vorabversionen (1.2.3-beta) zählen wie 1.2.3. Muss bei jedem Release steigen. */
+fun versionCodeOf(version: String): Int {
+    val parts = version.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0)
+    return parts[0] * 10000 + parts[1] * 100 + parts[2]
+}
+
+// Eigener Signaturschlüssel (für Updates nötig): Pfad und Passwörter als Umgebungsvariablen oder
+// Gradle-Properties. Ohne Angaben wird mit dem Debug-Schlüssel signiert.
+fun setting(name: String): String? =
+    (findProperty(name) as String?)?.takeIf { it.isNotBlank() } ?: System.getenv(name)?.takeIf { it.isNotBlank() }
+val keystoreFile = setting("TIKR_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+
 android {
     namespace = "app.zeiterfassung"
     compileSdk = 35
@@ -14,8 +29,19 @@ android {
         applicationId = "app.zeiterfassung"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = versionCodeOf(appVersion).coerceAtLeast(3)
+        versionName = appVersion
+    }
+
+    signingConfigs {
+        if (keystoreFile != null) {
+            create("release") {
+                storeFile = keystoreFile
+                storePassword = setting("TIKR_KEYSTORE_PASSWORD")
+                keyAlias = setting("TIKR_KEY_ALIAS")
+                keyPassword = setting("TIKR_KEY_PASSWORD") ?: setting("TIKR_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -23,8 +49,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Für eine eigene Signatur: signingConfig in ~/.gradle/gradle.properties hinterlegen.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {

@@ -1,0 +1,80 @@
+# Tests bei jedem Push auf main und für Pull Requests: App (inkl. Tests gegen eine echte Nextcloud) und Server.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      nextcloud:
+        image: nextcloud:30-apache
+        ports:
+          - 8080:80
+        env:
+          SQLITE_DATABASE: nc
+          NEXTCLOUD_ADMIN_USER: admin
+          NEXTCLOUD_ADMIN_PASSWORD: admin-pass-123
+          NEXTCLOUD_TRUSTED_DOMAINS: localhost
+    env:
+      NC_URL: http://localhost:8080
+      NC_USER: admin
+      NC_PASSWORD: admin-pass-123
+    steps:
+      # Klonen per git statt actions/checkout: das Repository nutzt SHA-256-Objekte, und git clone
+      # erkennt das Format selbst.
+      - name: Code holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" src
+          git -C src fetch --depth 1 origin "${{ github.sha }}" && git -C src checkout --quiet "${{ github.sha }}"
+          shopt -s dotglob && mv src/* . && rmdir src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Auf Nextcloud warten
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fs "$NC_URL/status.php" | grep -q '"installed":true'; then exit 0; fi
+            sleep 5
+          done
+          echo "::warning::Nextcloud nicht bereit – deren Tests werden übersprungen"
+      - name: Tests
+        working-directory: android
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug
+      - name: Testberichte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-tests
+          path: |
+            android/app/build/reports/
+            android/app/build/screenshots/
+
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      # Klonen per git statt actions/checkout: das Repository nutzt SHA-256-Objekte, und git clone
+      # erkennt das Format selbst.
+      - name: Code holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" src
+          git -C src fetch --depth 1 origin "${{ github.sha }}" && git -C src checkout --quiet "${{ github.sha }}"
+          shopt -s dotglob && mv src/* . && rmdir src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
