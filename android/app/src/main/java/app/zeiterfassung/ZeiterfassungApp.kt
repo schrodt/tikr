@@ -8,6 +8,9 @@ import app.zeiterfassung.export.ExportService
 import app.zeiterfassung.integration.ConnectorFactory
 import app.zeiterfassung.integration.DeliveryEngine
 import app.zeiterfassung.integration.DeliveryScheduler
+import app.zeiterfassung.nextcloud.NextcloudScheduler
+import app.zeiterfassung.nextcloud.NextcloudService
+import app.zeiterfassung.nextcloud.NextcloudStore
 import app.zeiterfassung.timer.QuickControls
 import app.zeiterfassung.timer.TimerNotifier
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +51,9 @@ class AppContainer(
 
     val exporter = ExportService(repository, settings)
 
+    val nextcloudStore = NextcloudStore(app)
+    val nextcloud = NextcloudService(nextcloudStore, repository, exporter, ConnectorFactory.sharedHttpClient)
+
     val deliveryEngine = DeliveryEngine(
         dao = database.integrationDao(),
         connectorFor = { ConnectorFactory.create(app, it) },
@@ -57,6 +63,8 @@ class AppContainer(
         timerNotifier.createChannel()
         DeliveryScheduler.ensurePeriodic(app)
         DeliveryScheduler.kick(app)
+        NextcloudScheduler.ensurePeriodic(app)
+        if (nextcloudStore.current.syncData) NextcloudScheduler.soon(app)
         appScope.launch {
             repository.observeRunning().combine(settings.settings) { running, s -> running to s.showTimerNotification }
                 .collect { (running, enabled) ->

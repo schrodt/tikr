@@ -269,6 +269,19 @@ class TimeRepository(
     }
 
     /**
+     * Führt einen entfernten Stand (z. B. aus der Nextcloud) atomar mit dem lokalen zusammen.
+     * @return zusammengeführter Stand (zum Zurückschreiben) und Anzahl lokaler Änderungen.
+     */
+    suspend fun mergeRemote(remote: Snapshot?): Pair<Snapshot, Int> = db.withTransaction {
+        val local = exportSnapshot()
+        if (remote == null) return@withTransaction local to 0
+        val merged = SyncMerge.merge(local, remote, clock(), settings.current.deviceId)
+        val plan = SyncMerge.plan(local, merged)
+        applySyncPlan(plan)
+        merged to plan.changeCount
+    }
+
+    /**
      * Übernimmt einen zusammengeführten Stand. Erzeugt bewusst keine Schnittstellen-Ereignisse:
      * das Gerät, auf dem die Änderung entstand, hat sie bereits gemeldet.
      */

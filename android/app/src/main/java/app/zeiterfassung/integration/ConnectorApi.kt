@@ -2,7 +2,7 @@ package app.zeiterfassung.integration
 
 import kotlinx.serialization.Serializable
 
-enum class ConnectorType(val label: String, val description: String) {
+enum class ConnectorType(val label: String, val description: String, val userCreatable: Boolean = true) {
     WEBHOOK(
         "Webhook / REST",
         "Sendet jedes Ereignis per HTTP an eine URL, z. B. an den eigenen Server, n8n, Make oder eine Tool-API.",
@@ -10,6 +10,11 @@ enum class ConnectorType(val label: String, val description: String) {
     BROADCAST(
         "Android-Broadcast",
         "Sendet ein Intent an andere Apps auf dem Gerät, z. B. Tasker oder Automate.",
+    ),
+    NEXTCLOUD_CALENDAR(
+        "Nextcloud-Kalender",
+        "Schreibt jeden abgeschlossenen Eintrag als Termin in einen Nextcloud-Kalender (CalDAV).",
+        userCreatable = false,
     ),
 }
 

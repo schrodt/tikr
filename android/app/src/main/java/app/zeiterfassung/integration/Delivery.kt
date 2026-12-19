@@ -1,6 +1,8 @@
 package app.zeiterfassung.integration
 
 import android.content.Context
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -30,7 +32,9 @@ class DeliveryEngine(
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     /** @return Zeitpunkt des nächsten fälligen Versuchs oder null, wenn nichts mehr offen ist. */
-    suspend fun runOnce(): Long? {
+    suspend fun runOnce(): Long? = runLock.withLock { runLocked() }
+
+    private suspend fun runLocked(): Long? {
         val now = clock()
         val blocked = mutableSetOf<String>()
         val cache = mutableMapOf<String, Pair<ConnectorEntity, Connector>?>()
@@ -87,6 +91,12 @@ class DeliveryEngine(
 
     companion object {
         const val MAX_ATTEMPTS = 25
+
+        /**
+         * Nie zwei Zustellläufe gleichzeitig: sonst könnte ein älteres Ereignis (z. B. „geändert“)
+         * nach einem neueren („gelöscht“) ankommen und den Eintrag beim Empfänger wiederherstellen.
+         */
+        private val runLock = Mutex()
 
         fun backoffMs(attempts: Int): Long {
             val base = 30_000L shl (attempts - 1).coerceIn(0, 10)

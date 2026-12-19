@@ -145,6 +145,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                 val b = PayloadJson.decodeFromString(BroadcastConfig.serializer(), c.configJson)
                 action = b.action; targetPackage = b.targetPackage
             }
+            ConnectorType.NEXTCLOUD_CALENDAR -> Unit // eigener Bildschirm
         }
         loaded = true
     }
@@ -170,6 +171,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                 BroadcastConfig.serializer(),
                 BroadcastConfig(action.trim(), targetPackage.trim()),
             )
+            ConnectorType.NEXTCLOUD_CALENDAR -> error("Wird im Nextcloud-Bildschirm eingerichtet")
         }
         return ConnectorEntity(
             id = id, name = name.trim().ifEmpty { type.label }, type = type.name, enabled = enabled,
@@ -180,6 +182,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
     val valid = when (type) {
         ConnectorType.WEBHOOK -> url.trim().startsWith("http://") || url.trim().startsWith("https://")
         ConnectorType.BROADCAST -> action.isNotBlank()
+        ConnectorType.NEXTCLOUD_CALENDAR -> false
     }
 
     Scaffold(
@@ -279,6 +282,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                     )
                 }
+                ConnectorType.NEXTCLOUD_CALENDAR -> Unit
             }
 
             testResult?.let {

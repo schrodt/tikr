@@ -24,6 +24,11 @@ object ConnectorFactory {
                 context.applicationContext,
                 PayloadJson.decodeFromString(BroadcastConfig.serializer(), entity.configJson),
             )
+            ConnectorType.NEXTCLOUD_CALENDAR -> app.zeiterfassung.nextcloud.CalendarConnector(
+                PayloadJson.decodeFromString(app.zeiterfassung.nextcloud.CalendarConfig.serializer(), entity.configJson),
+                account = { (context.applicationContext as? app.zeiterfassung.ZeiterfassungApp)?.container?.nextcloudStore?.current?.account },
+                http = sharedHttpClient,
+            )
             null -> null
         }
 

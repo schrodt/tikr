@@ -37,6 +37,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import app.zeiterfassung.nextcloud.CalendarConnector
 import app.zeiterfassung.ZeiterfassungApp
 
 val LocalSnackbar = compositionLocalOf { SnackbarHostState() }
@@ -119,7 +120,13 @@ private fun AppRoot() {
                 composable("entries") { EntriesScreen(onEdit = { nav.navigate("entry/$it") }) }
                 composable("reports") { ReportsScreen() }
                 composable("manage") { ManageScreen() }
-                composable("settings") { SettingsScreen(onEditConnector = { nav.navigate("connector/$it") }) }
+                composable("settings") {
+                    SettingsScreen(
+                        onEditConnector = { nav.navigate(if (it == CalendarConnector.ID) "nextcloud" else "connector/$it") },
+                        onOpenNextcloud = { nav.navigate("nextcloud") },
+                    )
+                }
+                composable("nextcloud") { NextcloudScreen(onBack = back) }
                 composable("entry/{id}") { entry ->
                     EntryEditScreen(
                         entryId = entry.arguments?.getString("id")?.takeIf { it != "new" },

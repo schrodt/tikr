@@ -61,7 +61,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun SettingsScreen(onEditConnector: (String) -> Unit) {
+fun SettingsScreen(onEditConnector: (String) -> Unit, onOpenNextcloud: () -> Unit = {}) {
     val container = LocalContainer.current
     val repo = container.repository
     val store = container.settings
@@ -89,6 +89,29 @@ fun SettingsScreen(onEditConnector: (String) -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
         ) {
+            // ---------------------------------------------------------- Nextcloud
+            val nc by container.nextcloudStore.settings.collectAsStateWithLifecycle()
+            SectionHeader("Nextcloud")
+            Card(Modifier.fillMaxWidth().clickable(onClick = onOpenNextcloud)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        nc.account?.let { "Verbunden mit ${it.server.removePrefix("https://")}" } ?: "Nicht verbunden",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    val parts = buildList {
+                        if (nc.calendarHref != null) add("Kalender „${nc.calendarName}“")
+                        if (nc.uploadReports) add("Monatsberichte")
+                        if (nc.syncData) add("Backup & Abgleich")
+                    }
+                    Text(
+                        if (nc.account == null) "Kalender, Berichte und Backup in deiner Nextcloud einrichten"
+                        else parts.joinToString(" · ").ifEmpty { "Noch nichts eingeschaltet" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (nc.lastFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
+                    )
+                }
+            }
+
             // ---------------------------------------------------------- Schnittstellen
             SectionHeader("Schnittstellen")
             Text(
@@ -126,7 +149,7 @@ fun SettingsScreen(onEditConnector: (String) -> Unit) {
                 HorizontalDivider()
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ConnectorType.entries.forEach { t ->
+                ConnectorType.entries.filter { it.userCreatable }.forEach { t ->
                     OutlinedButton(onClick = { onEditConnector("new-${t.name}") }) {
                         Icon(Icons.Default.Add, null)
                         Text(t.label, Modifier.padding(start = 4.dp))
