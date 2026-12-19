@@ -67,6 +67,7 @@ jobs:
       # Klonen per git statt actions/checkout: das Repository nutzt SHA-256-Objekte, und git clone
       # erkennt das Format selbst.
       - name: Code holen
+        working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
