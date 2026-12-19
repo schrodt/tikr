@@ -142,6 +142,8 @@ function renderHealth(h) {
   const p = $("health");
   p.className = h && h.status === "ok" ? "pill" : "pill bad";
   p.textContent = h && h.status === "ok" ? "Server läuft" : "Server antwortet nicht";
+  $("version").textContent = h && h.version ? (h.version === "dev" ? "(Entwicklung)" : h.version) : "";
+  if (h && h.version) $("version").title = `Server-Version ${h.version}`;
 }
 
 function renderStats(entries, summary, events) {

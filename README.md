@@ -139,10 +139,10 @@ services:
       - ./data:/data
 ```
 
-Prüfen: `curl http://localhost:8000/health`. Die Datenbank liegt im eingebundenen Ordner (`/data`).
+Prüfen: `curl http://localhost:8000/health` – die Antwort enthält auch die laufende Server-Version (`"version": "0.5.4"`), die außerdem oben in der Weboberfläche und unter `/docs` steht. Die Datenbank liegt im eingebundenen Ordner (`/data`).
 
 **TrueNAS Scale (ab 24.10):** Ein Dataset anlegen, z. B. `tank/apps/tikr`, dann *Apps → Discover Apps → ⋮ →
-Install via YAML* und den Block oben einfügen, mit `/mnt/tank/apps/tikr:/data` als Volume.
+Install via YAML* und den Block oben einfügen, mit `/mnt/tank/apps/tikr:/data` als Volume. Die dort angezeigte „Version 1.0.0“ vergibt TrueNAS selbst für eigene Apps; die tatsächliche Version zeigen `/health` und die Weboberfläche.
 
 Selbst bauen statt das fertige Image zu nehmen:
 

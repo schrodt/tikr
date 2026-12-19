@@ -26,6 +26,8 @@ from fastapi.responses import FileResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
 SCHEMA_VERSION = 1
+# Version des Servers: im Release-Image gesetzt (TIKR_VERSION), sonst "dev".
+VERSION = os.environ.get("TIKR_VERSION", "").strip() or "dev"
 
 EventType = Literal[
     "timer.started",
@@ -189,7 +191,7 @@ def verify_signature(body: bytes, timestamp: str, signature: str) -> None:
 
 # ---------------------------------------------------------------- App
 
-app = FastAPI(title="tikr-Server", version="1.0.0")
+app = FastAPI(title="tikr-Server", version=VERSION)
 
 # ---------------------------------------------------------------- Weboberfläche (nur Ansicht)
 
@@ -216,7 +218,7 @@ def _web(name: str) -> FileResponse:
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "schema_version": SCHEMA_VERSION}
+    return {"status": "ok", "version": VERSION, "schema_version": SCHEMA_VERSION}
 
 
 @app.post("/api/v1/events", dependencies=[Depends(require_token)])

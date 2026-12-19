@@ -3,7 +3,11 @@ WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
+# Wird beim Release-Build gesetzt (Workflow „Server-Image“); lokal gebaut steht hier „dev“.
+ARG TIKR_VERSION=dev
+LABEL org.opencontainers.image.version=$TIKR_VERSION
 ENV ZE_DB_PATH=/data/zeiterfassung.db \
+    TIKR_VERSION=$TIKR_VERSION \
     PYTHONUNBUFFERED=1
 VOLUME /data
 EXPOSE 8000

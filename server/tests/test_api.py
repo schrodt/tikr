@@ -147,3 +147,18 @@ def test_filters_and_projects(client):
     assert s["total_seconds"] == 6600 and s["total_amount"] == 165.0
     csv_text = client.get("/api/v1/export.csv?billable=true", headers=AUTH).text
     assert "Website" in csv_text and "Support" not in csv_text
+
+
+def test_version_from_environment(client, monkeypatch):
+    import importlib
+    import app.main as m
+    assert client.get("/health").json()["version"] == m.VERSION
+    monkeypatch.setenv("TIKR_VERSION", "0.5.4")
+    m2 = importlib.reload(m)
+    try:
+        c = TestClient(m2.app)
+        assert c.get("/health").json()["version"] == "0.5.4"
+        assert c.get("/openapi.json").json()["info"]["version"] == "0.5.4"
+    finally:
+        monkeypatch.delenv("TIKR_VERSION")
+        importlib.reload(m)
