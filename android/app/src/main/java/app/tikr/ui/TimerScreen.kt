@@ -53,6 +53,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -108,7 +109,6 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
     val running by repo.observeRunning().collectAsStateWithLifecycle(null)
     val projects by repo.observeProjects().collectAsStateWithLifecycle(emptyList())
     val recentIds by repo.observeRecentProjectIds(QuickSwitchSize + 4).collectAsStateWithLifecycle(emptyList())
-    val tmetric = rememberTMetricConfig()
     val suggestions by container.calendarImport.observeSuggestions().collectAsStateWithLifecycle(emptyList())
     val weekEntries by remember(week) { repo.observeRange(week.startMs(zone), week.endMs(zone)) }
         .collectAsStateWithLifecycle(emptyList())
@@ -126,6 +126,10 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
     val dailyTarget = Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, today)
     val r = running
     val paused = r?.entry?.pauseStartedAtMs != null
+    val snackbar = LocalSnackbar.current
+    LaunchedEffect(repo) {
+        repo.discardedShort.collect { snackbar.showSnackbar("Eintrag unter 1 Minute verworfen") }
+    }
 
     Scaffold(
         topBar = {
@@ -179,8 +183,9 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                         StatusPill(
                             when {
                                 r == null -> "Nicht eingestempelt"
-                                paused -> "Pause seit ${Fmt.time(r.entry.pauseStartedAtMs!!)}"
-                                else -> "Seit ${Fmt.time(r.entry.startEpochMs)}"
+                                paused -> "Pause seit ${Fmt.time(r.entry.pauseStartedAtMs!!)} · " +
+                                    Fmt.duration((now - r.entry.pauseStartedAtMs!!) / 1000)
+                                else -> "Seit ${Fmt.time(r.entry.startEpochMs)} · ${Fmt.duration(netSeconds(r, now))}"
                             },
                             highlight = r != null,
                             paused = paused,
@@ -316,15 +321,9 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                 targetFor = { Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, it) },
             )
 
-            // ------------------------------------------------------------ Einträge heute
+            // ------------------------------------------------------------ Projekte heute
             if (todayEntries.isNotEmpty()) {
-                Text("Einträge heute", style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary)
-                Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(horizontal = 12.dp)) {
-                        todayEntries.forEach { e -> EntryRow(e, now, onClick = { onEdit(e.entry.id) }, tmetric = tmetric) }
-                    }
-                }
+                TodayByProject(todayEntries, now, runningProjectId = r?.entry?.projectId, running = r != null)
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -495,5 +494,55 @@ fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit, tmetric: TMetr
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = if (e.entry.endEpochMs == null) FontWeight.Bold else FontWeight.Medium,
         )
+    }
+}
+
+/** Gesamtzeit heute je Projekt, das laufende Projekt zählt live mit. */
+@Composable
+private fun TodayByProject(entries: List<EntryWithDetails>, now: Long, runningProjectId: String?, running: Boolean) {
+    data class Row(val key: String?, val project: app.tikr.data.db.ProjectWithClient?, val seconds: Long, val count: Int)
+    val rows = entries.groupBy { it.entry.projectId }
+        .map { (key, list) -> Row(key, list.first().project, list.sumOf { netSeconds(it, now) }, list.size) }
+        .sortedByDescending { it.seconds }
+    val max = rows.maxOfOrNull { it.seconds }?.coerceAtLeast(1) ?: 1
+    Text("Projekte heute", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            rows.forEach { row ->
+                val active = running && row.key == runningProjectId
+                val color = row.project?.project?.color?.let { androidx.compose.ui.graphics.Color(it) }
+                    ?: MaterialTheme.colorScheme.outline
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ColorDot(row.project?.project?.color)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                row.project?.project?.name ?: "Ohne Projekt",
+                                style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            val sub = listOfNotNull(
+                                row.project?.client?.name,
+                                if (row.count == 1) "1 Eintrag" else "${row.count} Einträge",
+                                if (active) "läuft" else null,
+                            ).joinToString(" · ")
+                            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                        }
+                        Text(
+                            Fmt.duration(row.seconds),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                        )
+                    }
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { row.seconds.toFloat() / max },
+                        color = color,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        drawStopIndicator = {},
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                    )
+                }
+            }
+        }
     }
 }

@@ -14,6 +14,7 @@ import app.tikr.data.db.TimeEntryEntity
 import app.tikr.data.db.TombstoneEntity
 import app.tikr.domain.LegalBreaks
 import app.tikr.domain.effectiveBreakSeconds
+import app.tikr.domain.netSeconds
 import app.tikr.sync.Snapshot
 import app.tikr.sync.SyncEntry
 import app.tikr.sync.SyncMerge
@@ -130,11 +131,30 @@ class TimeRepository(
     private suspend fun stopRunningInTx(end: Long, now: Long = end): Boolean {
         var queued = false
         for (running in entries.getRunning()) {
-            entries.upsert(finish(running, end).copy(updatedAt = now))
+            val done = finish(running, end).copy(updatedAt = now)
+            if (done.netSeconds(end) < minEntrySeconds) {
+                // Zu kurz (z. B. versehentlich gestartet oder gleich wieder gewechselt): verwerfen.
+                val details = entries.getDetails(running.id)
+                queued = enqueueInTx(EventType.ENTRY_DELETED, running.id, now, details) || queued
+                entries.delete(running)
+                sync.upsertTombstones(listOf(TombstoneEntity(running.id, "entry", now)))
+                discardedShort.tryEmit(running.id)
+                continue
+            }
+            entries.upsert(done)
             queued = enqueueInTx(EventType.TIMER_STOPPED, running.id, now) || queued
         }
         return queued
     }
+
+    /**
+     * Mindestdauer eines Eintrags aus dem Timer. Kürzere Einträge werden beim Stoppen oder Wechseln verworfen.
+     * In Tests auf 0 setzbar.
+     */
+    @Volatile var minEntrySeconds: Long = MIN_ENTRY_SECONDS
+
+    /** Meldet verworfene Einträge (ID), z. B. für einen Hinweis in der Oberfläche. */
+    val discardedShort = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 4)
 
     /** Laufenden Eintrag beenden: offene Pause abschließen, ggf. gesetzliche Mindestpause anwenden. */
     private fun finish(running: TimeEntryEntity, now: Long): TimeEntryEntity {
@@ -468,5 +488,9 @@ class TimeRepository(
             connectors.map { DeliveryEntity(eventId = eventId, connectorId = it.id, nextAttemptAt = now, updatedAt = now) },
         )
         return true
+    }
+
+    companion object {
+        const val MIN_ENTRY_SECONDS = 60L
     }
 }

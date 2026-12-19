@@ -71,12 +71,16 @@ class EntryTMetricSwitchTest {
             c.repository.saveEntry(EntryDraft(projectId = "p-privat", startEpochMs = ms(3), endEpochMs = ms(4), note = "Steuer"))
         }
 
-        waitForText("Einträge heute")
-        compose.onNodeWithText("Einträge heute").performScrollTo()
-        // Nur der Eintrag des ausgenommenen Projekts trägt das Symbol.
-        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Nicht an TMetric").fetchSemanticsNodes().size == 1 }
+        // „Heute“ zeigt die Summe je Projekt statt der einzelnen Einträge.
+        waitForText("Projekte heute")
+        compose.onNodeWithText("Projekte heute").performScrollTo()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("1:00 h").fetchSemanticsNodes().size == 2 }
+        compose.onAllNodesWithText("1 Eintrag", substring = true).onLast().performScrollTo()
+        shot("34_heute_projekte")
         compose.onAllNodesWithText("Einträge").onFirst().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Steuer", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        // Nur der Eintrag des ausgenommenen Projekts trägt das Symbol.
+        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Nicht an TMetric").fetchSemanticsNodes().size == 1 }
         shot("32_eintraege_nicht_an_tmetric")
         compose.onNodeWithText("Steuer", substring = true).performClick()
         waitForText("An TMetric senden")

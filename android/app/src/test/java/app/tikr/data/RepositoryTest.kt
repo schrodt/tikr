@@ -8,6 +8,7 @@ import app.tikr.data.db.AppDatabase
 import app.tikr.sync.SyncMerge
 import app.tikr.data.db.ClientEntity
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -30,6 +31,35 @@ class RepositoryTest {
     private fun repo(clock: () -> Long): Pair<TimeRepository, AppDatabase> {
         val db = Room.inMemoryDatabaseBuilder(ctx, AppDatabase::class.java).allowMainThreadQueries().build()
         return TimeRepository(db, SettingsStore(ctx), "test", {}, clock) to db
+    }
+
+    @Test
+    fun shortEntriesAreDiscarded() = runBlocking {
+        var now = 0L
+        val (r, _) = repo { now }
+        val discarded = mutableListOf<String>()
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined).launch {
+            r.discardedShort.collect { discarded += it }
+        }
+        // Nach 30 s gewechselt: der erste Abschnitt ist zu kurz und verschwindet.
+        val a = r.startTimer(null, note = "versehentlich")
+        now = 30_000L
+        val b = r.startTimer(null, note = "richtig")
+        assertNull(r.getEntry(a))
+        assertEquals(listOf(a), discarded)
+        // 2 min später gestoppt: bleibt.
+        now += 120_000L
+        r.stopTimer()
+        assertEquals(120_000L, r.getEntry(b)!!.entry.endEpochMs!! - r.getEntry(b)!!.entry.startEpochMs)
+        // Pause zählt nicht: 3 min mit 2,5 min Pause = 30 s netto → verworfen.
+        r.settingsOff()
+        val c = r.startTimer(null)
+        now += 30_000L
+        r.togglePause()
+        now += 150_000L
+        r.stopTimer()
+        assertNull(r.getEntry(c))
+        job.cancel()
     }
 
     @Test

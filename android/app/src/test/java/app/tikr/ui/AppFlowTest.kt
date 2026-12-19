@@ -55,7 +55,10 @@ class TestApp : TikrApp() {
     override fun createContainer() = AppContainer(
         this,
         Room.inMemoryDatabaseBuilder(this, AppDatabase::class.java).build(),
-    )
+    ).also {
+        // Tests stoppen Timer oft sofort wieder; die Mindestdauer prüft ein eigener Test.
+        it.repository.minEntrySeconds = 0
+    }
 }
 
 /**
