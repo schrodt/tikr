@@ -1,0 +1,387 @@
+package app.tikr.timer
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.util.SizeF
+import android.view.View
+import android.widget.RemoteViews
+import androidx.annotation.RequiresApi
+import app.tikr.R
+import app.tikr.data.ThemeMode
+import app.tikr.domain.netSeconds
+import app.tikr.ui.MainActivity
+
+/** Die drei Größenstufen des Widgets. */
+enum class WidgetStage { SMALL, MEDIUM, LARGE }
+
+/** Farbrollen des Widgets für eine Helligkeit. */
+data class WidgetPalette(
+    val surface: Int, val text: Int, val muted: Int,
+    val primary: Int, val onPrimary: Int,
+    val tonal: Int, val onTonal: Int,
+    val chip: Int, val chipOn: Int,
+    val track: Int, val accent: Int,
+) {
+    companion object {
+        val Light = WidgetPalette(
+            surface = 0xFFFFFFFF.toInt(), text = 0xFF141414.toInt(), muted = 0xFF6B6B6B.toInt(),
+            primary = 0xFF141414.toInt(), onPrimary = 0xFFFFFFFF.toInt(),
+            tonal = 0xFFE4FFD1.toInt(), onTonal = 0xFF141414.toInt(),
+            chip = 0xFFF1F1F1.toInt(), chipOn = 0xFFE4FFD1.toInt(),
+            track = 0xFFECECEC.toInt(), accent = 0xFF141414.toInt(),
+        )
+        val Dark = WidgetPalette(
+            surface = 0xFF161616.toInt(), text = 0xFFFFFFFF.toInt(), muted = 0xFFA0A0A0.toInt(),
+            primary = 0xFF5FFF00.toInt(), onPrimary = 0xFF141414.toInt(),
+            tonal = 0xFF26331C.toInt(), onTonal = 0xFFFFFFFF.toInt(),
+            chip = 0xFF242424.toInt(), chipOn = 0xFF26331C.toInt(),
+            track = 0xFF2A2A2A.toInt(), accent = 0xFF5FFF00.toInt(),
+        )
+
+        /** Farben aus dem Hintergrundbild (Android 12+), angelehnt an Material You. */
+        @RequiresApi(31)
+        fun dynamic(context: Context, dark: Boolean): WidgetPalette {
+            fun c(id: Int) = context.getColor(id)
+            return if (!dark) WidgetPalette(
+                surface = c(android.R.color.system_neutral1_50), text = c(android.R.color.system_neutral1_900),
+                muted = c(android.R.color.system_neutral2_700),
+                primary = c(android.R.color.system_accent1_600), onPrimary = c(android.R.color.system_accent1_0),
+                tonal = c(android.R.color.system_accent2_100), onTonal = c(android.R.color.system_accent2_900),
+                chip = c(android.R.color.system_neutral2_100), chipOn = c(android.R.color.system_accent2_100),
+                track = c(android.R.color.system_neutral2_200), accent = c(android.R.color.system_accent1_600),
+            ) else WidgetPalette(
+                surface = c(android.R.color.system_neutral1_900), text = c(android.R.color.system_neutral1_50),
+                muted = c(android.R.color.system_neutral2_200),
+                primary = c(android.R.color.system_accent1_200), onPrimary = c(android.R.color.system_accent1_800),
+                tonal = c(android.R.color.system_accent2_700), onTonal = c(android.R.color.system_accent2_50),
+                chip = c(android.R.color.system_neutral2_800), chipOn = c(android.R.color.system_accent2_700),
+                track = c(android.R.color.system_neutral2_700), accent = c(android.R.color.system_accent1_200),
+            )
+        }
+    }
+}
+
+/**
+ * Homescreen-Widget mit drei Stufen je nach Größe:
+ * klein (Zeit + Kommen/Gehen), mittel (dazu Tagessoll und Pause), groß (dazu zuletzt genutzte Projekte).
+ *
+ * Farben: Im Design „System“ mit tikr-Farben bestimmen die Ressourcen (values/values-night) die Farben,
+ * so wechselt das Widget mit dem Gerät, ohne dass die App läuft. „Hell“/„Dunkel“ und die Systemfarben
+ * werden beim Zeichnen gesetzt.
+ */
+class TimerWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = QuickControls.refresh(context)
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        // Vor Android 12 wählt die App die Stufe selbst anhand der gemeldeten Größe.
+        if (Build.VERSION.SDK_INT < 31) QuickControls.refresh(context)
+    }
+
+    companion object {
+        /** Stufe für eine Widgetgröße in dp. */
+        fun stage(widthDp: Float, heightDp: Float): WidgetStage = when {
+            heightDp < 100f || widthDp < 140f -> WidgetStage.SMALL
+            (heightDp >= 170f && widthDp >= 200f) || (widthDp >= 280f && heightDp >= 140f) -> WidgetStage.LARGE
+            else -> WidgetStage.MEDIUM
+        }
+
+        fun updateAll(context: Context, state: QuickState) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, TimerWidget::class.java))
+            for (id in ids) {
+                val views = if (Build.VERSION.SDK_INT >= 31) responsive(context, state) else {
+                    val o = manager.getAppWidgetOptions(id)
+                    val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).toFloat()
+                    val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110).toFloat()
+                    views(context, state, stage(w, h))
+                }
+                manager.updateAppWidget(id, views)
+            }
+        }
+
+        @RequiresApi(31)
+        private fun responsive(context: Context, state: QuickState) = RemoteViews(
+            mapOf(
+                SizeF(40f, 40f) to views(context, state, WidgetStage.SMALL),
+                SizeF(140f, 100f) to views(context, state, WidgetStage.MEDIUM),
+                SizeF(200f, 170f) to views(context, state, WidgetStage.LARGE),
+                SizeF(280f, 140f) to views(context, state, WidgetStage.LARGE),
+            ),
+        )
+
+        fun views(context: Context, s: QuickState, stage: WidgetStage = WidgetStage.MEDIUM): RemoteViews {
+            val layout = when (stage) {
+                WidgetStage.SMALL -> R.layout.widget_small
+                WidgetStage.MEDIUM -> R.layout.widget_medium
+                WidgetStage.LARGE -> R.layout.widget_large
+            }
+            val v = RemoteViews(context.packageName, layout)
+            val running = s.running
+            val paint = Painter.of(context, s)
+
+            v.setOnClickPendingIntent(
+                R.id.w_root,
+                PendingIntent.getActivity(
+                    context, 0,
+                    Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
+            v.setOnClickPendingIntent(R.id.w_main, QuickControls.actionIntent(context, TimerNotifier.ACTION_TOGGLE, 10))
+
+            // Zeit: läuft der Timer, zählt die Chronometer-Anzeige selbst weiter; sonst steht sie auf „heute“.
+            val shown = if (running != null) running.entry.netSeconds(s.now) else s.todaySeconds
+            v.setChronometer(R.id.w_time, SystemClock.elapsedRealtime() - shown * 1000, null, running != null && !s.paused)
+
+            val project = running?.project?.project?.name
+            val client = running?.project?.client?.name
+            val sub = when {
+                running == null && s.todaySeconds == 0L -> "Noch nichts erfasst"
+                running == null -> "Heute ${QuickControls.hm(s.todaySeconds)} h"
+                stage == WidgetStage.MEDIUM -> progressText(s)
+                else -> listOfNotNull(if (s.paused) "Pause" else null, project ?: "Ohne Projekt").joinToString(" · ")
+            }
+            v.setTextViewText(R.id.w_sub, sub)
+
+            if (stage == WidgetStage.MEDIUM) {
+                v.setTextViewText(
+                    R.id.w_title,
+                    when {
+                        running == null -> "Ausgestempelt"
+                        s.paused -> "Pause · ${project ?: "Ohne Projekt"}"
+                        else -> project ?: "Ohne Projekt"
+                    },
+                )
+                v.setTextViewText(R.id.w_client, client.orEmpty())
+                v.setViewVisibility(R.id.w_client, if (client.isNullOrBlank()) View.GONE else View.VISIBLE)
+                if (running == null && s.todaySeconds > 0) v.setTextViewText(R.id.w_sub, progressText(s))
+            }
+
+            // Fortschritt zum Tagessoll (mittel und groß).
+            if (stage != WidgetStage.SMALL) {
+                val hasTarget = s.targetSeconds > 0
+                paint.progress(v, if (hasTarget) ((s.totalSeconds * 1000) / s.targetSeconds).toInt().coerceIn(0, 1000) else 0, hasTarget)
+            }
+
+            // Hauptknopf: Kommen (primär) bzw. Gehen (rot).
+            val textButtons = stage == WidgetStage.MEDIUM
+            if (textButtons) {
+                v.setTextViewText(R.id.w_main, if (running == null) "Kommen" else "Gehen")
+            } else {
+                v.setImageViewResource(R.id.w_main_icon, if (running == null) R.drawable.w_ic_play else R.drawable.w_ic_stop)
+            }
+            if (running == null) paint.primaryButton(v, R.id.w_main, round = !textButtons, iconOrText = if (textButtons) R.id.w_main else R.id.w_main_icon, isText = textButtons)
+            else paint.stopButton(v, R.id.w_main, round = !textButtons, iconOrText = if (textButtons) R.id.w_main else R.id.w_main_icon, isText = textButtons)
+
+            // Pause (mittel und groß, nur bei laufendem Timer).
+            if (stage != WidgetStage.SMALL) {
+                v.setViewVisibility(R.id.w_pause, if (running == null) View.GONE else View.VISIBLE)
+                v.setOnClickPendingIntent(R.id.w_pause, QuickControls.actionIntent(context, TimerNotifier.ACTION_PAUSE, 11))
+                if (textButtons) v.setTextViewText(R.id.w_pause, if (s.paused) "Weiter" else "Pause")
+                else v.setImageViewResource(R.id.w_pause_icon, if (s.paused) R.drawable.w_ic_play else R.drawable.w_ic_pause)
+                paint.tonalButton(v, R.id.w_pause, round = !textButtons, iconOrText = if (textButtons) R.id.w_pause else R.id.w_pause_icon, isText = textButtons)
+            }
+
+            paint.base(v, stage)
+            if (stage == WidgetStage.LARGE) chips(context, v, s, paint)
+            return v
+        }
+
+        private fun progressText(s: QuickState): String =
+            if (s.targetSeconds > 0) "Heute ${QuickControls.hm(s.totalSeconds)} von ${QuickControls.hm(s.targetSeconds)} h"
+            else "Heute ${QuickControls.hm(s.totalSeconds)} h · freier Tag"
+
+        private val chipIds = listOf(
+            Triple(R.id.w_chip0, R.id.w_chip0_dot, R.id.w_chip0_text),
+            Triple(R.id.w_chip1, R.id.w_chip1_dot, R.id.w_chip1_text),
+            Triple(R.id.w_chip2, R.id.w_chip2_dot, R.id.w_chip2_text),
+            Triple(R.id.w_chip3, R.id.w_chip3_dot, R.id.w_chip3_text),
+        )
+
+        private fun chips(context: Context, v: RemoteViews, s: QuickState, paint: Painter) {
+            val runningProject = s.running?.entry?.projectId
+            chipIds.forEachIndexed { i, (chip, dot, text) ->
+                val p = s.recent.getOrNull(i)
+                if (p == null) {
+                    v.setViewVisibility(chip, View.INVISIBLE)
+                    return@forEachIndexed
+                }
+                v.setViewVisibility(chip, View.VISIBLE)
+                v.setTextViewText(text, p.project.name)
+                v.setInt(dot, "setColorFilter", p.project.color.toInt())
+                val active = p.project.id == runningProject && s.running != null
+                paint.chip(v, chip, text, active)
+                v.setOnClickPendingIntent(
+                    chip,
+                    PendingIntent.getBroadcast(
+                        context, 100 + i,
+                        Intent(context, TimerActionReceiver::class.java)
+                            .setAction(TimerNotifier.ACTION_START_PROJECT)
+                            .setData(Uri.parse("tikr://widget/project/${p.project.id}"))
+                            .putExtra(TimerNotifier.EXTRA_PROJECT, p.project.id),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                    ),
+                )
+            }
+            val any = s.recent.isNotEmpty()
+            v.setViewVisibility(R.id.w_row0, if (any) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.w_row1, if (s.recent.size > 2) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.w_empty, if (any) View.GONE else View.VISIBLE)
+        }
+    }
+}
+
+/**
+ * Setzt die Farben des Widgets. Drei Fälle:
+ * - [Auto]: Design „System“ mit tikr-Farben → nichts tun, die Ressourcen folgen hell/dunkel selbst.
+ * - [Fixed]: „Hell“ oder „Dunkel“ mit tikr-Farben → feste Drawables und Farben.
+ * - [Dynamic]: Systemfarben (Android 12+) → Farbpaare hell/dunkel, der Startbildschirm wählt.
+ */
+sealed interface Painter {
+    fun base(v: RemoteViews, stage: WidgetStage)
+    fun progress(v: RemoteViews, value: Int, visible: Boolean)
+    fun primaryButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean)
+    fun tonalButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean)
+    fun stopButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) {
+        v.setInt(id, "setBackgroundResource", if (round) R.drawable.w_round_stop else R.drawable.w_pill_stop)
+        if (isText) v.setTextColor(iconOrText, 0xFFFFFFFF.toInt()) else v.setInt(iconOrText, "setColorFilter", 0xFFFFFFFF.toInt())
+    }
+    fun chip(v: RemoteViews, id: Int, text: Int, active: Boolean)
+
+    companion object {
+        fun of(context: Context, s: QuickState): Painter {
+            if (s.dynamicColors && Build.VERSION.SDK_INT >= 31) {
+                val l = WidgetPalette.dynamic(context, false)
+                val d = WidgetPalette.dynamic(context, true)
+                return when (s.themeMode) {
+                    ThemeMode.SYSTEM -> Dynamic(l, d, null)
+                    ThemeMode.LIGHT -> Dynamic(l, l, false)
+                    ThemeMode.DARK -> Dynamic(d, d, true)
+                }
+            }
+            return when (s.themeMode) {
+                ThemeMode.SYSTEM -> Auto
+                ThemeMode.LIGHT -> Fixed(dark = false)
+                ThemeMode.DARK -> Fixed(dark = true)
+            }
+        }
+
+        private val textIds = listOf(R.id.w_time, R.id.w_title, R.id.w_empty)
+        private val mutedIds = listOf(R.id.w_sub, R.id.w_client, R.id.w_empty)
+        internal fun idsIn(stage: WidgetStage, ids: List<Int>) = ids.filter { id ->
+            when (stage) {
+                WidgetStage.SMALL -> id == R.id.w_time || id == R.id.w_sub
+                WidgetStage.MEDIUM -> id != R.id.w_empty
+                WidgetStage.LARGE -> id != R.id.w_title && id != R.id.w_client
+            }
+        }
+        internal fun texts(stage: WidgetStage) = idsIn(stage, textIds - R.id.w_empty)
+        internal fun muteds(stage: WidgetStage) = idsIn(stage, mutedIds)
+    }
+
+    /** Ressourcen bestimmen die Farben; nur der Fortschrittsbalken braucht die Auswahl. */
+    data object Auto : Painter {
+        override fun base(v: RemoteViews, stage: WidgetStage) = Unit
+        override fun progress(v: RemoteViews, value: Int, visible: Boolean) {
+            v.setProgressBar(R.id.w_bar, 1000, value, false)
+            v.setViewVisibility(R.id.w_bar, if (visible) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.w_bar_l, View.GONE)
+            v.setViewVisibility(R.id.w_bar_d, View.GONE)
+        }
+        override fun primaryButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) {
+            v.setInt(id, "setBackgroundResource", if (round) R.drawable.w_round_primary else R.drawable.w_pill_primary)
+        }
+        override fun tonalButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) = Unit
+        override fun stopButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) {
+            v.setInt(id, "setBackgroundResource", if (round) R.drawable.w_round_stop else R.drawable.w_pill_stop)
+            if (isText) v.setTextColor(iconOrText, 0xFFFFFFFF.toInt()) else v.setInt(iconOrText, "setColorFilter", 0xFFFFFFFF.toInt())
+        }
+        override fun chip(v: RemoteViews, id: Int, text: Int, active: Boolean) {
+            v.setInt(id, "setBackgroundResource", if (active) R.drawable.w_chip_on else R.drawable.w_chip)
+        }
+    }
+
+    /** Feste Helligkeit mit tikr-Farben. */
+    data class Fixed(val dark: Boolean) : Painter {
+        private val p = if (dark) WidgetPalette.Dark else WidgetPalette.Light
+        private fun d(l: Int, dk: Int) = if (dark) dk else l
+
+        override fun base(v: RemoteViews, stage: WidgetStage) {
+            v.setInt(R.id.w_root, "setBackgroundResource", d(R.drawable.w_bg_l, R.drawable.w_bg_d))
+            v.setImageViewResource(R.id.w_mark, d(R.drawable.w_mark_l, R.drawable.w_mark_d))
+            Painter.texts(stage).forEach { v.setTextColor(it, p.text) }
+            Painter.muteds(stage).forEach { v.setTextColor(it, p.muted) }
+        }
+        override fun progress(v: RemoteViews, value: Int, visible: Boolean) {
+            val bar = if (dark) R.id.w_bar_d else R.id.w_bar_l
+            v.setProgressBar(bar, 1000, value, false)
+            v.setViewVisibility(R.id.w_bar, View.GONE)
+            v.setViewVisibility(R.id.w_bar_l, if (visible && !dark) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.w_bar_d, if (visible && dark) View.VISIBLE else View.GONE)
+        }
+        override fun primaryButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) {
+            v.setInt(id, "setBackgroundResource",
+                if (round) d(R.drawable.w_round_primary_l, R.drawable.w_round_primary_d) else d(R.drawable.w_pill_primary_l, R.drawable.w_pill_primary_d))
+            if (isText) v.setTextColor(iconOrText, p.onPrimary) else v.setInt(iconOrText, "setColorFilter", p.onPrimary)
+        }
+        override fun tonalButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) {
+            v.setInt(id, "setBackgroundResource",
+                if (round) d(R.drawable.w_round_tonal_l, R.drawable.w_round_tonal_d) else d(R.drawable.w_pill_tonal_l, R.drawable.w_pill_tonal_d))
+            if (isText) v.setTextColor(iconOrText, p.onTonal) else v.setInt(iconOrText, "setColorFilter", p.onTonal)
+        }
+        override fun chip(v: RemoteViews, id: Int, text: Int, active: Boolean) {
+            v.setInt(id, "setBackgroundResource",
+                if (active) d(R.drawable.w_chip_on_l, R.drawable.w_chip_on_d) else d(R.drawable.w_chip_l, R.drawable.w_chip_d))
+            v.setTextColor(text, p.text)
+        }
+    }
+
+    /** Systemfarben: hell/dunkel als Paar, der Startbildschirm wählt (bei festem Modus zweimal dieselbe). */
+    @RequiresApi(31)
+    data class Dynamic(val l: WidgetPalette, val d: WidgetPalette, val forcedDark: Boolean?) : Painter {
+        private fun color(v: RemoteViews, id: Int, method: String, f: (WidgetPalette) -> Int) =
+            v.setColorInt(id, method, f(l), f(d))
+        private fun tint(v: RemoteViews, id: Int, method: String, f: (WidgetPalette) -> Int) =
+            v.setColorStateList(id, method, ColorStateList.valueOf(f(l)), ColorStateList.valueOf(f(d)))
+
+        override fun base(v: RemoteViews, stage: WidgetStage) {
+            v.setInt(R.id.w_root, "setBackgroundResource", R.drawable.w_bg)
+            tint(v, R.id.w_root, "setBackgroundTintList") { it.surface }
+            forcedDark?.let { v.setImageViewResource(R.id.w_mark, if (it) R.drawable.w_mark_d else R.drawable.w_mark_l) }
+            Painter.texts(stage).forEach { color(v, it, "setTextColor") { p -> p.text } }
+            Painter.muteds(stage).forEach { color(v, it, "setTextColor") { p -> p.muted } }
+        }
+        override fun progress(v: RemoteViews, value: Int, visible: Boolean) {
+            Auto.progress(v, value, visible)
+            tint(v, R.id.w_bar, "setProgressTintList") { it.accent }
+            tint(v, R.id.w_bar, "setProgressBackgroundTintList") { it.track }
+        }
+        override fun primaryButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) {
+            v.setInt(id, "setBackgroundResource", if (round) R.drawable.w_round_primary else R.drawable.w_pill_primary)
+            tint(v, id, "setBackgroundTintList") { it.primary }
+            color(v, iconOrText, if (isText) "setTextColor" else "setColorFilter") { it.onPrimary }
+        }
+        override fun tonalButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) {
+            tint(v, id, "setBackgroundTintList") { it.tonal }
+            color(v, iconOrText, if (isText) "setTextColor" else "setColorFilter") { it.onTonal }
+        }
+        override fun stopButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) {
+            v.setInt(id, "setBackgroundResource", if (round) R.drawable.w_round_stop else R.drawable.w_pill_stop)
+            v.setColorStateList(id, "setBackgroundTintList", null as ColorStateList?)
+            if (isText) v.setTextColor(iconOrText, 0xFFFFFFFF.toInt()) else v.setInt(iconOrText, "setColorFilter", 0xFFFFFFFF.toInt())
+        }
+        override fun chip(v: RemoteViews, id: Int, text: Int, active: Boolean) {
+            tint(v, id, "setBackgroundTintList") { if (active) it.chipOn else it.chip }
+            color(v, text, "setTextColor") { it.text }
+        }
+    }
+}

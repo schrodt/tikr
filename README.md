@@ -20,7 +20,9 @@ docs/      Schnittstellen-Referenz
   Wochenübersicht und Saldo. Gesetzliche Mindestpausen (ArbZG § 4: 30 min ab 6 h, 45 min ab 9 h) werden beim
   Ausstempeln auf Wunsch ergänzt. Projekt und Notiz sind optional, Projektwechsel mit einem Tipp.
 - **Benachrichtigung, Widget und Schnellkachel**: laufende Zeit mit „Pause“ und „Gehen“ in der Benachrichtigung,
-  Homescreen-Widget zum Stempeln und eine Kachel in den Schnelleinstellungen
+  ein Homescreen-Widget und eine Kachel in den Schnelleinstellungen. Das Widget passt sich der Größe an:
+  klein (Zeit und Kommen/Gehen), mittel (dazu Tagessoll und Pause), groß (dazu die zuletzt genutzten Projekte
+  zum direkten Wechseln). Es folgt dem in der App gewählten Design (System/Hell/Dunkel, Systemfarben).
 - **Manuelle Einträge**: nachtragen und bearbeiten, Pausen, über Mitternacht
 - **Projekte, Kunden, Tags**: Farben, Stundensätze, abrechenbar ja/nein, externe Kennung, Archivieren
 - **Auswertungen**: Woche/Monat/Jahr, Ist/Soll/Überstundensaldo, Verteilung nach Projekt, Kunde oder Tag,

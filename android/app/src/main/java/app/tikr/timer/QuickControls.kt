@@ -14,7 +14,11 @@ import android.view.View
 import android.widget.RemoteViews
 import app.tikr.R
 import app.tikr.TikrApp
+import app.tikr.data.ThemeMode
 import app.tikr.data.db.EntryWithDetails
+import app.tikr.data.db.ProjectWithClient
+import app.tikr.domain.Reports
+import kotlinx.coroutines.flow.first
 import app.tikr.domain.netSeconds
 import app.tikr.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
@@ -25,9 +29,22 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /** Gemeinsamer Zustand für Widget und Schnellkachel. */
-data class QuickState(val running: EntryWithDetails?, val todaySeconds: Long, val now: Long) {
+data class QuickState(
+    val running: EntryWithDetails?,
+    /** Heute bereits abgeschlossene Nettozeit (ohne den laufenden Eintrag). */
+    val todaySeconds: Long,
+    val now: Long,
+    /** Tagessoll heute (0 = freier Tag). */
+    val targetSeconds: Long = 0,
+    /** Zuletzt genutzte Projekte für die große Widget-Stufe. */
+    val recent: List<ProjectWithClient> = emptyList(),
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val dynamicColors: Boolean = false,
+) {
     val paused get() = running?.entry?.pauseStartedAtMs != null
     val title get() = running?.project?.project?.name ?: "Eingestempelt"
+    /** Heute insgesamt inkl. laufendem Eintrag. */
+    val totalSeconds get() = todaySeconds + (running?.entry?.netSeconds(now) ?: 0)
 
     companion object {
         suspend fun load(context: Context, now: Long = System.currentTimeMillis()): QuickState {
@@ -38,7 +55,13 @@ data class QuickState(val running: EntryWithDetails?, val todaySeconds: Long, va
             val running = today.lastOrNull { it.entry.endEpochMs == null }
                 ?: repo.getRange(0, now + 1).lastOrNull { it.entry.endEpochMs == null }
             val done = today.filter { it.entry.endEpochMs != null }.sumOf { it.entry.netSeconds(now) }
-            return QuickState(running, done, now)
+            val settings = (context.applicationContext as TikrApp).container.settings.current
+            val target = Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, LocalDate.now(zone))
+            val projects = repo.observeProjects().first()
+            val recent = repo.observeRecentProjectIds(8).first()
+                .mapNotNull { id -> projects.firstOrNull { it.project.id == id && !it.project.archived } }
+                .take(4)
+            return QuickState(running, done, now, target, recent, settings.themeMode, settings.dynamicColors)
         }
     }
 }
@@ -63,56 +86,6 @@ object QuickControls {
         )
 
     fun hm(seconds: Long) = "%d:%02d".format(seconds / 3600, seconds / 60 % 60)
-}
-
-class TimerWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        QuickControls.refresh(context)
-    }
-
-    companion object {
-        fun updateAll(context: Context, state: QuickState) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, TimerWidget::class.java))
-            if (ids.isEmpty()) return
-            manager.updateAppWidget(ids, views(context, state))
-        }
-
-        fun views(context: Context, s: QuickState): RemoteViews {
-            val v = RemoteViews(context.packageName, R.layout.widget_timer)
-            val running = s.running
-            val open = PendingIntent.getActivity(
-                context, 10, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-            v.setOnClickPendingIntent(R.id.widget_root, open)
-            if (running == null) {
-                v.setTextViewText(R.id.widget_status, "Ausgestempelt")
-                v.setChronometer(R.id.widget_time, SystemClock.elapsedRealtime() - s.todaySeconds * 1000, null, false)
-                v.setTextViewText(R.id.widget_today, if (s.todaySeconds > 0) "Heute gearbeitet" else "Noch nichts erfasst")
-                v.setTextViewText(R.id.widget_main, "Kommen")
-                v.setViewVisibility(R.id.widget_pause, View.GONE)
-            } else {
-                // Chronometer zählt die Nettozeit des laufenden Eintrags, während einer Pause steht er.
-                val net = running.entry.netSeconds(s.now)
-                v.setTextViewText(R.id.widget_status, if (s.paused) listOfNotNull("Pause", running.project?.project?.name).joinToString(" · ") else s.title)
-                v.setChronometer(R.id.widget_time, SystemClock.elapsedRealtime() - net * 1000, null, !s.paused)
-                v.setTextViewText(
-                    R.id.widget_today,
-                    if (s.todaySeconds > 0) "Heute vorher ${QuickControls.hm(s.todaySeconds)} h" else "Seit ${hhmm(running.entry.startEpochMs)} Uhr",
-                )
-                v.setTextViewText(R.id.widget_main, "Gehen")
-                v.setViewVisibility(R.id.widget_pause, View.VISIBLE)
-                v.setTextViewText(R.id.widget_pause, if (s.paused) "Weiter" else "Pause")
-            }
-            v.setOnClickPendingIntent(R.id.widget_main, QuickControls.actionIntent(context, TimerNotifier.ACTION_TOGGLE, 11))
-            v.setOnClickPendingIntent(R.id.widget_pause, QuickControls.actionIntent(context, TimerNotifier.ACTION_PAUSE, 12))
-            return v
-        }
-
-        private fun hhmm(ms: Long) = java.time.Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
-            .toLocalTime().toString().take(5)
-    }
 }
 
 /** Schnellkachel: Tippen stempelt ein bzw. aus. */

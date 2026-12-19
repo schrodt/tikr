@@ -92,13 +92,20 @@ class TimerNotifier(private val context: Context) {
         const val ACTION_STOP = "app.tikr.internal.STOP"
         const val ACTION_PAUSE = "app.tikr.internal.PAUSE"
         const val ACTION_TOGGLE = "app.tikr.internal.TOGGLE"
+        /** Timer auf ein Projekt starten bzw. dorthin wechseln (Extra [EXTRA_PROJECT]). */
+        const val ACTION_START_PROJECT = "app.tikr.internal.START_PROJECT"
+        const val EXTRA_PROJECT = "project"
     }
 }
 
 class TimerActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
-        if (action !in setOf(TimerNotifier.ACTION_STOP, TimerNotifier.ACTION_PAUSE, TimerNotifier.ACTION_TOGGLE)) return
+        if (action !in setOf(
+                TimerNotifier.ACTION_STOP, TimerNotifier.ACTION_PAUSE, TimerNotifier.ACTION_TOGGLE,
+                TimerNotifier.ACTION_START_PROJECT,
+            )
+        ) return
         val repo = (context.applicationContext as TikrApp).container.repository
         val pending: PendingResult? = goAsync() // null, wenn direkt (z. B. im Test) aufgerufen
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -106,6 +113,10 @@ class TimerActionReceiver : BroadcastReceiver() {
                 when (action) {
                     TimerNotifier.ACTION_STOP -> repo.stopTimer()
                     TimerNotifier.ACTION_PAUSE -> repo.togglePause()
+                    TimerNotifier.ACTION_START_PROJECT -> {
+                        val projectId = intent.getStringExtra(TimerNotifier.EXTRA_PROJECT)
+                        if (projectId != null && repo.getRunning()?.projectId != projectId) repo.startTimer(projectId)
+                    }
                     else -> if (!repo.stopTimer()) repo.startTimer(projectId = null)
                 }
             } finally {

@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ein Widget, drei Stufen nach Größe: klein (1 Reihe) → Kompakt, 2 Reihen → Standard,
+     breiter oder höher → mit Projekten. Startgröße 3×2. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
-    android:initialLayout="@layout/widget_timer"
+    android:initialLayout="@layout/widget_medium"
+    android:previewLayout="@layout/widget_medium"
     android:minWidth="180dp"
     android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
     android:targetCellWidth="3"
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
