@@ -93,7 +93,7 @@ fun ReportsScreen() {
         nowMs = System.currentTimeMillis(),
     )
 
-    var pendingSave by remember { mutableStateOf<Pair<ExportFormat, String>?>(null) }
+    var pendingSave by remember { mutableStateOf<Pair<ExportFormat, ByteArray>?>(null) }
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
         val p = pendingSave
         if (uri != null && p != null) scope.launch { ExportActions.save(context, uri, p.second) }
@@ -179,13 +179,13 @@ fun ReportsScreen() {
                     Text(format.label, Modifier.weight(1f))
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val content = ExportActions.render(repo, format, period.startMs(zone), period.endMs(zone))
+                            val content = container.exporter.render(format, period.from, period.to)
                             ExportActions.share(context, content, format, baseName)
                         }
                     }) { Icon(Icons.Default.Share, "Teilen") }
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val content = ExportActions.render(repo, format, period.startMs(zone), period.endMs(zone))
+                            val content = container.exporter.render(format, period.from, period.to)
                             pendingSave = format to content
                             saveLauncher.launch("$baseName.${format.extension}")
                         }

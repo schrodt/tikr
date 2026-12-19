@@ -12,6 +12,7 @@ enum class ExportFormat(val label: String, val extension: String, val mimeType: 
     CSV("CSV (Excel)", "csv", "text/csv"),
     JSON("JSON", "json", "application/json"),
     ICAL("Kalender (iCal)", "ics", "text/calendar"),
+    PDF("PDF-Stundenzettel", "pdf", "application/pdf"),
 }
 
 object Exporters {
@@ -20,6 +21,7 @@ object Exporters {
         ExportFormat.CSV -> csv(entries)
         ExportFormat.JSON -> json(entries)
         ExportFormat.ICAL -> ical(entries)
+        ExportFormat.PDF -> error("PDF wird über ExportService erzeugt")
     }
 
     /** Semikolon-getrennt mit Dezimalkomma und BOM, damit Excel in deutscher Einstellung es direkt öffnet. */

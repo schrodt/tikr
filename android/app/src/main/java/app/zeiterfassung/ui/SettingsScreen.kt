@@ -74,7 +74,7 @@ fun SettingsScreen(onEditConnector: (String) -> Unit) {
     val stats by repo.observeDeliveryStats().collectAsStateWithLifecycle(emptyList())
 
     var weeklyHours by remember { mutableStateOf(Fmt.decimal(settings.weeklyTargetMinutes / 60.0)) }
-    var pendingSave by remember { mutableStateOf<Pair<ExportFormat, String>?>(null) }
+    var pendingSave by remember { mutableStateOf<Pair<ExportFormat, ByteArray>?>(null) }
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
         val p = pendingSave
         if (uri != null && p != null) scope.launch { ExportActions.save(context, uri, p.second) }
@@ -242,12 +242,12 @@ fun SettingsScreen(onEditConnector: (String) -> Unit) {
                     Text(format.label, Modifier.weight(1f))
                     OutlinedButton(onClick = {
                         scope.launch {
-                            ExportActions.share(context, ExportActions.render(repo, format, null, null), format, "zeiterfassung")
+                            ExportActions.share(context, container.exporter.render(format, null, null), format, "zeiterfassung")
                         }
                     }) { Icon(Icons.Default.Share, "Teilen") }
                     OutlinedButton(onClick = {
                         scope.launch {
-                            pendingSave = format to ExportActions.render(repo, format, null, null)
+                            pendingSave = format to container.exporter.render(format, null, null)
                             saveLauncher.launch("zeiterfassung.${format.extension}")
                         }
                     }) { Icon(Icons.Default.Save, "Speichern") }

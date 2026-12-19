@@ -4,6 +4,7 @@ import android.app.Application
 import app.zeiterfassung.data.SettingsStore
 import app.zeiterfassung.data.TimeRepository
 import app.zeiterfassung.data.db.AppDatabase
+import app.zeiterfassung.export.ExportService
 import app.zeiterfassung.integration.ConnectorFactory
 import app.zeiterfassung.integration.DeliveryEngine
 import app.zeiterfassung.integration.DeliveryScheduler
@@ -43,6 +44,8 @@ class AppContainer(
         appVersion = BuildConfig.VERSION_NAME,
         onEventsQueued = { DeliveryScheduler.kick(app) },
     )
+
+    val exporter = ExportService(repository, settings)
 
     val deliveryEngine = DeliveryEngine(
         dao = database.integrationDao(),
