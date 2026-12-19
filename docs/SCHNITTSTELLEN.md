@@ -202,7 +202,8 @@ Einrichtung unter *Optionen → Nextcloud*. Die App speichert nur ein App-Passwo
 ### Termine als Arbeitszeit
 
 Unter *Optionen → Nextcloud → Termine als Arbeitszeit* wählst du einen oder mehrere Kalender (auch geteilte,
-nur lesbare). Der Kalender, in den die App selbst schreibt, wird nicht angeboten.
+nur lesbare). Das darf auch der Kalender sein, in den die App selbst schreibt: ihre eigenen Termine (UID
+`…@zeiterfassung`) erkennt sie und schlägt sie nicht noch einmal vor.
 
 - **Abruf**: beim App-Start, alle 6 Stunden, beim Öffnen der Vorschläge und über „Abrufen“. Gelesen werden
   Termine der letzten 7, 14, 30 oder 60 Tage, die bereits vorbei sind. Serientermine liefert die Nextcloud als

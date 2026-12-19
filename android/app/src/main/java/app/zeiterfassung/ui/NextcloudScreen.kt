@@ -132,8 +132,8 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                 // ------------------------------------------------------ Kalender
                 FeatureCard(
                     icon = { Icon(Icons.Default.DateRange, null, tint = MaterialTheme.colorScheme.primary) },
-                    title = "Kalender",
-                    subtitle = if (nc.calendarHref != null) "Einträge erscheinen in „${nc.calendarName}“" else "Aus",
+                    title = "Einträge in Kalender schreiben",
+                    subtitle = if (nc.calendarHref != null) "Deine Einträge erscheinen als Termine in „${nc.calendarName}“" else "Aus",
                 ) {
                     CalendarPicker(
                         selectedHref = nc.calendarHref,
@@ -191,7 +191,6 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                     )
                     ImportCalendarPicker(
                         selected = nc.importCalendars,
-                        exportHref = nc.calendarHref,
                         load = { service.client().listCalendars() },
                         onChange = { list ->
                             store.update { it.copy(importCalendars = list) }
@@ -497,7 +496,6 @@ private fun CalendarPicker(
 @Composable
 private fun ImportCalendarPicker(
     selected: List<app.zeiterfassung.nextcloud.ImportCalendar>,
-    exportHref: String?,
     load: suspend () -> List<NcCalendar>,
     onChange: (List<app.zeiterfassung.nextcloud.ImportCalendar>) -> Unit,
     onError: (String) -> Unit,
@@ -507,8 +505,8 @@ private fun ImportCalendarPicker(
         calendars = runCatching { load() }.getOrElse { onError(it.message ?: "Kalender nicht abrufbar"); emptyList() }
     }
     val list = calendars ?: return
-    // Der Kalender, in den die App selbst schreibt, wäre eine Schleife.
-    list.filter { it.href != exportHref }.forEach { cal ->
+    // Auch der Kalender, in den die App schreibt, ist wählbar: ihre eigenen Termine erkennt sie an der UID.
+    list.forEach { cal ->
         val checked = selected.any { it.href == cal.href }
         Row(
             Modifier.fillMaxWidth().clickable {

@@ -26,6 +26,8 @@ object SuggestionRules {
 
     fun keywords(csv: String) = csv.split(',', ';', '\n').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
 
+    fun isOwn(e: CalendarEvent) = e.uid.endsWith("@zeiterfassung")
+
     /** @return Grund, warum der Termin übersprungen wird, oder null. */
     fun skipReason(e: CalendarEvent, exclude: List<String>, myEmail: String, nowMs: Long): String? = when {
         e.allDay -> "ganztägig"
@@ -103,6 +105,8 @@ class CalendarImporter(
                 val changes = mutableListOf<CalendarSuggestionEntity>()
                 for (e in events) {
                     val id = "${cal.href}|${e.uid}|${e.recurrenceId}"
+                    // Termine, die diese App selbst geschrieben hat, sind schon Einträge – weder Vorschlag noch „übersprungen“.
+                    if (SuggestionRules.isOwn(e)) continue
                     if (SuggestionRules.skipReason(e, exclude, email, now) != null) {
                         skipped++
                         continue

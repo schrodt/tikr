@@ -86,12 +86,12 @@ class NextcloudScreenTest {
         compose.onNode(hasSetTextAction() and hasText("App-Passwort")).performTextInput(pw)
         // Server im Test über http erreichbar: Adresse direkt mit Schema setzen
         runBlocking { app.container.nextcloud.connect(NextcloudAccount(url, user, pw)) }
-        waitForText("Kalender")
+        waitForText("Einträge in Kalender schreiben")
         waitForText("Personal")
         shot("22_nextcloud_verbunden")
 
         compose.onNodeWithText("Eigenen Kalender „Arbeitszeit“ anlegen").performScrollTo().performClick()
-        waitForText("Einträge erscheinen in „Arbeitszeit“")
+        waitForText("Deine Einträge erscheinen als Termine in „Arbeitszeit“")
         compose.onNodeWithText("Monatsberichte ablegen").performScrollTo().performClick()
         compose.onNodeWithText("Backup & Abgleich zwischen Geräten").performScrollTo().performClick()
         compose.onNodeWithText("Jetzt abgleichen").performScrollTo()

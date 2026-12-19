@@ -122,11 +122,16 @@ class CalendarImportIntegrationTest {
         // Serie: drei Vorkommen an den letzten drei Tagen.
         put("serie", "DTSTART;${at(d3, 8, 30)}", "DTEND;${at(d3, 9)}", "RRULE:FREQ=DAILY;COUNT=3", "SUMMARY:Jour fixe")
 
+        // Ein Termin, den die App selbst geschrieben hat (derselbe Kalender kann Ziel und Quelle sein).
+        put("own@zeiterfassung", "DTSTART;${at(d1, 7)}", "DTEND;${at(d1, 8)}", "SUMMARY:Eigener Eintrag")
+
         c.nextcloudStore.update {
             it.copy(importCalendars = listOf(ImportCalendar(calendarHref!!, "Termine $run")), importExclude = "privat", importDays = 14)
         }
         val r = importer.fetch()
         assertEquals(4, r.added)
+        // urlaub, abgesagt, frei, abgelehnt, privat; der eigene Termin zählt nicht mit, „zukunft“ liegt außerhalb.
+        assertEquals(5, r.skipped)
 
         var open = importer.observeSuggestions().first()
         assertEquals(
