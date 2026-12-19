@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import app.tikr.data.db.AppDatabase
 import app.tikr.sync.SyncMerge
+import app.tikr.data.db.ClientEntity
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -80,6 +82,28 @@ class RepositoryTest {
         assertTrue(snapA2.tombstones.any { it.id == gone })
         b.applySyncPlan(SyncMerge.plan(b.exportSnapshot(), SyncMerge.merge(b.exportSnapshot(), snapA2, now, "b")))
         assertEquals(listOf(keep), b.getAll().map { it.entry.id })
+    }
+
+    @Test
+    fun importTMetricProjectsCreatesClientsOnce() = runBlocking {
+        val (repo, _) = repo { 1000L }
+        repo.saveClient(ClientEntity("c1", "Müller GmbH"))
+        val remote = listOf(
+            app.tikr.tmetric.TMetricProject(1, "Website", "müller gmbh"),
+            app.tikr.tmetric.TMetricProject(2, "App", "Schmidt AG", billable = false),
+            app.tikr.tmetric.TMetricProject(3, "Support", "Schmidt AG"),
+            app.tikr.tmetric.TMetricProject(4, "Intern", null),
+        )
+        val map = app.tikr.tmetric.TMetricImport.apply(repo, remote, repo.observeClients().first(), listOf(1L, 2L))
+        assertEquals(listOf(1L, 2L, 3L, 4L), map.values.toList())
+        val projects = repo.observeProjects().first().associateBy { it.project.name }
+        assertEquals("c1", projects["Website"]!!.project.clientId)
+        assertEquals("Schmidt AG", projects["App"]!!.client!!.name)
+        assertEquals(projects["App"]!!.project.clientId, projects["Support"]!!.project.clientId)
+        assertEquals(false, projects["App"]!!.project.billable)
+        assertEquals(null, projects["Intern"]!!.project.clientId)
+        assertEquals(2, repo.observeClients().first().size)
+        assertEquals(map.keys, projects.values.map { it.project.id }.toSet())
     }
 
     @Test

@@ -34,6 +34,14 @@ import app.tikr.tmetric.TMetricConfig
 import app.tikr.tmetric.TMetricConnector
 import app.tikr.tmetric.TMetricProject
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.TextButton
+import app.tikr.data.db.ProjectWithClient
+import app.tikr.tmetric.TMetricImport
+import kotlinx.coroutines.flow.first
 
 /** Einstellungen der TMetric-Schnittstelle: Token, Konto, Projektzuordnung. */
 @Composable
@@ -109,6 +117,20 @@ fun TMetricSection(
             } else {
                 Text("Konto: ${config.accountName} · ${list.size} Projekte", style = MaterialTheme.typography.bodyMedium)
             }
+
+            TMetricImportCard(
+                remote = list,
+                local = localProjects,
+                config = config,
+                onImported = { map, count ->
+                    onChange(config.copy(projectMap = config.projectMap + map))
+                    scope.launch {
+                        snackbar.showSnackbar(
+                            (if (count == 1) "1 Projekt übernommen" else "$count Projekte übernommen") + if (connectorId == null) "" else ". Zuordnung mit „Speichern“ sichern.",
+                        )
+                    }
+                },
+            )
 
             Text("Projektzuordnung", style = MaterialTheme.typography.titleSmall)
             Text(
@@ -191,6 +213,79 @@ fun rememberTMetricConfig(): TMetricConfig? {
     return remember(connectors) {
         connectors.firstOrNull { it.enabled && it.type == app.tikr.integration.ConnectorType.TMETRIC.name }?.let {
             runCatching { app.tikr.integration.PayloadJson.decodeFromString(TMetricConfig.serializer(), it.configJson) }.getOrNull()
+        }
+    }
+}
+
+/** Auswahl der TMetric-Projekte, die als tikr-Projekte angelegt werden sollen. */
+@Composable
+private fun TMetricImportCard(
+    remote: List<TMetricProject>,
+    local: List<ProjectWithClient>,
+    config: TMetricConfig,
+    onImported: (Map<String, Long>, Int) -> Unit,
+) {
+    val container = LocalContainer.current
+    val scope = rememberCoroutineScope()
+    val candidates = remember(remote, local, config.projectMap) { TMetricImport.candidates(remote, local, config.projectMap) }
+    val fresh = candidates.filter { it.existingId == null }
+    var open by remember { mutableStateOf(false) }
+    var selected by remember(fresh) { mutableStateOf(fresh.map { it.remote.id }.toSet()) }
+    var working by remember { mutableStateOf(false) }
+
+    if (!open) {
+        OutlinedButton(enabled = fresh.isNotEmpty(), onClick = { open = true }) {
+            Text(if (fresh.isEmpty()) "Alle TMetric-Projekte sind vorhanden" else "Projekte aus TMetric übernehmen (${fresh.size} neu)")
+        }
+        return
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Projekte aus TMetric übernehmen", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Die gewählten Projekte werden mit ihrem Kunden in tikr angelegt und dem TMetric-Projekt zugeordnet. " +
+                    "Fehlende Kunden legt die App an.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+            )
+            candidates.forEach { c ->
+                val r = c.remote
+                val exists = c.existingId != null
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Checkbox(
+                        checked = exists || r.id in selected,
+                        enabled = !exists && !working,
+                        onCheckedChange = { on -> selected = if (on) selected + r.id else selected - r.id },
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(r.name)
+                        Text(
+                            listOfNotNull(r.client, if (r.billable) "abrechenbar" else "nicht abrechenbar", if (exists) "bereits vorhanden" else null)
+                                .joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                        )
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(enabled = !working, onClick = { open = false }) { Text("Abbrechen") }
+                Button(
+                    enabled = !working && selected.isNotEmpty(),
+                    onClick = {
+                        working = true
+                        scope.launch {
+                            try {
+                                val repo = container.repository
+                                val chosen = fresh.map { it.remote }.filter { it.id in selected }
+                                val map = TMetricImport.apply(repo, chosen, repo.observeClients().first(), ProjectColors, local.size)
+                                onImported(map, map.size)
+                                open = false
+                            } finally {
+                                working = false
+                            }
+                        }
+                    },
+                ) { Text("${selected.size} übernehmen") }
+            }
         }
     }
 }

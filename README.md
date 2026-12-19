@@ -31,7 +31,7 @@ docs/      Schnittstellen-Referenz
     Änderungen beider Geräte werden zusammengeführt (neueste Änderung gewinnt, Löschungen bleiben gelöscht)
 - **TMetric**: abgeschlossene Einträge landen in deinem TMetric-Konto (API-Token), mit Projektzuordnung und Tags;
   Änderungen und Löschungen werden nachgezogen. Projekte lassen sich von der Übertragung ausnehmen, einzelne
-  Einträge abweichend ein- oder ausschließen
+  Einträge abweichend ein- oder ausschließen. Projekte und Kunden lassen sich per Knopf aus TMetric übernehmen
 - **Schnittstellen** (beliebig viele, mit Ereignisfilter):
   - Webhook/REST mit Bearer-Token, HMAC-Signatur, eigenen Headern und Body-Vorlagen
   - Android-Broadcasts für Tasker und Co.

@@ -228,6 +228,11 @@ auf der TMetric-Webseite (auch Firmen-SSO wie Microsoft) spielt dafür keine Rol
 
 - **API**: `https://app.tmetric.com/api/v3`, `Authorization: Bearer <token>`. Nach „Verbinden“ lädt die App
   Konto, Zeitzone und Projekte (`GET /user`, `GET /accounts/<id>/timeentries/projects`).
+- **Projekte übernehmen**: Mit „Projekte aus TMetric übernehmen“ wählst du aktive TMetric-Projekte aus, die
+  tikr samt Kunde anlegt (vorhandene Kunden werden am Namen erkannt) und gleich dem TMetric-Projekt zuordnet.
+  „Abrechenbar“ wird übernommen. Als bereits vorhanden gilt ein Projekt, das schon zugeordnet ist oder gleich
+  heißt (gleicher Kunde oder ohne Kunde). Die Übernahme läuft nur auf Knopfdruck, nicht laufend; Änderungen in
+  TMetric danach werden nicht nachgezogen.
 - **Was übertragen wird**: nur abgeschlossene Einträge (Timer gestoppt, Eintrag angelegt/geändert/gelöscht).
   Laufende Timer werden nicht übertragen. Notiz, Tags (werden in TMetric bei Bedarf angelegt) und „abrechenbar“
   gehen mit.

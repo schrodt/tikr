@@ -15,7 +15,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -73,7 +75,13 @@ data class TMetricUser(
     val accounts: List<TMetricAccount>,
     val timeZone: String = "",
 )
-data class TMetricProject(val id: Long, val name: String, val client: String?)
+data class TMetricProject(
+    val id: Long,
+    val name: String,
+    val client: String?,
+    val billable: Boolean = true,
+    val active: Boolean = true,
+)
 data class TMetricEntry(val id: Long, val start: LocalDateTime, val end: LocalDateTime?, val note: String)
 
 class TMetricException(val code: Int, message: String) : IOException(message) {
@@ -179,6 +187,8 @@ class TMetricClient(
                 id = o["id"]!!.jsonPrimitive.long,
                 name = o["name"]?.jsonPrimitive?.content.orEmpty(),
                 client = (o["client"] as? JsonObject)?.get("name")?.jsonPrimitive?.content,
+                billable = o["isBillable"]?.jsonPrimitive?.booleanOrNull ?: true,
+                active = (o["status"]?.jsonPrimitive?.contentOrNull ?: "active") == "active",
             )
         }
 

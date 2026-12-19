@@ -16,6 +16,7 @@ import app.tikr.integration.ConnectorType
 import app.tikr.integration.PayloadJson
 import app.tikr.tmetric.TMetricClient
 import app.tikr.tmetric.TMetricConfig
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
@@ -81,5 +82,39 @@ class TMetricScreenTest {
         val config = PayloadJson.decodeFromString(TMetricConfig.serializer(), saved.configJson)
         assertEquals(setOf(internal.id), config.excludedProjects)
         shot("31_tmetric_gespeichert")
+    }
+
+    @Test
+    fun importProjectsFromTMetric() {
+        val user = runCatching { runBlocking { TMetricClient(ConnectorFactory.sharedHttpClient, token).user() } }.getOrNull()
+        assumeTrue(user != null)
+        runBlocking { app.container.repository.findOrCreateProject("Sample Project") }
+
+        waitForText("Kommen")
+        compose.onAllNodesWithText("Optionen").onFirst().performClick()
+        compose.onNodeWithText("TMetric").performScrollTo().performClick()
+        waitForText("API-Token")
+        compose.onNode(hasSetTextAction() and hasText("API-Token")).performTextInput(token)
+        compose.onNodeWithText("Verbinden").performClick()
+        waitForText("Projekte aus TMetric übernehmen", substring = true)
+        compose.onNodeWithText("Projekte aus TMetric übernehmen", substring = true).performScrollTo().performClick()
+        waitForText("bereits vorhanden", substring = true)
+        shot("32_tmetric_import")
+        compose.onNodeWithText("1 übernehmen").performScrollTo().performClick()
+        waitForText("Alle TMetric-Projekte sind vorhanden")
+        val imported = runBlocking { app.container.repository.findProject("Expensive Project") }!!
+        // Die Bestätigung unten kann den Speichern-Knopf verdecken: erst abwarten, bis sie weg ist.
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("übernommen", substring = true).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Speichern").performScrollTo().performClick()
+        compose.waitUntil(20_000) { runBlocking { app.container.database.integrationDao().getEnabledConnectors() }.isNotEmpty() }
+        val saved = runBlocking { app.container.database.integrationDao().getEnabledConnectors() }.single()
+        val config = PayloadJson.decodeFromString(TMetricConfig.serializer(), saved.configJson)
+        val remoteId = runBlocking {
+            TMetricClient(ConnectorFactory.sharedHttpClient, token).projects(config.accountId).single { it.name == "Expensive Project" }.id
+        }
+        assertEquals(remoteId, config.projectMap[imported.id])
+        val withClient = runBlocking { app.container.repository.observeProjects().first() }.single { it.project.id == imported.id }
+        assertEquals("Sample Client", withClient.client?.name)
+        assertEquals(1, runBlocking { app.container.repository.observeProjects().first() }.count { it.project.name == "Sample Project" })
     }
 }
