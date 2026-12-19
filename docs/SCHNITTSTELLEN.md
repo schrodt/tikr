@@ -10,7 +10,7 @@ Die App hat drei Wege nach außen und einen Weg nach innen:
 | raus | **Export** | CSV, JSON oder iCal über das Teilen-Menü oder als Datei |
 | rein | **Befehls-Intents** | Andere Apps starten oder stoppen den Timer oder legen Einträge an |
 
-Schnittstellen werden in der App unter *Einstellungen → Schnittstellen* angelegt. Es können beliebig viele
+Schnittstellen werden in der App unter *Optionen → Erweitert* (TMetric unter *Optionen → TMetric*) angelegt. Es können beliebig viele
 parallel aktiv sein, jede mit eigenem Ereignisfilter.
 
 ## Zuverlässigkeit

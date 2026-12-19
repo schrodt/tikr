@@ -118,16 +118,44 @@ Mindestversion: Android 8.0 (API 26).
 
 ## Server betreiben
 
-```bash
-cd server
-cp .env.example .env           # ZE_API_TOKEN setzen, z. B. mit: openssl rand -hex 32
-docker compose up -d --build
-curl http://localhost:8000/health
+Bei jeder neuen Version veröffentlicht der Workflow „Server-Image“ ein fertiges Image als
+`ghcr.io/schrodt/tikr-server:<version>` und `:latest` (für amd64 und arm64). Nach dem ersten Lauf unter
+github.com → Profil → *Packages* → `tikr-server` → *Package settings* die Sichtbarkeit auf „Public“ stellen,
+sonst braucht jeder Host Zugangsdaten für ghcr.io.
+
+Mit Docker Compose:
+
+```yaml
+services:
+  tikr:
+    image: ghcr.io/schrodt/tikr-server:latest
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      ZE_API_TOKEN: "geheimes-token"   # z. B. mit: openssl rand -hex 32
+      # ZE_HMAC_SECRET: ""             # optional, Signatur der Webhooks
+    volumes:
+      - ./data:/data
 ```
 
-Für den Betrieb im Internet einen Reverse-Proxy mit HTTPS davor setzen (z. B. Caddy oder Traefik).
+Prüfen: `curl http://localhost:8000/health`. Die Datenbank liegt im eingebundenen Ordner (`/data`).
 
-In der App: *Einstellungen → Schnittstellen → Webhook / REST*, Vorlage „Eigener Server“ wählen, URL
+**TrueNAS Scale (ab 24.10):** Ein Dataset anlegen, z. B. `tank/apps/tikr`, dann *Apps → Discover Apps → ⋮ →
+Install via YAML* und den Block oben einfügen, mit `/mnt/tank/apps/tikr:/data` als Volume.
+
+Selbst bauen statt das fertige Image zu nehmen:
+
+```bash
+cd server
+cp .env.example .env           # ZE_API_TOKEN setzen
+docker compose up -d --build
+```
+
+Für den Betrieb im Internet einen Reverse-Proxy mit HTTPS davor setzen (z. B. Caddy oder Traefik), oder den
+Server nur über VPN erreichbar machen.
+
+In der App: *Optionen → Erweitert → Webhook / REST*, Vorlage „Eigener Server“ wählen, URL
 `https://dein-server.de/api/v1/events` und das Token als Bearer-Token eintragen, optional das HMAC-Geheimnis,
 dann „Test senden“.
 

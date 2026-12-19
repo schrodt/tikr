@@ -1,0 +1,96 @@
+# Baut bei jeder neuen Version das Docker-Image des Empfangs-Servers und veröffentlicht es als
+# ghcr.io/<besitzer>/tikr-server mit den Tags <version> (ohne "v") und latest.
+#
+# Auslöser wie beim App-Release: Tag-Push, veröffentlichtes Release oder manuell für einen vorhandenen Tag.
+# Läuft nur auf GitHub (GitHub Container Registry); auf Gitea wird der Job übersprungen.
+#
+# Nach dem ersten Lauf: unter github.com → Profil → Packages → tikr-server → Package settings
+# die Sichtbarkeit auf "Public" stellen, damit z. B. TrueNAS das Image ohne Zugangsdaten laden kann.
+name: Server-Image
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+      - "[0-9]+.[0-9]+.[0-9]+*"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Vorhandener Tag, z. B. v0.5.0-rc5"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: server-image-${{ github.event.release.tag_name || github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.release.tag_name || github.event.inputs.tag || github.ref_name }}
+    steps:
+      # Klonen per git statt actions/checkout: das Repository nutzt SHA-256-Objekte.
+      - name: Code holen
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch "$TAG" \
+            "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" src
+
+      - name: Version und Image-Name
+        id: meta
+        run: |
+          version="${TAG#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Tag '$TAG' ist keine Versionsnummer (erwartet z. B. 0.5.0 oder v0.5.0)"
+            exit 1
+          fi
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/$owner/tikr-server" >> "$GITHUB_OUTPUT"
+          echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "revision=$(git -C src rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Anmelden bei ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Bauen und veröffentlichen
+        uses: docker/build-push-action@v6
+        with:
+          context: src/server
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: false
+          tags: |
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
+            ${{ steps.meta.outputs.image }}:latest
+          labels: |
+            org.opencontainers.image.title=tikr-server
+            org.opencontainers.image.description=Empfangs-Server für die Zeiterfassungs-App tikr
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+            org.opencontainers.image.revision=${{ steps.meta.outputs.revision }}
+            org.opencontainers.image.created=${{ steps.meta.outputs.created }}
+
+      - name: Zusammenfassung
+        run: |
+          {
+            echo "### Server-Image veröffentlicht"
+            echo
+            echo "\`${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}\` (auch als \`latest\`)"
+          } >> "$GITHUB_STEP_SUMMARY"
