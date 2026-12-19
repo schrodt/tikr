@@ -139,7 +139,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                 }
             }, actions = {
                 Image(
-                    painterResource(R.drawable.tikr_logo), contentDescription = "tikr",
+                    painterResource(if (LocalDarkTheme.current) R.drawable.tikr_logo_dark else R.drawable.tikr_logo), contentDescription = "tikr",
                     modifier = Modifier.padding(end = 16.dp).height(28.dp),
                 )
             })
@@ -358,7 +358,7 @@ private fun ProgressRing(
     val color by animateColorAsState(
         when {
             paused -> MaterialTheme.colorScheme.tertiary
-            target in 1..worked -> Color(0xFF2E7D32)
+            target in 1..worked -> if (LocalDarkTheme.current) Brand.Green else Brand.GreenOnLight
             active -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outline
         },

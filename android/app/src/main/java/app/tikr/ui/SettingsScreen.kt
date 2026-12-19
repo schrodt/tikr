@@ -2,6 +2,10 @@
 
 package app.tikr.ui
 
+import app.tikr.data.ThemeMode
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -292,6 +296,25 @@ fun SettingsScreen(onEditConnector: (String) -> Unit, onOpenNextcloud: () -> Uni
             }
 
             // ---------------------------------------------------------- Export
+            SectionHeader("Darstellung")
+            Text("Design", style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(8.dp))
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                val modes = listOf(ThemeMode.SYSTEM to "System", ThemeMode.LIGHT to "Hell", ThemeMode.DARK to "Dunkel")
+                modes.forEachIndexed { i, (mode, label) ->
+                    SegmentedButton(
+                        selected = settings.themeMode == mode,
+                        onClick = { store.update { it.copy(themeMode = mode) } },
+                        shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                    ) { Text(label) }
+                }
+            }
+            Text(
+                "„System“ folgt der Einstellung des Geräts für den hellen oder dunklen Modus.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+
             SectionHeader("Alle Daten exportieren")
             ExportFormat.entries.forEach { format ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),

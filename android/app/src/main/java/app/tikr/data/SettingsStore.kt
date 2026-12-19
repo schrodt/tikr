@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.time.DayOfWeek
 import java.util.UUID
 
+/** Hell, dunkel oder wie im System eingestellt. */
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
 data class AppSettings(
     val deviceId: String,
     /** Wöchentliche Sollarbeitszeit in Minuten. */
@@ -21,6 +24,7 @@ data class AppSettings(
     val autoLegalBreaks: Boolean = true,
     /** Name, der auf PDF-Berichten erscheint. */
     val reportName: String = "",
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
 )
 
 class SettingsStore(context: Context) {
@@ -45,6 +49,7 @@ class SettingsStore(context: Context) {
             showTimerNotification = prefs.getBoolean("show_timer_notification", true),
             autoLegalBreaks = prefs.getBoolean("auto_legal_breaks", true),
             reportName = prefs.getString("report_name", "") ?: "",
+            themeMode = prefs.getString("theme_mode", null)?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
         )
     }
 
@@ -57,6 +62,7 @@ class SettingsStore(context: Context) {
             .putBoolean("show_timer_notification", next.showTimerNotification)
             .putBoolean("auto_legal_breaks", next.autoLegalBreaks)
             .putString("report_name", next.reportName)
+            .putString("theme_mode", next.themeMode.name)
             .apply()
         state.value = next
     }

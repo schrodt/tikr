@@ -30,10 +30,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -63,17 +59,6 @@ val LocalContainer = compositionLocalOf<AppContainer> { error("AppContainer fehl
 
 // ------------------------------------------------------------------ Thema
 
-@Composable
-fun TikrTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val context = LocalContext.current
-    val scheme = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> darkColorScheme(primary = Color(0xFF8CC8F0), secondary = Color(0xFFB5CAD8))
-        else -> lightColorScheme(primary = Color(0xFF1F5F8B), secondary = Color(0xFF4F6473))
-    }
-    MaterialTheme(colorScheme = scheme, content = content)
-}
 
 /** Farbauswahl für Projekte. */
 val ProjectColors = listOf(

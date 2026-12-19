@@ -7,7 +7,9 @@ import android.os.Handler
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.DisposableEffect
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -40,6 +42,10 @@ import androidx.navigation.compose.rememberNavController
 import app.tikr.nextcloud.CalendarConnector
 import app.tikr.TikrApp
 
+// Wie die Standard-Scrims von enableEdgeToEdge
+private val LightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+private val DarkScrim = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+
 val LocalSnackbar = compositionLocalOf { SnackbarHostState() }
 
 class MainActivity : ComponentActivity() {
@@ -55,7 +61,18 @@ class MainActivity : ComponentActivity() {
         val container = (application as TikrApp).container
         setContent {
             CompositionLocalProvider(LocalContainer provides container) {
-                TikrTheme { AppRoot() }
+                TikrTheme {
+                    // Statusleiste passend zum gewählten Design (nicht nur zum System) einfärben.
+                    val dark = LocalDarkTheme.current
+                    DisposableEffect(dark) {
+                        enableEdgeToEdge(
+                            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { dark },
+                            navigationBarStyle = SystemBarStyle.auto(LightScrim, DarkScrim) { dark },
+                        )
+                        onDispose {}
+                    }
+                    AppRoot()
+                }
             }
         }
     }
