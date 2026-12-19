@@ -1,0 +1,265 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package app.zeiterfassung.ui
+
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import app.zeiterfassung.AppContainer
+import app.zeiterfassung.data.db.ProjectWithClient
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.abs
+
+val LocalContainer = compositionLocalOf<AppContainer> { error("AppContainer fehlt") }
+
+// ------------------------------------------------------------------ Thema
+
+@Composable
+fun ZeiterfassungTheme(content: @Composable () -> Unit) {
+    val dark = isSystemInDarkTheme()
+    val context = LocalContext.current
+    val scheme = when {
+        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        dark -> darkColorScheme(primary = Color(0xFF8CC8F0), secondary = Color(0xFFB5CAD8))
+        else -> lightColorScheme(primary = Color(0xFF1F5F8B), secondary = Color(0xFF4F6473))
+    }
+    MaterialTheme(colorScheme = scheme, content = content)
+}
+
+/** Farbauswahl für Projekte. */
+val ProjectColors = listOf(
+    0xFF1F5F8B, 0xFF2E7D32, 0xFFC62828, 0xFFEF6C00, 0xFF6A1B9A,
+    0xFF00838F, 0xFFAD1457, 0xFF5D4037, 0xFF455A64, 0xFF9E9D24,
+)
+
+// ------------------------------------------------------------------ Formatierung
+
+object Fmt {
+    private val locale = Locale.GERMANY
+    private val time = DateTimeFormatter.ofPattern("HH:mm", locale)
+    private val day = DateTimeFormatter.ofPattern("EE, dd.MM.yyyy", locale)
+    private val shortDay = DateTimeFormatter.ofPattern("EE dd.MM.", locale)
+    private val date = DateTimeFormatter.ofPattern("dd.MM.yyyy", locale)
+    private val month = DateTimeFormatter.ofPattern("MMMM yyyy", locale)
+
+    fun time(ms: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+        Instant.ofEpochMilli(ms).atZone(zone).format(time)
+
+    fun day(d: LocalDate): String = d.format(day)
+    fun shortDay(d: LocalDate): String = d.format(shortDay)
+    fun date(d: LocalDate): String = d.format(date)
+    fun month(d: LocalDate): String = d.format(month).replaceFirstChar { it.uppercase() }
+
+    /** 7:05 h */
+    fun duration(seconds: Long): String {
+        val s = abs(seconds)
+        val sign = if (seconds < 0) "−" else ""
+        return "%s%d:%02d h".format(sign, s / 3600, (s % 3600) / 60)
+    }
+
+    /** 01:02:03 für den laufenden Timer. */
+    fun clock(seconds: Long): String {
+        val s = seconds.coerceAtLeast(0)
+        return "%02d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
+    }
+
+    fun money(v: Double): String = String.format(locale, "%,.2f €", v)
+
+    fun decimal(v: Double): String = String.format(locale, "%.2f", v)
+}
+
+fun LocalDate.toEpochMsAtUtc(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+fun Long.utcMsToLocalDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
+
+// ------------------------------------------------------------------ Bausteine
+
+@Composable
+fun ColorDot(color: Long?, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(12.dp)
+            .background(color?.let { Color(it) } ?: MaterialTheme.colorScheme.outlineVariant, CircleShape),
+    )
+}
+
+@Composable
+fun SectionHeader(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.SemiBold,
+        modifier = modifier.padding(top = 16.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+fun PeriodNavigator(label: String, onPrev: () -> Unit, onNext: () -> Unit, onLabelClick: (() -> Unit)? = null) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        IconButton(onClick = onPrev) { Icon(Icons.Default.ChevronLeft, "Zurück") }
+        TextButton(onClick = { onLabelClick?.invoke() }, enabled = onLabelClick != null) {
+            Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        }
+        IconButton(onClick = onNext) { Icon(Icons.Default.ChevronRight, "Weiter") }
+    }
+}
+
+@Composable
+fun ProjectDropdown(
+    projects: List<ProjectWithClient>,
+    selectedId: String?,
+    onSelect: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = "Projekt",
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val active = projects.filter { !it.project.archived || it.project.id == selectedId }
+    val selected = projects.firstOrNull { it.project.id == selectedId }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
+        OutlinedTextField(
+            value = selected?.let { projectLabel(it) } ?: "Ohne Projekt",
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            leadingIcon = { ColorDot(selected?.project?.color) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text("Ohne Projekt") },
+                leadingIcon = { ColorDot(null) },
+                onClick = { onSelect(null); expanded = false },
+            )
+            active.forEach { p ->
+                DropdownMenuItem(
+                    text = { Text(projectLabel(p)) },
+                    leadingIcon = { ColorDot(p.project.color) },
+                    onClick = { onSelect(p.project.id); expanded = false },
+                )
+            }
+        }
+    }
+}
+
+fun projectLabel(p: ProjectWithClient) = p.client?.let { "${p.project.name} · ${it.name}" } ?: p.project.name
+
+@Composable
+fun <T> SimpleDropdown(
+    label: String,
+    options: List<T>,
+    selected: T,
+    optionLabel: (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
+        OutlinedTextField(
+            value = optionLabel(selected),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { o ->
+                DropdownMenuItem(text = { Text(optionLabel(o)) }, onClick = { onSelect(o); expanded = false })
+            }
+        }
+    }
+}
+
+@Composable
+fun DatePickerDialogField(initial: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
+    val state = rememberDatePickerState(initialSelectedDateMillis = initial.toEpochMsAtUtc())
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { onPick(it.utcMsToLocalDate()) }
+                onDismiss()
+            }) { Text("OK") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+    ) { DatePicker(state = state) }
+}
+
+@Composable
+fun TimePickerDialogField(initial: LocalTime, title: String, onDismiss: () -> Unit, onPick: (LocalTime) -> Unit) {
+    val state = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = true)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { TimePicker(state = state) },
+        confirmButton = {
+            TextButton(onClick = { onPick(LocalTime.of(state.hour, state.minute)); onDismiss() }) { Text("OK") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+    )
+}
+
+@Composable
+fun ConfirmDialog(title: String, text: String, confirm: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = { TextButton(onClick = { onConfirm(); onDismiss() }) { Text(confirm) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+    )
+}

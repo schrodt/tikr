@@ -1,0 +1,126 @@
+package app.zeiterfassung.ui
+
+import android.Manifest
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import app.zeiterfassung.ZeiterfassungApp
+
+val LocalSnackbar = compositionLocalOf { SnackbarHostState() }
+
+class MainActivity : ComponentActivity() {
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) (application as ZeiterfassungApp).container.refreshNotification()
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        val container = (application as ZeiterfassungApp).container
+        setContent {
+            CompositionLocalProvider(LocalContainer provides container) {
+                ZeiterfassungTheme { AppRoot() }
+            }
+        }
+    }
+}
+
+private data class Tab(val route: String, val label: String, val icon: ImageVector)
+
+private val tabs = listOf(
+    Tab("timer", "Timer", Icons.Default.Timer),
+    Tab("entries", "Einträge", Icons.AutoMirrored.Filled.List),
+    Tab("reports", "Auswertung", Icons.Default.BarChart),
+    Tab("manage", "Projekte", Icons.Default.Folder),
+    Tab("settings", "Einstellungen", Icons.Default.Settings),
+)
+
+@Composable
+private fun AppRoot() {
+    val nav = rememberNavController()
+    val snackbar = remember { SnackbarHostState() }
+    val backStack by nav.currentBackStackEntryAsState()
+    val route = backStack?.destination?.route
+    val showBar = tabs.any { it.route == route }
+
+    CompositionLocalProvider(LocalSnackbar provides snackbar) {
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbar) },
+            // Die einzelnen Bildschirme haben eigene Scaffolds und kümmern sich selbst um die Ränder.
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            bottomBar = {
+                if (showBar) {
+                    NavigationBar {
+                        tabs.forEach { tab ->
+                            NavigationBarItem(
+                                selected = route == tab.route,
+                                onClick = {
+                                    nav.navigate(tab.route) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                icon = { Icon(tab.icon, null) },
+                                label = { Text(tab.label, maxLines = 1) },
+                            )
+                        }
+                    }
+                }
+            },
+        ) { padding ->
+            NavHost(nav, startDestination = "timer", modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+                composable("timer") { TimerScreen(onEdit = { nav.navigate("entry/$it") }) }
+                composable("entries") { EntriesScreen(onEdit = { nav.navigate("entry/$it") }) }
+                composable("reports") { ReportsScreen() }
+                composable("manage") { ManageScreen() }
+                composable("settings") { SettingsScreen(onEditConnector = { nav.navigate("connector/$it") }) }
+                composable("entry/{id}") { entry ->
+                    EntryEditScreen(
+                        entryId = entry.arguments?.getString("id")?.takeIf { it != "new" },
+                        onDone = { nav.popBackStack() },
+                    )
+                }
+                composable("connector/{id}") { entry ->
+                    ConnectorEditScreen(
+                        idOrNewType = entry.arguments?.getString("id").orEmpty(),
+                        onDone = { nav.popBackStack() },
+                    )
+                }
+            }
+        }
+    }
+}

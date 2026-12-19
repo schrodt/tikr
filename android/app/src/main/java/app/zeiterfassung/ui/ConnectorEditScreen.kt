@@ -1,0 +1,326 @@
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+
+package app.zeiterfassung.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import app.zeiterfassung.data.db.ConnectorEntity
+import app.zeiterfassung.integration.BroadcastConfig
+import app.zeiterfassung.integration.ConnectorFactory
+import app.zeiterfassung.integration.ConnectorType
+import app.zeiterfassung.integration.DeliveryResult
+import app.zeiterfassung.integration.EventType
+import app.zeiterfassung.integration.PayloadJson
+import app.zeiterfassung.integration.WebhookConfig
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+/** Vorlagen für häufige Ziele; ausgefüllt werden URL, Methode, Inhaltstyp und Body. */
+private data class Preset(val label: String, val urlHint: String?, val contentType: String, val body: String)
+
+private val presets = listOf(
+    Preset("Eigener Server", "https://dein-server.de/api/v1/events", "application/json", ""),
+    Preset("Vollständiges Ereignis (JSON)", null, "application/json", ""),
+    Preset(
+        "Kompaktes JSON", null, "application/json",
+        """
+        {
+          "id": "{{entry.id}}",
+          "event": "{{event}}",
+          "date": "{{entry.start_date}}",
+          "start": "{{entry.start}}",
+          "end": {{json:entry.end}},
+          "minutes": {{json:entry.duration_minutes}},
+          "project": "{{entry.project_name}}",
+          "client": "{{entry.client_name}}",
+          "reference": {{json:entry.project.external_ref}},
+          "note": "{{entry.note}}",
+          "tags": {{json:entry.tags}}
+        }
+        """.trimIndent(),
+    ),
+    Preset(
+        "Chat-Nachricht (Slack, Mattermost, Rocket.Chat)", null, "application/json",
+        """{"text": "{{event}}: {{entry.project_name}} {{entry.start_time}}–{{entry.end_time}} ({{entry.duration_hours}} h) {{entry.note}}"}""",
+    ),
+    Preset(
+        "Formular (x-www-form-urlencoded)", null, "application/x-www-form-urlencoded",
+        "event={{event}}&id={{entry.id}}&start={{entry.start}}&end={{entry.end}}&minutes={{entry.duration_minutes}}&project={{entry.project_name}}&note={{entry.note}}",
+    ),
+)
+
+@Composable
+fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
+    val repo = LocalContainer.current.repository
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val isNew = idOrNewType.startsWith("new-")
+    val initialType = if (isNew) ConnectorType.valueOf(idOrNewType.removePrefix("new-")) else null
+
+    var loaded by rememberSaveable { mutableStateOf(isNew) }
+    var id by rememberSaveable { mutableStateOf(if (isNew) UUID.randomUUID().toString() else idOrNewType) }
+    var createdAt by rememberSaveable { mutableStateOf(System.currentTimeMillis()) }
+    var type by rememberSaveable { mutableStateOf(initialType ?: ConnectorType.WEBHOOK) }
+    var name by rememberSaveable { mutableStateOf(initialType?.label ?: "") }
+    var enabled by rememberSaveable { mutableStateOf(true) }
+    var events by rememberSaveable { mutableStateOf("") }
+
+    // Webhook
+    var url by rememberSaveable { mutableStateOf("") }
+    var method by rememberSaveable { mutableStateOf("POST") }
+    var contentType by rememberSaveable { mutableStateOf("application/json") }
+    var bearer by rememberSaveable { mutableStateOf("") }
+    var hmac by rememberSaveable { mutableStateOf("") }
+    var headers by rememberSaveable { mutableStateOf("") }
+    var body by rememberSaveable { mutableStateOf("") }
+    // Broadcast
+    var action by rememberSaveable { mutableStateOf(BroadcastConfig.DEFAULT_ACTION) }
+    var targetPackage by rememberSaveable { mutableStateOf("") }
+
+    var showSecrets by remember { mutableStateOf(false) }
+    var testResult by remember { mutableStateOf<String?>(null) }
+    var testing by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    LaunchedEffect(idOrNewType) {
+        if (loaded) return@LaunchedEffect
+        val c = repo.getConnector(idOrNewType) ?: run { onDone(); return@LaunchedEffect }
+        id = c.id
+        createdAt = c.createdAt
+        type = ConnectorType.valueOf(c.type)
+        name = c.name
+        enabled = c.enabled
+        events = c.eventFilter
+        when (type) {
+            ConnectorType.WEBHOOK -> {
+                val w = PayloadJson.decodeFromString(WebhookConfig.serializer(), c.configJson)
+                url = w.url; method = w.method; contentType = w.contentType; bearer = w.bearerToken
+                hmac = w.hmacSecret; body = w.bodyTemplate
+                headers = w.headers.entries.joinToString("\n") { "${it.key}: ${it.value}" }
+            }
+            ConnectorType.BROADCAST -> {
+                val b = PayloadJson.decodeFromString(BroadcastConfig.serializer(), c.configJson)
+                action = b.action; targetPackage = b.targetPackage
+            }
+        }
+        loaded = true
+    }
+
+    fun build(): ConnectorEntity {
+        val config = when (type) {
+            ConnectorType.WEBHOOK -> PayloadJson.encodeToString(
+                WebhookConfig.serializer(),
+                WebhookConfig(
+                    url = url.trim(),
+                    method = method,
+                    contentType = contentType.trim().ifEmpty { "application/json" },
+                    headers = headers.lines().mapNotNull { line ->
+                        val i = line.indexOf(':')
+                        if (i <= 0) null else line.substring(0, i).trim() to line.substring(i + 1).trim()
+                    }.toMap(),
+                    bearerToken = bearer.trim(),
+                    hmacSecret = hmac.trim(),
+                    bodyTemplate = body,
+                ),
+            )
+            ConnectorType.BROADCAST -> PayloadJson.encodeToString(
+                BroadcastConfig.serializer(),
+                BroadcastConfig(action.trim(), targetPackage.trim()),
+            )
+        }
+        return ConnectorEntity(
+            id = id, name = name.trim().ifEmpty { type.label }, type = type.name, enabled = enabled,
+            configJson = config, eventFilter = events, createdAt = createdAt,
+        )
+    }
+
+    val valid = when (type) {
+        ConnectorType.WEBHOOK -> url.trim().startsWith("http://") || url.trim().startsWith("https://")
+        ConnectorType.BROADCAST -> action.isNotBlank()
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(type.label) },
+                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
+                actions = {
+                    if (!isNew) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Löschen") }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.padding(padding).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(type.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Aktiv", Modifier.weight(1f))
+                Switch(enabled, { enabled = it })
+            }
+
+            Text("Ereignisse (keine Auswahl = alle)", style = MaterialTheme.typography.bodyMedium)
+            val selected = events.split(',').filter { it.isNotBlank() }.toSet()
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                EventType.entries.filter { it != EventType.TEST }.forEach { t ->
+                    FilterChip(
+                        selected = t.wire in selected,
+                        onClick = {
+                            events = (if (t.wire in selected) selected - t.wire else selected + t.wire).joinToString(",")
+                        },
+                        label = { Text(t.label) },
+                    )
+                }
+            }
+
+            when (type) {
+                ConnectorType.WEBHOOK -> {
+                    Text("Vorlage übernehmen", style = MaterialTheme.typography.bodyMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        presets.forEach { p ->
+                            AssistChip(onClick = {
+                                if (p.urlHint != null && url.isBlank()) url = p.urlHint
+                                contentType = p.contentType
+                                body = p.body
+                                if (method == "GET") method = "POST"
+                            }, label = { Text(p.label) })
+                        }
+                    }
+                    OutlinedTextField(url, { url = it }, label = { Text("URL") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        supportingText = { Text("Platzhalter erlaubt, z. B. …/entries/{{entry.id}}") },
+                        modifier = Modifier.fillMaxWidth())
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SimpleDropdown("Methode", listOf("POST", "PUT", "PATCH", "GET"), method, { it }, { method = it },
+                            Modifier.weight(1f))
+                        OutlinedTextField(contentType, { contentType = it }, label = { Text("Content-Type") },
+                            singleLine = true, modifier = Modifier.weight(2f))
+                    }
+                    val secretTransform = if (showSecrets) VisualTransformation.None else PasswordVisualTransformation()
+                    OutlinedTextField(bearer, { bearer = it }, label = { Text("Bearer-Token (optional)") }, singleLine = true,
+                        visualTransformation = secretTransform, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(hmac, { hmac = it }, label = { Text("HMAC-Geheimnis (optional)") }, singleLine = true,
+                        visualTransformation = secretTransform,
+                        supportingText = { Text("Signiert den Body: X-ZE-Signature = sha256(Zeitstempel.Body)") },
+                        modifier = Modifier.fillMaxWidth())
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Geheimnisse anzeigen", Modifier.weight(1f))
+                        Switch(showSecrets, { showSecrets = it })
+                    }
+                    OutlinedTextField(headers, { headers = it }, label = { Text("Weitere Header (je Zeile Name: Wert)") },
+                        minLines = 2, textStyle = TextStyle(fontFamily = FontFamily.Monospace),
+                        supportingText = { Text("z. B. X-Api-Key: abc123") },
+                        modifier = Modifier.fillMaxWidth())
+                    if (method != "GET") {
+                        OutlinedTextField(body, { body = it }, label = { Text("Body-Vorlage (leer = komplettes Ereignis)") },
+                            minLines = 4, textStyle = TextStyle(fontFamily = FontFamily.Monospace),
+                            supportingText = {
+                                Text("Platzhalter: {{event}}, {{entry.id}}, {{entry.start}}, {{entry.end}}, " +
+                                    "{{entry.duration_minutes}}, {{entry.project_name}}, {{entry.note}}, {{json:…}}, {{payload}}")
+                            },
+                            modifier = Modifier.fillMaxWidth())
+                    }
+                }
+                ConnectorType.BROADCAST -> {
+                    OutlinedTextField(action, { action = it }, label = { Text("Intent-Aktion") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(targetPackage, { targetPackage = it }, label = { Text("Ziel-Paket (optional)") },
+                        singleLine = true,
+                        supportingText = { Text("Leer = alle Apps, die die Aktion empfangen (z. B. Tasker-Profil \"Intent empfangen\")") },
+                        modifier = Modifier.fillMaxWidth())
+                    Text(
+                        "Extras: event, event_id, entry_id, start, end, running, duration_seconds, duration_minutes, " +
+                            "project, project_id, client, note, tags, payload (JSON)",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                    )
+                }
+            }
+
+            testResult?.let {
+                Text(it, color = if (it.startsWith("OK")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    enabled = valid && !testing,
+                    onClick = {
+                        testing = true
+                        testResult = null
+                        scope.launch {
+                            val connector = ConnectorFactory.create(context, build())
+                            val result = connector?.deliver(repo.buildTestEvent())
+                            testResult = when (result) {
+                                DeliveryResult.Success -> "OK: Testereignis zugestellt"
+                                is DeliveryResult.Retry -> "Fehler (vorübergehend): ${result.message}"
+                                is DeliveryResult.Fatal -> "Fehler: ${result.message}"
+                                null -> "Unbekannter Typ"
+                            }
+                            testing = false
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) { Text(if (testing) "Sende …" else "Test senden") }
+                Button(
+                    enabled = valid && loaded,
+                    onClick = { scope.launch { repo.saveConnector(build()); onDone() } },
+                    modifier = Modifier.weight(1f),
+                ) { Text("Speichern") }
+            }
+        }
+    }
+
+    if (confirmDelete) {
+        ConfirmDialog(
+            "Schnittstelle löschen?",
+            "Noch nicht zugestellte Ereignisse für diese Schnittstelle werden verworfen.",
+            "Löschen",
+            onDismiss = { confirmDelete = false },
+        ) {
+            scope.launch { repo.deleteConnector(build()); onDone() }
+        }
+    }
+}

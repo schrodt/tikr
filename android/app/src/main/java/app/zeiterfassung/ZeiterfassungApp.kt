@@ -1,0 +1,64 @@
+package app.zeiterfassung
+
+import android.app.Application
+import app.zeiterfassung.data.SettingsStore
+import app.zeiterfassung.data.TimeRepository
+import app.zeiterfassung.data.db.AppDatabase
+import app.zeiterfassung.integration.ConnectorFactory
+import app.zeiterfassung.integration.DeliveryEngine
+import app.zeiterfassung.integration.DeliveryScheduler
+import app.zeiterfassung.timer.TimerNotifier
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+
+class ZeiterfassungApp : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+        container.start()
+    }
+}
+
+/** Einfache manuelle Abhängigkeitsverwaltung. */
+class AppContainer(private val app: Application) {
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val database = AppDatabase.create(app)
+    val settings = SettingsStore(app)
+    val timerNotifier = TimerNotifier(app)
+
+    val repository = TimeRepository(
+        db = database,
+        settings = settings,
+        appVersion = BuildConfig.VERSION_NAME,
+        onEventsQueued = { DeliveryScheduler.kick(app) },
+    )
+
+    val deliveryEngine = DeliveryEngine(
+        dao = database.integrationDao(),
+        connectorFor = { ConnectorFactory.create(app, it) },
+    )
+
+    fun start() {
+        timerNotifier.createChannel()
+        DeliveryScheduler.ensurePeriodic(app)
+        DeliveryScheduler.kick(app)
+        appScope.launch {
+            repository.observeRunning().combine(settings.settings) { running, s -> running to s.showTimerNotification }
+                .collect { (running, enabled) -> timerNotifier.update(running, enabled) }
+        }
+    }
+
+    /** Nach Erteilen der Benachrichtigungsberechtigung erneut anzeigen. */
+    fun refreshNotification() {
+        appScope.launch {
+            repository.getRange(0, Long.MAX_VALUE).lastOrNull { it.entry.endEpochMs == null }
+                .let { timerNotifier.update(it, settings.current.showTimerNotification) }
+        }
+    }
+}

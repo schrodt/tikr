@@ -1,0 +1,100 @@
+package app.zeiterfassung.integration
+
+import app.zeiterfassung.data.db.ConnectorEntity
+import app.zeiterfassung.data.db.DeliveryEntity
+import app.zeiterfassung.data.db.DeliveryStats
+import app.zeiterfassung.data.db.DeliveryStatus
+import app.zeiterfassung.data.db.IntegrationDao
+import app.zeiterfassung.data.db.OutboxEventEntity
+import app.zeiterfassung.data.db.PendingDelivery
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+private class FakeDao : IntegrationDao {
+    val connectors = mutableMapOf<String, ConnectorEntity>()
+    val events = mutableMapOf<String, OutboxEventEntity>()
+    val deliveries = mutableListOf<DeliveryEntity>()
+
+    override fun observeConnectors(): Flow<List<ConnectorEntity>> = emptyFlow()
+    override suspend fun getEnabledConnectors() = connectors.values.filter { it.enabled }
+    override suspend fun getConnector(id: String) = connectors[id]
+    override suspend fun upsertConnector(connector: ConnectorEntity) { connectors[connector.id] = connector }
+    override suspend fun deleteConnector(connector: ConnectorEntity) { connectors.remove(connector.id) }
+    override suspend fun insertEvent(event: OutboxEventEntity) { events[event.eventId] = event }
+    override suspend fun insertDeliveries(deliveries: List<DeliveryEntity>) { this.deliveries += deliveries }
+    override suspend fun getPending() = deliveries.filter { it.status == DeliveryStatus.PENDING }
+        .map { d -> events.getValue(d.eventId).let { PendingDelivery(d, it.payloadJson, it.type, it.createdAt) } }
+        .sortedWith(compareBy({ it.delivery.connectorId }, { it.createdAt }))
+    override suspend fun updateDelivery(eventId: String, connectorId: String, status: String, attempts: Int,
+                                        nextAttemptAt: Long, error: String?, now: Long) {
+        val i = deliveries.indexOfFirst { it.eventId == eventId && it.connectorId == connectorId }
+        deliveries[i] = deliveries[i].copy(status = status, attempts = attempts, nextAttemptAt = nextAttemptAt,
+            lastError = error, updatedAt = now)
+    }
+    override suspend fun retryFailed(now: Long) {}
+    override fun observeStats(): Flow<List<DeliveryStats>> = emptyFlow()
+    override suspend fun pruneDelivered(before: Long) {}
+
+    fun add(eventId: String, connectorId: String, createdAt: Long) {
+        val json = PayloadJson.encodeToString(EventDto.serializer(), Fixtures.event().copy(eventId = eventId))
+        events[eventId] = OutboxEventEntity(eventId, "entry.created", "e1", json, createdAt)
+        deliveries += DeliveryEntity(eventId, connectorId, nextAttemptAt = 0, updatedAt = 0)
+    }
+}
+
+class DeliveryEngineTest {
+    private fun connector(id: String, enabled: Boolean = true) =
+        ConnectorEntity(id, id, ConnectorType.WEBHOOK.name, enabled, "{}", "", 0)
+
+    @Test
+    fun deliversInOrderAndBlocksConnectorAfterTransientError() = runBlocking {
+        val dao = FakeDao()
+        dao.connectors["a"] = connector("a")
+        dao.connectors["b"] = connector("b")
+        dao.add("1", "a", 1); dao.add("2", "a", 2); dao.add("3", "b", 3)
+        val sent = mutableListOf<String>()
+        val engine = DeliveryEngine(dao, { c ->
+            object : Connector {
+                override suspend fun deliver(event: EventDto): DeliveryResult {
+                    sent += "${c.id}:${event.eventId}"
+                    return if (c.id == "a") DeliveryResult.Retry("offline") else DeliveryResult.Success
+                }
+            }
+        }, clock = { 1_000 })
+
+        val next = engine.runOnce()
+        assertEquals(listOf("a:1", "b:3"), sent) // Ereignis 2 wartet hinter 1
+        assertEquals(1_000 + DeliveryEngine.backoffMs(1), next)
+        assertEquals(DeliveryStatus.DONE, dao.deliveries.single { it.eventId == "3" }.status)
+        assertEquals(1, dao.deliveries.single { it.eventId == "1" }.attempts)
+    }
+
+    @Test
+    fun fatalErrorDoesNotBlockLaterEventsAndDisabledConnectorWaits() = runBlocking {
+        val dao = FakeDao()
+        dao.connectors["a"] = connector("a")
+        dao.connectors["off"] = connector("off", enabled = false)
+        dao.add("1", "a", 1); dao.add("2", "a", 2); dao.add("3", "off", 3)
+        val engine = DeliveryEngine(dao, { _ ->
+            object : Connector {
+                override suspend fun deliver(event: EventDto) =
+                    if (event.eventId == "1") DeliveryResult.Fatal("400") else DeliveryResult.Success
+            }
+        })
+        assertNull(engine.runOnce())
+        assertEquals(DeliveryStatus.FAILED, dao.deliveries.single { it.eventId == "1" }.status)
+        assertEquals(DeliveryStatus.DONE, dao.deliveries.single { it.eventId == "2" }.status)
+        assertEquals(DeliveryStatus.PENDING, dao.deliveries.single { it.eventId == "3" }.status)
+    }
+
+    @Test
+    fun backoffGrowsAndIsCapped() {
+        assertEquals(30_000L, DeliveryEngine.backoffMs(1))
+        assertEquals(60_000L, DeliveryEngine.backoffMs(2))
+        assertEquals(6 * 3_600_000L, DeliveryEngine.backoffMs(20))
+    }
+}

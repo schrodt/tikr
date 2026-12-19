@@ -1,0 +1,11 @@
+services:
+  zeiterfassung:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      ZE_API_TOKEN: ${ZE_API_TOKEN:?Bitte ZE_API_TOKEN in .env setzen}
+      ZE_HMAC_SECRET: ${ZE_HMAC_SECRET:-}
+    volumes:
+      - ./data:/data

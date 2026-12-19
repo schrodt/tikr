@@ -1,0 +1,107 @@
+import hashlib
+import hmac
+import json
+import time
+import uuid
+
+import pytest
+from fastapi.testclient import TestClient
+
+TOKEN = "test-token"
+AUTH = {"Authorization": f"Bearer {TOKEN}"}
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("ZE_API_TOKEN", TOKEN)
+    monkeypatch.setenv("ZE_DB_PATH", str(tmp_path / "t.db"))
+    monkeypatch.delenv("ZE_HMAC_SECRET", raising=False)
+    from app.main import app
+
+    return TestClient(app)
+
+
+def event(kind="entry.created", entry_id=None, updated="2026-12-01T10:00:00+01:00", **entry):
+    e = {
+        "id": entry_id or str(uuid.uuid4()),
+        "start": "2026-12-01T08:00:00+01:00",
+        "end": "2026-12-01T10:00:00+01:00",
+        "timezone": "Europe/Berlin",
+        "local_date": "2026-12-01",
+        "break_seconds": 600,
+        "duration_seconds": 6600,
+        "running": False,
+        "billable": True,
+        "note": "Konzept",
+        "tags": ["Meeting"],
+        "project": {"id": "p1", "name": "Website", "hourly_rate": 90.0,
+                    "client": {"id": "c1", "name": "Kunde A"}},
+        "updated_at": updated,
+    }
+    e.update(entry)
+    return {
+        "schema_version": 1,
+        "event_id": str(uuid.uuid4()),
+        "event": kind,
+        "occurred_at": updated,
+        "device_id": "dev-1",
+        "entry": e,
+    }
+
+
+def test_requires_token(client):
+    assert client.post("/api/v1/events", json=event()).status_code == 401
+
+
+def test_store_and_list(client):
+    ev = event()
+    r = client.post("/api/v1/events", json=ev, headers=AUTH)
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "stored"
+    # Wiederholte Zustellung desselben Ereignisses ist idempotent.
+    assert client.post("/api/v1/events", json=ev, headers=AUTH).json()["status"] == "duplicate"
+    entries = client.get("/api/v1/entries", headers=AUTH).json()
+    assert len(entries) == 1 and entries[0]["note"] == "Konzept"
+
+
+def test_last_write_wins_and_delete(client):
+    eid = str(uuid.uuid4())
+    client.post("/api/v1/events", json=event(entry_id=eid, note="neu", updated="2026-12-01T12:00:00+01:00"), headers=AUTH)
+    r = client.post("/api/v1/events", json=event("entry.updated", entry_id=eid, note="alt",
+                                                 updated="2026-12-01T11:00:00+01:00"), headers=AUTH)
+    assert r.json()["applied"] is False
+    assert client.get("/api/v1/entries", headers=AUTH).json()[0]["note"] == "neu"
+    client.post("/api/v1/events", json=event("entry.deleted", entry_id=eid, updated="2026-12-01T13:00:00+01:00"), headers=AUTH)
+    assert client.get("/api/v1/entries", headers=AUTH).json() == []
+    assert len(client.get("/api/v1/entries?include_deleted=true", headers=AUTH).json()) == 1
+
+
+def test_summary(client):
+    client.post("/api/v1/events", json=event(), headers=AUTH)
+    client.post("/api/v1/events", json=event(project=None, billable=False, duration_seconds=3600), headers=AUTH)
+    client.post("/api/v1/events", json=event("timer.started", end=None, running=True, duration_seconds=None), headers=AUTH)
+    s = client.get("/api/v1/reports/summary?from=2026-12-01&to=2026-12-31", headers=AUTH).json()
+    assert s["total_seconds"] == 6600 + 3600
+    assert s["total_amount"] == 165.0
+    assert {g["key"] for g in s["groups"]} == {"Website", "(ohne Projekt)"}
+    tags = client.get("/api/v1/reports/summary?group_by=tag", headers=AUTH).json()
+    assert tags["groups"][0]["key"] == "Meeting"
+
+
+def test_csv(client):
+    client.post("/api/v1/events", json=event(), headers=AUTH)
+    r = client.get("/api/v1/export.csv", headers=AUTH)
+    assert r.status_code == 200
+    assert "Website" in r.text and "1,83" in r.text
+
+
+def test_hmac(client, monkeypatch):
+    monkeypatch.setenv("ZE_HMAC_SECRET", "geheim")
+    body = json.dumps(event()).encode()
+    assert client.post("/api/v1/events", content=body, headers=AUTH).status_code == 401
+    ts = str(int(time.time()))
+    sig = "sha256=" + hmac.new(b"geheim", ts.encode() + b"." + body, hashlib.sha256).hexdigest()
+    h = {**AUTH, "X-ZE-Timestamp": ts, "X-ZE-Signature": sig, "Content-Type": "application/json"}
+    assert client.post("/api/v1/events", content=body, headers=h).status_code == 200
+    h["X-ZE-Signature"] = "sha256=" + "0" * 64
+    assert client.post("/api/v1/events", content=body, headers=h).status_code == 401

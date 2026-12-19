@@ -1,0 +1,55 @@
+package app.zeiterfassung.data
+
+import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.time.DayOfWeek
+import java.util.UUID
+
+data class AppSettings(
+    val deviceId: String,
+    /** Wöchentliche Sollarbeitszeit in Minuten. */
+    val weeklyTargetMinutes: Int = 40 * 60,
+    val workdays: Set<DayOfWeek> = setOf(
+        DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY,
+    ),
+    /** Wenn gesetzt, müssen Befehle von außen (Tasker etc.) dieses Token im Extra "token" mitsenden. */
+    val commandToken: String = "",
+    val showTimerNotification: Boolean = true,
+)
+
+class SettingsStore(context: Context) {
+    private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val state = MutableStateFlow(load())
+    val settings: StateFlow<AppSettings> = state.asStateFlow()
+
+    val current: AppSettings get() = state.value
+
+    private fun load(): AppSettings {
+        val deviceId = prefs.getString("device_id", null) ?: UUID.randomUUID().toString().also {
+            prefs.edit().putString("device_id", it).apply()
+        }
+        val workdays = prefs.getStringSet("workdays", null)
+            ?.mapNotNull { runCatching { DayOfWeek.valueOf(it) }.getOrNull() }?.toSet()
+        val defaults = AppSettings(deviceId)
+        return AppSettings(
+            deviceId = deviceId,
+            weeklyTargetMinutes = prefs.getInt("weekly_target_minutes", defaults.weeklyTargetMinutes),
+            workdays = workdays ?: defaults.workdays,
+            commandToken = prefs.getString("command_token", "") ?: "",
+            showTimerNotification = prefs.getBoolean("show_timer_notification", true),
+        )
+    }
+
+    fun update(transform: (AppSettings) -> AppSettings) {
+        val next = transform(state.value)
+        prefs.edit()
+            .putInt("weekly_target_minutes", next.weeklyTargetMinutes)
+            .putStringSet("workdays", next.workdays.map { it.name }.toSet())
+            .putString("command_token", next.commandToken)
+            .putBoolean("show_timer_notification", next.showTimerNotification)
+            .apply()
+        state.value = next
+    }
+}
