@@ -35,6 +35,7 @@
                 <action android:name="app.zeiterfassung.action.STOP_TIMER" />
                 <action android:name="app.zeiterfassung.action.TOGGLE_TIMER" />
                 <action android:name="app.zeiterfassung.action.ADD_ENTRY" />
+                <action android:name="app.zeiterfassung.action.TOGGLE_PAUSE" />
             </intent-filter>
         </receiver>
 

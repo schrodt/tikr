@@ -39,6 +39,7 @@ object EventMapper {
             breakSeconds = e.breakSeconds,
             durationSeconds = e.endEpochMs?.let { netSeconds(e.startEpochMs, it, e.breakSeconds) },
             running = e.endEpochMs == null,
+            paused = e.endEpochMs == null && e.pauseStartedAtMs != null,
             billable = e.billable,
             note = e.note,
             tags = d.tags.map { it.name }.sorted(),

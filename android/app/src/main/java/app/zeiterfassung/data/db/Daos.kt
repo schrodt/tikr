@@ -153,3 +153,28 @@ interface IntegrationDao {
     )
     suspend fun pruneDelivered(before: Long)
 }
+
+/** Vollständiger Datenbestand für Backup und Gerätesync. */
+@Dao
+interface SyncDao {
+    @Query("SELECT * FROM clients") suspend fun clients(): List<ClientEntity>
+    @Query("SELECT * FROM projects") suspend fun projects(): List<ProjectEntity>
+    @Query("SELECT * FROM tags") suspend fun tags(): List<TagEntity>
+    @Query("SELECT * FROM time_entries") suspend fun entries(): List<TimeEntryEntity>
+    @Query("SELECT * FROM entry_tags") suspend fun entryTags(): List<EntryTagCrossRef>
+    @Query("SELECT * FROM tombstones") suspend fun tombstones(): List<TombstoneEntity>
+
+    @Upsert suspend fun upsertClients(items: List<ClientEntity>)
+    @Upsert suspend fun upsertProjects(items: List<ProjectEntity>)
+    @Upsert suspend fun upsertTags(items: List<TagEntity>)
+    @Upsert suspend fun upsertEntries(items: List<TimeEntryEntity>)
+    @Upsert suspend fun upsertTombstones(items: List<TombstoneEntity>)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertEntryTags(items: List<EntryTagCrossRef>)
+
+    @Query("DELETE FROM entry_tags WHERE entryId IN (:entryIds)") suspend fun clearEntryTags(entryIds: List<String>)
+    @Query("DELETE FROM time_entries WHERE id IN (:ids)") suspend fun deleteEntries(ids: List<String>)
+    @Query("DELETE FROM projects WHERE id IN (:ids)") suspend fun deleteProjects(ids: List<String>)
+    @Query("DELETE FROM clients WHERE id IN (:ids)") suspend fun deleteClients(ids: List<String>)
+    @Query("DELETE FROM tags WHERE id IN (:ids)") suspend fun deleteTags(ids: List<String>)
+    @Query("DELETE FROM tombstones WHERE id IN (:ids)") suspend fun deleteTombstones(ids: List<String>)
+}

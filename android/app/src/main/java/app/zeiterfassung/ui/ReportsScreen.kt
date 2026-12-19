@@ -49,6 +49,7 @@ import app.zeiterfassung.domain.Period
 import app.zeiterfassung.domain.PeriodKind
 import app.zeiterfassung.domain.ReportItem
 import app.zeiterfassung.domain.Reports
+import app.zeiterfassung.domain.effectiveBreakSeconds
 import app.zeiterfassung.export.ExportFormat
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -74,7 +75,7 @@ fun ReportsScreen() {
             ReportItem(
                 startMs = it.entry.startEpochMs,
                 endMs = it.entry.endEpochMs,
-                breakSeconds = it.entry.breakSeconds,
+                breakSeconds = it.entry.effectiveBreakSeconds(System.currentTimeMillis()),
                 zone = runCatching { ZoneId.of(it.entry.zoneId) }.getOrDefault(zone),
                 projectKey = it.project?.project?.id,
                 projectName = it.project?.project?.name,

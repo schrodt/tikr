@@ -66,6 +66,7 @@ class CommandReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_START -> repo.startTimer(projectId, note, tags, billable)
             ACTION_STOP -> repo.stopTimer()
+            ACTION_PAUSE -> repo.togglePause()
             ACTION_TOGGLE -> if (!repo.stopTimer()) repo.startTimer(projectId, note, tags, billable)
             ACTION_ADD -> {
                 val zone = ZoneId.systemDefault()
@@ -97,6 +98,7 @@ class CommandReceiver : BroadcastReceiver() {
         const val ACTION_STOP = "app.zeiterfassung.action.STOP_TIMER"
         const val ACTION_TOGGLE = "app.zeiterfassung.action.TOGGLE_TIMER"
         const val ACTION_ADD = "app.zeiterfassung.action.ADD_ENTRY"
+        const val ACTION_PAUSE = "app.zeiterfassung.action.TOGGLE_PAUSE"
 
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

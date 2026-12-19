@@ -12,6 +12,8 @@ const val SCHEMA_VERSION = 1
 enum class EventType(val wire: String, val label: String) {
     TIMER_STARTED("timer.started", "Timer gestartet"),
     TIMER_STOPPED("timer.stopped", "Timer gestoppt"),
+    PAUSE_STARTED("pause.started", "Pause begonnen"),
+    PAUSE_ENDED("pause.ended", "Pause beendet"),
     ENTRY_CREATED("entry.created", "Eintrag angelegt"),
     ENTRY_UPDATED("entry.updated", "Eintrag geändert"),
     ENTRY_DELETED("entry.deleted", "Eintrag gelöscht"),
@@ -59,6 +61,8 @@ data class EntryDto(
     /** Nettodauer (ohne Pause); null solange der Timer läuft. */
     @SerialName("duration_seconds") val durationSeconds: Long?,
     val running: Boolean,
+    /** true, solange gerade eine Pause läuft. */
+    val paused: Boolean = false,
     val billable: Boolean,
     val note: String,
     val tags: List<String>,

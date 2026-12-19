@@ -30,6 +30,8 @@ SCHEMA_VERSION = 1
 EventType = Literal[
     "timer.started",
     "timer.stopped",
+    "pause.started",
+    "pause.ended",
     "entry.created",
     "entry.updated",
     "entry.deleted",
@@ -60,6 +62,7 @@ class Entry(BaseModel):
     break_seconds: int = 0
     duration_seconds: Optional[int] = None
     running: bool = False
+    paused: bool = False
     billable: bool = False
     note: str = ""
     tags: list[str] = Field(default_factory=list)

@@ -1,5 +1,6 @@
 package app.zeiterfassung.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -7,14 +8,18 @@ import androidx.room.Index
 import androidx.room.Junction
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import kotlinx.serialization.Serializable
 
+@Serializable
 @Entity(tableName = "clients")
 data class ClientEntity(
     @PrimaryKey val id: String,
     val name: String,
     val archived: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val updatedAt: Long = 0,
 )
 
+@Serializable
 @Entity(
     tableName = "projects",
     foreignKeys = [
@@ -38,14 +43,18 @@ data class ProjectEntity(
     val archived: Boolean = false,
     /** Frei wählbare Kennung im Zielsystem (z. B. Jira-Ticket, Kostenstelle). */
     val externalRef: String? = null,
+    @ColumnInfo(defaultValue = "0") val updatedAt: Long = 0,
 )
 
+@Serializable
 @Entity(tableName = "tags", indices = [Index(value = ["name"], unique = true)])
 data class TagEntity(
     @PrimaryKey val id: String,
     val name: String,
+    @ColumnInfo(defaultValue = "0") val updatedAt: Long = 0,
 )
 
+@Serializable
 @Entity(
     tableName = "time_entries",
     foreignKeys = [
@@ -71,6 +80,18 @@ data class TimeEntryEntity(
     val zoneId: String,
     val createdAt: Long,
     val updatedAt: Long,
+    /** Gesetzt, solange gerade eine Pause läuft (Beginn der Pause). */
+    @ColumnInfo(defaultValue = "NULL") val pauseStartedAtMs: Long? = null,
+)
+
+/** Merkt sich Löschungen, damit sie beim Gerätesync auf andere Geräte übertragen werden. */
+@Serializable
+@Entity(tableName = "tombstones")
+data class TombstoneEntity(
+    @PrimaryKey val id: String,
+    /** entry, project, client oder tag */
+    val kind: String,
+    val deletedAt: Long,
 )
 
 @Entity(

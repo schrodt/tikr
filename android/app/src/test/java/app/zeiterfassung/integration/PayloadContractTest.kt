@@ -20,7 +20,7 @@ class PayloadContractTest {
         )
         assertEquals(
             setOf(
-                "id", "start", "end", "timezone", "local_date", "break_seconds", "duration_seconds", "running",
+                "id", "start", "end", "timezone", "local_date", "break_seconds", "duration_seconds", "running", "paused",
                 "billable", "note", "tags", "project", "created_at", "updated_at",
             ),
             json["entry"]!!.jsonObject.keys,

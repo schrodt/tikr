@@ -60,18 +60,27 @@ class TimerNotifier(private val context: Context) {
             Intent(context, TimerActionReceiver::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val pause = PendingIntent.getBroadcast(
+            context, 2,
+            Intent(context, TimerActionReceiver::class.java).setAction(ACTION_PAUSE),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val pausedSince = running.entry.pauseStartedAtMs
+        // Chronometer zeigt Nettozeit: Startzeitpunkt um die bisherigen Pausen nach hinten verschieben.
+        val base = running.entry.startEpochMs + running.entry.breakSeconds * 1000
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(text.ifEmpty { "Timer läuft" })
-            .setWhen(running.entry.startEpochMs)
+            .setContentTitle(if (pausedSince != null) "Pause · $title" else title)
+            .setContentText(text.ifEmpty { if (pausedSince != null) "Pause läuft" else "Eingestempelt" })
+            .setWhen(pausedSince ?: base)
             .setShowWhen(true)
             .setUsesChronometer(true)
+            .addAction(0, if (pausedSince != null) "Weiter" else "Pause", pause)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setContentIntent(open)
-            .addAction(0, "Stopp", stop)
+            .addAction(0, "Gehen", stop)
             .build()
         @Suppress("MissingPermission")
         manager.notify(NOTIFICATION_ID, notification)
@@ -81,17 +90,19 @@ class TimerNotifier(private val context: Context) {
         const val CHANNEL = "timer"
         const val NOTIFICATION_ID = 1
         const val ACTION_STOP = "app.zeiterfassung.internal.STOP"
+        const val ACTION_PAUSE = "app.zeiterfassung.internal.PAUSE"
     }
 }
 
 class TimerActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != TimerNotifier.ACTION_STOP) return
+        val action = intent.action
+        if (action != TimerNotifier.ACTION_STOP && action != TimerNotifier.ACTION_PAUSE) return
         val repo = (context.applicationContext as ZeiterfassungApp).container.repository
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                repo.stopTimer()
+                if (action == TimerNotifier.ACTION_STOP) repo.stopTimer() else repo.togglePause()
             } finally {
                 pending.finish()
             }

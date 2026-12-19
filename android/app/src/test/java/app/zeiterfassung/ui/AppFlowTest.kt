@@ -92,8 +92,8 @@ class AppFlowTest {
 
     @Test
     fun fullFlow() {
-        waitForText("Start")
-        shot("01_timer_leer")
+        waitForText("Kommen")
+        shot("01_heute_leer")
 
         // Projekt anlegen
         tab("Projekte")
@@ -123,25 +123,32 @@ class AppFlowTest {
         waitForText("Webhook / REST", substring = true)
         shot("05_einstellungen")
 
-        // Timer mit Projekt über Schnellstart … zuerst einen Eintrag brauchen; daher Projekt im Dropdown wählen
-        tab("Timer")
+        // Einstempeln mit Projekt und Notiz, Pause, Ausstempeln
+        tab("Heute")
+        compose.onNodeWithText("Projekt oder Notiz angeben").performClick()
         compose.onNodeWithText("Ohne Projekt").performClick()
         compose.onAllNodesWithText("Website-Relaunch", substring = true).onLast().performClick()
         compose.onNode(hasSetTextAction() and hasText("Notiz")).performTextInput("Startseite umbauen")
-        repeat(3) { server.enqueue(MockResponse().setResponseCode(200)) }
-        compose.onNodeWithText("Start").performClick()
-        waitForText("Stopp")
-        compose.mainClock.advanceTimeBy(3_000)
-        shot("06_timer_laeuft")
+        repeat(4) { server.enqueue(MockResponse().setResponseCode(200)) }
+        compose.onNodeWithText("Kommen").performClick()
+        waitForText("Gehen")
+        shot("06_eingestempelt")
 
         val started = server.takeRequest(10, TimeUnit.SECONDS)!!
         assertEquals("timer.started", started.getHeader("X-ZE-Event"))
         assertTrue(started.body.readUtf8().contains("\"name\":\"Website-Relaunch\""))
 
-        compose.onNodeWithText("Stopp").performClick()
-        waitForText("Schnellstart")
+        compose.onNodeWithText("Pause").performClick()
+        waitForText("Weiter")
+        assertEquals("pause.started", server.takeRequest(10, TimeUnit.SECONDS)!!.getHeader("X-ZE-Event"))
+        shot("07_pause")
+        compose.onNodeWithText("Weiter").performClick()
+        waitForText("Pause")
+        assertEquals("pause.ended", server.takeRequest(10, TimeUnit.SECONDS)!!.getHeader("X-ZE-Event"))
+
+        compose.onNodeWithText("Gehen").performClick()
+        waitForText("Kommen")
         assertEquals("timer.stopped", server.takeRequest(10, TimeUnit.SECONDS)!!.getHeader("X-ZE-Event"))
-        shot("07_timer_gestoppt")
 
         // Eintrag nachtragen
         tab("Einträge")
@@ -167,8 +174,8 @@ class AppFlowTest {
                 .any { it.entry.endEpochMs == null && it.project?.project?.name == "Support" }
         }
         assertEquals("timer.started", server.takeRequest(10, TimeUnit.SECONDS)!!.getHeader("X-ZE-Event"))
-        tab("Timer")
-        waitForText("per Tasker")
+        tab("Heute")
+        waitForText("per Tasker", substring = true)
         shot("10_timer_per_intent")
 
         // Auswertung

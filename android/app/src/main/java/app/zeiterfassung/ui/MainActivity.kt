@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
-    Tab("timer", "Timer", Icons.Default.Timer),
+    Tab("timer", "Heute", Icons.Default.Timer),
     Tab("entries", "Einträge", Icons.AutoMirrored.Filled.List),
     Tab("reports", "Berichte", Icons.Default.BarChart),
     Tab("manage", "Projekte", Icons.Default.Folder),

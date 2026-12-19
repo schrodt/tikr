@@ -154,6 +154,7 @@ fun SettingsScreen(onEditConnector: (String) -> Unit) {
                     "app.zeiterfassung.action.START_TIMER\n" +
                         "app.zeiterfassung.action.STOP_TIMER\n" +
                         "app.zeiterfassung.action.TOGGLE_TIMER\n" +
+                        "app.zeiterfassung.action.TOGGLE_PAUSE\n" +
                         "app.zeiterfassung.action.ADD_ENTRY\n\n" +
                         "Extras: project, note, tags, billable, token\n" +
                         "ADD_ENTRY: start, end, break_minutes",
@@ -213,6 +214,21 @@ fun SettingsScreen(onEditConnector: (String) -> Unit) {
                     )
                 }
             }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Gesetzliche Pausen ergänzen")
+                    Text("Beim Gehen: 30 min ab 6 h, 45 min ab 9 h Arbeit (ArbZG § 4)",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                }
+                Switch(settings.autoLegalBreaks, { on -> store.update { it.copy(autoLegalBreaks = on) } })
+            }
+            OutlinedTextField(
+                value = settings.reportName,
+                onValueChange = { v -> store.update { it.copy(reportName = v) } },
+                label = { Text("Name auf Berichten") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            )
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Laufenden Timer als Benachrichtigung zeigen", Modifier.weight(1f))
                 Switch(settings.showTimerNotification, { on -> store.update { it.copy(showTimerNotification = on) } })

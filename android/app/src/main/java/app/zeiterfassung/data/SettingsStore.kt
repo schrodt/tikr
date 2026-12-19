@@ -17,6 +17,10 @@ data class AppSettings(
     /** Wenn gesetzt, müssen Befehle von außen (Tasker etc.) dieses Token im Extra "token" mitsenden. */
     val commandToken: String = "",
     val showTimerNotification: Boolean = true,
+    /** Gesetzliche Mindestpausen (ArbZG) beim Ausstempeln automatisch ergänzen. */
+    val autoLegalBreaks: Boolean = true,
+    /** Name, der auf PDF-Berichten erscheint. */
+    val reportName: String = "",
 )
 
 class SettingsStore(context: Context) {
@@ -39,6 +43,8 @@ class SettingsStore(context: Context) {
             workdays = workdays ?: defaults.workdays,
             commandToken = prefs.getString("command_token", "") ?: "",
             showTimerNotification = prefs.getBoolean("show_timer_notification", true),
+            autoLegalBreaks = prefs.getBoolean("auto_legal_breaks", true),
+            reportName = prefs.getString("report_name", "") ?: "",
         )
     }
 
@@ -49,6 +55,8 @@ class SettingsStore(context: Context) {
             .putStringSet("workdays", next.workdays.map { it.name }.toSet())
             .putString("command_token", next.commandToken)
             .putBoolean("show_timer_notification", next.showTimerNotification)
+            .putBoolean("auto_legal_breaks", next.autoLegalBreaks)
+            .putString("report_name", next.reportName)
             .apply()
         state.value = next
     }

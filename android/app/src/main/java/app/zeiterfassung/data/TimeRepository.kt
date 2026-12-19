@@ -11,6 +11,12 @@ import app.zeiterfassung.data.db.OutboxEventEntity
 import app.zeiterfassung.data.db.ProjectEntity
 import app.zeiterfassung.data.db.TagEntity
 import app.zeiterfassung.data.db.TimeEntryEntity
+import app.zeiterfassung.data.db.TombstoneEntity
+import app.zeiterfassung.domain.LegalBreaks
+import app.zeiterfassung.domain.effectiveBreakSeconds
+import app.zeiterfassung.sync.Snapshot
+import app.zeiterfassung.sync.SyncEntry
+import app.zeiterfassung.sync.SyncMerge
 import app.zeiterfassung.integration.ConnectorFactory
 import app.zeiterfassung.integration.EventMapper
 import app.zeiterfassung.integration.EventType
@@ -48,6 +54,7 @@ class TimeRepository(
     private val catalog = db.catalogDao()
     private val entries = db.entryDao()
     private val integration = db.integrationDao()
+    private val sync = db.syncDao()
 
     // ------------------------------------------------------------ Lesen
 
@@ -111,10 +118,46 @@ class TimeRepository(
     private suspend fun stopRunningInTx(now: Long): Boolean {
         var queued = false
         for (running in entries.getRunning()) {
-            entries.upsert(running.copy(endEpochMs = maxOf(now, running.startEpochMs), updatedAt = now))
+            entries.upsert(finish(running, now))
             queued = enqueueInTx(EventType.TIMER_STOPPED, running.id, now) || queued
         }
         return queued
+    }
+
+    /** Laufenden Eintrag beenden: offene Pause abschließen, ggf. gesetzliche Mindestpause anwenden. */
+    private fun finish(running: TimeEntryEntity, now: Long): TimeEntryEntity {
+        val end = maxOf(now, running.startEpochMs)
+        var breakSeconds = running.copy(endEpochMs = end).effectiveBreakSeconds(end)
+        if (settings.current.autoLegalBreaks) {
+            breakSeconds = LegalBreaks.apply((end - running.startEpochMs) / 1000, breakSeconds)
+        }
+        return running.copy(endEpochMs = end, breakSeconds = breakSeconds, pauseStartedAtMs = null, updatedAt = now)
+    }
+
+    // ------------------------------------------------------------ Pausen
+
+    /** Startet oder beendet die Pause des laufenden Eintrags. @return true = Pause läuft jetzt. */
+    suspend fun togglePause(): Boolean? {
+        val now = clock()
+        var paused: Boolean? = null
+        val queued = db.withTransaction {
+            val running = entries.getRunning().firstOrNull() ?: return@withTransaction false
+            val updated = if (running.pauseStartedAtMs == null) {
+                paused = true
+                running.copy(pauseStartedAtMs = now, updatedAt = now)
+            } else {
+                paused = false
+                running.copy(
+                    breakSeconds = running.effectiveBreakSeconds(now),
+                    pauseStartedAtMs = null,
+                    updatedAt = now,
+                )
+            }
+            entries.upsert(updated)
+            enqueueInTx(if (paused == true) EventType.PAUSE_STARTED else EventType.PAUSE_ENDED, running.id, now)
+        }
+        if (queued) onEventsQueued()
+        return paused
     }
 
     // ------------------------------------------------------------ Einträge
@@ -133,7 +176,7 @@ class TimeRepository(
                 // Ein Eintrag ohne Ende ist ein laufender Timer; es darf nur einen geben.
                 for (other in entries.getRunning()) {
                     if (other.id != id) {
-                        entries.upsert(other.copy(endEpochMs = maxOf(now, other.startEpochMs), updatedAt = now))
+                        entries.upsert(finish(other, now))
                         q = enqueueInTx(EventType.TIMER_STOPPED, other.id, now) || q
                     }
                 }
@@ -150,6 +193,7 @@ class TimeRepository(
                     zoneId = existing?.zoneId ?: ZoneId.systemDefault().id,
                     createdAt = existing?.createdAt ?: now,
                     updatedAt = now,
+                    pauseStartedAtMs = if (draft.endEpochMs == null) existing?.pauseStartedAtMs else null,
                 ),
             )
             setTags(id, draft.tagNames)
@@ -172,6 +216,7 @@ class TimeRepository(
             // Ereignis vor dem Löschen bauen, damit der letzte Stand mitgeschickt wird.
             val q = enqueueInTx(EventType.ENTRY_DELETED, id, now, details)
             entries.delete(details.entry)
+            sync.upsertTombstones(listOf(TombstoneEntity(id, "entry", now)))
             q
         }
         if (queued) onEventsQueued()
@@ -181,7 +226,7 @@ class TimeRepository(
         entries.clearTags(entryId)
         val ids = names.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }.map { name ->
             catalog.findTagByName(name)?.id ?: UUID.randomUUID().toString().also {
-                catalog.upsertTag(TagEntity(it, name))
+                catalog.upsertTag(TagEntity(it, name, clock()))
             }
         }
         if (ids.isNotEmpty()) entries.addTags(ids.map { EntryTagCrossRef(entryId, it) })
@@ -189,12 +234,60 @@ class TimeRepository(
 
     // ------------------------------------------------------------ Stammdaten
 
-    suspend fun saveClient(client: ClientEntity) = catalog.upsertClient(client)
-    suspend fun deleteClient(client: ClientEntity) = catalog.deleteClient(client)
-    suspend fun saveProject(project: ProjectEntity) = catalog.upsertProject(project)
-    suspend fun deleteProject(project: ProjectEntity) = catalog.deleteProject(project)
-    suspend fun saveTag(tag: TagEntity) = catalog.upsertTag(tag)
-    suspend fun deleteTag(tag: TagEntity) = catalog.deleteTag(tag)
+    suspend fun saveClient(client: ClientEntity) = catalog.upsertClient(client.copy(updatedAt = clock()))
+    suspend fun saveProject(project: ProjectEntity) = catalog.upsertProject(project.copy(updatedAt = clock()))
+    suspend fun saveTag(tag: TagEntity) = catalog.upsertTag(tag.copy(updatedAt = clock()))
+
+    suspend fun deleteClient(client: ClientEntity) = db.withTransaction {
+        catalog.deleteClient(client)
+        sync.upsertTombstones(listOf(TombstoneEntity(client.id, "client", clock())))
+    }
+
+    suspend fun deleteProject(project: ProjectEntity) = db.withTransaction {
+        catalog.deleteProject(project)
+        sync.upsertTombstones(listOf(TombstoneEntity(project.id, "project", clock())))
+    }
+
+    suspend fun deleteTag(tag: TagEntity) = db.withTransaction {
+        catalog.deleteTag(tag)
+        sync.upsertTombstones(listOf(TombstoneEntity(tag.id, "tag", clock())))
+    }
+
+    // ------------------------------------------------------------ Backup / Sync
+
+    suspend fun exportSnapshot(): Snapshot = db.withTransaction {
+        val tagsByEntry = sync.entryTags().groupBy({ it.entryId }, { it.tagId })
+        Snapshot(
+            exportedAt = clock(),
+            deviceId = settings.current.deviceId,
+            clients = sync.clients(),
+            projects = sync.projects(),
+            tags = sync.tags(),
+            entries = sync.entries().map { SyncEntry(it, tagsByEntry[it.id].orEmpty().sorted()) },
+            tombstones = sync.tombstones(),
+        )
+    }
+
+    /**
+     * Übernimmt einen zusammengeführten Stand. Erzeugt bewusst keine Schnittstellen-Ereignisse:
+     * das Gerät, auf dem die Änderung entstand, hat sie bereits gemeldet.
+     */
+    suspend fun applySyncPlan(plan: SyncMerge.Plan) = db.withTransaction {
+        sync.deleteEntries(plan.deleteEntries)
+        sync.deleteProjects(plan.deleteProjects)
+        sync.deleteClients(plan.deleteClients)
+        sync.deleteTags(plan.deleteTags)
+        sync.upsertClients(plan.upsertClients)
+        sync.upsertTags(plan.upsertTags)
+        sync.upsertProjects(plan.upsertProjects)
+        sync.upsertEntries(plan.upsertEntries.map { it.entry })
+        val ids = plan.upsertEntries.map { it.entry.id }
+        if (ids.isNotEmpty()) sync.clearEntryTags(ids)
+        sync.insertEntryTags(plan.upsertEntries.flatMap { e -> e.tagIds.map { EntryTagCrossRef(e.entry.id, it) } })
+        val keep = plan.tombstones.map { it.id }.toSet()
+        sync.deleteTombstones(sync.tombstones().map { it.id }.filter { it !in keep })
+        sync.upsertTombstones(plan.tombstones)
+    }
     suspend fun findProject(idOrName: String) = catalog.findProject(idOrName)
 
     /** Sucht ein Projekt per ID oder Name; legt es bei Bedarf an (für Befehle von außen). */
