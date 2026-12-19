@@ -26,6 +26,7 @@ open class TikrApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         container = createContainer()
         container.start()
     }

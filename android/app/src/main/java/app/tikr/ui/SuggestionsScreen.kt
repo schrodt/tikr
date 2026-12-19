@@ -246,6 +246,7 @@ fun AssignmentRulesScreen(onBack: () -> Unit) {
     val rules by importer.observeRules().collectAsStateWithLifecycle(emptyList())
     val projects by container.repository.observeProjects().collectAsStateWithLifecycle(emptyList())
     val scope = rememberCoroutineScope()
+    val snackbar = LocalSnackbar.current
     var keyword by rememberSaveable { mutableStateOf("") }
     var projectId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -283,8 +284,16 @@ fun AssignmentRulesScreen(onBack: () -> Unit) {
                             enabled = keyword.isNotBlank() && projectId != null,
                             onClick = {
                                 val p = projectId ?: return@Button
-                                scope.launch { importer.saveRule(keyword, p) }
-                                keyword = ""
+                                val k = keyword
+                                scope.launch {
+                                    try {
+                                        importer.saveRule(k, p)
+                                        keyword = ""
+                                    } catch (e: Exception) {
+                                        android.util.Log.e("tikr", "Regel speichern fehlgeschlagen", e)
+                                        snackbar.showSnackbar("Regel nicht gespeichert: ${e.message ?: e.javaClass.simpleName}")
+                                    }
+                                }
                             },
                         ) { Text("Regel hinzufügen") }
                     }

@@ -1,5 +1,9 @@
 package app.tikr.ui
 
+import app.tikr.data.db.ClientEntity
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasSetTextAction
 import android.graphics.Bitmap
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -90,5 +94,32 @@ class SuggestionsScreenTest {
         waitForText("Titel = „kundentermin müller“")
         waitForText("enthält „Müller“")
         shot("42_regeln")
+    }
+
+    @Test
+    fun addRuleViaScreen() {
+        val c = app.container
+        val zone = ZoneId.systemDefault()
+        val day = LocalDate.now(zone).minusDays(1)
+        fun ms(h: Int) = day.atTime(h, 0).atZone(zone).toInstant().toEpochMilli()
+        runBlocking {
+            c.nextcloudStore.update { NextcloudSettings(importCalendars = listOf(ImportCalendar("/cal/", "Arbeit"))) }
+            c.repository.saveClient(ClientEntity("c-privat", "Privat"))
+            c.repository.saveProject(ProjectEntity("p-feiern", "Feiern", clientId = "c-privat", hourlyRate = 0.0, billable = false))
+            c.database.importDao().upsert(
+                listOf(CalendarSuggestionEntity("s1", "/cal/", "Arbeit", "u1", "Weihnachtsfeier", startEpochMs = ms(18), endEpochMs = ms(20), updatedAt = 0)),
+            )
+        }
+        waitForText("1 Termin als Arbeitszeit übernehmen?", substring = true)
+        compose.onNodeWithText("Termin", substring = true).performClick()
+        waitForText("Weihnachtsfeier")
+        compose.onNodeWithContentDescription("Zuordnungsregeln").performClick()
+        waitForText("Neue Regel")
+        compose.onNode(hasSetTextAction() and hasText("Stichwort")).performTextInput("feier")
+        compose.onAllNodesWithText("Ohne Projekt").onFirst().performClick()
+        compose.onNodeWithText("Feiern · Privat").performClick()
+        compose.onNodeWithText("Regel hinzufügen").performClick()
+        waitForText("enthält „feier“")
+        assertEquals(listOf("feier" to "p-feiern"), runBlocking { c.database.importDao().rules() }.map { it.keyword to it.projectId })
     }
 }

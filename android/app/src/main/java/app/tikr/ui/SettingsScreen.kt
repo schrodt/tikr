@@ -2,6 +2,8 @@
 
 package app.tikr.ui
 
+import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -89,6 +91,38 @@ fun SettingsScreen(onEditConnector: (String) -> Unit, onOpenNextcloud: () -> Uni
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
         ) {
+            // ---------------------------------------------------------- Letzter Absturz
+            var crash by remember { mutableStateOf(app.tikr.CrashLog.read(context)) }
+            crash?.let { report ->
+                Card(
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Die App ist abgestürzt", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Es gibt einen Fehlerbericht vom letzten Absturz. Er enthält App-Version, Gerät und die " +
+                                "technische Fehlermeldung, aber keine Einträge. Schick ihn gern mit, wenn du den Fehler meldest.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                                    .setType("text/plain")
+                                    .putExtra(android.content.Intent.EXTRA_SUBJECT, "tikr Fehlerbericht")
+                                    .putExtra(android.content.Intent.EXTRA_TEXT, report)
+                                context.startActivity(android.content.Intent.createChooser(send, "Fehlerbericht teilen"))
+                            }) { Text("Bericht teilen") }
+                            TextButton(onClick = {
+                                clipboard.setText(androidx.compose.ui.text.AnnotatedString(report))
+                                scope.launch { snackbar.showSnackbar("Fehlerbericht kopiert") }
+                            }) { Text("Kopieren") }
+                            TextButton(onClick = { app.tikr.CrashLog.clear(context); crash = null }) { Text("Verwerfen") }
+                        }
+                    }
+                }
+            }
+
             // ---------------------------------------------------------- Nextcloud
             val nc by container.nextcloudStore.settings.collectAsStateWithLifecycle()
             SectionHeader("Nextcloud")
