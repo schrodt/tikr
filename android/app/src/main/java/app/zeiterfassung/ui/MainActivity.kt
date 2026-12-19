@@ -116,7 +116,9 @@ private fun AppRoot() {
             },
         ) { padding ->
             NavHost(nav, startDestination = "timer", modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
-                composable("timer") { TimerScreen(onEdit = { nav.navigate("entry/$it") }) }
+                composable("timer") {
+                    TimerScreen(onEdit = { nav.navigate("entry/$it") }, onOpenSuggestions = { nav.navigate("suggestions") })
+                }
                 composable("entries") { EntriesScreen(onEdit = { nav.navigate("entry/$it") }) }
                 composable("reports") { ReportsScreen() }
                 composable("manage") { ManageScreen() }
@@ -126,7 +128,21 @@ private fun AppRoot() {
                         onOpenNextcloud = { nav.navigate("nextcloud") },
                     )
                 }
-                composable("nextcloud") { NextcloudScreen(onBack = back) }
+                composable("nextcloud") {
+                    NextcloudScreen(
+                        onBack = back,
+                        onOpenSuggestions = { nav.navigate("suggestions") },
+                        onOpenRules = { nav.navigate("rules") },
+                    )
+                }
+                composable("suggestions") {
+                    SuggestionsScreen(
+                        onBack = back,
+                        onOpenRules = { nav.navigate("rules") },
+                        onOpenSettings = { nav.navigate("nextcloud") },
+                    )
+                }
+                composable("rules") { AssignmentRulesScreen(onBack = back) }
                 composable("entry/{id}") { entry ->
                     EntryEditScreen(
                         entryId = entry.arguments?.getString("id")?.takeIf { it != "new" },

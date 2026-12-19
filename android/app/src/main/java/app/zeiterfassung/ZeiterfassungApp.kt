@@ -8,6 +8,7 @@ import app.zeiterfassung.export.ExportService
 import app.zeiterfassung.integration.ConnectorFactory
 import app.zeiterfassung.integration.DeliveryEngine
 import app.zeiterfassung.integration.DeliveryScheduler
+import app.zeiterfassung.nextcloud.CalendarImporter
 import app.zeiterfassung.nextcloud.NextcloudScheduler
 import app.zeiterfassung.nextcloud.NextcloudService
 import app.zeiterfassung.nextcloud.NextcloudStore
@@ -52,7 +53,10 @@ class AppContainer(
     val exporter = ExportService(repository, settings)
 
     val nextcloudStore = NextcloudStore(app)
-    val nextcloud = NextcloudService(nextcloudStore, repository, exporter, ConnectorFactory.sharedHttpClient)
+    val calendarImport = CalendarImporter(nextcloudStore, database, repository, ConnectorFactory.sharedHttpClient)
+    val nextcloud = NextcloudService(
+        nextcloudStore, repository, exporter, ConnectorFactory.sharedHttpClient, importer = calendarImport,
+    )
 
     val deliveryEngine = DeliveryEngine(
         dao = database.integrationDao(),
@@ -64,7 +68,7 @@ class AppContainer(
         DeliveryScheduler.ensurePeriodic(app)
         DeliveryScheduler.kick(app)
         NextcloudScheduler.ensurePeriodic(app)
-        if (nextcloudStore.current.syncData) NextcloudScheduler.soon(app)
+        if (nextcloudStore.current.let { it.syncData || it.importCalendars.isNotEmpty() }) NextcloudScheduler.soon(app)
         appScope.launch {
             repository.observeRunning().combine(settings.settings) { running, s -> running to s.showTimerNotification }
                 .collect { (running, enabled) ->

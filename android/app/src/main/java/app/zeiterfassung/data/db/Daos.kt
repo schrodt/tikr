@@ -189,3 +189,41 @@ interface SyncDao {
     @Query("DELETE FROM tags WHERE id IN (:ids)") suspend fun deleteTags(ids: List<String>)
     @Query("DELETE FROM tombstones WHERE id IN (:ids)") suspend fun deleteTombstones(ids: List<String>)
 }
+
+@Dao
+interface ImportDao {
+    @Query("SELECT * FROM calendar_suggestions WHERE status = 'OPEN' ORDER BY startEpochMs")
+    fun observeOpen(): Flow<List<CalendarSuggestionEntity>>
+
+    @Query("SELECT * FROM calendar_suggestions WHERE id = :id")
+    suspend fun get(id: String): CalendarSuggestionEntity?
+
+    @Query("SELECT * FROM calendar_suggestions WHERE calendarHref = :href AND endEpochMs >= :fromMs")
+    suspend fun inWindow(href: String, fromMs: Long): List<CalendarSuggestionEntity>
+
+    @Upsert suspend fun upsert(items: List<CalendarSuggestionEntity>)
+
+    @Query("UPDATE calendar_suggestions SET status = :status, entryId = :entryId, updatedAt = :now WHERE id = :id")
+    suspend fun setStatus(id: String, status: String, entryId: String?, now: Long)
+
+    @Query("DELETE FROM calendar_suggestions WHERE id IN (:ids)")
+    suspend fun delete(ids: List<String>)
+
+    /** Offene Vorschläge nicht mehr gewählter Kalender und alte erledigte Vorschläge entfernen. */
+    @Query("DELETE FROM calendar_suggestions WHERE (status = 'OPEN' AND calendarHref NOT IN (:keepHrefs)) OR endEpochMs < :before")
+    suspend fun prune(keepHrefs: List<String>, before: Long)
+
+    @Query("SELECT * FROM assignment_rules ORDER BY learned, keyword COLLATE NOCASE")
+    fun observeRules(): Flow<List<AssignmentRuleEntity>>
+
+    @Query("SELECT * FROM assignment_rules")
+    suspend fun rules(): List<AssignmentRuleEntity>
+
+    @Upsert suspend fun upsertRule(rule: AssignmentRuleEntity)
+
+    @Query("DELETE FROM assignment_rules WHERE id = :id")
+    suspend fun deleteRule(id: String)
+
+    @Query("DELETE FROM assignment_rules WHERE learned = 1 AND keyword = :keyword")
+    suspend fun deleteLearned(keyword: String)
+}

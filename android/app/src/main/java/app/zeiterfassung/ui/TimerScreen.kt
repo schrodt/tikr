@@ -28,7 +28,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Coffee
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
@@ -92,7 +94,7 @@ private val headerDate = DateTimeFormatter.ofPattern("EEEE, d. MMMM", Locale.GER
 
 /** Heute-Ansicht: Kommen/Gehen, Pause, Fortschritt zum Tagessoll, Woche im Überblick. */
 @Composable
-fun TimerScreen(onEdit: (String) -> Unit) {
+fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
     val container = LocalContainer.current
     val repo = container.repository
     val settings by container.settings.settings.collectAsStateWithLifecycle()
@@ -103,6 +105,7 @@ fun TimerScreen(onEdit: (String) -> Unit) {
     val running by repo.observeRunning().collectAsStateWithLifecycle(null)
     val projects by repo.observeProjects().collectAsStateWithLifecycle(emptyList())
     val recentIds by repo.observeRecentProjectIds().collectAsStateWithLifecycle(emptyList())
+    val suggestions by container.calendarImport.observeSuggestions().collectAsStateWithLifecycle(emptyList())
     val weekEntries by remember(week) { repo.observeRange(week.startMs(zone), week.endMs(zone)) }
         .collectAsStateWithLifecycle(emptyList())
 
@@ -275,6 +278,34 @@ fun TimerScreen(onEdit: (String) -> Unit) {
                                 leadingIcon = { ColorDot(p.project.color) },
                             )
                         }
+                    }
+                }
+            }
+
+            // ------------------------------------------------------------ Terminvorschläge
+            if (suggestions.isNotEmpty()) {
+                Card(
+                    onClick = onOpenSuggestions,
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.EventAvailable, null)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                if (suggestions.size == 1) "1 Termin als Arbeitszeit übernehmen?"
+                                else "${suggestions.size} Termine als Arbeitszeit übernehmen?",
+                                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                suggestions.take(3).joinToString(", ") { it.item.title.ifBlank { "Termin" } },
+                                style = MaterialTheme.typography.bodySmall, maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                        }
+                        Icon(Icons.Default.ChevronRight, null)
                     }
                 }
             }

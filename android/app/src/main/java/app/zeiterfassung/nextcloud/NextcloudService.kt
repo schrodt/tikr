@@ -32,6 +32,7 @@ class NextcloudService(
     private val exporter: ExportService,
     private val http: OkHttpClient,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val importer: CalendarImporter? = null,
 ) {
     fun client(): NextcloudClient =
         NextcloudClient(http, store.current.account ?: throw NextcloudException(401, "Nextcloud ist nicht verbunden"))
@@ -45,6 +46,7 @@ class NextcloudService(
 
     suspend fun disconnect() {
         store.update { NextcloudSettings(folder = it.folder) }
+        importer?.clearOpen()
         repo.getConnector(CalendarConnector.ID)?.let { repo.deleteConnector(it) }
     }
 
@@ -160,7 +162,9 @@ class NextcloudService(
     /** Führt alle eingeschalteten Dateiaufgaben aus und merkt sich das Ergebnis. */
     suspend fun runScheduled(): Result<String> {
         val s = store.current
-        if (!s.connected || (!s.syncData && !s.uploadReports)) return Result.success("")
+        if (!s.connected) return Result.success("")
+        if (s.importCalendars.isNotEmpty()) importer?.fetchAndRecord()
+        if (!s.syncData && !s.uploadReports) return Result.success("")
         val result = runCatching {
             buildList {
                 if (s.syncData) {

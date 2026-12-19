@@ -26,10 +26,12 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -73,7 +75,7 @@ import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NextcloudScreen(onBack: () -> Unit) {
+fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOpenRules: () -> Unit = {}) {
     val container = LocalContainer.current
     val service = container.nextcloud
     val store = container.nextcloudStore
@@ -172,6 +174,68 @@ fun NextcloudScreen(onBack: () -> Unit) {
                                 }
                             },
                         ) { Text("Bisherige Einträge übertragen") }
+                    }
+                }
+
+                // ------------------------------------------------------ Termine als Arbeitszeit
+                FeatureCard(
+                    icon = { Icon(Icons.Default.EventAvailable, null, tint = MaterialTheme.colorScheme.primary) },
+                    title = "Termine als Arbeitszeit",
+                    subtitle = if (nc.importCalendars.isEmpty()) "Aus"
+                    else "Vorschläge aus " + nc.importCalendars.joinToString { "„${it.name}“" },
+                ) {
+                    Text(
+                        "Vergangene Termine aus den gewählten Kalendern erscheinen auf dem Heute-Bildschirm als " +
+                            "Vorschläge. Du übernimmst sie mit einem Tipp; das Projekt kommt aus deinen Regeln.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                    )
+                    ImportCalendarPicker(
+                        selected = nc.importCalendars,
+                        exportHref = nc.calendarHref,
+                        load = { service.client().listCalendars() },
+                        onChange = { list ->
+                            store.update { it.copy(importCalendars = list) }
+                            if (list.isNotEmpty()) NextcloudScheduler.soon(context)
+                        },
+                        onError = { error = it },
+                    )
+                    if (nc.importCalendars.isNotEmpty()) {
+                        var exclude by rememberSaveable(nc.importExclude) { mutableStateOf(nc.importExclude) }
+                        OutlinedTextField(
+                            exclude, { exclude = it },
+                            label = { Text("Ausschluss-Stichwörter") },
+                            supportingText = { Text("Kommagetrennt; Termine mit einem davon im Titel oder als Kategorie werden übersprungen") },
+                            singleLine = true, modifier = Modifier.fillMaxWidth(),
+                            trailingIcon = {
+                                if (exclude != nc.importExclude) {
+                                    TextButton(onClick = { store.update { it.copy(importExclude = exclude) } }) { Text("Übernehmen") }
+                                }
+                            },
+                        )
+                        SimpleDropdown(
+                            label = "Zeitraum",
+                            options = listOf(7, 14, 30, 60),
+                            selected = nc.importDays,
+                            optionLabel = { "Letzte $it Tage" },
+                            onSelect = { d -> store.update { it.copy(importDays = d) } },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(
+                            "Übersprungen werden außerdem ganztägige, abgesagte, abgelehnte und als „frei“ markierte Termine.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                        )
+                        if (nc.importLastRunAt > 0) {
+                            val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(nc.importLastRunAt))
+                            Text(
+                                "Zuletzt $time: ${nc.importMessage}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (nc.importFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = onOpenSuggestions) { Text("Vorschläge") }
+                            OutlinedButton(onClick = onOpenRules) { Text("Zuordnungsregeln") }
+                        }
                     }
                 }
 
@@ -426,6 +490,39 @@ private fun CalendarPicker(
             Icon(Icons.Default.Add, null)
             Spacer(Modifier.width(4.dp))
             Text("Eigenen Kalender „Arbeitszeit“ anlegen")
+        }
+    }
+}
+
+@Composable
+private fun ImportCalendarPicker(
+    selected: List<app.zeiterfassung.nextcloud.ImportCalendar>,
+    exportHref: String?,
+    load: suspend () -> List<NcCalendar>,
+    onChange: (List<app.zeiterfassung.nextcloud.ImportCalendar>) -> Unit,
+    onError: (String) -> Unit,
+) {
+    var calendars by remember { mutableStateOf<List<NcCalendar>?>(null) }
+    LaunchedEffect(Unit) {
+        calendars = runCatching { load() }.getOrElse { onError(it.message ?: "Kalender nicht abrufbar"); emptyList() }
+    }
+    val list = calendars ?: return
+    // Der Kalender, in den die App selbst schreibt, wäre eine Schleife.
+    list.filter { it.href != exportHref }.forEach { cal ->
+        val checked = selected.any { it.href == cal.href }
+        Row(
+            Modifier.fillMaxWidth().clickable {
+                onChange(if (checked) selected.filter { it.href != cal.href } else selected + app.zeiterfassung.nextcloud.ImportCalendar(cal.href, cal.name))
+            },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(checked, null)
+            if (cal.color != null) {
+                val c = runCatching { Color(android.graphics.Color.parseColor(cal.color.take(7))) }.getOrDefault(Color.Gray)
+                Box(Modifier.size(12.dp).background(c, CircleShape))
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(cal.name)
         }
     }
 }

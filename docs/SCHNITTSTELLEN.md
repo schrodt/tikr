@@ -186,6 +186,7 @@ Einrichtung unter *Optionen → Nextcloud*. Die App speichert nur ein App-Passwo
 | Kalender | CalDAV `PUT`/`DELETE` | `/remote.php/dav/calendars/<user>/<kalender>/<eintrag-id>.ics`, UID `<eintrag-id>@zeiterfassung` |
 | Monatsberichte | WebDAV `PUT` | `<Ordner>/Berichte/Stundenzettel JJJJ-MM.pdf` und `.csv` (aktueller und Vormonat) |
 | Backup & Abgleich | WebDAV `GET`/`PUT` mit `If-Match` | `<Ordner>/zeiterfassung-daten.json` |
+| Termine als Arbeitszeit | CalDAV `REPORT` (calendar-query mit `expand`) | gewählte Kalender, nur lesend |
 
 - Der Kalender ist intern eine Schnittstelle wie ein Webhook: gleiche Warteschlange, Wiederholung und
   Statusanzeige. Laufende Einträge erscheinen erst nach dem Ausstempeln. „Bisherige Einträge übertragen“ schreibt
@@ -196,6 +197,26 @@ Einrichtung unter *Optionen → Nextcloud*. Die App speichert nur ein App-Passwo
   beim App-Start und über „Jetzt abgleichen“.
 - Die Datei ist lesbares JSON (`clients`, `projects`, `tags`, `entries`, `tombstones`) und eignet sich auch als
   Quelle für eigene Auswertungen.
+
+### Termine als Arbeitszeit
+
+Unter *Optionen → Nextcloud → Termine als Arbeitszeit* wählst du einen oder mehrere Kalender (auch geteilte,
+nur lesbare). Der Kalender, in den die App selbst schreibt, wird nicht angeboten.
+
+- **Abruf**: beim App-Start, alle 6 Stunden, beim Öffnen der Vorschläge und über „Abrufen“. Gelesen werden
+  Termine der letzten 7, 14, 30 oder 60 Tage, die bereits vorbei sind. Serientermine liefert die Nextcloud als
+  einzelne Vorkommen.
+- **Übersprungen** werden ganztägige Termine, abgesagte (`STATUS:CANCELLED`), als „frei“ markierte
+  (`TRANSP:TRANSPARENT`), Einladungen, die du abgelehnt hast (Teilnehmer mit deiner Nextcloud-E-Mail-Adresse und
+  `PARTSTAT=DECLINED`), und Termine mit einem Ausschluss-Stichwort in Titel oder Kategorie (Standard: `privat`).
+- **Vorschläge**: erscheinen auf dem Heute-Bildschirm. „Übernehmen“ legt einen Eintrag mit Beginn, Ende und dem
+  Titel als Notiz an; „Verwerfen“ blendet den Termin dauerhaft aus. Ändert sich ein noch offener Termin, wird der
+  Vorschlag angepasst; wird er gelöscht oder abgesagt, verschwindet er. Übernommene Einträge ändern sich nicht mehr
+  mit dem Termin. Überschneidet sich ein Vorschlag mit einem vorhandenen Eintrag (z. B. einem Arbeitstag mit
+  Kommen/Gehen), weist die App darauf hin.
+- **Projektzuordnung**: zuerst gelernte Regeln (genauer Titel eines Termins, den du mit Projekt übernommen hast),
+  dann eigene Stichwort-Regeln, die Titel, Ort, Beschreibung und Kategorien durchsuchen; bei mehreren Treffern
+  gewinnt das längste Stichwort. Regeln verwaltest du unter *Zuordnungsregeln*. Sie gelten nur auf diesem Gerät.
 
 ## TMetric
 

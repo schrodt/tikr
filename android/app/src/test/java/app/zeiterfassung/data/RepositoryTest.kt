@@ -113,4 +113,19 @@ class RepositoryTest {
         db.execSQL("INSERT INTO remote_links (connectorId, entryId, dataJson, updatedAt) VALUES ('c', 'e1', '[]', 1)")
         db.query("SELECT note FROM time_entries").use { c -> assertTrue(c.moveToFirst()); assertEquals("bleibt", c.getString(0)) }
     }
+
+    @Test
+    fun migrationFrom3To4AddsSuggestionsAndRules() {
+        migrations.createDatabase("mig4.db", 3).apply {
+            execSQL("INSERT INTO projects (id, name, color, billable, archived, updatedAt) VALUES ('p1', 'Projekt', 0, 1, 0, 0)")
+            close()
+        }
+        val db = migrations.runMigrationsAndValidate("mig4.db", 4, true)
+        db.execSQL(
+            "INSERT INTO calendar_suggestions (id, calendarHref, calendarName, uid, title, location, description, categories, " +
+                "startEpochMs, endEpochMs, status, entryId, updatedAt) VALUES ('s', '/c/', 'C', 'u', 'T', '', '', '', 0, 1, 'OPEN', NULL, 0)",
+        )
+        db.execSQL("INSERT INTO assignment_rules (id, keyword, projectId, learned, createdAt) VALUES ('r', 'x', 'p1', 0, 0)")
+        db.query("SELECT name FROM projects").use { c -> assertTrue(c.moveToFirst()); assertEquals("Projekt", c.getString(0)) }
+    }
 }

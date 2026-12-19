@@ -27,6 +27,8 @@ data class NextcloudAccount(
     /** Interne Benutzer-ID für DAV-Pfade; kann vom Anmeldenamen abweichen. */
     val userId: String = loginName,
     val displayName: String = "",
+    /** Für das Erkennen abgelehnter Einladungen. */
+    val email: String = "",
 )
 
 data class NcCalendar(val href: String, val name: String, val color: String?, val writable: Boolean)
@@ -93,6 +95,7 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
             userId = data["id"]?.jsonPrimitive?.content ?: account.loginName,
             displayName = data["display-name"]?.jsonPrimitive?.content
                 ?: data["displayname"]?.jsonPrimitive?.content ?: "",
+            email = (data["email"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty(),
         )
     }
 
@@ -137,6 +140,27 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
             kotlinx.coroutines.delay(500)
             call(req).close()
         }
+    }
+
+    /**
+     * Liest alle Termine im Zeitraum [fromMs, toMs). Serientermine liefert der Server dabei als
+     * einzelne Vorkommen (CalDAV „expand“), jeweils mit RECURRENCE-ID.
+     */
+    suspend fun queryEvents(calendarHref: String, fromMs: Long, toMs: Long): List<CalendarEvent> {
+        val from = davTime(fromMs)
+        val to = davTime(toMs)
+        val body = """<?xml version="1.0"?>
+<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
+ <d:prop><d:getetag/><c:calendar-data><c:expand start="$from" end="$to"/></c:calendar-data></d:prop>
+ <c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT">
+  <c:time-range start="$from" end="$to"/>
+ </c:comp-filter></c:comp-filter></c:filter>
+</c:calendar-query>"""
+        val xml = call(
+            request(calendarHref).header("Depth", "1")
+                .method("REPORT", body.toRequestBody(XML)).build(),
+        ).use { it.body!!.string() }
+        return parseCalendarData(xml).flatMap { IcsParser.parse(it) }
     }
 
     /** Löscht einen Termin; ein bereits fehlender Termin gilt als erledigt. */
@@ -196,7 +220,17 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
             return s.toHttpUrl().toString().trimEnd('/')
         }
 
-        private fun seg(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+        private fun davTime(ms: Long) = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
+            .withZone(java.time.ZoneOffset.UTC).format(java.time.Instant.ofEpochMilli(ms))
+
+        fun parseCalendarData(xml: String): List<String> {
+            val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+                .newDocumentBuilder().parse(xml.byteInputStream())
+            val nodes = doc.getElementsByTagNameNS(CALDAV, "calendar-data")
+            return (0 until nodes.length).map { nodes.item(it).textContent }.filter { it.isNotBlank() }
+        }
+
+        private fun seg(s: String) =URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
         private fun xmlEscape(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 

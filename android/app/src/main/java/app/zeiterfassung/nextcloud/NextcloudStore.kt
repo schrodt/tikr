@@ -22,9 +22,21 @@ data class NextcloudSettings(
     val lastRunAt: Long = 0,
     val lastMessage: String = "",
     val lastFailed: Boolean = false,
+    /** Kalender, deren Termine als Arbeitszeit vorgeschlagen werden. */
+    val importCalendars: List<ImportCalendar> = emptyList(),
+    /** Kommagetrennte Stichwörter; Termine mit einem davon im Titel oder in den Kategorien werden übersprungen. */
+    val importExclude: String = "privat",
+    /** Wie viele Tage zurück Termine vorgeschlagen werden. */
+    val importDays: Int = 14,
+    val importLastRunAt: Long = 0,
+    val importMessage: String = "",
+    val importFailed: Boolean = false,
 ) {
     val connected get() = account != null
 }
+
+@Serializable
+data class ImportCalendar(val href: String, val name: String)
 
 /** Nextcloud-Einstellungen; liegen getrennt von den übrigen, damit sie nicht ins Android-Backup gelangen. */
 class NextcloudStore(context: Context) {

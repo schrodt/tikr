@@ -225,3 +225,57 @@ data class RemoteLinkEntity(
     val dataJson: String,
     val updatedAt: Long,
 )
+
+/**
+ * Ein Termin aus einem Nextcloud-Kalender, der als Arbeitszeit vorgeschlagen wird.
+ * Übernommene und verworfene Termine bleiben gespeichert, damit sie nicht erneut auftauchen.
+ */
+@Entity(tableName = "calendar_suggestions", indices = [Index("status"), Index("startEpochMs")])
+data class CalendarSuggestionEntity(
+    /** Kalender, UID und Vorkommen (bei Serienterminen) zusammen. */
+    @PrimaryKey val id: String,
+    val calendarHref: String,
+    val calendarName: String,
+    val uid: String,
+    val title: String,
+    val location: String = "",
+    val description: String = "",
+    val categories: String = "",
+    val startEpochMs: Long,
+    val endEpochMs: Long,
+    /** Siehe [SuggestionStatus]. */
+    val status: String = SuggestionStatus.OPEN,
+    /** Eintrag, der aus dem Vorschlag entstanden ist. */
+    val entryId: String? = null,
+    val updatedAt: Long,
+)
+
+object SuggestionStatus {
+    const val OPEN = "OPEN"
+    const val ACCEPTED = "ACCEPTED"
+    const val DISMISSED = "DISMISSED"
+}
+
+/**
+ * Regel, nach der Termine einem Projekt zugeordnet werden. Eigene Regeln suchen ein Stichwort in Titel,
+ * Ort, Beschreibung und Kategorien; gelernte Regeln merken sich den genauen Titel eines bestätigten Termins.
+ */
+@Entity(
+    tableName = "assignment_rules",
+    foreignKeys = [
+        ForeignKey(
+            entity = ProjectEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["projectId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("projectId")],
+)
+data class AssignmentRuleEntity(
+    @PrimaryKey val id: String,
+    val keyword: String,
+    val projectId: String,
+    val learned: Boolean = false,
+    val createdAt: Long,
+)

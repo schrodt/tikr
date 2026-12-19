@@ -25,6 +25,8 @@ docs/      Schnittstellen-Referenz
 - **Nextcloud** (Anmeldung im Browser per Login-Flow oder mit App-Passwort):
   - Kalender (CalDAV): jeder abgeschlossene Eintrag als Termin; Änderungen und Löschungen werden nachgezogen
   - Dateien (WebDAV): PDF- und CSV-Stundenzettel für den aktuellen und den Vormonat im Ordner `Zeiterfassung/Berichte`
+  - Termine als Arbeitszeit: vergangene Termine aus gewählten Kalendern erscheinen als Vorschläge auf dem
+    Heute-Bildschirm; Projektzuordnung über Stichwort-Regeln und aus bestätigten Vorschlägen gelernt
   - Backup & Abgleich: alle Daten in `Zeiterfassung/zeiterfassung-daten.json`; ein zweites Gerät übernimmt sie,
     Änderungen beider Geräte werden zusammengeführt (neueste Änderung gewinnt, Löschungen bleiben gelöscht)
 - **TMetric**: abgeschlossene Einträge landen in deinem TMetric-Konto (API-Token), mit Projektzuordnung und Tags;
