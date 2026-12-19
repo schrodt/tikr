@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/tikr-lockup-on-dark.svg">
+  <img src="docs/brand/tikr-lockup.svg" alt="tikr" height="48">
+</picture>
+
 # tikr
 
 Android-App zur Zeiterfassung mit frei konfigurierbaren Schnittstellen, plus ein kleiner selbst gehosteter

@@ -2,6 +2,9 @@
 
 package app.tikr.ui
 
+import app.tikr.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -134,6 +137,11 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                     Text(today.format(headerDate), style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.outline)
                 }
+            }, actions = {
+                Image(
+                    painterResource(R.drawable.tikr_logo), contentDescription = "tikr",
+                    modifier = Modifier.padding(end = 16.dp).height(28.dp),
+                )
             })
         },
     ) { padding ->
