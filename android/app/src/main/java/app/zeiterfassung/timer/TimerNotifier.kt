@@ -91,18 +91,23 @@ class TimerNotifier(private val context: Context) {
         const val NOTIFICATION_ID = 1
         const val ACTION_STOP = "app.zeiterfassung.internal.STOP"
         const val ACTION_PAUSE = "app.zeiterfassung.internal.PAUSE"
+        const val ACTION_TOGGLE = "app.zeiterfassung.internal.TOGGLE"
     }
 }
 
 class TimerActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
-        if (action != TimerNotifier.ACTION_STOP && action != TimerNotifier.ACTION_PAUSE) return
+        if (action !in setOf(TimerNotifier.ACTION_STOP, TimerNotifier.ACTION_PAUSE, TimerNotifier.ACTION_TOGGLE)) return
         val repo = (context.applicationContext as ZeiterfassungApp).container.repository
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                if (action == TimerNotifier.ACTION_STOP) repo.stopTimer() else repo.togglePause()
+                when (action) {
+                    TimerNotifier.ACTION_STOP -> repo.stopTimer()
+                    TimerNotifier.ACTION_PAUSE -> repo.togglePause()
+                    else -> if (!repo.stopTimer()) repo.startTimer(projectId = null)
+                }
             } finally {
                 pending.finish()
             }

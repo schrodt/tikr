@@ -8,6 +8,7 @@ import app.zeiterfassung.export.ExportService
 import app.zeiterfassung.integration.ConnectorFactory
 import app.zeiterfassung.integration.DeliveryEngine
 import app.zeiterfassung.integration.DeliveryScheduler
+import app.zeiterfassung.timer.QuickControls
 import app.zeiterfassung.timer.TimerNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +59,10 @@ class AppContainer(
         DeliveryScheduler.kick(app)
         appScope.launch {
             repository.observeRunning().combine(settings.settings) { running, s -> running to s.showTimerNotification }
-                .collect { (running, enabled) -> timerNotifier.update(running, enabled) }
+                .collect { (running, enabled) ->
+                    timerNotifier.update(running, enabled)
+                    QuickControls.refresh(app)
+                }
         }
     }
 
