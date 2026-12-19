@@ -144,10 +144,8 @@ Die Extras stehen dann als `%event`, `%project`, `%duration_minutes` usw. zur Ve
 
 ## Befehls-Intents (rein)
 
-Als **Broadcast** senden, mit Paket `app.zeiterfassung` (seit Android 8 werden implizite Broadcasts nicht an
+Als **Broadcast** senden, mit Paket `app.tikr` (seit Android 8 werden implizite Broadcasts nicht an
 Manifest-Empfänger zugestellt; ohne gesetztes Paket kommt der Befehl nicht an).
-Die Paket-ID bleibt aus technischen Gründen `app.zeiterfassung`, auch wenn die App tikr heißt: Mit
-einer neuen Paket-ID ließen sich Updates nicht mehr über die installierte App einspielen.
 
 | Aktion | Wirkung |
 |---|---|
@@ -168,14 +166,14 @@ einer neuen Paket-ID ließen sich Updates nicht mehr über die installierte App 
 | `break_minutes` | String/Int | nur `ADD_ENTRY` |
 
 **Tasker:** Aktion *System → Intent senden*: Aktion `app.tikr.action.START_TIMER`, Extra
-`project:Website`, Paket `app.zeiterfassung`, Ziel *Broadcast Receiver*.
+`project:Website`, Paket `app.tikr`, Ziel *Broadcast Receiver*.
 
 **adb (zum Testen):**
 
 ```bash
-adb shell am broadcast -a app.tikr.action.START_TIMER -p app.zeiterfassung --es project "Website" --es note "Daily"
-adb shell am broadcast -a app.tikr.action.STOP_TIMER -p app.zeiterfassung
-adb shell am broadcast -a app.tikr.action.ADD_ENTRY -p app.zeiterfassung \
+adb shell am broadcast -a app.tikr.action.START_TIMER -p app.tikr --es project "Website" --es note "Daily"
+adb shell am broadcast -a app.tikr.action.STOP_TIMER -p app.tikr
+adb shell am broadcast -a app.tikr.action.ADD_ENTRY -p app.tikr \
   --es start 09:00 --es end 12:30 --es break_minutes 15 --es project "Website"
 ```
 

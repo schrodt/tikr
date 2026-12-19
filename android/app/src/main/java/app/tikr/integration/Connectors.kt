@@ -1,0 +1,81 @@
+package app.tikr.integration
+
+import android.content.Context
+import android.content.Intent
+import app.tikr.data.db.ConnectorEntity
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
+
+object ConnectorFactory {
+    val sharedHttpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .build()
+    }
+
+    fun create(context: Context, entity: ConnectorEntity): Connector? =
+        when (runCatching { ConnectorType.valueOf(entity.type) }.getOrNull()) {
+            ConnectorType.WEBHOOK -> WebhookConnector(
+                PayloadJson.decodeFromString(WebhookConfig.serializer(), entity.configJson),
+                sharedHttpClient,
+            )
+            ConnectorType.BROADCAST -> BroadcastConnector(
+                context.applicationContext,
+                PayloadJson.decodeFromString(BroadcastConfig.serializer(), entity.configJson),
+            )
+            ConnectorType.TMETRIC -> app.tikr.tmetric.TMetricConnector(
+                connectorId = entity.id,
+                config = PayloadJson.decodeFromString(app.tikr.tmetric.TMetricConfig.serializer(), entity.configJson),
+                http = sharedHttpClient,
+                links = (context.applicationContext as app.tikr.TikrApp).container.database.integrationDao(),
+            )
+            ConnectorType.NEXTCLOUD_CALENDAR -> app.tikr.nextcloud.CalendarConnector(
+                PayloadJson.decodeFromString(app.tikr.nextcloud.CalendarConfig.serializer(), entity.configJson),
+                account = { (context.applicationContext as? app.tikr.TikrApp)?.container?.nextcloudStore?.current?.account },
+                http = sharedHttpClient,
+            )
+            null -> null
+        }
+
+    fun accepts(entity: ConnectorEntity, eventType: String): Boolean {
+        if (eventType == EventType.TEST.wire) return true
+        val filter = entity.eventFilter.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        return filter.isEmpty() || eventType in filter
+    }
+}
+
+class BroadcastConnector(
+    private val context: Context,
+    private val config: BroadcastConfig,
+) : Connector {
+    override suspend fun deliver(event: EventDto): DeliveryResult {
+        val entry = event.entry
+        val intent = Intent(config.action.ifBlank { BroadcastConfig.DEFAULT_ACTION }).apply {
+            if (config.targetPackage.isNotBlank()) setPackage(config.targetPackage.trim())
+            addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
+            putExtra("event", event.event)
+            putExtra("event_id", event.eventId)
+            putExtra("payload", PayloadJson.encodeToString(EventDto.serializer(), event))
+            if (entry != null) {
+                putExtra("entry_id", entry.id)
+                putExtra("start", entry.start)
+                putExtra("end", entry.end)
+                putExtra("running", entry.running)
+                putExtra("duration_seconds", entry.durationSeconds ?: -1L)
+                putExtra("duration_minutes", entry.durationSeconds?.let { (it + 30) / 60 } ?: -1L)
+                putExtra("project", entry.project?.name ?: "")
+                putExtra("project_id", entry.project?.id ?: "")
+                putExtra("client", entry.project?.client?.name ?: "")
+                putExtra("note", entry.note)
+                putExtra("tags", entry.tags.joinToString(","))
+            }
+        }
+        return try {
+            context.sendBroadcast(intent)
+            DeliveryResult.Success
+        } catch (e: SecurityException) {
+            DeliveryResult.Fatal(e.message ?: "SecurityException")
+        }
+    }
+}

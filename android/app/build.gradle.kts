@@ -22,11 +22,11 @@ fun setting(name: String): String? =
 val keystoreFile = setting("TIKR_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
 
 android {
-    namespace = "app.zeiterfassung"
+    namespace = "app.tikr"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.zeiterfassung"
+        applicationId = "app.tikr"
         minSdk = 26
         targetSdk = 35
         versionCode = versionCodeOf(appVersion).coerceAtLeast(3)

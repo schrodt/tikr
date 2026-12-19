@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-        android:name=".ZeiterfassungApp"
+        android:name=".TikrApp"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -14,7 +14,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Zeiterfassung">
+        android:theme="@style/Theme.Tikr">
 
         <activity
             android:name=".ui.MainActivity"
@@ -28,7 +28,7 @@
         </activity>
 
         <!-- Steuerung von außen (Tasker, Automate, andere Apps). Absender muss das Paket
-             app.zeiterfassung explizit setzen, siehe docs/SCHNITTSTELLEN.md. -->
+             app.tikr explizit setzen, siehe docs/SCHNITTSTELLEN.md. -->
         <receiver
             android:name=".integration.CommandReceiver"
             android:exported="true">

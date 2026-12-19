@@ -1,8 +1,8 @@
 # kotlinx.serialization
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.**
--keepclassmembers @kotlinx.serialization.Serializable class app.zeiterfassung.** {
+-keepclassmembers @kotlinx.serialization.Serializable class app.tikr.** {
     *** Companion;
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep,includedescriptorclasses class app.zeiterfassung.**$$serializer { *; }
+-keep,includedescriptorclasses class app.tikr.**$$serializer { *; }

@@ -1,0 +1,148 @@
+package app.tikr.data
+
+import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
+import app.tikr.data.db.AppDatabase
+import app.tikr.sync.SyncMerge
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = android.app.Application::class)
+class RepositoryTest {
+    private val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
+
+    @get:Rule
+    val migrations = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), AppDatabase::class.java)
+
+    private fun repo(clock: () -> Long): Pair<TimeRepository, AppDatabase> {
+        val db = Room.inMemoryDatabaseBuilder(ctx, AppDatabase::class.java).allowMainThreadQueries().build()
+        return TimeRepository(db, SettingsStore(ctx), "test", {}, clock) to db
+    }
+
+    @Test
+    fun pauseAndLegalBreak() = runBlocking {
+        var now = 0L
+        val (r, _) = repo { now }
+        val id = r.startTimer(null)
+        now = 2 * 3600_000L
+        assertEquals(true, r.togglePause())
+        now += 10 * 60_000L
+        assertEquals(false, r.togglePause())
+        now = 8 * 3600_000L
+        r.stopTimer()
+        val e = r.getEntry(id)!!.entry
+        assertNull(e.pauseStartedAtMs)
+        assertEquals(30 * 60L, e.breakSeconds) // 10 min erfasst, auf gesetzliche 30 min ergänzt
+    }
+
+    @Test
+    fun runningPauseIsClosedOnStop() = runBlocking {
+        var now = 0L
+        val (r, _) = repo { now }
+        r.settingsOff()
+        val id = r.startTimer(null)
+        now = 3600_000L
+        r.togglePause()
+        now += 15 * 60_000L
+        r.stopTimer()
+        assertEquals(15 * 60L, r.getEntry(id)!!.entry.breakSeconds)
+    }
+
+    private fun TimeRepository.settingsOff() = SettingsStore(ctx).update { it.copy(autoLegalBreaks = false) }
+
+    @Test
+    fun deleteCreatesTombstoneAndSyncPlanApplies() = runBlocking {
+        var now = 1_000L
+        val (a, _) = repo { now }
+        val (b, _) = repo { now }
+        val keep = a.saveEntry(EntryDraft(startEpochMs = 0, endEpochMs = 3_600_000, note = "bleibt", tagNames = listOf("x")))
+        val gone = a.saveEntry(EntryDraft(startEpochMs = 0, endEpochMs = 60_000, note = "weg"))
+        // Gerät B übernimmt den Stand von A
+        val snapA = a.exportSnapshot()
+        b.applySyncPlan(SyncMerge.plan(b.exportSnapshot(), SyncMerge.merge(b.exportSnapshot(), snapA, now, "b")))
+        assertEquals(2, b.getAll().size)
+        assertEquals(listOf("x"), b.getEntry(keep)!!.tags.map { it.name })
+        // A löscht, B synchronisiert erneut
+        now = 2_000L
+        a.deleteEntry(gone)
+        val snapA2 = a.exportSnapshot()
+        assertTrue(snapA2.tombstones.any { it.id == gone })
+        b.applySyncPlan(SyncMerge.plan(b.exportSnapshot(), SyncMerge.merge(b.exportSnapshot(), snapA2, now, "b")))
+        assertEquals(listOf(keep), b.getAll().map { it.entry.id })
+    }
+
+    @Test
+    fun migrationFrom1To2() {
+        migrations.createDatabase("mig.db", 1).apply {
+            execSQL(
+                "INSERT INTO time_entries (id, projectId, startEpochMs, endEpochMs, breakSeconds, note, billable, zoneId, createdAt, updatedAt) " +
+                    "VALUES ('e1', NULL, 0, 1000, 0, 'alt', 0, 'Europe/Berlin', 0, 0)",
+            )
+            close()
+        }
+        val db = migrations.runMigrationsAndValidate("mig.db", 2, true)
+        db.query("SELECT pauseStartedAtMs, note FROM time_entries").use { c ->
+            assertTrue(c.moveToFirst())
+            assertTrue(c.isNull(0))
+            assertEquals("alt", c.getString(1))
+        }
+        assertNotNull(db)
+    }
+
+    @Test
+    fun migrationFrom2To3AddsRemoteLinks() {
+        migrations.createDatabase("mig3.db", 2).apply {
+            execSQL(
+                "INSERT INTO time_entries (id, projectId, startEpochMs, endEpochMs, breakSeconds, note, billable, zoneId, createdAt, updatedAt) " +
+                    "VALUES ('e1', NULL, 0, 1000, 0, 'bleibt', 0, 'Europe/Berlin', 0, 0)",
+            )
+            close()
+        }
+        val db = migrations.runMigrationsAndValidate("mig3.db", 3, true)
+        db.execSQL("INSERT INTO remote_links (connectorId, entryId, dataJson, updatedAt) VALUES ('c', 'e1', '[]', 1)")
+        db.query("SELECT note FROM time_entries").use { c -> assertTrue(c.moveToFirst()); assertEquals("bleibt", c.getString(0)) }
+    }
+
+    @Test
+    fun migrationFrom3To4AddsSuggestionsAndRules() {
+        migrations.createDatabase("mig4.db", 3).apply {
+            execSQL("INSERT INTO projects (id, name, color, billable, archived, updatedAt) VALUES ('p1', 'Projekt', 0, 1, 0, 0)")
+            close()
+        }
+        val db = migrations.runMigrationsAndValidate("mig4.db", 4, true)
+        db.execSQL(
+            "INSERT INTO calendar_suggestions (id, calendarHref, calendarName, uid, title, location, description, categories, " +
+                "startEpochMs, endEpochMs, status, entryId, updatedAt) VALUES ('s', '/c/', 'C', 'u', 'T', '', '', '', 0, 1, 'OPEN', NULL, 0)",
+        )
+        db.execSQL("INSERT INTO assignment_rules (id, keyword, projectId, learned, createdAt) VALUES ('r', 'x', 'p1', 0, 0)")
+        db.query("SELECT name FROM projects").use { c -> assertTrue(c.moveToFirst()); assertEquals("Projekt", c.getString(0)) }
+    }
+
+    @Test
+    fun migrationFrom4To5AddsTMetricFlag() {
+        migrations.createDatabase("mig5.db", 4).apply {
+            execSQL(
+                "INSERT INTO time_entries (id, projectId, startEpochMs, endEpochMs, breakSeconds, note, billable, zoneId, createdAt, updatedAt) " +
+                    "VALUES ('e1', NULL, 0, 1000, 0, 'bleibt', 0, 'Europe/Berlin', 0, 0)",
+            )
+            close()
+        }
+        val db = migrations.runMigrationsAndValidate("mig5.db", 5, true)
+        db.query("SELECT note, sendToTMetric FROM time_entries").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("bleibt", c.getString(0))
+            assertTrue(c.isNull(1))
+        }
+    }
+}
