@@ -186,6 +186,17 @@ fun TMetricSection(
             }
             Switch(config.sendTags, { onChange(config.copy(sendTags = it)) })
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Timer aus TMetric übernehmen")
+                Text(
+                    "Startest oder stoppst du in TMetric einen Timer, macht tikr das nach. Bei offener App nach etwa " +
+                        "einer Minute, sonst nach etwa 15 Minuten. Die Startzeit kommt aus TMetric.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                )
+            }
+            Switch(config.pullTimer, { onChange(config.copy(pullTimer = it)) })
+        }
         Text(
             "Hinweis: TMetric führt eine lückenlose Zeitleiste. Ein übertragener Eintrag überschreibt dort, was im " +
                 "selben Zeitraum liegt. Pausen werden vom Ende abgezogen, Einträge über Mitternacht geteilt.",

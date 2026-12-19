@@ -1,5 +1,12 @@
 package app.tikr.ui
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
@@ -59,6 +66,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         val container = (application as TikrApp).container
+        // „Timer aus TMetric übernehmen“: solange die App sichtbar ist, jede Minute nachfragen.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                withContext(Dispatchers.Default) {
+                    while (true) {
+                        runCatching { container.tmetricPull.runOnce() }
+                            .onFailure { android.util.Log.w("tikr", "TMetric-Abfrage fehlgeschlagen", it) }
+                        delay(60_000)
+                    }
+                }
+            }
+        }
         setContent {
             CompositionLocalProvider(LocalContainer provides container) {
                 TikrTheme {

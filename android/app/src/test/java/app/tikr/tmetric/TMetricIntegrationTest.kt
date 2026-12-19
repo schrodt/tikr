@@ -249,4 +249,70 @@ class TMetricIntegrationTest {
                 .forEach { client.delete(accountId, it.id) }
         }
     }
+
+    /** „Timer aus TMetric übernehmen“: Start, Änderung und Stopp in TMetric kommen in tikr an, ohne Schleife. */
+    @Test
+    fun pullTimerFromTMetric() = runBlocking {
+        val tz = ZoneId.of(client.user().timeZone.ifBlank { "Europe/Berlin" })
+        val now = java.time.ZonedDateTime.now(tz).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
+        val base = now.minusMinutes(4).toLocalDateTime()
+        assumeTrue("Zu kurz nach Mitternacht", base.toLocalDate() == now.toLocalDate())
+        val today = now.toLocalDate()
+        val busy = client.entries(accountId, today).filter { it.end == null || it.end!!.isAfter(base.minusMinutes(1)) }
+        assumeTrue("Zeitfenster in TMetric nicht frei: $busy", busy.isEmpty())
+
+        val repo = app.container.repository
+        val pull = app.container.tmetricPull
+        val tmProject = client.projects(accountId).first()
+        saveConfig(TMetricConfig(token, accountId, "Test", timeZone = tz.id, pullTimer = true))
+        suspend fun mine() = client.entries(accountId, today).filter { it.note.startsWith("tikr-pull") }
+            .sortedBy { it.start }.map { "${it.start.toLocalTime()}-${it.end?.toLocalTime() ?: "läuft"} ${it.note}" }
+        fun hm(t: LocalDateTime) = t.toLocalTime().toString()
+        try {
+            // 1. In TMetric gestartet → tikr startet mit gleicher Startzeit und gleichem Projekt
+            client.startTimer(accountId, Slot.of(base, base).start, "tikr-pull Start", tmProject.id, emptyList(), true)
+            assertEquals(TMetricTimerPull.Action.STARTED, pull.runOnce())
+            val running = repo.getRunning()!!
+            assertEquals(base.atZone(tz).toInstant().toEpochMilli(), running.startEpochMs)
+            assertEquals("tikr-pull Start", running.note)
+            assertEquals(tmProject.name, repo.getEntry(running.id)!!.project!!.project.name)
+
+            // Übertragung erkennt den Timer wieder (kein zweiter), erneutes Abfragen ändert nichts
+            drain()
+            assertEquals(listOf("${hm(base)}-läuft tikr-pull Start"), mine())
+            assertEquals(TMetricTimerPull.Action.NONE, pull.runOnce())
+
+            // 2. Notiz in TMetric geändert → in tikr nachgezogen
+            val r = client.entries(accountId, today).single { it.end == null }
+            client.update(accountId, r.id, Slot.of(base, base).start, null, "tikr-pull geändert", tmProject.id, emptyList(), true)
+            assertEquals(TMetricTimerPull.Action.UPDATED, pull.runOnce())
+            assertEquals("tikr-pull geändert", repo.getRunning()!!.note)
+            drain()
+
+            // 3. In TMetric gestoppt → tikr stoppt zur selben Zeit
+            val stopAt = base.plusMinutes(2)
+            val r2 = client.entries(accountId, today).single { it.end == null }
+            client.update(accountId, r2.id, Slot.of(base, base).start, Slot.of(stopAt, stopAt).start, "tikr-pull geändert", tmProject.id, emptyList(), true)
+            assertEquals(TMetricTimerPull.Action.STOPPED, pull.runOnce())
+            assertEquals(null, repo.getRunning())
+            val stopped = repo.getEntry(running.id)!!.entry
+            assertEquals(stopAt.atZone(tz).toInstant().toEpochMilli(), stopped.endEpochMs)
+            drain()
+            assertEquals(listOf("${hm(base)}-${hm(stopAt)} tikr-pull geändert"), mine())
+            assertEquals(TMetricTimerPull.Action.NONE, pull.runOnce())
+
+            // 4. In tikr gestartet → läuft in TMetric, wird aber nicht als neuer Timer zurückgeholt
+            val own = repo.startTimer(projectId = null, note = "tikr-pull eigener")
+            assertEquals(TMetricTimerPull.Action.WAITING, pull.runOnce())
+            drain()
+            assertTrue(mine().last().endsWith("läuft tikr-pull eigener"))
+            assertEquals(TMetricTimerPull.Action.NONE, pull.runOnce())
+            assertEquals(own, repo.getRunning()!!.id)
+            repo.stopTimer()
+            drain()
+            assertTrue(client.entries(accountId, today).none { it.end == null })
+        } finally {
+            client.entries(accountId, today).filter { it.note.startsWith("tikr-pull") }.forEach { client.delete(accountId, it.id) }
+        }
+    }
 }

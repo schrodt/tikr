@@ -53,6 +53,8 @@ data class TMetricConfig(
     val excludedProjects: Set<String> = emptySet(),
     /** Einträge ohne Projekt übertragen. */
     val sendWithoutProject: Boolean = true,
+    /** In TMetric gestartete Timer regelmäßig abfragen und in tikr übernehmen. */
+    val pullTimer: Boolean = false,
 ) {
     /** Vorgabe für Einträge eines Projekts (null = ohne Projekt). */
     fun projectDefault(projectId: String?) = if (projectId == null) sendWithoutProject else projectId !in excludedProjects
@@ -82,7 +84,15 @@ data class TMetricProject(
     val billable: Boolean = true,
     val active: Boolean = true,
 )
-data class TMetricEntry(val id: Long, val start: LocalDateTime, val end: LocalDateTime?, val note: String)
+data class TMetricEntry(
+    val id: Long,
+    val start: LocalDateTime,
+    val end: LocalDateTime?,
+    val note: String,
+    val project: TMetricProject? = null,
+    val tags: List<String> = emptyList(),
+    val billable: Boolean = false,
+)
 
 class TMetricException(val code: Int, message: String) : IOException(message) {
     val temporary get() = code == 0 || code == 408 || code == 429 || code >= 500
@@ -212,6 +222,16 @@ class TMetricClient(
                     start = LocalDateTime.parse(o["startTime"]!!.jsonPrimitive.content),
                     end = o["endTime"]?.jsonPrimitive?.content?.takeIf { it != "null" }?.let(LocalDateTime::parse),
                     note = o["note"]?.jsonPrimitive?.content.orEmpty(),
+                    project = (o["project"] as? JsonObject)?.let { p ->
+                        TMetricProject(
+                            id = p["id"]!!.jsonPrimitive.long,
+                            name = p["name"]?.jsonPrimitive?.content.orEmpty(),
+                            client = (p["client"] as? JsonObject)?.get("name")?.jsonPrimitive?.content,
+                            billable = p["isBillable"]?.jsonPrimitive?.booleanOrNull ?: true,
+                        )
+                    },
+                    tags = (o["tags"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.get("name")?.jsonPrimitive?.contentOrNull }.orEmpty(),
+                    billable = o["isBillable"]?.jsonPrimitive?.booleanOrNull ?: false,
                 )
             }
 

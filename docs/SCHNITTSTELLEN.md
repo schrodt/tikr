@@ -242,6 +242,18 @@ auf der TMetric-Webseite (auch Firmen-SSO wie Microsoft) spielt dafür keine Rol
   alles zwischen Timerbeginn und jetzt. Deshalb startet tikr den Timer in TMetric nur, wenn das Ereignis höchstens
   15 Minuten alt ist und der Timer seit höchstens 24 Stunden läuft; sonst (z. B. nach längerer Zeit offline) wird
   nur der fertige Eintrag übertragen.
+- **Timer aus TMetric übernehmen** (Schalter, standardmäßig aus): tikr fragt TMetric nach einem laufenden
+  Timer, bei offener App jede Minute, sonst etwa alle 15 Minuten (Android-Grenze für Hintergrundarbeit).
+  TMetric meldet Starts nicht von sich aus.
+  - In TMetric gestartet: tikr startet einen Timer mit der Startzeit, Notiz, Tags und „abrechenbar“ aus TMetric.
+    Ein laufender tikr-Timer endet zu diesem Zeitpunkt. Das Projekt kommt über die Zuordnung; fehlt ein
+    passendes tikr-Projekt, legt tikr es an (wie „Projekte übernehmen“) und ordnet es zu. Ist das Projekt in tikr
+    von der Übertragung ausgenommen, gilt für diesen Eintrag trotzdem „An TMetric senden“.
+  - Projekt oder Notiz in TMetric geändert: wird in tikr nachgezogen.
+  - In TMetric gestoppt oder gelöscht: tikr stoppt zur Endzeit aus TMetric (bzw. jetzt). TMetric kennt keine
+    Pause; eine Pause in TMetric beendet den Timer also auch in tikr.
+  - Timer, die tikr selbst nach TMetric geschrieben hat, erkennt es an der Startminute und holt sie nicht erneut.
+    Solange eigene Änderungen noch nicht übertragen sind, wartet die Abfrage.
 - **Projekt**: feste Zuordnung je Projekt in der App → sonst die externe Kennung des Projekts (TMetric-Projekt-ID,
   optional mit Präfix `tmetric:`) → sonst gleichnamiges TMetric-Projekt (beim Kunden gleichen Namens bevorzugt).
   Ohne Treffer wird der Eintrag ohne Projekt angelegt und der Projektname in die Notiz geschrieben.

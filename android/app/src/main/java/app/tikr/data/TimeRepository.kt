@@ -81,23 +81,28 @@ class TimeRepository(
         note: String = "",
         tagNames: List<String> = emptyList(),
         billable: Boolean? = null,
+        /** Beginn, falls nicht jetzt (z. B. aus TMetric übernommen); ein laufender Timer endet dann dort. */
+        startAtMs: Long? = null,
+        id: String = UUID.randomUUID().toString(),
+        sendToTMetric: Boolean? = null,
     ): String {
         val now = clock()
-        val id = UUID.randomUUID().toString()
+        val start = minOf(startAtMs ?: now, now)
         val queued = db.withTransaction {
-            val q = stopRunningInTx(now)
+            val q = stopRunningInTx(start, now)
             val project = projectId?.let { catalog.findProject(it) }
             entries.upsert(
                 TimeEntryEntity(
                     id = id,
                     projectId = project?.id,
-                    startEpochMs = now,
+                    startEpochMs = start,
                     endEpochMs = null,
                     note = note,
                     billable = billable ?: project?.billable ?: false,
                     zoneId = ZoneId.systemDefault().id,
                     createdAt = now,
                     updatedAt = now,
+                    sendToTMetric = sendToTMetric,
                 ),
             )
             setTags(id, tagNames)
@@ -108,21 +113,23 @@ class TimeRepository(
     }
 
     /** @return true, wenn ein laufender Timer gestoppt wurde. */
-    suspend fun stopTimer(): Boolean {
+    suspend fun stopTimer(atMs: Long? = null): Boolean {
         val now = clock()
         var stopped = false
         val queued = db.withTransaction {
             stopped = entries.getRunning().isNotEmpty()
-            stopRunningInTx(now)
+            stopRunningInTx(minOf(atMs ?: now, now), now)
         }
         if (queued) onEventsQueued()
         return stopped
     }
 
-    private suspend fun stopRunningInTx(now: Long): Boolean {
+    suspend fun getRunning(): TimeEntryEntity? = entries.getRunning().firstOrNull()
+
+    private suspend fun stopRunningInTx(end: Long, now: Long = end): Boolean {
         var queued = false
         for (running in entries.getRunning()) {
-            entries.upsert(finish(running, now))
+            entries.upsert(finish(running, end).copy(updatedAt = now))
             queued = enqueueInTx(EventType.TIMER_STOPPED, running.id, now) || queued
         }
         return queued

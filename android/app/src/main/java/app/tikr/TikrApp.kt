@@ -1,5 +1,7 @@
 package app.tikr
 
+import app.tikr.tmetric.TMetricPullScheduler
+import app.tikr.tmetric.TMetricTimerPull
 import android.app.Application
 import app.tikr.data.SettingsStore
 import app.tikr.data.TimeRepository
@@ -18,6 +20,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 open class TikrApp : Application() {
@@ -59,6 +63,8 @@ class AppContainer(
         nextcloudStore, repository, exporter, ConnectorFactory.sharedHttpClient, importer = calendarImport,
     )
 
+    val tmetricPull = TMetricTimerPull(database.integrationDao(), repository, ConnectorFactory.sharedHttpClient)
+
     val deliveryEngine = DeliveryEngine(
         dao = database.integrationDao(),
         connectorFor = { ConnectorFactory.create(app, it) },
@@ -70,6 +76,12 @@ class AppContainer(
         DeliveryScheduler.kick(app)
         NextcloudScheduler.ensurePeriodic(app)
         if (nextcloudStore.current.let { it.syncData || it.importCalendars.isNotEmpty() }) NextcloudScheduler.soon(app)
+        appScope.launch {
+            repository.observeConnectors()
+                .map { TMetricTimerPull.enabled(it) }
+                .distinctUntilChanged()
+                .collect { TMetricPullScheduler.update(app, it) }
+        }
         appScope.launch {
             repository.observeRunning().combine(settings.settings) { running, s -> running to s.showTimerNotification }
                 .collect { (running, enabled) ->
