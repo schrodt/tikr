@@ -368,6 +368,9 @@ private fun LoginCard(onConnected: (NextcloudAccount) -> Unit, onError: (String)
                 server, { server = it },
                 label = { Text("Server-Adresse") },
                 placeholder = { Text("cloud.example.de") },
+                supportingText = app.tikr.integration.UrlSafety.cleartextHint(server)?.let { hint ->
+                    { Text(hint, color = MaterialTheme.colorScheme.error) }
+                },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth(),

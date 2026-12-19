@@ -251,7 +251,11 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                     }
                     OutlinedTextField(url, { url = it }, label = { Text("URL") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                        supportingText = { Text("Platzhalter erlaubt, z. B. …/entries/{{entry.id}}") },
+                        supportingText = {
+                            val hint = app.tikr.integration.UrlSafety.cleartextHint(url)
+                            if (hint != null) Text(hint, color = MaterialTheme.colorScheme.error)
+                            else Text("Platzhalter erlaubt, z. B. …/entries/{{entry.id}}")
+                        },
                         modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SimpleDropdown("Methode", listOf("POST", "PUT", "PATCH", "GET"), method, { it }, { method = it },

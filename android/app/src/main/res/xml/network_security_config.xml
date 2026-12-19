@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Schnittstellen zeigen auf selbst gewählte Server (eigener tikr-Server, Nextcloud, Webhooks), oft im Heimnetz
+  ohne HTTPS. Unverschlüsselte Verbindungen sind deshalb erlaubt; die App weist bei http:// auf das Risiko hin.
+  Selbst installierte Zertifikate (z. B. einer eigenen CA) werden zusätzlich zu den System-Zertifikaten akzeptiert.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
