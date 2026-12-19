@@ -7,6 +7,10 @@ import app.tikr.integration.ConnectorFactory
 import app.tikr.integration.ConnectorType
 import app.tikr.integration.DeliveryEngine
 import app.tikr.integration.PayloadJson
+import app.tikr.integration.EntryDto
+import app.tikr.integration.EventDto
+import app.tikr.integration.EventType
+import app.tikr.integration.DeliveryResult
 import app.tikr.ui.TestApp
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -175,5 +179,74 @@ class TMetricIntegrationTest {
         assertTrue(remote(d7).isEmpty())
         assertEquals(listOf("10:00-11:00 tikr privat: B privat", "12:00-13:00 C ohne Projekt"), remote(d6))
         assertNotNull(repo.getEntry(e))
+    }
+
+    /**
+     * Laufender Timer: läuft in TMetric mit, Pause beendet ihn dort, Stopp ersetzt alles durch den
+     * fertigen Eintrag. Läuft HEUTE in einem Zeitfenster der letzten Minuten (laufende Timer in der
+     * Vergangenheit würden in TMetric alles bis jetzt überschreiben) und nur, wenn dort nichts liegt.
+     */
+    @Test
+    fun runningTimerPauseAndStop() = runBlocking {
+        val tz = ZoneId.of(client.user().timeZone.ifBlank { "Europe/Berlin" })
+        val now = java.time.ZonedDateTime.now(tz).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
+        val base = now.minusMinutes(6)
+        assumeTrue("Zu kurz nach Mitternacht", base.toLocalDate() == now.toLocalDate())
+        val today = now.toLocalDate()
+        val busy = client.entries(accountId, today).filter { it.end == null || it.end!!.isAfter(base.toLocalDateTime().minusMinutes(1)) }
+        assumeTrue("Zeitfenster in TMetric nicht frei: $busy", busy.isEmpty())
+
+        fun at(min: Long) = base.plusMinutes(min)
+        fun iso(t: java.time.ZonedDateTime) = t.toOffsetDateTime().toString()
+        fun hm(min: Long) = at(min).toLocalTime().toString()
+        var clockMs = at(0).toInstant().toEpochMilli()
+        val links = app.container.database.integrationDao()
+        val connector = TMetricConnector("tm-run", TMetricConfig(token, accountId, "Test", timeZone = tz.id),
+            ConnectorFactory.sharedHttpClient, links, clock = { clockMs })
+        fun entry(end: Long?, breakMin: Long, paused: Boolean, note: String) = EntryDto(
+            id = "run-1", start = iso(at(0)), end = end?.let { iso(at(it)) }, timezone = tz.id, localDate = today.toString(),
+            breakSeconds = breakMin * 60, durationSeconds = null, running = end == null, paused = paused, billable = false,
+            note = note, tags = emptyList(), project = null, createdAt = iso(at(0)), updatedAt = iso(at(0)),
+        )
+        suspend fun send(type: EventType, atMin: Long, e: EntryDto) {
+            clockMs = at(atMin).toInstant().toEpochMilli()
+            val r = connector.deliver(EventDto(eventId = java.util.UUID.randomUUID().toString(), event = type.wire,
+                occurredAt = iso(at(atMin)), deviceId = "t", appVersion = "t", entry = e))
+            assertEquals(DeliveryResult.Success, r)
+        }
+        suspend fun mine() = client.entries(accountId, today).filter { !it.start.isBefore(base.toLocalDateTime()) }
+            .sortedBy { it.start }.map { "${it.start.toLocalTime()}-${it.end?.toLocalTime() ?: "läuft"} ${it.note}" }
+
+        try {
+            send(EventType.TIMER_STARTED, 0, entry(null, 0, false, "tikr-Lauf"))
+            assertEquals(listOf("${hm(0)}-läuft tikr-Lauf"), mine())
+
+            send(EventType.ENTRY_UPDATED, 1, entry(null, 0, false, "tikr-Lauf geändert"))
+            assertEquals(listOf("${hm(0)}-läuft tikr-Lauf geändert"), mine())
+
+            send(EventType.PAUSE_STARTED, 2, entry(null, 0, true, "tikr-Lauf geändert"))
+            assertEquals(listOf("${hm(0)}-${hm(2)} tikr-Lauf geändert"), mine())
+
+            send(EventType.PAUSE_ENDED, 3, entry(null, 1, false, "tikr-Lauf geändert"))
+            assertEquals(listOf("${hm(0)}-${hm(2)} tikr-Lauf geändert", "${hm(3)}-läuft tikr-Lauf geändert"), mine())
+
+            send(EventType.TIMER_STOPPED, 5, entry(5, 1, false, "tikr-Lauf geändert"))
+            assertEquals(listOf("${hm(0)}-${hm(4)} tikr-Lauf geändert"), mine())
+
+            // Verspätet zugestelltes Startereignis: kein Timer in TMetric
+            val late = entry(null, 0, false, "tikr-spät").copy(id = "run-2", start = iso(at(5)))
+            clockMs = at(25).toInstant().toEpochMilli()
+            val r = connector.deliver(EventDto(eventId = "late", event = "timer.started",
+                occurredAt = iso(at(5)), deviceId = "t", appVersion = "t", entry = late))
+            assertEquals(DeliveryResult.Success, r)
+            assertEquals(listOf("${hm(0)}-${hm(4)} tikr-Lauf geändert"), mine())
+
+            send(EventType.ENTRY_DELETED, 6, entry(5, 1, false, ""))
+            assertTrue(mine().isEmpty())
+        } finally {
+            client.entries(accountId, today)
+                .filter { it.note.startsWith("tikr-Lauf") || it.note.startsWith("tikr-spät") }
+                .forEach { client.delete(accountId, it.id) }
+        }
     }
 }

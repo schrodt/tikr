@@ -34,7 +34,7 @@ docs/      Schnittstellen-Referenz
     Heute-Bildschirm; Projektzuordnung über Stichwort-Regeln und aus bestätigten Vorschlägen gelernt
   - Backup & Abgleich: alle Daten in `tikr/zeiterfassung-daten.json`; ein zweites Gerät übernimmt sie,
     Änderungen beider Geräte werden zusammengeführt (neueste Änderung gewinnt, Löschungen bleiben gelöscht)
-- **TMetric**: abgeschlossene Einträge landen in deinem TMetric-Konto (API-Token), mit Projektzuordnung und Tags;
+- **TMetric**: Einträge landen in deinem TMetric-Konto (API-Token), mit Projektzuordnung und Tags; ein laufender Timer läuft dort mit;
   Änderungen und Löschungen werden nachgezogen. Projekte lassen sich von der Übertragung ausnehmen, einzelne
   Einträge abweichend ein- oder ausschließen. Projekte und Kunden lassen sich per Knopf aus TMetric übernehmen
 - **Schnittstellen** (beliebig viele, mit Ereignisfilter):

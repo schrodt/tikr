@@ -110,7 +110,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
     var name by rememberSaveable { mutableStateOf(initialType?.label ?: "") }
     var enabled by rememberSaveable { mutableStateOf(true) }
     var events by rememberSaveable {
-        mutableStateOf(if (initialType == ConnectorType.TMETRIC) TMetricEvents else "")
+        mutableStateOf("")
     }
 
     // Webhook
@@ -220,6 +220,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                 Switch(enabled, { enabled = it })
             }
 
+            if (type != ConnectorType.TMETRIC) {
             Text("Ereignisse (keine Auswahl = alle)", style = MaterialTheme.typography.bodyMedium)
             val selected = events.split(',').filter { it.isNotBlank() }.toSet()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -232,6 +233,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                         label = { Text(t.label) },
                     )
                 }
+            }
             }
 
             when (type) {
@@ -362,4 +364,3 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
 }
 
 /** TMetric braucht nur abgeschlossene Einträge (laufende Timer werden ohnehin übersprungen). */
-private const val TMetricEvents = "timer.stopped,entry.created,entry.updated,entry.deleted"

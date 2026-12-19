@@ -88,6 +88,17 @@ class TMetricException(val code: Int, message: String) : IOException(message) {
     val temporary get() = code == 0 || code == 408 || code == 429 || code >= 500
 }
 
+/** Was tikr zu einem Eintrag in TMetric geschrieben hat. */
+@Serializable
+data class TMetricLink(
+    /** Zeiträume des fertigen Eintrags. */
+    val slots: List<Slot> = emptyList(),
+    /** Stücke eines laufenden Timers vor Pausen. */
+    val pieces: List<Slot> = emptyList(),
+    /** Beginn des Timers, der gerade in TMetric läuft (lokale Zeit in der TMetric-Zeitzone). */
+    val running: String? = null,
+)
+
 /** Ein Zeitraum innerhalb eines Tages, so wie er in TMetric liegt (lokale Zeit). */
 @Serializable
 data class Slot(val start: String, val end: String) {
@@ -204,17 +215,29 @@ class TMetricClient(
                 )
             }
 
-    /** Legt einen Zeitraum an. Vorsicht: TMetric kürzt oder ersetzt dabei überlappende Einträge. */
-    suspend fun create(accountId: Long, slot: Slot, note: String, projectId: Long?, tags: List<String>, billable: Boolean) {
-        val body = buildJsonObject {
-            put("startTime", slot.start)
-            put("endTime", slot.end)
+    private fun body(start: String, end: String?, note: String, projectId: Long?, tags: List<String>, billable: Boolean) =
+        buildJsonObject {
+            put("startTime", start)
+            if (end != null) put("endTime", end)
             put("note", note)
             if (projectId != null) put("project", buildJsonObject { put("id", projectId) })
             put("tags", buildJsonArray { tags.forEach { t -> add(buildJsonObject { put("name", t) }) } })
             put("isBillable", billable)
         }
-        call("POST", "/accounts/$accountId/timeentries", body)
+
+    /** Legt einen Zeitraum an. Vorsicht: TMetric kürzt oder ersetzt dabei überlappende Einträge. */
+    suspend fun create(accountId: Long, slot: Slot, note: String, projectId: Long?, tags: List<String>, billable: Boolean) {
+        call("POST", "/accounts/$accountId/timeentries", body(slot.start, slot.end, note, projectId, tags, billable))
+    }
+
+    /** Startet einen laufenden Timer (Eintrag ohne Ende). Ein anderer laufender Timer endet dabei. */
+    suspend fun startTimer(accountId: Long, start: String, note: String, projectId: Long?, tags: List<String>, billable: Boolean) {
+        call("POST", "/accounts/$accountId/timeentries", body(start, null, note, projectId, tags, billable))
+    }
+
+    /** Ändert einen Eintrag; end = null lässt ihn weiterlaufen. TMetric vergibt dabei eine neue ID. */
+    suspend fun update(accountId: Long, id: Long, start: String, end: String?, note: String, projectId: Long?, tags: List<String>, billable: Boolean) {
+        call("PUT", "/accounts/$accountId/timeentries/$id", body(start, end, note, projectId, tags, billable))
     }
 
     suspend fun delete(accountId: Long, id: Long) {
@@ -266,16 +289,10 @@ class TMetricConnector(
             when {
                 event.event == EventType.TEST.wire -> client.user()
                 entry == null -> Unit
-                event.event == EventType.ENTRY_DELETED.wire -> {
-                    clear(storedSlots(entry.id))
-                    links.deleteLink(connectorId, entry.id)
-                }
+                event.event == EventType.ENTRY_DELETED.wire -> remove(entry.id)
                 // Ausgeschlossen (Projektvorgabe oder eigene Einstellung): ggf. schon Übertragenes wieder entfernen.
-                !config.shouldSend(entry.project?.id, entry.sendToTMetric) -> {
-                    clear(storedSlots(entry.id))
-                    links.deleteLink(connectorId, entry.id)
-                }
-                entry.running || entry.end == null -> Unit
+                !config.shouldSend(entry.project?.id, entry.sendToTMetric) -> remove(entry.id)
+                entry.running || entry.end == null -> running(entry, event.occurredAt)
                 else -> upsert(entry)
             }
             DeliveryResult.Success
@@ -284,30 +301,116 @@ class TMetricConnector(
         }
     }
 
-    private suspend fun storedSlots(entryId: String): List<Slot> =
-        links.getLink(connectorId, entryId)?.let {
-            runCatching { slotsJson.decodeFromString(ListSerializer(Slot.serializer()), it.dataJson) }.getOrNull()
-        }.orEmpty()
+    private suspend fun stored(entryId: String): TMetricLink {
+        val raw = links.getLink(connectorId, entryId)?.dataJson ?: return TMetricLink()
+        return runCatching { slotsJson.decodeFromString(TMetricLink.serializer(), raw) }.getOrNull()
+            // Format bis 0.5: nur die Liste der Zeiträume
+            ?: runCatching { TMetricLink(slots = slotsJson.decodeFromString(ListSerializer(Slot.serializer()), raw)) }.getOrNull()
+            ?: TMetricLink()
+    }
+
+    private suspend fun save(entryId: String, link: TMetricLink) =
+        links.upsertLink(RemoteLinkEntity(connectorId, entryId, slotsJson.encodeToString(TMetricLink.serializer(), link), clock()))
 
     private var zone: String? = config.timeZone.takeIf { it.isNotBlank() }
 
-    private suspend fun upsert(entry: EntryDto) {
-        val tz = zone ?: client.user().timeZone.also { zone = it }
-        val slots = Slot.fromEntry(entry, tz)
-        val old = storedSlots(entry.id)
-        // Zeiträume, die es nicht mehr gibt, abräumen; die neuen überschreiben den Rest ohnehin.
-        clear(old.filter { it !in slots })
+    private suspend fun zone(): String = zone ?: client.user().timeZone.also { zone = it }
+
+    private fun local(iso: String, tz: String): LocalDateTime {
+        val z = runCatching { ZoneId.of(tz) }.getOrNull() ?: ZoneId.systemDefault()
+        return OffsetDateTime.parse(iso).atZoneSameInstant(z).toLocalDateTime().truncatedTo(ChronoUnit.MINUTES)
+    }
+
+    private suspend fun note(entry: EntryDto, projectId: Long?) = buildString {
+        if (projectId == null && entry.project != null) append(entry.project.name).append(": ")
+        append(entry.note)
+    }.trim().trimEnd(':')
+
+    private fun tags(entry: EntryDto) = if (config.sendTags) entry.tags else emptyList()
+
+    private suspend fun remove(entryId: String) {
+        val link = stored(entryId)
+        clearRun(link)
+        clear(link.slots)
+        links.deleteLink(connectorId, entryId)
+    }
+
+    /**
+     * Laufender Timer: In TMetric läuft dann ebenfalls ein Timer. Eine Pause beendet ihn dort (das
+     * Stück bis zur Pause bleibt stehen), danach startet ein neuer. Beim Stoppen ersetzt der fertige
+     * Eintrag diese Stücke.
+     */
+    private suspend fun running(entry: EntryDto, occurredAt: String) {
+        val tz = zone()
+        val link = stored(entry.id)
+        val at = local(occurredAt, tz)
         val projectId = resolveProject(entry)
-        val note = buildString {
-            if (projectId == null && entry.project != null) append(entry.project.name).append(": ")
-            append(entry.note)
-        }.trim().trimEnd(':')
-        for (slot in slots) {
-            client.create(config.accountId, slot, note, projectId, if (config.sendTags) entry.tags else emptyList(), entry.billable)
+        val note = note(entry, projectId)
+        if (entry.paused) {
+            val start = link.running ?: return
+            val remote = findOwn(start)?.takeIf { it.end == null }
+            val startTime = LocalDateTime.parse(start)
+            if (remote != null) {
+                if (at.isAfter(startTime)) {
+                    client.update(config.accountId, remote.id, start, Slot.of(startTime, at).end, note, projectId, tags(entry), entry.billable)
+                } else {
+                    client.delete(config.accountId, remote.id)
+                }
+            }
+            val pieces = if (at.isAfter(startTime)) link.pieces + Slot.of(startTime, at) else link.pieces
+            save(entry.id, link.copy(running = null, pieces = pieces))
+        } else {
+            // Ein laufender Timer in TMetric überschreibt alles zwischen seinem Beginn und jetzt. Deshalb nur
+            // für frische Ereignisse und kurze Zeiträume; verspätet zugestellte Ereignisse (z. B. nach
+            // längerer Zeit offline) überspringen, der fertige Eintrag wird beim Stoppen übertragen.
+            val now = clock()
+            val eventAge = now - OffsetDateTime.parse(occurredAt).toInstant().toEpochMilli()
+            val runAge = now - OffsetDateTime.parse(entry.start).toInstant().toEpochMilli()
+            if (link.running == null && (eventAge > MAX_EVENT_AGE_MS || runAge > MAX_RUN_AGE_MS)) return
+            val start = link.running
+                ?: if (link.pieces.isEmpty()) Slot.of(local(entry.start, tz), at).start else Slot.of(at, at).start
+            val remote = findOwn(start)?.takeIf { it.end == null }
+            if (remote != null) {
+                client.update(config.accountId, remote.id, start, null, note, projectId, tags(entry), entry.billable)
+            } else {
+                client.startTimer(config.accountId, start, note, projectId, tags(entry), entry.billable)
+            }
+            save(entry.id, link.copy(running = start))
         }
-        links.upsertLink(
-            RemoteLinkEntity(connectorId, entry.id, slotsJson.encodeToString(ListSerializer(Slot.serializer()), slots), clock()),
-        )
+    }
+
+    /** Der von tikr geschriebene Eintrag, der zu dieser Minute beginnt (laufend oder schon beendet). */
+    private suspend fun findOwn(start: String): TMetricEntry? {
+        val t = LocalDateTime.parse(start)
+        return client.entries(config.accountId, t.toLocalDate())
+            .filter { !it.start.isBefore(t.minusMinutes(1)) && !it.start.isAfter(t.plusMinutes(1)) }
+            .sortedBy { if (it.end == null) 0 else 1 }
+            .firstOrNull()
+    }
+
+    /** Entfernt den laufenden Timer und die Stücke vor Pausen, die tikr während der Laufzeit geschrieben hat. */
+    private suspend fun clearRun(link: TMetricLink) {
+        for (start in link.pieces.map { it.start } + listOfNotNull(link.running)) {
+            val t = LocalDateTime.parse(start)
+            client.entries(config.accountId, t.toLocalDate())
+                .filter { !it.start.isBefore(t.minusMinutes(1)) && !it.start.isAfter(t.plusMinutes(1)) }
+                .forEach { client.delete(config.accountId, it.id) }
+        }
+    }
+
+    private suspend fun upsert(entry: EntryDto) {
+        val tz = zone()
+        val slots = Slot.fromEntry(entry, tz)
+        val link = stored(entry.id)
+        clearRun(link)
+        // Zeiträume, die es nicht mehr gibt, abräumen; die neuen überschreiben den Rest ohnehin.
+        clear(link.slots.filter { it !in slots })
+        val projectId = resolveProject(entry)
+        val note = note(entry, projectId)
+        for (slot in slots) {
+            client.create(config.accountId, slot, note, projectId, tags(entry), entry.billable)
+        }
+        save(entry.id, TMetricLink(slots = slots))
     }
 
     /** Löscht in TMetric alles, was vollständig in den angegebenen Zeiträumen liegt. */
@@ -333,6 +436,9 @@ class TMetricConnector(
     }
 
     companion object {
+        const val MAX_EVENT_AGE_MS = 15 * 60 * 1000L
+        const val MAX_RUN_AGE_MS = 24 * 60 * 60 * 1000L
+
         /** Gleicher Name (ohne Groß/Klein), bei mehreren Treffern der mit passendem Kunden. */
         fun matchProject(name: String, client: String?, list: List<TMetricProject>): TMetricProject? {
             val same = list.filter { it.name.trim().equals(name.trim(), ignoreCase = true) }

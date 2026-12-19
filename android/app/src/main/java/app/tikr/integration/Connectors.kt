@@ -40,6 +40,8 @@ object ConnectorFactory {
 
     fun accepts(entity: ConnectorEntity, eventType: String): Boolean {
         if (eventType == EventType.TEST.wire) return true
+        // TMetric braucht alle Ereignisse (laufender Timer, Pausen); eine alte Auswahl wird ignoriert.
+        if (entity.type == ConnectorType.TMETRIC.name) return true
         val filter = entity.eventFilter.split(',').map { it.trim() }.filter { it.isNotEmpty() }
         return filter.isEmpty() || eventType in filter
     }

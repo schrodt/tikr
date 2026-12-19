@@ -233,9 +233,15 @@ auf der TMetric-Webseite (auch Firmen-SSO wie Microsoft) spielt dafür keine Rol
   „Abrechenbar“ wird übernommen. Als bereits vorhanden gilt ein Projekt, das schon zugeordnet ist oder gleich
   heißt (gleicher Kunde oder ohne Kunde). Die Übernahme läuft nur auf Knopfdruck, nicht laufend; Änderungen in
   TMetric danach werden nicht nachgezogen.
-- **Was übertragen wird**: nur abgeschlossene Einträge (Timer gestoppt, Eintrag angelegt/geändert/gelöscht).
-  Laufende Timer werden nicht übertragen. Notiz, Tags (werden in TMetric bei Bedarf angelegt) und „abrechenbar“
-  gehen mit.
+- **Was übertragen wird**: Einträge mit Notiz, Tags (werden in TMetric bei Bedarf angelegt) und „abrechenbar“.
+  Die TMetric-Schnittstelle bekommt immer alle Ereignisse, eine Ereignisauswahl gibt es für sie nicht.
+- **Laufender Timer**: Startest du in tikr einen Timer, läuft in TMetric ebenfalls einer (Eintrag ohne Ende).
+  Projekt- oder Notizänderungen während der Laufzeit werden nachgezogen. Eine Pause beendet den Timer in TMetric,
+  nach der Pause startet dort ein neuer. Beim Stoppen ersetzt der fertige Eintrag (Pause vom Ende abgezogen) diese
+  Stücke. Ein laufender TMetric-Timer, z. B. aus der Browser-Erweiterung, endet dabei, und TMetric überschreibt
+  alles zwischen Timerbeginn und jetzt. Deshalb startet tikr den Timer in TMetric nur, wenn das Ereignis höchstens
+  15 Minuten alt ist und der Timer seit höchstens 24 Stunden läuft; sonst (z. B. nach längerer Zeit offline) wird
+  nur der fertige Eintrag übertragen.
 - **Projekt**: feste Zuordnung je Projekt in der App → sonst die externe Kennung des Projekts (TMetric-Projekt-ID,
   optional mit Präfix `tmetric:`) → sonst gleichnamiges TMetric-Projekt (beim Kunden gleichen Namens bevorzugt).
   Ohne Treffer wird der Eintrag ohne Projekt angelegt und der Projektname in die Notiz geschrieben.
