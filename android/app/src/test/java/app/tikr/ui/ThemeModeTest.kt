@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -49,14 +50,18 @@ class ThemeModeTest {
         shot("50_hell_heute")
 
         compose.onAllNodesWithText("Optionen").onFirst().performClick()
+        compose.onNodeWithText("Darstellung").performClick()
         compose.onNodeWithText("Dunkel").performScrollTo().performClick()
         compose.waitUntil(5_000) { app.container.settings.current.themeMode == ThemeMode.DARK }
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        waitForText("Erweitert")
         shot("51_dunkel_optionen")
         compose.onAllNodesWithText("Heute").onFirst().performClick()
         waitForText("Gehen")
         shot("52_dunkel_heute")
 
         compose.onAllNodesWithText("Optionen").onFirst().performClick()
+        compose.onNodeWithText("Darstellung").performClick()
         compose.onNodeWithText("Hell").performScrollTo().performClick()
         assertEquals(ThemeMode.LIGHT, app.container.settings.current.themeMode)
         compose.onNodeWithText("System").performScrollTo().performClick()
@@ -64,6 +69,8 @@ class ThemeModeTest {
 
         compose.onNodeWithText("Systemfarben").performScrollTo().performClick()
         compose.waitUntil(5_000) { app.container.settings.current.dynamicColors }
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        waitForText("Erweitert")
         compose.onAllNodesWithText("Heute").onFirst().performClick()
         waitForText("Gehen")
         shot("53_systemfarben_heute")

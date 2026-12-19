@@ -100,10 +100,17 @@ class NextcloudScreenTest {
         // Termine aus „Personal“ als Arbeitszeit vorschlagen lassen (zweites „Personal“ = Import-Liste).
         compose.onNodeWithText("Termine als Arbeitszeit").performScrollTo()
         compose.onAllNodesWithText("Personal")[1].performScrollTo().performClick()
-        waitForText("Ausschluss-Stichwörter")
+        waitForText("Zuordnungsregeln")
         compose.waitUntil(10_000) { app.container.nextcloudStore.current.importCalendars.map { it.name } == listOf("Personal") }
         compose.onNodeWithText("Zuordnungsregeln").performScrollTo()
         shot("24_nextcloud_termine")
+        // Selten gebrauchte Einstellungen liegen eingeklappt unter „Erweitert“.
+        // Die Bestätigung unten kann „Erweitert“ verdecken: erst abwarten, bis sie weg ist.
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("angelegt", substring = true).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Erweitert").performScrollTo().performClick()
+        waitForText("Ausschluss-Stichwörter")
+        compose.onNodeWithText("Bisherige Einträge übertragen").performScrollTo()
+        shot("25_nextcloud_erweitert")
         // Aufräumen: Testkalender wieder entfernen
         val href = app.container.nextcloudStore.current.calendarHref!!
         http.newCall(Request.Builder().url(url + href).delete().header("Authorization", Credentials.basic(user, password)).build()).execute().close()

@@ -70,6 +70,7 @@ class TMetricScreenTest {
         // Internes Projekt von der Übertragung ausnehmen
         compose.onNodeWithText("Kein TMetric-Projekt").performScrollTo().performClick()
         compose.onNodeWithText("Nicht übertragen").performClick()
+        compose.onNodeWithText("Erweitert").performScrollTo().performClick()
         waitForText("Einträge ohne Projekt übertragen")
         compose.onNodeWithText("Nicht übertragen").performScrollTo()
         shot("30_tmetric")

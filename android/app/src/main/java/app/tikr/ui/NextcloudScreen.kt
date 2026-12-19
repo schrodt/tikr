@@ -165,15 +165,6 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                                 Text(s.lastError, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                             }
                         }
-                        OutlinedButton(
-                            enabled = busy == null,
-                            onClick = {
-                                run("Einträge werden übertragen …") {
-                                    val n = service.pushAllToCalendar { i, total -> busy = "Übertrage $i von $total …" }
-                                    "$n Einträge im Kalender"
-                                }
-                            },
-                        ) { Text("Bisherige Einträge übertragen") }
                     }
                 }
 
@@ -199,28 +190,9 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                         onError = { error = it },
                     )
                     if (nc.importCalendars.isNotEmpty()) {
-                        var exclude by rememberSaveable(nc.importExclude) { mutableStateOf(nc.importExclude) }
-                        OutlinedTextField(
-                            exclude, { exclude = it },
-                            label = { Text("Ausschluss-Stichwörter") },
-                            supportingText = { Text("Kommagetrennt; Termine mit einem davon im Titel oder als Kategorie werden übersprungen") },
-                            singleLine = true, modifier = Modifier.fillMaxWidth(),
-                            trailingIcon = {
-                                if (exclude != nc.importExclude) {
-                                    TextButton(onClick = { store.update { it.copy(importExclude = exclude) } }) { Text("Übernehmen") }
-                                }
-                            },
-                        )
-                        SimpleDropdown(
-                            label = "Zeitraum",
-                            options = listOf(7, 14, 30, 60),
-                            selected = nc.importDays,
-                            optionLabel = { "Letzte $it Tage" },
-                            onSelect = { d -> store.update { it.copy(importDays = d) } },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
                         Text(
-                            "Übersprungen werden außerdem ganztägige, abgesagte, abgelehnte und als „frei“ markierte Termine.",
+                            "Übersprungen werden ganztägige, abgesagte, abgelehnte und als „frei“ markierte Termine " +
+                                "sowie Termine mit einem Ausschluss-Stichwort (unter „Erweitert“).",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                         )
                         if (nc.importLastRunAt > 0) {
@@ -244,16 +216,6 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                     title = "Dateien, Backup & Abgleich",
                     subtitle = "Ordner „${nc.folder}“ in deinen Nextcloud-Dateien",
                 ) {
-                    var folder by rememberSaveable(nc.folder) { mutableStateOf(nc.folder) }
-                    OutlinedTextField(
-                        folder, { folder = it },
-                        label = { Text("Ordner") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                        trailingIcon = {
-                            if (folder.trim('/', ' ') != nc.folder && folder.isNotBlank()) {
-                                TextButton(onClick = { store.update { it.copy(folder = folder.trim('/', ' ')) } }) { Text("Übernehmen") }
-                            }
-                        },
-                    )
                     SwitchRow(
                         "Monatsberichte ablegen",
                         "Stundenzettel als PDF und CSV für den aktuellen und den Vormonat, alle 6 Stunden aktualisiert",
@@ -285,6 +247,61 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                         Icon(Icons.Default.Refresh, null)
                         Spacer(Modifier.width(6.dp))
                         Text("Jetzt abgleichen")
+                    }
+                }
+
+                // ------------------------------------------------------ Erweitert
+                AdvancedSection {
+                        var folder by rememberSaveable(nc.folder) { mutableStateOf(nc.folder) }
+                        OutlinedTextField(
+                            folder, { folder = it },
+                            label = { Text("Ordner") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                            trailingIcon = {
+                                if (folder.trim('/', ' ') != nc.folder && folder.isNotBlank()) {
+                                    TextButton(onClick = { store.update { it.copy(folder = folder.trim('/', ' ')) } }) { Text("Übernehmen") }
+                                }
+                            },
+                        )
+                    Text(
+                        "Hier liegen Monatsberichte und die Backup-Datei.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                    )
+                    if (nc.importCalendars.isNotEmpty()) {
+                            var exclude by rememberSaveable(nc.importExclude) { mutableStateOf(nc.importExclude) }
+                            OutlinedTextField(
+                                exclude, { exclude = it },
+                                label = { Text("Ausschluss-Stichwörter") },
+                                supportingText = { Text("Kommagetrennt; Termine mit einem davon im Titel oder als Kategorie werden übersprungen") },
+                                singleLine = true, modifier = Modifier.fillMaxWidth(),
+                                trailingIcon = {
+                                    if (exclude != nc.importExclude) {
+                                        TextButton(onClick = { store.update { it.copy(importExclude = exclude) } }) { Text("Übernehmen") }
+                                    }
+                                },
+                            )
+                            SimpleDropdown(
+                                label = "Zeitraum",
+                                options = listOf(7, 14, 30, 60),
+                                selected = nc.importDays,
+                                optionLabel = { "Letzte $it Tage" },
+                                onSelect = { d -> store.update { it.copy(importDays = d) } },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                    }
+                    if (nc.calendarHref != null) {
+                        OutlinedButton(
+                            enabled = busy == null,
+                            onClick = {
+                                run("Einträge werden übertragen …") {
+                                    val n = service.pushAllToCalendar { i, total -> busy = "Übertrage $i von $total …" }
+                                    "$n Einträge im Kalender"
+                                }
+                            },
+                        ) { Text("Bisherige Einträge übertragen") }
+                        Text(
+                            "Schreibt alle bisherigen Einträge in den Kalender „${nc.calendarName}“.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                        )
                     }
                 }
             }

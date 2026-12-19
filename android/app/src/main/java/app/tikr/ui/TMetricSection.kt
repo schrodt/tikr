@@ -87,14 +87,20 @@ fun TMetricSection(
     LaunchedEffect(Unit) { if (config.token.isNotBlank() && config.accountId != 0L) load(config) }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        OutlinedTextField(
-            config.token, { onChange(config.copy(token = it.trim())) },
-            label = { Text("API-Token") }, singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            supportingText = { Text("TMetric → Mein Profil → „Get new API token“. Gilt ein Jahr.") },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        // Bei bestehender Verbindung liegt das Token unter „Erweitert“.
+        val connected = remember { config.token.isNotBlank() && config.accountId != 0L }
+        val tokenField = @Composable {
+            OutlinedTextField(
+                config.token, { onChange(config.copy(token = it.trim())) },
+                label = { Text("API-Token") }, singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                supportingText = { Text("TMetric → Mein Profil → „Get new API token“. Gilt ein Jahr.") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+        }
+        if (!connected) tokenField()
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(enabled = config.token.isNotBlank() && !busy, onClick = { load(config) }) {
                 Text(if (projects == null) "Verbinden" else "Neu laden")
@@ -108,15 +114,7 @@ fun TMetricSection(
 
         val list = projects
         if (list != null) {
-            if (accounts.size > 1) {
-                SimpleDropdown(
-                    "Konto", accounts, accounts.firstOrNull { it.id == config.accountId } ?: accounts.first(), { it.name },
-                    onSelect = { a -> onChange(config.copy(accountId = a.id, accountName = a.name, projectMap = emptyMap())); load(config.copy(accountId = a.id)) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                Text("Konto: ${config.accountName} · ${list.size} Projekte", style = MaterialTheme.typography.bodyMedium)
-            }
+            Text("Konto: ${config.accountName} · ${list.size} Projekte", style = MaterialTheme.typography.bodyMedium)
 
             TMetricImportCard(
                 remote = list,
@@ -168,24 +166,8 @@ fun TMetricSection(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Einträge ohne Projekt übertragen")
-                    Text("Gilt, solange beim Eintrag nichts anderes eingestellt ist", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline)
-                }
-                Switch(config.sendWithoutProject, { onChange(config.copy(sendWithoutProject = it)) })
-            }
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Tags übertragen")
-                Text("Fehlende Tags legt TMetric selbst an", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline)
-            }
-            Switch(config.sendTags, { onChange(config.copy(sendTags = it)) })
-        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Timer aus TMetric übernehmen")
@@ -202,17 +184,44 @@ fun TMetricSection(
                 "selben Zeitraum liegt. Pausen werden vom Ende abgezogen, Einträge über Mitternacht geteilt.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
         )
-        if (connectorId != null) {
-            OutlinedButton(
-                enabled = !busy,
-                onClick = {
-                    scope.launch {
-                        val from = System.currentTimeMillis() - 30L * 24 * 3600 * 1000
-                        val n = container.repository.resendEntries(connectorId, from)
-                        snackbar.showSnackbar("$n Einträge werden übertragen")
+        AdvancedSection {
+            if (connected) tokenField()
+            val list = projects
+            if (list != null && accounts.size > 1) {
+                SimpleDropdown(
+                    "Konto", accounts, accounts.firstOrNull { it.id == config.accountId } ?: accounts.first(), { it.name },
+                    onSelect = { a -> onChange(config.copy(accountId = a.id, accountName = a.name, projectMap = emptyMap())); load(config.copy(accountId = a.id)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Einträge ohne Projekt übertragen")
+                        Text("Gilt, solange beim Eintrag nichts anderes eingestellt ist", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.outline)
                     }
-                },
-            ) { Text("Einträge der letzten 30 Tage übertragen") }
+                    Switch(config.sendWithoutProject, { onChange(config.copy(sendWithoutProject = it)) })
+                }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Tags übertragen")
+                    Text("Fehlende Tags legt TMetric selbst an", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.outline)
+                }
+                Switch(config.sendTags, { onChange(config.copy(sendTags = it)) })
+            }
+            if (connectorId != null) {
+                OutlinedButton(
+                    enabled = !busy,
+                    onClick = {
+                        scope.launch {
+                            val from = System.currentTimeMillis() - 30L * 24 * 3600 * 1000
+                            val n = container.repository.resendEntries(connectorId, from)
+                            snackbar.showSnackbar("$n Einträge werden übertragen")
+                        }
+                    },
+                ) { Text("Einträge der letzten 30 Tage übertragen") }
+            }
         }
     }
 }

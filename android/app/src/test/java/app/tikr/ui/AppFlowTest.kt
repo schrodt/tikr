@@ -109,7 +109,9 @@ class AppFlowTest {
 
         // Webhook einrichten, testen und speichern
         tab("Optionen")
-        compose.onNodeWithText("Webhook / REST").performClick()
+        shot("05a_optionen")
+        compose.onNodeWithText("Erweitert").performClick()
+        compose.onNodeWithText("Webhook / REST").performScrollTo().performClick()
         compose.onNode(hasSetTextAction() and hasText("URL")).performTextInput(server.url("/api/v1/events").toString())
         compose.onNode(hasSetTextAction() and hasText("Bearer-Token (optional)")).performTextInput("geheim")
         server.enqueue(MockResponse().setResponseCode(200))
@@ -122,6 +124,8 @@ class AppFlowTest {
         compose.onNodeWithText("Speichern").performScrollTo().performClick()
         waitForText("Webhook / REST", substring = true)
         shot("05_einstellungen")
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        waitForText("Darstellung")
 
         // Einstempeln mit Projekt und Notiz, Pause, Ausstempeln
         tab("Heute")

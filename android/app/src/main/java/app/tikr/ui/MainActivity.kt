@@ -160,8 +160,17 @@ private fun AppRoot() {
                 composable("manage") { ManageScreen() }
                 composable("settings") {
                     SettingsScreen(
-                        onEditConnector = { nav.navigate(if (it == CalendarConnector.ID) "nextcloud" else "connector/$it") },
+                        onOpenSection = { nav.navigate("settings/${it.route}") },
                         onOpenNextcloud = { nav.navigate("nextcloud") },
+                        onEditConnector = { nav.navigate(if (it == CalendarConnector.ID) "nextcloud" else "connector/$it") },
+                    )
+                }
+                composable("settings/{section}") { entry ->
+                    val section = SettingsSection.of(entry.arguments?.getString("section")) ?: SettingsSection.INFO
+                    SettingsSectionScreen(
+                        section = section,
+                        onBack = back,
+                        onEditConnector = { nav.navigate(if (it == CalendarConnector.ID) "nextcloud" else "connector/$it") },
                     )
                 }
                 composable("nextcloud") {
