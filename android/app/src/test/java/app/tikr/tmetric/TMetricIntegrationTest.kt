@@ -12,6 +12,7 @@ import app.tikr.integration.EventDto
 import app.tikr.integration.EventType
 import app.tikr.integration.DeliveryResult
 import app.tikr.ui.TestApp
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -179,6 +180,32 @@ class TMetricIntegrationTest {
         assertTrue(remote(d7).isEmpty())
         assertEquals(listOf("10:00-11:00 tikr privat: B privat", "12:00-13:00 C ohne Projekt"), remote(d6))
         assertNotNull(repo.getEntry(e))
+
+        // Projekte ohne Gegenstück nicht übertragen: „tikr privat“ hat keins, B hat aber eine eigene Einstellung
+        // (senden) und bleibt; ein neuer Eintrag F ohne eigene Einstellung wird nicht übertragen.
+        val f = repo.saveEntry(draft(null, private.id, "2025-11-07T11:00:00", "2025-11-07T12:00:00", "F privat"))
+        drain()
+        assertEquals(listOf("11:00-12:00 tikr privat: F privat"), remote(d7))
+        val before2 = config
+        config = config.copy(sendUnmatched = false)
+        saveConfig(config)
+        val unmatched = config.withUnmatched(repo.observeProjects().first(), client.projects(accountId))
+        assertEquals(setOf(private.id), unmatched.unmatched)
+        repo.resendProjects("tm", unmatched.changedProjects(before2.withUnmatched(repo.observeProjects().first(), client.projects(accountId))), fromMs = 0)
+        drain()
+        assertTrue(remote(d7).isEmpty())
+        assertEquals(listOf("10:00-11:00 tikr privat: B privat", "12:00-13:00 C ohne Projekt"), remote(d6))
+
+        // Zuordnung im Projekt-Dialog: „tikr privat“ einem TMetric-Projekt zuordnen → bereits übertragene Einträge
+        // (B) wandern ins Projekt, der Name verschwindet aus der Notiz. Ältere, nie übertragene (F, über 30 Tage
+        // alt) werden wie bei anderen Regeländerungen nicht nachgeliefert.
+        val target = client.projects(accountId).first()
+        repo.setTMetricChoice(private.id, target.id)
+        drain()
+        assertEquals(listOf("10:00-11:00 B privat", "12:00-13:00 C ohne Projekt"), remote(d6))
+        assertEquals(target.id, client.entries(accountId, d6).first { it.note == "B privat" }.project?.id)
+        assertTrue(remote(d7).isEmpty())
+        assertNotNull(repo.getEntry(f))
     }
 
     /**
@@ -188,6 +215,8 @@ class TMetricIntegrationTest {
      */
     @Test
     fun runningTimerPauseAndStop() = runBlocking {
+        // Legt laufende Timer im Testkonto an; nicht laufen lassen, während jemand das Konto benutzt.
+        assumeTrue("Laufende Timer abgeschaltet", System.getenv("TIKR_SKIP_LIVE_TIMERS") != "1")
         val tz = ZoneId.of(client.user().timeZone.ifBlank { "Europe/Berlin" })
         val now = java.time.ZonedDateTime.now(tz).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
         val base = now.minusMinutes(6)
@@ -253,6 +282,8 @@ class TMetricIntegrationTest {
     /** „Timer aus TMetric übernehmen“: Start, Änderung und Stopp in TMetric kommen in tikr an, ohne Schleife. */
     @Test
     fun pullTimerFromTMetric() = runBlocking {
+        // Legt laufende Timer im Testkonto an; nicht laufen lassen, während jemand das Konto benutzt.
+        assumeTrue("Laufende Timer abgeschaltet", System.getenv("TIKR_SKIP_LIVE_TIMERS") != "1")
         val tz = ZoneId.of(client.user().timeZone.ifBlank { "Europe/Berlin" })
         val now = java.time.ZonedDateTime.now(tz).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
         val base = now.minusMinutes(4).toLocalDateTime()

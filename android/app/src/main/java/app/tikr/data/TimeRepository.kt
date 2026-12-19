@@ -22,6 +22,7 @@ import app.tikr.integration.EventMapper
 import app.tikr.integration.EventType
 import app.tikr.integration.PayloadJson
 import app.tikr.integration.EventDto
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.Flow
 import java.time.ZoneId
 import java.util.UUID
@@ -382,6 +383,27 @@ class TimeRepository(
         return list.size
     }
     suspend fun getConnector(id: String) = integration.getConnector(id)
+
+    /**
+     * TMetric-Zuordnung eines Projekts festlegen (aus dem Projekt-Dialog): [choice] ist eine TMetric-Projekt-ID,
+     * -1 für „automatisch“ oder -2 für „nicht übertragen“. Gilt für alle TMetric-Schnittstellen; vorhandene
+     * Einträge des Projekts werden bei einer Änderung nachgezogen.
+     */
+    suspend fun setTMetricChoice(projectId: String, choice: Long?) {
+        val json = app.tikr.integration.PayloadJson
+        val serializer = app.tikr.tmetric.TMetricConfig.serializer()
+        for (c in integration.observeConnectors().first().filter { it.type == app.tikr.integration.ConnectorType.TMETRIC.name }) {
+            val old = runCatching { json.decodeFromString(serializer, c.configJson) }.getOrNull() ?: continue
+            val next = when (choice) {
+                -2L -> old.copy(projectMap = old.projectMap - projectId, excludedProjects = old.excludedProjects + projectId)
+                null, -1L -> old.copy(projectMap = old.projectMap - projectId, excludedProjects = old.excludedProjects - projectId)
+                else -> old.copy(projectMap = old.projectMap + (projectId to choice), excludedProjects = old.excludedProjects - projectId)
+            }
+            if (next == old) continue
+            saveConnector(c.copy(configJson = json.encodeToString(serializer, next)))
+            resendProjects(c.id, setOf(projectId), clock() - 30L * 24 * 3600 * 1000)
+        }
+    }
 
     suspend fun retryFailedDeliveries() {
         integration.retryFailed(clock())

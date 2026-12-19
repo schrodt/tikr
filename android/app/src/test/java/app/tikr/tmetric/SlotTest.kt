@@ -78,4 +78,25 @@ class SlotTest {
         assertEquals(setOf("arbeit", "privat", null), next.changedProjects(c))
         assertEquals(emptySet<String?>(), c.changedProjects(c))
     }
+
+    @Test
+    fun unmatchedProjects() {
+        val remote = listOf(TMetricProject(1, "Website", "Müller GmbH"), TMetricProject(2, "Intern", null))
+        fun local(id: String, name: String, ref: String? = null) =
+            app.tikr.data.db.ProjectWithClient(app.tikr.data.db.ProjectEntity(id, name, externalRef = ref), null)
+        val projects = listOf(local("a", "website"), local("b", "Feiern"), local("c", "Neu"), local("d", "Ref", "tmetric:7"), local("e", "Privat"))
+        val c = TMetricConfig(projectMap = mapOf("c" to 2L), excludedProjects = setOf("e")).withUnmatched(projects, remote)
+        // Gleicher Name, feste Zuordnung und Kennung zählen; ausgenommene Projekte sind kein offener Punkt.
+        assertEquals(setOf("b"), c.unmatched)
+        assertEquals(true, c.shouldSend("b", null))
+        val off = c.copy(sendUnmatched = false)
+        assertEquals(false, off.shouldSend("b", null))
+        assertEquals(true, off.shouldSend("b", true))
+        assertEquals(true, off.shouldSend("a", null))
+        // Umschalten betrifft die Projekte ohne Gegenstück, eine neue Zuordnung das zugeordnete Projekt.
+        assertEquals(setOf<String?>("b"), off.changedProjects(c))
+        assertEquals(setOf<String?>("b"), c.copy(projectMap = c.projectMap + ("b" to 1L)).changedProjects(c))
+        // Ohne geladene TMetric-Projekte ist nichts bekannt.
+        assertEquals(emptySet<String>(), TMetricConfig().withUnmatched(projects, null).unmatched)
+    }
 }

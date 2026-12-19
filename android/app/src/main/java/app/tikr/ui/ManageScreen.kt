@@ -41,6 +41,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -198,6 +200,18 @@ internal fun ProjectDialog(
     var archived by remember { mutableStateOf(project.archived) }
     var ref by remember { mutableStateOf(project.externalRef ?: "") }
     var confirmDelete by remember { mutableStateOf(false) }
+    val tmetric = rememberTMetricConfig()
+    val tmetricRemote = rememberTMetricProjects(tmetric)
+    var tmetricChoice by remember {
+        mutableStateOf<Long?>(
+            when {
+                tmetric == null -> TMetricChoiceAuto
+                project.id in tmetric.excludedProjects -> TMetricChoiceSkip
+                else -> tmetric.projectMap[project.id] ?: TMetricChoiceAuto
+            },
+        )
+    }
+    val container = LocalContainer.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -235,6 +249,25 @@ internal fun ProjectDialog(
                 )
                 OutlinedTextField(ref, { ref = it }, label = { Text("Externe Kennung (optional)") }, singleLine = true,
                     supportingText = { Text("Wird an Schnittstellen mitgesendet, z. B. Ticket oder Kostenstelle") })
+                if (tmetric != null && tmetricRemote != null) {
+                    val clientName = clients.firstOrNull { it.id == clientId }?.name
+                    val auto = app.tikr.tmetric.TMetricConnector.matchProject(name, clientName, tmetricRemote)
+                    SimpleDropdown(
+                        label = "TMetric-Projekt",
+                        options = listOf<Long?>(TMetricChoiceAuto, TMetricChoiceSkip) + tmetricRemote.filter { it.active }.map { it.id },
+                        selected = tmetricChoice,
+                        optionLabel = { c ->
+                            when (c) {
+                                TMetricChoiceAuto -> auto?.let { "Automatisch: ${it.name}" }
+                                    ?: if (tmetric.sendUnmatched) "Kein Gegenstück · ohne Projekt übertragen"
+                                    else "Kein Gegenstück · nicht übertragen"
+                                TMetricChoiceSkip -> "Nicht übertragen"
+                                else -> tmetricRemote.firstOrNull { it.id == c }?.let { listOfNotNull(it.name, it.client).joinToString(" · ") } ?: "?"
+                            }
+                        },
+                        onSelect = { tmetricChoice = it },
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Abrechenbar", Modifier.weight(1f))
                     Switch(billable, { billable = it })
@@ -254,8 +287,13 @@ internal fun ProjectDialog(
             TextButton(
                 enabled = name.isNotBlank(),
                 onClick = {
+                    val id = project.id.ifEmpty { java.util.UUID.randomUUID().toString() }
+                    if (tmetric != null && tmetricRemote != null) {
+                        container.appScope.launch { container.repository.setTMetricChoice(id, tmetricChoice) }
+                    }
                     onSave(
                         project.copy(
+                            id = id,
                             name = name.trim(),
                             clientId = clientId,
                             color = color,
@@ -321,4 +359,25 @@ private fun NameDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
     )
+}
+
+/** Auswahl im Projekt-Dialog: TMetric-Projekt-ID oder eine der beiden Sonderwahlen. */
+internal const val TMetricChoiceAuto = -1L
+internal const val TMetricChoiceSkip = -2L
+
+/** TMetric-Projekte aus dem Zwischenspeicher; lädt sie nach, wenn noch keine da sind. */
+@Composable
+internal fun rememberTMetricProjects(config: app.tikr.tmetric.TMetricConfig?): List<app.tikr.tmetric.TMetricProject>? {
+    if (config == null) return null
+    val context = LocalContext.current
+    val version by app.tikr.tmetric.TMetricProjectCache.version.collectAsStateWithLifecycle()
+    LaunchedEffect(config.accountId) {
+        if (app.tikr.tmetric.TMetricProjectCache.get(context, config.accountId) == null && config.token.isNotBlank()) {
+            runCatching {
+                app.tikr.tmetric.TMetricClient(app.tikr.integration.ConnectorFactory.sharedHttpClient, config.token)
+                    .projects(config.accountId)
+            }.onSuccess { app.tikr.tmetric.TMetricProjectCache.put(context, config.accountId, it) }
+        }
+    }
+    return remember(version, config.accountId) { app.tikr.tmetric.TMetricProjectCache.get(context, config.accountId) }
 }

@@ -176,6 +176,7 @@ fun SettingsScreen(
             // TMetric
             val tmetric = connectors.firstOrNull { it.type == ConnectorType.TMETRIC.name }
             val tmStats = tmetric?.let { c -> stats.firstOrNull { it.connectorId == c.id } }
+            val tmActive = rememberTMetricConfig()
             val tmConfig = tmetric?.let { runCatching { app.tikr.integration.PayloadJson.decodeFromString(app.tikr.tmetric.TMetricConfig.serializer(), it.configJson) }.getOrNull() }
             SettingsRow(
                 Icons.Default.Timer, "TMetric",
@@ -183,8 +184,15 @@ fun SettingsScreen(
                     tmetric == null -> "Nicht eingerichtet"
                     !tmetric.enabled -> "Ausgeschaltet"
                     tmStats != null && tmStats.failed > 0 -> "${tmStats.failed} Übertragungen fehlgeschlagen"
-                    tmConfig?.pullTimer == true -> "Verbunden · Timer wird übernommen"
-                    else -> "Verbunden"
+                    else -> listOfNotNull(
+                        "Verbunden",
+                        if (tmConfig?.pullTimer == true) "Timer wird übernommen" else null,
+                        when (val n = tmActive?.unmatched?.size ?: 0) {
+                            0 -> null
+                            1 -> "1 Projekt ohne Zuordnung"
+                            else -> "$n Projekte ohne Zuordnung"
+                        },
+                    ).joinToString(" · ")
                 },
                 error = tmStats != null && tmStats.failed > 0,
             ) { onEditConnector(tmetric?.id ?: "new-${ConnectorType.TMETRIC.name}") }

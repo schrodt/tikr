@@ -55,9 +55,34 @@ data class TMetricConfig(
     val sendWithoutProject: Boolean = true,
     /** In TMetric gestartete Timer regelmäßig abfragen und in tikr übernehmen. */
     val pullTimer: Boolean = false,
+    /**
+     * Einträge von Projekten ohne Gegenstück in TMetric übertragen (dann ohne Projekt, der Projektname steht in
+     * der Notiz). Aus: Sie bleiben nur in tikr, bis das Projekt zugeordnet ist.
+     */
+    val sendUnmatched: Boolean = true,
+    /** tikr-Projekte ohne Gegenstück in TMetric. Wird zur Anzeige aus dem Projekt-Cache ergänzt, nicht gespeichert. */
+    @kotlinx.serialization.Transient val unmatched: Set<String> = emptySet(),
 ) {
     /** Vorgabe für Einträge eines Projekts (null = ohne Projekt). */
-    fun projectDefault(projectId: String?) = if (projectId == null) sendWithoutProject else projectId !in excludedProjects
+    fun projectDefault(projectId: String?) =
+        if (projectId == null) sendWithoutProject
+        else projectId !in excludedProjects && (sendUnmatched || projectId !in unmatched)
+
+    /** Ob ein tikr-Projekt in TMetric ein Gegenstück hat: feste Zuordnung, Kennung „tmetric:…“ oder gleicher Name. */
+    fun hasCounterpart(projectId: String, name: String, client: String?, externalRef: String?, remote: List<TMetricProject>) =
+        projectId in projectMap ||
+            externalRef?.trim()?.removePrefix("tmetric:")?.toLongOrNull() != null ||
+            TMetricConnector.matchProject(name, client, remote) != null
+
+    /** Ergänzt [unmatched] anhand der lokalen Projekte und der (zwischengespeicherten) TMetric-Projekte. */
+    fun withUnmatched(local: List<app.tikr.data.db.ProjectWithClient>, remote: List<TMetricProject>?): TMetricConfig {
+        if (remote == null) return this
+        return copy(
+            unmatched = local.filter { !it.project.archived && it.project.id !in excludedProjects }
+                .filter { !hasCounterpart(it.project.id, it.project.name, it.client?.name, it.project.externalRef, remote) }
+                .map { it.project.id }.toSet(),
+        )
+    }
 
     /** Ob ein Eintrag übertragen wird: eigene Einstellung des Eintrags, sonst die Vorgabe seines Projekts. */
     fun shouldSend(projectId: String?, override: Boolean?) = override ?: projectDefault(projectId)
@@ -66,6 +91,9 @@ data class TMetricConfig(
     fun changedProjects(old: TMetricConfig): Set<String?> = buildSet {
         addAll((excludedProjects - old.excludedProjects) + (old.excludedProjects - excludedProjects))
         if (sendWithoutProject != old.sendWithoutProject) add(null)
+        // Neu zugeordnete Projekte: Einträge ins richtige TMetric-Projekt verschieben bzw. jetzt übertragen.
+        addAll((projectMap.keys + old.projectMap.keys).filter { projectMap[it] != old.projectMap[it] })
+        if (sendUnmatched != old.sendUnmatched) addAll(unmatched + old.unmatched)
     }
 }
 
@@ -77,6 +105,7 @@ data class TMetricUser(
     val accounts: List<TMetricAccount>,
     val timeZone: String = "",
 )
+@Serializable
 data class TMetricProject(
     val id: Long,
     val name: String,
@@ -312,6 +341,9 @@ class TMetricConnector(
                 event.event == EventType.ENTRY_DELETED.wire -> remove(entry.id)
                 // Ausgeschlossen (Projektvorgabe oder eigene Einstellung): ggf. schon Übertragenes wieder entfernen.
                 !config.shouldSend(entry.project?.id, entry.sendToTMetric) -> remove(entry.id)
+                // Projekt ohne Gegenstück in TMetric und „nicht übertragen“ eingestellt (Eintrag ohne eigene Einstellung).
+                entry.project != null && entry.sendToTMetric == null && !config.sendUnmatched &&
+                    resolveProject(entry) == null -> remove(entry.id)
                 entry.running || entry.end == null -> running(entry, event.occurredAt)
                 else -> upsert(entry)
             }

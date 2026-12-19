@@ -31,6 +31,9 @@ import app.tikr.integration.ConnectorFactory
 import app.tikr.tmetric.TMetricAccount
 import app.tikr.tmetric.TMetricClient
 import app.tikr.tmetric.TMetricConfig
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.platform.LocalContext
+import app.tikr.tmetric.TMetricProjectCache
 import app.tikr.tmetric.TMetricConnector
 import app.tikr.tmetric.TMetricProject
 import kotlinx.coroutines.launch
@@ -51,6 +54,7 @@ fun TMetricSection(
     connectorId: String?,
 ) {
     val container = LocalContainer.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = LocalSnackbar.current
     val localProjects by container.repository.observeProjects().collectAsStateWithLifecycle(emptyList())
@@ -73,7 +77,7 @@ fun TMetricSection(
                     ?: user.accounts.firstOrNull()
                     ?: error("Kein TMetric-Konto gefunden")
                 val next = cfg.copy(accountId = account.id, accountName = account.name, timeZone = user.timeZone)
-                projects = client.projects(account.id)
+                projects = client.projects(account.id).also { TMetricProjectCache.put(context, account.id, it) }
                 if (next != cfg) onChange(next)
             } catch (e: Exception) {
                 error = e.message ?: e.javaClass.simpleName
@@ -130,6 +134,30 @@ fun TMetricSection(
                 },
             )
 
+            val unmatched = config.withUnmatched(localProjects, list).unmatched
+            val unmatchedNames = localProjects.filter { it.project.id in unmatched }.map { it.project.name }
+            if (unmatchedNames.isNotEmpty()) {
+                Card(
+                    Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            if (unmatchedNames.size == 1) "1 Projekt ohne TMetric-Projekt"
+                            else "${unmatchedNames.size} Projekte ohne TMetric-Projekt",
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(unmatchedNames.joinToString(", "), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            if (config.sendUnmatched) "Ihre Einträge gehen ohne Projekt an TMetric, der Projektname steht in der Notiz. " +
+                                "Ordne sie unten zu oder wähle „Nicht übertragen“."
+                            else "Ihre Einträge werden nicht übertragen, bis du sie unten zuordnest.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+
             Text("Projektzuordnung", style = MaterialTheme.typography.titleSmall)
             Text(
                 "Ohne Zuordnung wird das TMetric-Projekt mit gleichem Namen genommen. Gibt es keins, landet der " +
@@ -149,7 +177,9 @@ fun TMetricSection(
                     if (pid in config.excludedProjects) skip else explicit ?: none,
                     { o ->
                         when (o.id) {
-                            -1L -> auto?.let { "Automatisch: ${it.name}" } ?: "Kein TMetric-Projekt"
+                            -1L -> auto?.let { "Automatisch: ${it.name}" }
+                                ?: if (config.sendUnmatched) "Kein TMetric-Projekt · ohne Projekt übertragen"
+                                else "Kein TMetric-Projekt · wird nicht übertragen"
                             -2L -> "Nicht übertragen"
                             else -> listOfNotNull(o.name, o.client).joinToString(" · ")
                         }
@@ -186,6 +216,17 @@ fun TMetricSection(
         )
         AdvancedSection {
             if (connected) tokenField()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Projekte ohne TMetric-Gegenstück übertragen")
+                    Text(
+                        if (config.sendUnmatched) "Ohne Projekt, der Projektname steht in der Notiz"
+                        else "Aus: Einträge bleiben nur in tikr, bis das Projekt zugeordnet ist",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                    )
+                }
+                Switch(config.sendUnmatched, { onChange(config.copy(sendUnmatched = it)) })
+            }
             val list = projects
             if (list != null && accounts.size > 1) {
                 SimpleDropdown(
@@ -229,11 +270,15 @@ fun TMetricSection(
 /** Einstellungen der eingeschalteten TMetric-Schnittstelle; null, wenn keine eingerichtet ist. */
 @Composable
 fun rememberTMetricConfig(): TMetricConfig? {
-    val connectors by LocalContainer.current.repository.observeConnectors().collectAsStateWithLifecycle(emptyList())
-    return remember(connectors) {
+    val repo = LocalContainer.current.repository
+    val context = LocalContext.current
+    val connectors by repo.observeConnectors().collectAsStateWithLifecycle(emptyList())
+    val projects by repo.observeProjects().collectAsStateWithLifecycle(emptyList())
+    val cacheVersion by TMetricProjectCache.version.collectAsStateWithLifecycle()
+    return remember(connectors, projects, cacheVersion) {
         connectors.firstOrNull { it.enabled && it.type == app.tikr.integration.ConnectorType.TMETRIC.name }?.let {
             runCatching { app.tikr.integration.PayloadJson.decodeFromString(TMetricConfig.serializer(), it.configJson) }.getOrNull()
-        }
+        }?.let { it.withUnmatched(projects, TMetricProjectCache.get(context, it.accountId)) }
     }
 }
 

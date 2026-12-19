@@ -1,6 +1,7 @@
 package app.tikr.ui
 
 import android.graphics.Bitmap
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -67,11 +68,16 @@ class TMetricScreenTest {
         compose.onNodeWithText("Verbinden").performClick()
         waitForText("Konto:", substring = true)
         waitForText("Automatisch: Sample Project")
+        // „Interne Besprechungen“ gibt es in TMetric nicht: Hinweis oben
+        waitForText("1 Projekt ohne TMetric-Projekt")
+        shot("29_tmetric_ohne_gegenstueck")
         // Internes Projekt von der Übertragung ausnehmen
-        compose.onNodeWithText("Kein TMetric-Projekt").performScrollTo().performClick()
+        compose.onNodeWithText("Kein TMetric-Projekt", substring = true).performScrollTo().performClick()
         compose.onNodeWithText("Nicht übertragen").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("ohne TMetric-Projekt", substring = true).fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText("Erweitert").performScrollTo().performClick()
         waitForText("Einträge ohne Projekt übertragen")
+        waitForText("Projekte ohne TMetric-Gegenstück übertragen")
         compose.onNodeWithText("Nicht übertragen").performScrollTo()
         shot("30_tmetric")
         compose.onNodeWithText("Speichern").performScrollTo().performClick()
@@ -101,7 +107,13 @@ class TMetricScreenTest {
         compose.onNodeWithText("Projekte aus TMetric übernehmen", substring = true).performScrollTo().performClick()
         waitForText("bereits vorhanden", substring = true)
         shot("32_tmetric_import")
-        compose.onNodeWithText("1 übernehmen").performScrollTo().performClick()
+        // Anzahl hängt davon ab, welche Projekte im Testkonto gerade existieren.
+        compose.onNode(
+            androidx.compose.ui.test.SemanticsMatcher("Knopf „N übernehmen“") { node ->
+                node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
+                    ?.any { Regex("\\d+ übernehmen").matches(it.text) } == true
+            },
+        ).performScrollTo().performClick()
         waitForText("Alle TMetric-Projekte sind vorhanden")
         val imported = runBlocking { app.container.repository.findProject("Expensive Project") }!!
         // Die Bestätigung unten kann den Speichern-Knopf verdecken: erst abwarten, bis sie weg ist.

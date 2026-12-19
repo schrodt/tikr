@@ -222,7 +222,7 @@ nur lesbare). Das darf auch der Kalender sein, in den die App selbst schreibt: i
 
 ## TMetric
 
-Einrichtung unter *Optionen → Schnittstellen → + TMetric*. Nötig ist nur ein API-Token aus TMetric
+Einrichtung unter *Optionen → TMetric*. Nötig ist nur ein API-Token aus TMetric
 (*Mein Profil → Get new API token*). Das Token gilt ein Jahr, ein neues macht das alte ungültig. Die Anmeldung
 auf der TMetric-Webseite (auch Firmen-SSO wie Microsoft) spielt dafür keine Rolle.
 
@@ -233,6 +233,12 @@ auf der TMetric-Webseite (auch Firmen-SSO wie Microsoft) spielt dafür keine Rol
   „Abrechenbar“ wird übernommen. Als bereits vorhanden gilt ein Projekt, das schon zugeordnet ist oder gleich
   heißt (gleicher Kunde oder ohne Kunde). Die Übernahme läuft nur auf Knopfdruck, nicht laufend; Änderungen in
   TMetric danach werden nicht nachgezogen.
+- **Projekte ohne Gegenstück**: Ein tikr-Projekt wird dem fest zugeordneten TMetric-Projekt zugeordnet, sonst
+  dem mit gleichem Namen (bei mehreren entscheidet der Kunde) oder per Kennung `tmetric:<id>`. Findet sich keins,
+  zeigt die App das in den TMetric-Einstellungen und in der Optionen-Übersicht an. Unter *Erweitert* legst du fest,
+  ob solche Einträge ohne Projekt übertragen werden (Projektname vorn in der Notiz, Voreinstellung) oder nur in tikr
+  bleiben, bis das Projekt zugeordnet ist. Ist TMetric verbunden, hat der Dialog „Neues Projekt“ bzw. „Projekt
+  bearbeiten“ ein Feld „TMetric-Projekt“. tikr legt in TMetric keine Projekte oder Kunden an.
 - **Was übertragen wird**: Einträge mit Notiz, Tags (werden in TMetric bei Bedarf angelegt) und „abrechenbar“.
   Die TMetric-Schnittstelle bekommt immer alle Ereignisse, eine Ereignisauswahl gibt es für sie nicht.
 - **Laufender Timer**: Startest du in tikr einen Timer, läuft in TMetric ebenfalls einer (Eintrag ohne Ende).
