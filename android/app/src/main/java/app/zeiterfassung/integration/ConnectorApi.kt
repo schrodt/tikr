@@ -42,7 +42,7 @@ data class BroadcastConfig(
     val targetPackage: String = "",
 ) {
     companion object {
-        const val DEFAULT_ACTION = "app.zeiterfassung.EVENT"
+        const val DEFAULT_ACTION = "app.tikr.EVENT"
     }
 }
 

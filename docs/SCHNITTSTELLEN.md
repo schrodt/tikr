@@ -133,27 +133,29 @@ Beispiel für ein System, das Minuten und eine Referenz erwartet:
 
 ## Android-Broadcast (raus)
 
-Aktion (einstellbar): `app.zeiterfassung.EVENT`. Optional nur an ein Paket.
+Aktion (einstellbar): `app.tikr.EVENT`. Optional nur an ein Paket.
 
 Extras: `event`, `event_id`, `entry_id`, `start`, `end`, `running` (boolean), `duration_seconds`,
 `duration_minutes` (beide long, `-1` wenn laufend), `project`, `project_id`, `client`, `note`, `tags`
 (kommagetrennt), `payload` (komplettes Ereignis als JSON).
 
-**Tasker:** Profil → Ereignis → System → *Intent empfangen* → Aktion `app.zeiterfassung.EVENT`.
+**Tasker:** Profil → Ereignis → System → *Intent empfangen* → Aktion `app.tikr.EVENT`.
 Die Extras stehen dann als `%event`, `%project`, `%duration_minutes` usw. zur Verfügung.
 
 ## Befehls-Intents (rein)
 
 Als **Broadcast** senden, mit Paket `app.zeiterfassung` (seit Android 8 werden implizite Broadcasts nicht an
 Manifest-Empfänger zugestellt; ohne gesetztes Paket kommt der Befehl nicht an).
+Die Paket-ID bleibt aus technischen Gründen `app.zeiterfassung`, auch wenn die App tikr heißt: Mit
+einer neuen Paket-ID ließen sich Updates nicht mehr über die installierte App einspielen.
 
 | Aktion | Wirkung |
 |---|---|
-| `app.zeiterfassung.action.START_TIMER` | Startet einen Timer (ein laufender wird vorher gestoppt) |
-| `app.zeiterfassung.action.STOP_TIMER` | Stoppt den laufenden Timer |
-| `app.zeiterfassung.action.TOGGLE_TIMER` | Stoppt, wenn einer läuft, sonst Start |
-| `app.zeiterfassung.action.TOGGLE_PAUSE` | Beginnt bzw. beendet eine Pause im laufenden Eintrag |
-| `app.zeiterfassung.action.ADD_ENTRY` | Legt einen abgeschlossenen Eintrag an |
+| `app.tikr.action.START_TIMER` | Startet einen Timer (ein laufender wird vorher gestoppt) |
+| `app.tikr.action.STOP_TIMER` | Stoppt den laufenden Timer |
+| `app.tikr.action.TOGGLE_TIMER` | Stoppt, wenn einer läuft, sonst Start |
+| `app.tikr.action.TOGGLE_PAUSE` | Beginnt bzw. beendet eine Pause im laufenden Eintrag |
+| `app.tikr.action.ADD_ENTRY` | Legt einen abgeschlossenen Eintrag an |
 
 | Extra | Typ | Bedeutung |
 |---|---|---|
@@ -165,15 +167,15 @@ Manifest-Empfänger zugestellt; ohne gesetztes Paket kommt der Befehl nicht an).
 | `start`, `end` | String | nur `ADD_ENTRY`: ISO-8601 (`2026-12-01T08:00`, mit oder ohne Offset), `HH:mm` (heute) oder Epoch-ms |
 | `break_minutes` | String/Int | nur `ADD_ENTRY` |
 
-**Tasker:** Aktion *System → Intent senden*: Aktion `app.zeiterfassung.action.START_TIMER`, Extra
+**Tasker:** Aktion *System → Intent senden*: Aktion `app.tikr.action.START_TIMER`, Extra
 `project:Website`, Paket `app.zeiterfassung`, Ziel *Broadcast Receiver*.
 
 **adb (zum Testen):**
 
 ```bash
-adb shell am broadcast -a app.zeiterfassung.action.START_TIMER -p app.zeiterfassung --es project "Website" --es note "Daily"
-adb shell am broadcast -a app.zeiterfassung.action.STOP_TIMER -p app.zeiterfassung
-adb shell am broadcast -a app.zeiterfassung.action.ADD_ENTRY -p app.zeiterfassung \
+adb shell am broadcast -a app.tikr.action.START_TIMER -p app.zeiterfassung --es project "Website" --es note "Daily"
+adb shell am broadcast -a app.tikr.action.STOP_TIMER -p app.zeiterfassung
+adb shell am broadcast -a app.tikr.action.ADD_ENTRY -p app.zeiterfassung \
   --es start 09:00 --es end 12:30 --es break_minutes 15 --es project "Website"
 ```
 

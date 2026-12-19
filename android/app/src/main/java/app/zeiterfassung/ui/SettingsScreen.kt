@@ -174,11 +174,11 @@ fun SettingsScreen(onEditConnector: (String) -> Unit, onOpenNextcloud: () -> Uni
             Spacer(Modifier.height(8.dp))
             Card(Modifier.fillMaxWidth()) {
                 Text(
-                    "app.zeiterfassung.action.START_TIMER\n" +
-                        "app.zeiterfassung.action.STOP_TIMER\n" +
-                        "app.zeiterfassung.action.TOGGLE_TIMER\n" +
-                        "app.zeiterfassung.action.TOGGLE_PAUSE\n" +
-                        "app.zeiterfassung.action.ADD_ENTRY\n\n" +
+                    "app.tikr.action.START_TIMER\n" +
+                        "app.tikr.action.STOP_TIMER\n" +
+                        "app.tikr.action.TOGGLE_TIMER\n" +
+                        "app.tikr.action.TOGGLE_PAUSE\n" +
+                        "app.tikr.action.ADD_ENTRY\n\n" +
                         "Extras: project, note, tags, billable, token\n" +
                         "ADD_ENTRY: start, end, break_minutes",
                     fontFamily = FontFamily.Monospace,

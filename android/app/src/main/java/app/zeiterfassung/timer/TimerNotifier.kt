@@ -89,9 +89,9 @@ class TimerNotifier(private val context: Context) {
     companion object {
         const val CHANNEL = "timer"
         const val NOTIFICATION_ID = 1
-        const val ACTION_STOP = "app.zeiterfassung.internal.STOP"
-        const val ACTION_PAUSE = "app.zeiterfassung.internal.PAUSE"
-        const val ACTION_TOGGLE = "app.zeiterfassung.internal.TOGGLE"
+        const val ACTION_STOP = "app.tikr.internal.STOP"
+        const val ACTION_PAUSE = "app.tikr.internal.PAUSE"
+        const val ACTION_TOGGLE = "app.tikr.internal.TOGGLE"
     }
 }
 

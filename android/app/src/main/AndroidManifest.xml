@@ -33,11 +33,11 @@
             android:name=".integration.CommandReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="app.zeiterfassung.action.START_TIMER" />
-                <action android:name="app.zeiterfassung.action.STOP_TIMER" />
-                <action android:name="app.zeiterfassung.action.TOGGLE_TIMER" />
-                <action android:name="app.zeiterfassung.action.ADD_ENTRY" />
-                <action android:name="app.zeiterfassung.action.TOGGLE_PAUSE" />
+                <action android:name="app.tikr.action.START_TIMER" />
+                <action android:name="app.tikr.action.STOP_TIMER" />
+                <action android:name="app.tikr.action.TOGGLE_TIMER" />
+                <action android:name="app.tikr.action.ADD_ENTRY" />
+                <action android:name="app.tikr.action.TOGGLE_PAUSE" />
             </intent-filter>
         </receiver>
 

@@ -20,7 +20,7 @@ import java.time.ZoneId
 /**
  * Nimmt Befehle anderer Apps entgegen (Tasker, Automate, MacroDroid, eigene Apps).
  *
- * Aktionen: START_TIMER, STOP_TIMER, TOGGLE_TIMER, ADD_ENTRY (Präfix app.zeiterfassung.action.)
+ * Aktionen: START_TIMER, STOP_TIMER, TOGGLE_TIMER, ADD_ENTRY (Präfix app.tikr.action.)
  * Extras:   project (Name oder ID; unbekannte Namen werden angelegt), note, tags (kommagetrennt),
  *           billable (true/false), token (falls in den Einstellungen gesetzt),
  *           ADD_ENTRY zusätzlich: start, end (ISO-8601 oder "HH:mm" für heute), break_minutes.
@@ -94,11 +94,11 @@ class CommandReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "CommandReceiver"
-        const val ACTION_START = "app.zeiterfassung.action.START_TIMER"
-        const val ACTION_STOP = "app.zeiterfassung.action.STOP_TIMER"
-        const val ACTION_TOGGLE = "app.zeiterfassung.action.TOGGLE_TIMER"
-        const val ACTION_ADD = "app.zeiterfassung.action.ADD_ENTRY"
-        const val ACTION_PAUSE = "app.zeiterfassung.action.TOGGLE_PAUSE"
+        const val ACTION_START = "app.tikr.action.START_TIMER"
+        const val ACTION_STOP = "app.tikr.action.STOP_TIMER"
+        const val ACTION_TOGGLE = "app.tikr.action.TOGGLE_TIMER"
+        const val ACTION_ADD = "app.tikr.action.ADD_ENTRY"
+        const val ACTION_PAUSE = "app.tikr.action.TOGGLE_PAUSE"
 
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
