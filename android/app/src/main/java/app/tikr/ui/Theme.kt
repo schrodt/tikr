@@ -2,13 +2,17 @@ package app.tikr.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import android.os.Build
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tikr.data.ThemeMode
 
@@ -103,6 +107,13 @@ fun TikrTheme(content: @Composable () -> Unit) {
         ThemeMode.DARK -> true
     }
     CompositionLocalProvider(LocalDarkTheme provides dark) {
-        MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, content = content)
+        val context = LocalContext.current
+        val scheme = when {
+            settings.dynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            dark -> DarkColors
+            else -> LightColors
+        }
+        MaterialTheme(colorScheme = scheme, content = content)
     }
 }

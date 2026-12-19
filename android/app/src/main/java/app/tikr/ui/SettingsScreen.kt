@@ -13,6 +13,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -314,6 +316,24 @@ fun SettingsScreen(onEditConnector: (String) -> Unit, onOpenNextcloud: () -> Uni
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp).toggleable(
+                        value = settings.dynamicColors, role = Role.Switch,
+                        onValueChange = { on -> store.update { it.copy(dynamicColors = on) } },
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Systemfarben")
+                        Text(
+                            "Farben aus dem Hintergrundbild übernehmen statt der tikr-Farben.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                        )
+                    }
+                    Switch(settings.dynamicColors, onCheckedChange = null)
+                }
+            }
 
             SectionHeader("Alle Daten exportieren")
             ExportFormat.entries.forEach { format ->

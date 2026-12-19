@@ -25,6 +25,8 @@ data class AppSettings(
     /** Name, der auf PDF-Berichten erscheint. */
     val reportName: String = "",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Farben aus dem Hintergrundbild übernehmen (Android 12+), statt der Markenfarben. */
+    val dynamicColors: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
@@ -50,6 +52,7 @@ class SettingsStore(context: Context) {
             autoLegalBreaks = prefs.getBoolean("auto_legal_breaks", true),
             reportName = prefs.getString("report_name", "") ?: "",
             themeMode = prefs.getString("theme_mode", null)?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
+            dynamicColors = prefs.getBoolean("dynamic_colors", false),
         )
     }
 
@@ -63,6 +66,7 @@ class SettingsStore(context: Context) {
             .putBoolean("auto_legal_breaks", next.autoLegalBreaks)
             .putString("report_name", next.reportName)
             .putString("theme_mode", next.themeMode.name)
+            .putBoolean("dynamic_colors", next.dynamicColors)
             .apply()
         state.value = next
     }

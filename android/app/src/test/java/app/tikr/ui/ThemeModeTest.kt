@@ -61,5 +61,11 @@ class ThemeModeTest {
         assertEquals(ThemeMode.LIGHT, app.container.settings.current.themeMode)
         compose.onNodeWithText("System").performScrollTo().performClick()
         assertEquals(ThemeMode.SYSTEM, app.container.settings.current.themeMode)
+
+        compose.onNodeWithText("Systemfarben").performScrollTo().performClick()
+        compose.waitUntil(5_000) { app.container.settings.current.dynamicColors }
+        compose.onAllNodesWithText("Heute").onFirst().performClick()
+        waitForText("Gehen")
+        shot("53_systemfarben_heute")
     }
 }
