@@ -34,9 +34,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,10 +49,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.zeiterfassung.data.db.EntryWithDetails
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
+
+fun secondTicker() = flow {
+    while (true) {
+        emit(System.currentTimeMillis())
+        delay(1000 - System.currentTimeMillis() % 1000)
+    }
+}.flowOn(Dispatchers.Default)
 
 @Composable
 fun TimerScreen(onEdit: (String) -> Unit) {
@@ -70,13 +78,8 @@ fun TimerScreen(onEdit: (String) -> Unit) {
             today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
     }.collectAsStateWithLifecycle(emptyList())
 
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(1000)
-        }
-    }
+    // Sekundentakt außerhalb der Kompositions-Uhr, nur solange der Bildschirm sichtbar ist.
+    val now by remember { secondTicker() }.collectAsStateWithLifecycle(System.currentTimeMillis())
 
     var projectId by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf("") }

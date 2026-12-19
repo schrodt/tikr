@@ -14,21 +14,26 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
-class ZeiterfassungApp : Application() {
+open class ZeiterfassungApp : Application() {
     lateinit var container: AppContainer
         private set
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
+        container = createContainer()
         container.start()
     }
+
+    /** In Tests überschreibbar (z. B. mit In-Memory-Datenbank). */
+    protected open fun createContainer() = AppContainer(this)
 }
 
 /** Einfache manuelle Abhängigkeitsverwaltung. */
-class AppContainer(private val app: Application) {
+class AppContainer(
+    private val app: Application,
+    val database: AppDatabase = AppDatabase.create(app),
+) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    val database = AppDatabase.create(app)
     val settings = SettingsStore(app)
     val timerNotifier = TimerNotifier(app)
 

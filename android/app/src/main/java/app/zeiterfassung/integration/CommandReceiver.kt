@@ -54,12 +54,12 @@ class CommandReceiver : BroadcastReceiver() {
         val projectName = intent.getStringExtra("project")?.takeIf { it.isNotBlank() }
         val note = intent.getStringExtra("note").orEmpty()
         val tags = intent.getStringExtra("tags").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
-        val billable = intent.extras?.let { b ->
-            when (val v = b.get("billable")) {
-                is Boolean -> v
-                is String -> v.equals("true", true) || v == "1"
-                else -> null
-            }
+        // Tasker sendet Extras meist als Text, adb und eigene Apps oft als Boolean.
+        val billable = if (intent.hasExtra("billable")) {
+            intent.getStringExtra("billable")?.let { it.equals("true", true) || it == "1" }
+                ?: intent.getBooleanExtra("billable", false)
+        } else {
+            null
         }
         val projectId = projectName?.let { repo.findOrCreateProject(it).id }
 

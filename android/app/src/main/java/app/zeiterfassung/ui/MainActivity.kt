@@ -3,6 +3,8 @@ package app.zeiterfassung.ui
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -63,9 +65,9 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 private val tabs = listOf(
     Tab("timer", "Timer", Icons.Default.Timer),
     Tab("entries", "Einträge", Icons.AutoMirrored.Filled.List),
-    Tab("reports", "Auswertung", Icons.Default.BarChart),
+    Tab("reports", "Berichte", Icons.Default.BarChart),
     Tab("manage", "Projekte", Icons.Default.Folder),
-    Tab("settings", "Einstellungen", Icons.Default.Settings),
+    Tab("settings", "Optionen", Icons.Default.Settings),
 )
 
 @Composable
@@ -75,6 +77,16 @@ private fun AppRoot() {
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
     val showBar = tabs.any { it.route == route }
+    // Navigation immer auf dem Main-Thread, auch wenn ein Aufrufer nach einer Datenbankoperation woanders weiterläuft.
+    val back: () -> Unit = remember(nav) {
+        {
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                nav.popBackStack()
+            } else {
+                Handler(Looper.getMainLooper()).post { nav.popBackStack() }
+            }
+        }
+    }
 
     CompositionLocalProvider(LocalSnackbar provides snackbar) {
         Scaffold(
@@ -111,13 +123,13 @@ private fun AppRoot() {
                 composable("entry/{id}") { entry ->
                     EntryEditScreen(
                         entryId = entry.arguments?.getString("id")?.takeIf { it != "new" },
-                        onDone = { nav.popBackStack() },
+                        onDone = back,
                     )
                 }
                 composable("connector/{id}") { entry ->
                     ConnectorEditScreen(
                         idOrNewType = entry.arguments?.getString("id").orEmpty(),
-                        onDone = { nav.popBackStack() },
+                        onDone = back,
                     )
                 }
             }
