@@ -54,7 +54,7 @@ Details zu Formaten, Headern, Platzhaltern und Intents: [docs/SCHNITTSTELLEN.md]
 Eine neue Version entsteht automatisch, sobald es auf GitHub einen Tag mit Versionsnummer gibt (`0.2.0` oder
 `v0.2.0`). Am einfachsten: *Releases → Draft a new release*, Tag `0.2.0` eintippen, „Publish release“. Der
 Workflow `.github/workflows/release.yml` führt die Tests aus, baut die APK mit dieser Versionsnummer und hängt
-`tikr-0.2.0.apk` samt Prüfsumme an das Release. Versionen 0.x und Tags mit Bindestrich (`0.2.0-beta.1`) werden
+`tikr-0.2.0.apk` samt Prüfsumme an das Release. Tags mit Bindestrich (`0.2.0-beta.1`, `v0.5.0-rc1`) werden
 als Vorabversion markiert. Ein vorhandener Tag lässt sich unter *Actions → Release → Run workflow* nachbauen.
 
 Damit Updates sich über die vorige Version installieren lassen, muss jede APK mit demselben Schlüssel signiert

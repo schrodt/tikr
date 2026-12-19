@@ -4,7 +4,7 @@
 #   - ein Tag wie 0.2.0 oder v0.2.0 wird gepusht, oder
 #   - auf GitHub wird ein Release veröffentlicht (Tag wird dabei angelegt), oder
 #   - manuell unter "Actions → Release → Run workflow" für einen vorhandenen Tag.
-# Versionen 0.x und Tags mit Bindestrich (z. B. 0.2.0-beta.1) werden als Vorabversion markiert.
+# Tags mit Bindestrich (z. B. 0.2.0-rc1 oder v0.5.0-alpha) werden als Vorabversion markiert, alle anderen als normales Release.
 #
 # Signatur: Für installierbare Updates muss jede Version mit demselben Schlüssel signiert sein.
 # Dafür unter Settings → Secrets and variables → Actions hinterlegen:
@@ -60,7 +60,7 @@ jobs:
             exit 1
           fi
           prerelease=false
-          if [[ "$version" == 0.* || "$version" == *-* ]]; then prerelease=true; fi
+          if [[ "$version" == *-* ]]; then prerelease=true; fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
 
