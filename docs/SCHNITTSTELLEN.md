@@ -44,6 +44,7 @@ Jede Änderung an einem Eintrag schreibt in derselben Datenbanktransaktion ein E
     "break_seconds": 600,
     "duration_seconds": 6600,
     "running": false,
+    "paused": false,
     "billable": true,
     "note": "Konzept Startseite",
     "tags": ["Meeting", "Remote"],
@@ -61,8 +62,10 @@ Jede Änderung an einem Eintrag schreibt in derselben Datenbanktransaktion ein E
 }
 ```
 
-- `event`: `timer.started`, `timer.stopped`, `entry.created`, `entry.updated`, `entry.deleted`,
-  `test` (nur über „Test senden“).
+- `event`: `timer.started` (Kommen), `timer.stopped` (Gehen), `pause.started`, `pause.ended`,
+  `entry.created`, `entry.updated`, `entry.deleted`, `test` (nur über „Test senden“).
+- `paused` ist `true`, solange gerade eine Pause läuft; `break_seconds` enthält die bisherigen Pausen
+  (beim Ausstempeln ggf. auf die gesetzliche Mindestpause aufgefüllt).
 - Bei `entry.deleted` enthält `entry` den letzten Stand vor dem Löschen.
 - `duration_seconds` ist die Nettozeit (ohne Pause); `null`, solange der Timer läuft (`end` ist dann `null`).
 - `updated_at` eignet sich für „letzter Stand gewinnt“, falls Ereignisse in anderer Reihenfolge ankommen.
@@ -147,6 +150,7 @@ Manifest-Empfänger zugestellt; ohne gesetztes Paket kommt der Befehl nicht an).
 | `app.zeiterfassung.action.START_TIMER` | Startet einen Timer (ein laufender wird vorher gestoppt) |
 | `app.zeiterfassung.action.STOP_TIMER` | Stoppt den laufenden Timer |
 | `app.zeiterfassung.action.TOGGLE_TIMER` | Stoppt, wenn einer läuft, sonst Start |
+| `app.zeiterfassung.action.TOGGLE_PAUSE` | Beginnt bzw. beendet eine Pause im laufenden Eintrag |
 | `app.zeiterfassung.action.ADD_ENTRY` | Legt einen abgeschlossenen Eintrag an |
 
 | Extra | Typ | Bedeutung |
@@ -170,6 +174,27 @@ adb shell am broadcast -a app.zeiterfassung.action.STOP_TIMER -p app.zeiterfassu
 adb shell am broadcast -a app.zeiterfassung.action.ADD_ENTRY -p app.zeiterfassung \
   --es start 09:00 --es end 12:30 --es break_minutes 15 --es project "Website"
 ```
+
+## Nextcloud
+
+Einrichtung unter *Optionen → Nextcloud*. Die App speichert nur ein App-Passwort (widerrufbar unter
+*Persönliche Einstellungen → Sicherheit*); es wird nicht ins Android-Backup übernommen.
+
+| Funktion | Protokoll | Ziel |
+|---|---|---|
+| Kalender | CalDAV `PUT`/`DELETE` | `/remote.php/dav/calendars/<user>/<kalender>/<eintrag-id>.ics`, UID `<eintrag-id>@zeiterfassung` |
+| Monatsberichte | WebDAV `PUT` | `<Ordner>/Berichte/Stundenzettel JJJJ-MM.pdf` und `.csv` (aktueller und Vormonat) |
+| Backup & Abgleich | WebDAV `GET`/`PUT` mit `If-Match` | `<Ordner>/zeiterfassung-daten.json` |
+
+- Der Kalender ist intern eine Schnittstelle wie ein Webhook: gleiche Warteschlange, Wiederholung und
+  Statusanzeige. Laufende Einträge erscheinen erst nach dem Ausstempeln. „Bisherige Einträge übertragen“ schreibt
+  alle vorhandenen Einträge auf einmal.
+- Abgleich: herunterladen, zusammenführen, nur hochladen, wenn die Datei seit dem Lesen unverändert ist (sonst neu
+  lesen). Je Datensatz gewinnt die jüngste Änderung (`updatedAt`); gelöschte Einträge, Projekte, Kunden und Tags
+  werden als Löschmarker mitgeführt, damit sie nicht von einem anderen Gerät zurückkommen. Läuft alle 6 Stunden,
+  beim App-Start und über „Jetzt abgleichen“.
+- Die Datei ist lesbares JSON (`clients`, `projects`, `tags`, `entries`, `tombstones`) und eignet sich auch als
+  Quelle für eigene Auswertungen.
 
 ## Mitgelieferter Server
 

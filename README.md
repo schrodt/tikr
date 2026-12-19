@@ -11,17 +11,27 @@ docs/      Schnittstellen-Referenz
 
 ## Funktionen
 
-- **Timer** mit Start/Stopp, laufender Zeit in der Benachrichtigung (mit Stopp-Knopf) und Schnellstart der
-  zuletzt genutzten Projekte
+- **Ein- und Ausstempeln**: „Kommen“, „Pause/Weiter“, „Gehen“ auf dem Heute-Bildschirm mit Fortschrittsring,
+  Wochenübersicht und Saldo. Gesetzliche Mindestpausen (ArbZG § 4: 30 min ab 6 h, 45 min ab 9 h) werden beim
+  Ausstempeln auf Wunsch ergänzt. Projekt und Notiz sind optional, Projektwechsel mit einem Tipp.
+- **Benachrichtigung, Widget und Schnellkachel**: laufende Zeit mit „Pause“ und „Gehen“ in der Benachrichtigung,
+  Homescreen-Widget zum Stempeln und eine Kachel in den Schnelleinstellungen
 - **Manuelle Einträge**: nachtragen und bearbeiten, Pausen, über Mitternacht
 - **Projekte, Kunden, Tags**: Farben, Stundensätze, abrechenbar ja/nein, externe Kennung, Archivieren
 - **Auswertungen**: Woche/Monat/Jahr, Ist/Soll/Überstundensaldo, Verteilung nach Projekt, Kunde oder Tag,
   Tagesbalken, abrechenbarer Betrag
+- **PDF-Stundenzettel**: Monatsbericht mit Kommen/Gehen/Pause je Tag, Tagessaldo, Zusammenfassung und
+  Unterschriftszeilen (Name in den Einstellungen)
+- **Nextcloud** (Anmeldung im Browser per Login-Flow oder mit App-Passwort):
+  - Kalender (CalDAV): jeder abgeschlossene Eintrag als Termin; Änderungen und Löschungen werden nachgezogen
+  - Dateien (WebDAV): PDF- und CSV-Stundenzettel für den aktuellen und den Vormonat im Ordner `Zeiterfassung/Berichte`
+  - Backup & Abgleich: alle Daten in `Zeiterfassung/zeiterfassung-daten.json`; ein zweites Gerät übernimmt sie,
+    Änderungen beider Geräte werden zusammengeführt (neueste Änderung gewinnt, Löschungen bleiben gelöscht)
 - **Schnittstellen** (beliebig viele, mit Ereignisfilter):
   - Webhook/REST mit Bearer-Token, HMAC-Signatur, eigenen Headern und Body-Vorlagen
   - Android-Broadcasts für Tasker und Co.
-  - Export als CSV (Excel), JSON oder iCal, über Teilen-Menü oder als Datei
-  - Steuerung von außen: Timer starten/stoppen und Einträge anlegen per Intent
+  - Export als CSV (Excel), JSON, iCal oder PDF, über Teilen-Menü oder als Datei
+  - Steuerung von außen: Timer starten/stoppen, Pause, Einträge anlegen per Intent
 - **Offline zuerst**: Alles wird lokal gespeichert. Ereignisse gehen über einen Ausgang mit Wiederholung, es geht
   also nichts verloren, wenn gerade kein Netz da ist.
 
@@ -34,7 +44,15 @@ Voraussetzungen: Android Studio (Ladybug oder neuer) oder JDK 17+ mit Android SD
 ```bash
 cd android
 ./gradlew assembleDebug        # APK: app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest    # Unit-Tests
+./gradlew testDebugUnitTest    # Unit-, Datenbank- und UI-Tests (Robolectric)
+```
+
+Die Nextcloud-Tests laufen gegen eine echte Nextcloud und werden übersprungen, wenn keine erreichbar ist:
+
+```bash
+docker run -d --name nc -p 80:80 -e SQLITE_DATABASE=nc -e NEXTCLOUD_ADMIN_USER=admin \
+  -e NEXTCLOUD_ADMIN_PASSWORD=admin-pass-123 -e NEXTCLOUD_TRUSTED_DOMAINS=localhost nextcloud:30-apache
+NC_URL=http://localhost NC_USER=admin NC_PASSWORD=admin-pass-123 ./gradlew testDebugUnitTest
 ```
 
 Installation aufs Handy: `adb install app/build/outputs/apk/debug/app-debug.apk` oder die APK aufs Gerät
@@ -70,12 +88,14 @@ ZE_API_TOKEN=geheim uvicorn app.main:app --host 0.0.0.0 --port 8000
 ## Architektur (App)
 
 ```
-ui/           Compose-Bildschirme (Timer, Einträge, Auswertung, Projekte, Einstellungen)
+ui/           Compose-Bildschirme (Heute, Einträge, Berichte, Projekte, Optionen, Nextcloud)
 data/         Room-Datenbank, TimeRepository (alle Änderungen + Outbox in einer Transaktion)
 integration/  Ereignisformat, Vorlagen, Webhook-/Broadcast-Konnektoren, Zustellung, Befehlsempfänger
-export/       CSV, JSON, iCal
-domain/       Auswertungslogik
-timer/        Benachrichtigung für den laufenden Timer
+export/       CSV, JSON, iCal, PDF-Stundenzettel
+domain/       Auswertungen, gesetzliche Pausen, Stundenzettel
+timer/        Benachrichtigung, Homescreen-Widget, Schnellkachel
+nextcloud/    Login-Flow, CalDAV-/WebDAV-Client, Kalender-Schnittstelle, Backup & Abgleich
+sync/         Datenstand (Snapshot) und Zusammenführen mehrerer Geräte
 ```
 
 Neue Schnittstellen-Typen (z. B. eine direkte Anbindung an ein bestimmtes Tool) implementieren das Interface
