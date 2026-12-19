@@ -1,4 +1,4 @@
-# Baut die App bei jeder neuen Version und hängt die APK an ein GitHub-Release.
+# Baut die App bei jeder neuen Version und hängt die APK an ein Release – auf GitHub und auf Gitea.
 #
 # Auslöser:
 #   - ein Tag wie 0.2.0 oder v0.2.0 wird gepusht, oder
@@ -41,13 +41,14 @@ jobs:
       TAG: ${{ github.event.release.tag_name || github.event.inputs.tag || github.ref_name }}
     steps:
       # Klonen per git statt actions/checkout: das Repository nutzt SHA-256-Objekte, und git clone
-      # erkennt das Format selbst.
+      # erkennt das Format selbst. Die Server-Adresse kommt aus dem Kontext (GitHub oder Gitea).
       - name: Code holen
         env:
-          GH_TOKEN: ${{ github.token }}
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
         run: |
           git clone --depth 1 --branch "$TAG" \
-            "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" src
+            "${SERVER/:\/\//://x-access-token:${TOKEN}@}/${{ github.repository }}.git" src
           shopt -s dotglob && mv src/* . && rmdir src
 
       - name: Version aus dem Tag
@@ -69,6 +70,12 @@ jobs:
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v4
+      # Auf GitHub ist das Android SDK vorinstalliert, auf Gitea-Runnern meist nicht.
+      - name: Android SDK prüfen
+        id: sdk
+        run: if [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ]; then echo "missing=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: android-actions/setup-android@v3
+        if: steps.sdk.outputs.missing == 'true'
 
       - name: Signaturschlüssel einrichten
         id: signing
@@ -103,6 +110,10 @@ jobs:
       - name: Release anlegen oder APK anhängen
         env:
           GH_TOKEN: ${{ github.token }}
+          # Gitea: Token des Laufs; falls das keine Releases anlegen darf, ein Secret RELEASE_TOKEN hinterlegen.
+          TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
           VERSION: ${{ steps.version.outputs.version }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
           SIGNED: ${{ steps.signing.outputs.signed }}
@@ -116,18 +127,9 @@ jobs:
             fi
             echo "SHA-256: \`$(cut -d' ' -f1 dist/SHA256SUMS.txt)\`"
           } > "$RUNNER_TEMP/install.md"
-
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/*.apk dist/SHA256SUMS.txt --clobber
-            # Installationshinweis an vorhandene Beschreibung anhängen (nur einmal)
-            body="$(gh release view "$TAG" --json body -q .body)"
-            if ! grep -q "tikr-$VERSION.apk" <<<"$body"; then
-              printf '%s\n\n---\n%s\n' "$body" "$(cat "$RUNNER_TEMP/install.md")" > "$RUNNER_TEMP/body.md"
-              gh release edit "$TAG" --notes-file "$RUNNER_TEMP/body.md"
-            fi
-          else
-            flags=()
-            if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
-            gh release create "$TAG" dist/*.apk dist/SHA256SUMS.txt \
-              --title "$TAG" --generate-notes --notes-file "$RUNNER_TEMP/install.md" "${flags[@]}"
+          if [ ! -f .github/scripts/publish-release.sh ]; then
+            echo "::error::Tag $TAG ist älter als das Release-Skript; bitte einen neueren Tag verwenden."
+            exit 1
           fi
+          bash .github/scripts/publish-release.sh "$TAG" "$RUNNER_TEMP/install.md" "$PRERELEASE" \
+            "dist/tikr-$VERSION.apk" dist/SHA256SUMS.txt

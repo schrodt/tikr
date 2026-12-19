@@ -64,6 +64,28 @@ installieren. Ohne Secrets wird mit einem Wegwerf-Schlüssel signiert; das Relea
 
 Lokal funktioniert dasselbe über Umgebungsvariablen (`TIKR_KEYSTORE_FILE` usw.) und `-PappVersion=0.2.0`.
 
+## Gitea
+
+Die Workflows unter `.github/workflows` laufen auch mit Gitea Actions (Gitea liest diesen Ordner, solange es
+kein `.gitea/workflows` gibt). Server-Adresse und Token kommen aus dem Kontext des Laufs; fehlt dem Runner das
+Android SDK, wird es installiert. Releases legt `.github/scripts/publish-release.sh` über die Gitea-API an.
+
+**Spiegeln (GitHub bleibt Haupt-Repository):** In Gitea *Neue Migration → Git* bzw. *GitHub*, Adresse
+`https://github.com/schrodt/tikr.git`, GitHub-Token mit Leserecht, „Dieses Repository wird ein Mirror“ anhaken.
+Das Repository nutzt SHA-256; Gitea übernimmt das beim Spiegeln selbst. Gitea führt in gespiegelten Repositories
+**keine Actions** aus – gebaut und veröffentlicht wird in dieser Phase weiter auf GitHub.
+
+**Umstellen auf Gitea als Haupt-Repository:**
+1. Spiegel in ein normales Repository umwandeln (*Einstellungen → Mirror-Einstellungen → In normales Repository
+   umwandeln*) oder ein leeres Repository mit Objektformat **sha256** anlegen und `git push --mirror` ausführen.
+2. Actions für das Repository einschalten (*Einstellungen → Einheiten → Actions*).
+3. Secrets anlegen: `TIKR_KEYSTORE_BASE64`, `TIKR_KEYSTORE_PASSWORD`, `TIKR_KEY_ALIAS` (wie auf GitHub, derselbe
+   Schlüssel, sonst lassen sich Updates nicht installieren). Darf das Token des Laufs keine Releases anlegen,
+   zusätzlich `RELEASE_TOKEN` (persönliches Token mit Schreibrecht auf das Repository).
+4. Der Runner braucht Docker (für den Nextcloud-Testdienst), etwa 4 GB RAM und Zugriff auf github.com (Actions),
+   dl.google.com (Android SDK) und die Maven-/Gradle-Server.
+5. Release anlegen wie gewohnt: Tag `v0.5.0` o. ä. → APK und Prüfsumme hängen nach dem Lauf am Release.
+
 ## App bauen
 
 Voraussetzungen: Android Studio (Ladybug oder neuer) oder JDK 17+ mit Android SDK (Plattform 35).
