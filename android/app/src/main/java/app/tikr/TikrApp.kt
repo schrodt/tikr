@@ -33,6 +33,7 @@ open class TikrApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        app.tikr.i18n.Lang.init(this)
         CrashLog.install(this)
         container = createContainer()
         container.start()

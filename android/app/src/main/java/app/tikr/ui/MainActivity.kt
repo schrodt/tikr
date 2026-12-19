@@ -56,6 +56,10 @@ private val DarkScrim = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 val LocalSnackbar = compositionLocalOf { SnackbarHostState() }
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(app.tikr.i18n.Lang.wrap(newBase))
+    }
+
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) (application as TikrApp).container.refreshNotification()

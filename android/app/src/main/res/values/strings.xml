@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">tikr</string>
-    <string name="widget_description">Kommen, Gehen, Pause und Projekt wechseln. Größer ziehen zeigt mehr.</string>
-    <string name="tile_label">Stempeln</string>
+    <string name="app_name" translatable="false">tikr</string>
+    <string name="widget_description">Clock in, clock out, pause and switch projects. Make it bigger to see more.</string>
+    <string name="tile_label">Clock in/out</string>
 </resources>

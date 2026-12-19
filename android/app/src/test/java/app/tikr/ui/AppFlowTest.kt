@@ -45,6 +45,8 @@ import java.util.concurrent.TimeUnit
 /** Anwendung mit In-Memory-Datenbank und synchronem WorkManager. */
 class TestApp : TikrApp() {
     override fun onCreate() {
+        // Tests prüfen die deutschen Texte; einzelne Tests stellen auf andere Sprachen um.
+        getSharedPreferences("settings", MODE_PRIVATE).edit().putString("app_language", "de").commit()
         WorkManagerTestInitHelper.initializeTestWorkManager(
             this,
             Configuration.Builder().setExecutor(SynchronousExecutor()).build(),

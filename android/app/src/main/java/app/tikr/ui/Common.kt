@@ -73,20 +73,54 @@ val ProjectColors = listOf(
 // ------------------------------------------------------------------ Formatierung
 
 object Fmt {
-    private val locale = Locale.GERMANY
-    private val time = DateTimeFormatter.ofPattern("HH:mm", locale)
-    private val day = DateTimeFormatter.ofPattern("EE, dd.MM.yyyy", locale)
-    private val shortDay = DateTimeFormatter.ofPattern("EE dd.MM.", locale)
-    private val date = DateTimeFormatter.ofPattern("dd.MM.yyyy", locale)
-    private val month = DateTimeFormatter.ofPattern("MMMM yyyy", locale)
+    private data class Formats(
+        val locale: Locale,
+        val time: DateTimeFormatter,
+        val day: DateTimeFormatter,
+        val shortDay: DateTimeFormatter,
+        val date: DateTimeFormatter,
+        val month: DateTimeFormatter,
+        val dayMonth: DateTimeFormatter,
+        val weekdayLong: DateTimeFormatter,
+    )
+
+    @Volatile private var cached: Formats? = null
+
+    /** Formate passend zur App-Sprache; Muster nach den Gepflogenheiten der Sprache (z. B. 14.12.2026 / 12/14/2026). */
+    private val f: Formats
+        get() {
+            val locale = runCatching { app.tikr.i18n.Lang.locale() }.getOrDefault(Locale.getDefault())
+            cached?.let { if (it.locale == locale) return it }
+            fun best(skeleton: String) =
+                DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+            return Formats(
+                locale = locale,
+                time = DateTimeFormatter.ofPattern("HH:mm", locale),
+                day = best("EEEddMMyyyy"),
+                shortDay = best("EEEddMM"),
+                date = best("ddMMyyyy"),
+                month = best("MMMMyyyy"),
+                dayMonth = best("EEEdMMM"),
+                weekdayLong = best("EEEEdMMMM"),
+            ).also { cached = it }
+        }
+
+    val locale: Locale get() = f.locale
 
     fun time(ms: Long, zone: ZoneId = ZoneId.systemDefault()): String =
-        Instant.ofEpochMilli(ms).atZone(zone).format(time)
+        Instant.ofEpochMilli(ms).atZone(zone).format(f.time)
 
-    fun day(d: LocalDate): String = d.format(day)
-    fun shortDay(d: LocalDate): String = d.format(shortDay)
-    fun date(d: LocalDate): String = d.format(date)
-    fun month(d: LocalDate): String = d.format(month).replaceFirstChar { it.uppercase() }
+    fun day(d: LocalDate): String = d.format(f.day)
+    fun shortDay(d: LocalDate): String = d.format(f.shortDay)
+    fun date(d: LocalDate): String = d.format(f.date)
+    fun month(d: LocalDate): String = d.format(f.month).replaceFirstChar { it.uppercase(f.locale) }
+    /** z. B. „Mo., 14. Dez.“ */
+    fun dayMonth(d: LocalDate): String = d.format(f.dayMonth)
+    /** z. B. „Montag, 14. Dezember“ */
+    fun weekdayLong(d: LocalDate): String = d.format(f.weekdayLong)
+    /** Wochentag kurz, z. B. „Mo“ */
+    fun weekdayShort(d: java.time.DayOfWeek): String =
+        d.getDisplayName(java.time.format.TextStyle.SHORT, f.locale).removeSuffix(".")
 
     /** 7:05 h */
     fun duration(seconds: Long): String {
@@ -101,9 +135,9 @@ object Fmt {
         return "%02d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
     }
 
-    fun money(v: Double): String = String.format(locale, "%,.2f €", v)
+    fun money(v: Double): String = String.format(f.locale, "%,.2f €", v)
 
-    fun decimal(v: Double): String = String.format(locale, "%.2f", v)
+    fun decimal(v: Double): String = String.format(f.locale, "%.2f", v)
 }
 
 fun LocalDate.toEpochMsAtUtc(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
