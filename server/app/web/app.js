@@ -3,6 +3,7 @@
 "use strict";
 
 const KEY = "tikr-token";
+const NAME_KEY = "tikr-report-name";
 const $ = (id) => document.getElementById(id);
 const state = { token: null, from: null, to: null, range: "this-week" };
 
@@ -50,11 +51,18 @@ async function api(path, raw) {
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
   return raw ? res : res.json();
 }
-const q = () => `from=${state.from}&to=${state.to}`;
+function q() {
+  const p = new URLSearchParams({ from: state.from, to: state.to });
+  if ($("f-project").value) p.set("project", $("f-project").value);
+  if ($("f-client").value) p.set("client", $("f-client").value);
+  if ($("f-billable").checked) p.set("billable", "true");
+  return p.toString();
+}
 
 // ------------------------------------------------------------------ Anmeldung
 
 function showLogin(message) {
+  $("report").hidden = true;
   state.token = null;
   sessionStorage.removeItem(KEY);
   localStorage.removeItem(KEY);
@@ -79,7 +87,32 @@ async function login(token, remember) {
   $("login").hidden = true;
   $("app").hidden = false;
   $("top-actions").hidden = false;
+  try { await loadMeta(); } catch (e) { return showLogin("Bitte erneut anmelden."); }
   load();
+}
+
+// ------------------------------------------------------------------ Filter
+
+let meta = { projects: [], clients: [] };
+
+function fillSelect(sel, items) {
+  const keep = sel.value;
+  sel.replaceChildren(el("option", null, "alle"));
+  sel.firstChild.value = "";
+  for (const [value, label] of items) { const o = el("option", null, label); o.value = value; sel.append(o); }
+  sel.value = items.some(([v]) => v === keep) ? keep : "";
+}
+
+function fillProjects() {
+  const c = $("f-client").value;
+  const list = meta.projects.filter((p) => !c || p.client === c);
+  fillSelect($("f-project"), list.map((p) => [p.id || p.name, p.client && !c ? `${p.name} (${p.client})` : p.name]));
+}
+
+async function loadMeta() {
+  try { meta = await api("/api/v1/projects"); } catch (e) { if (e instanceof AuthError) throw e; meta = { projects: [], clients: [] }; }
+  fillSelect($("f-client"), meta.clients.map((c) => [c, c]));
+  fillProjects();
 }
 
 // ------------------------------------------------------------------ Laden & Anzeigen
@@ -190,6 +223,134 @@ function renderEvents(events) {
   }
 }
 
+// ------------------------------------------------------------------ Bericht
+
+let reportEntries = [];
+const longDate = (s) => new Date(s + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+const dayLong = (s) => new Date(s + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+const hours = (sec) => (sec / 3600).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const amountOf = (e) => (e.billable && e.project && e.project.hourly_rate ? (e.duration_seconds / 3600) * e.project.hourly_rate : 0);
+
+async function openReport() {
+  $("error").hidden = true;
+  try {
+    reportEntries = (await api(`/api/v1/entries?${q()}`)).filter((e) => e.end && e.duration_seconds != null);
+  } catch (e) {
+    if (e instanceof AuthError) return showLogin("Bitte erneut anmelden.");
+    $("error").textContent = `Bericht konnte nicht geladen werden: ${e.message}`; $("error").hidden = false; return;
+  }
+  $("app").hidden = true;
+  $("report").hidden = false;
+  renderReport();
+  window.scrollTo(0, 0);
+}
+
+function closeReport() { $("report").hidden = true; $("app").hidden = false; }
+
+function table(headers, rows, numeric, totalRow) {
+  const t = el("table"), thead = el("thead"), hr = el("tr");
+  headers.forEach((h, i) => hr.append(el("th", numeric.includes(i) ? "num" : null, h)));
+  thead.append(hr); t.append(thead);
+  const body = el("tbody");
+  for (const r of rows) {
+    const tr = el("tr");
+    r.forEach((c, i) => { const td = el("td", numeric.includes(i) ? "num" : null); if (c instanceof Node) td.append(c); else td.textContent = c ?? ""; tr.append(td); });
+    body.append(tr);
+  }
+  if (totalRow) { const tr = el("tr", "total"); totalRow.forEach((c, i) => tr.append(el("td", numeric.includes(i) ? "num" : null, c ?? ""))); body.append(tr); }
+  t.append(body);
+  return t;
+}
+
+function renderReport() {
+  const paper = $("paper");
+  paper.replaceChildren();
+  const list = reportEntries;
+  const total = list.reduce((a, e) => a + e.duration_seconds, 0);
+  const amount = list.reduce((a, e) => a + amountOf(e), 0);
+  const days = [...new Set(list.map((e) => e.local_date || e.start.slice(0, 10)))].sort();
+
+  // Kopf
+  const head = el("div", "r-head"), left = el("div");
+  left.append(el("h1", null, "Stundennachweis"));
+  const metaBox = el("div", "r-meta");
+  const line = (label, value) => { if (!value) return; const d = el("div"); d.append(document.createTextNode(`${label}: `), el("strong", null, value)); metaBox.append(d); };
+  line("Zeitraum", `${longDate(state.from)} – ${longDate(state.to)}`);
+  line("Name", $("r-name").value.trim());
+  line("Kunde", $("f-client").value);
+  const proj = $("f-project");
+  line("Projekt", proj.value ? proj.options[proj.selectedIndex].textContent : "");
+  if ($("f-billable").checked) line("Auswahl", "nur abrechenbare Einträge");
+  left.append(metaBox);
+  const brand = el("div", "r-brand");
+  brand.append(document.querySelector(".brand .mark").cloneNode(true), document.createTextNode("tikr"));
+  head.append(left, brand);
+  paper.append(head);
+
+  if (!list.length) { paper.append(el("p", "empty", "Im gewählten Zeitraum gibt es keine abgeschlossenen Einträge für diese Auswahl.")); return; }
+
+  // Kennzahlen
+  const kpis = el("div", "r-kpis");
+  const kpi = (label, value) => { const d = el("div", null, label); d.append(el("b", null, value)); kpis.append(d); };
+  kpi("Arbeitszeit", hm(total)); kpi("Dezimal", `${hours(total)} h`); kpi("Arbeitstage", days.length); kpi("Einträge", list.length);
+  if (amount > 0) kpi("Betrag", money(amount));
+  paper.append(kpis);
+
+  // Projekte
+  const byProject = new Map();
+  for (const e of list) {
+    const k = e.project ? e.project.id || e.project.name : "";
+    const g = byProject.get(k) || { name: e.project ? e.project.name : "ohne Projekt", client: e.project && e.project.client ? e.project.client.name : "",
+                                     rate: e.project ? e.project.hourly_rate : null, n: 0, sec: 0, amount: 0 };
+    g.n++; g.sec += e.duration_seconds; g.amount += amountOf(e); byProject.set(k, g);
+  }
+  const groups = [...byProject.values()].sort((a, b) => b.sec - a.sec);
+  paper.append(el("h2", null, "Projekte"));
+  if (amount > 0) {
+    paper.append(table(["Projekt", "Kunde", "Einträge", "Zeit", "Stunden", "Satz", "Betrag"],
+      groups.map((g) => [g.name, g.client, g.n, hm(g.sec), hours(g.sec), g.rate ? money(g.rate) : "", g.amount ? money(g.amount) : ""]),
+      [2, 3, 4, 5, 6], ["Summe", "", list.length, hm(total), hours(total), "", money(amount)]));
+  } else {
+    paper.append(table(["Projekt", "Kunde", "Einträge", "Zeit", "Stunden"],
+      groups.map((g) => [g.name, g.client, g.n, hm(g.sec), hours(g.sec)]), [2, 3, 4], ["Summe", "", list.length, hm(total), hours(total)]));
+  }
+
+  // Tage
+  if ($("r-days").checked) {
+    paper.append(el("h2", null, "Tagesübersicht"));
+    const rows = days.map((d) => {
+      const es = list.filter((e) => (e.local_date || e.start.slice(0, 10)) === d);
+      const start = es.reduce((a, e) => (e.start < a ? e.start : a), es[0].start);
+      const end = es.reduce((a, e) => (e.end > a ? e.end : a), es[0].end);
+      const brk = es.reduce((a, e) => a + (e.break_seconds || 0), 0);
+      const sec = es.reduce((a, e) => a + e.duration_seconds, 0);
+      return [dayLong(d), time(start), time(end), brk ? `${Math.round(brk / 60)} min` : "", hm(sec)];
+    });
+    paper.append(table(["Datum", "Beginn", "Ende", "Pause", "Arbeitszeit"], rows, [3, 4], ["Summe", "", "", "", hm(total)]));
+  }
+
+  // Einträge
+  if ($("r-entries").checked) {
+    paper.append(el("h2", null, "Einträge"));
+    const rows = list.map((e) => {
+      const p = el("span");
+      p.append(document.createTextNode(e.project ? e.project.name : "–"));
+      if (e.project && e.project.client && !$("f-client").value) p.append(el("span", "client", ` · ${e.project.client.name}`));
+      const note = el("span", "r-note", [e.note, (e.tags || []).map((t) => `#${t}`).join(" ")].filter(Boolean).join("  "));
+      return [dayLabel(e.local_date || e.start.slice(0, 10)), `${time(e.start)}–${time(e.end)}`,
+              e.break_seconds ? `${Math.round(e.break_seconds / 60)} min` : "", hm(e.duration_seconds), p, note];
+    });
+    paper.append(table(["Datum", "Zeit", "Pause", "Dauer", "Projekt", "Notiz"], rows, [2, 3], ["Summe", "", "", hm(total), "", ""]));
+  }
+
+  if ($("r-sign").checked) {
+    const s = el("div", "r-sign");
+    s.append(el("div", null, "Datum, Unterschrift"), el("div", null, "Datum, Unterschrift Auftraggeber/in"));
+    paper.append(s);
+  }
+  paper.append(el("div", "r-foot", `Erstellt am ${new Date().toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })} mit tikr`));
+}
+
 // ------------------------------------------------------------------ Bedienung
 
 function setRange(name) {
@@ -230,8 +391,17 @@ document.addEventListener("DOMContentLoaded", () => {
   $("from").addEventListener("change", customRange);
   $("to").addEventListener("change", customRange);
   $("group").addEventListener("change", load);
-  $("refresh").addEventListener("click", load);
+  $("refresh").addEventListener("click", async () => { await loadMeta().catch(() => {}); load(); });
   $("csv").addEventListener("click", downloadCsv);
+  $("f-client").addEventListener("change", () => { fillProjects(); load(); });
+  $("f-project").addEventListener("change", load);
+  $("f-billable").addEventListener("change", load);
+  $("open-report").addEventListener("click", openReport);
+  $("r-back").addEventListener("click", closeReport);
+  $("r-print").addEventListener("click", () => window.print());
+  $("r-name").value = localStorage.getItem(NAME_KEY) || "";
+  $("r-name").addEventListener("input", () => { localStorage.setItem(NAME_KEY, $("r-name").value); renderReport(); });
+  for (const id of ["r-days", "r-entries", "r-sign"]) $(id).addEventListener("change", renderReport);
   // Läuft die Seite offen, jede Minute neu laden (nur sichtbar und angemeldet).
   setInterval(() => { if (state.token && !document.hidden && !$("app").hidden) load(); }, 60_000);
 

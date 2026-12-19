@@ -161,7 +161,9 @@ dann „Test senden“.
 
 **Weboberfläche:** Im Browser `http://<server>:8000/` öffnen und mit dem Token anmelden. Sie zeigt Einträge,
 Summen nach Projekt, Kunde, Tag oder Schlagwort, den abrechenbaren Betrag und die zuletzt empfangenen
-Ereignisse, mit Zeitraumwahl und CSV-Download. Sie ist nur zum Ansehen; bearbeitet wird in der App. Das Token
+Ereignisse, mit Zeitraumwahl, Filtern (Kunde, Projekt, nur abrechenbar) und CSV-Download. „Bericht“ erzeugt
+daraus einen druckfertigen Stundennachweis (Projekte mit Stunden und Betrag, Tagesübersicht, Einträge, optional
+Name und Unterschriftszeilen), der sich über den Druckdialog als PDF speichern lässt. Sie ist nur zum Ansehen; bearbeitet wird in der App. Das Token
 bleibt im Browser (nur für die Sitzung, oder mit „Angemeldet bleiben“ dauerhaft). Alle Abfragen lassen sich
 außerdem unter `/docs` ausprobieren.
 

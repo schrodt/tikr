@@ -9,7 +9,7 @@
 <script src="app.js" defer></script>
 </head>
 <body>
-<header class="top">
+<header class="top no-print">
   <div class="brand">
     <svg class="mark" viewBox="16 16 64 64" aria-hidden="true"><path d="M48 22 A26 26 0 1 1 22.58 42.55" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M48 48 L60 36" fill="none" stroke="#5FFF00" stroke-width="8" stroke-linecap="round"/><circle cx="48" cy="48" r="5" fill="#5FFF00"/></svg>
     <span class="word">tikr</span><span class="sub">Server</span>
@@ -45,7 +45,13 @@
         <label>von <input type="date" id="from"></label>
         <label>bis <input type="date" id="to"></label>
         <button id="refresh" class="ghost">Aktualisieren</button>
-        <button id="csv">CSV herunterladen</button>
+        <button id="csv" class="ghost">CSV herunterladen</button>
+      </div>
+      <div class="filters">
+        <label>Kunde <select id="f-client"><option value="">alle</option></select></label>
+        <label>Projekt <select id="f-project"><option value="">alle</option></select></label>
+        <label class="check"><input type="checkbox" id="f-billable"> nur abrechenbar</label>
+        <button id="open-report">Bericht</button>
       </div>
     </section>
 
@@ -90,8 +96,24 @@
       </div>
     </section>
   </div>
+  <section id="report" hidden>
+    <div class="card report-controls no-print">
+      <div class="custom">
+        <label>Name auf dem Bericht <input id="r-name" type="text" placeholder="z. B. Max Mustermann"></label>
+        <label class="check"><input type="checkbox" id="r-days" checked> Tagesübersicht</label>
+        <label class="check"><input type="checkbox" id="r-entries" checked> Einzelne Einträge</label>
+        <label class="check"><input type="checkbox" id="r-sign"> Unterschriftszeilen</label>
+      </div>
+      <div class="custom">
+        <button id="r-back" class="ghost">Zurück</button>
+        <button id="r-print">Drucken / als PDF</button>
+      </div>
+      <p class="muted small">Zum Speichern als PDF im Druckdialog „Als PDF speichern“ wählen. Laufende Timer sind nicht enthalten.</p>
+    </div>
+    <article id="paper" class="paper"></article>
+  </section>
   <p id="error" class="error banner" hidden></p>
 </main>
-<footer class="muted small">Nur Ansicht – Einträge bearbeitest du in der tikr-App. · <a href="docs">API</a></footer>
+<footer class="muted small no-print">Nur Ansicht – Einträge bearbeitest du in der tikr-App. · <a href="docs">API</a></footer>
 </body>
 </html>

@@ -124,3 +124,26 @@ def test_web_ui_is_served_with_security_headers(client):
     assert client.get("/api/v1/entries").status_code == 401
     assert client.get("/health").json()["status"] == "ok"
     assert client.get("/docs").status_code == 200
+
+
+def test_filters_and_projects(client):
+    other = {"id": "p2", "name": "Support", "hourly_rate": 60.0, "client": {"id": "c2", "name": "Kunde B"}}
+    client.post("/api/v1/events", json=event(), headers=AUTH)                                   # Website / Kunde A, abrechenbar
+    client.post("/api/v1/events", json=event(project=other, billable=False, duration_seconds=1800), headers=AUTH)
+    client.post("/api/v1/events", json=event(project=None, billable=False, duration_seconds=900), headers=AUTH)
+    meta = client.get("/api/v1/projects", headers=AUTH).json()
+    assert [p["name"] for p in meta["projects"]] == ["Support", "Website"]
+    assert meta["clients"] == ["Kunde A", "Kunde B"]
+    assert client.get("/api/v1/projects").status_code == 401
+
+    def notes(qs):
+        return len(client.get(f"/api/v1/entries?{qs}", headers=AUTH).json())
+    assert notes("") == 3
+    assert notes("client=Kunde%20B") == 1
+    assert notes("project=p1") == 1
+    assert notes("billable=true") == 1
+    assert notes("billable=false") == 2
+    s = client.get("/api/v1/reports/summary?client=Kunde%20A", headers=AUTH).json()
+    assert s["total_seconds"] == 6600 and s["total_amount"] == 165.0
+    csv_text = client.get("/api/v1/export.csv?billable=true", headers=AUTH).text
+    assert "Website" in csv_text and "Support" not in csv_text

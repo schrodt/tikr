@@ -299,9 +299,10 @@ Siehe [`server/`](../server). Endpunkte (alle außer `/health` mit `Authorizatio
 |---|---|---|
 | `GET` | `/health` | Lebenszeichen |
 | `POST` | `/api/v1/events` | Ereignis der App annehmen (idempotent über `event_id`, „letzter Stand gewinnt“) |
-| `GET` | `/api/v1/entries?from=YYYY-MM-DD&to=…&project=…&include_deleted=false` | Einträge |
-| `GET` | `/api/v1/reports/summary?from=…&to=…&group_by=project\|client\|day\|tag` | Summen (nur abgeschlossene Einträge) |
-| `GET` | `/api/v1/export.csv?from=…&to=…` | CSV für Excel |
+| `GET` | `/api/v1/entries?from=YYYY-MM-DD&to=…&project=…&client=…&billable=true\|false&include_deleted=false` | Einträge |
+| `GET` | `/api/v1/reports/summary?from=…&to=…&group_by=project\|client\|day\|tag` (+ `project`, `client`, `billable`) | Summen (nur abgeschlossene Einträge) |
+| `GET` | `/api/v1/export.csv?from=…&to=…` (+ `project`, `client`, `billable`) | CSV für Excel |
+| `GET` | `/api/v1/projects` | Projekte und Kunden aus den gespeicherten Einträgen (für Filter) |
 | `GET` | `/api/v1/events?limit=50` | Zuletzt empfangene Rohereignisse (Fehlersuche) |
 
-Interaktive API-Doku: `http://<server>:8000/docs`.
+Interaktive API-Doku: `http://<server>:8000/docs`. Weboberfläche mit Bericht zum Drucken: `http://<server>:8000/`.

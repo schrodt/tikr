@@ -315,6 +315,8 @@ def _query_entries(
     project: Optional[str],
     include_deleted: bool = False,
     include_running: bool = True,
+    client: Optional[str] = None,
+    billable: Optional[bool] = None,
 ) -> list[sqlite3.Row]:
     sql = "SELECT * FROM entries WHERE 1=1"
     args: list = []
@@ -331,6 +333,12 @@ def _query_entries(
     if project:
         sql += " AND (project_id = ? OR project_name = ?)"
         args += [project, project]
+    if client:
+        sql += " AND client_name = ?"
+        args.append(client)
+    if billable is not None:
+        sql += " AND billable = ?"
+        args.append(int(billable))
     sql += " ORDER BY start_utc"
     return conn.execute(sql, args).fetchall()
 
@@ -340,10 +348,12 @@ def list_entries(
     date_from: Optional[date] = Query(default=None, alias="from"),
     date_to: Optional[date] = Query(default=None, alias="to"),
     project: Optional[str] = None,
+    client: Optional[str] = None,
+    billable: Optional[bool] = None,
     include_deleted: bool = False,
 ) -> list[dict]:
     with db() as conn:
-        rows = _query_entries(conn, date_from, date_to, project, include_deleted)
+        rows = _query_entries(conn, date_from, date_to, project, include_deleted, client=client, billable=billable)
     result = []
     for r in rows:
         item = json.loads(r["payload"])
@@ -358,10 +368,13 @@ def summary(
     date_from: Optional[date] = Query(default=None, alias="from"),
     date_to: Optional[date] = Query(default=None, alias="to"),
     group_by: Literal["project", "client", "day", "tag"] = "project",
+    project: Optional[str] = None,
+    client: Optional[str] = None,
+    billable: Optional[bool] = None,
 ) -> dict:
     """Summen abgeschlossener Einträge. Laufende Timer werden nicht mitgezählt."""
     with db() as conn:
-        rows = _query_entries(conn, date_from, date_to, None, include_running=False)
+        rows = _query_entries(conn, date_from, date_to, project, include_running=False, client=client, billable=billable)
     groups: dict[str, dict] = {}
     total = 0
     total_amount = 0.0
@@ -406,9 +419,12 @@ def summary(
 def export_csv(
     date_from: Optional[date] = Query(default=None, alias="from"),
     date_to: Optional[date] = Query(default=None, alias="to"),
+    project: Optional[str] = None,
+    client: Optional[str] = None,
+    billable: Optional[bool] = None,
 ) -> Response:
     with db() as conn:
-        rows = _query_entries(conn, date_from, date_to, None)
+        rows = _query_entries(conn, date_from, date_to, project, client=client, billable=billable)
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
     w.writerow(["id", "datum", "start_utc", "ende_utc", "pause_min", "dauer_h", "projekt", "kunde", "tags", "notiz", "abrechenbar"])
@@ -435,6 +451,20 @@ def list_events(limit: int = Query(default=50, le=500)) -> list[dict]:
         ).fetchall()
     return [dict(r) for r in rows]
 
+
+
+@app.get("/api/v1/projects", dependencies=[Depends(require_token)])
+def list_projects() -> dict:
+    """Alle Projekte und Kunden, die in gespeicherten Einträgen vorkommen (für Filter)."""
+    with db() as conn:
+        rows = conn.execute(
+            "SELECT project_id, project_name, client_name, COUNT(*) AS n FROM entries WHERE deleted = 0 "
+            "GROUP BY project_id, project_name, client_name ORDER BY project_name COLLATE NOCASE"
+        ).fetchall()
+    projects = [{"id": r["project_id"], "name": r["project_name"], "client": r["client_name"], "entries": r["n"]}
+                for r in rows if r["project_name"]]
+    clients = sorted({r["client_name"] for r in rows if r["client_name"]}, key=str.lower)
+    return {"projects": projects, "clients": clients}
 
 # Zuletzt registriert, damit die API-Pfade (und /health) Vorrang haben.
 @app.get("/", include_in_schema=False)
