@@ -99,4 +99,18 @@ class RepositoryTest {
         }
         assertNotNull(db)
     }
+
+    @Test
+    fun migrationFrom2To3AddsRemoteLinks() {
+        migrations.createDatabase("mig3.db", 2).apply {
+            execSQL(
+                "INSERT INTO time_entries (id, projectId, startEpochMs, endEpochMs, breakSeconds, note, billable, zoneId, createdAt, updatedAt) " +
+                    "VALUES ('e1', NULL, 0, 1000, 0, 'bleibt', 0, 'Europe/Berlin', 0, 0)",
+            )
+            close()
+        }
+        val db = migrations.runMigrationsAndValidate("mig3.db", 3, true)
+        db.execSQL("INSERT INTO remote_links (connectorId, entryId, dataJson, updatedAt) VALUES ('c', 'e1', '[]', 1)")
+        db.query("SELECT note FROM time_entries").use { c -> assertTrue(c.moveToFirst()); assertEquals("bleibt", c.getString(0)) }
+    }
 }

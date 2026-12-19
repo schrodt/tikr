@@ -11,6 +11,10 @@ enum class ConnectorType(val label: String, val description: String, val userCre
         "Android-Broadcast",
         "Sendet ein Intent an andere Apps auf dem Gerät, z. B. Tasker oder Automate.",
     ),
+    TMETRIC(
+        "TMetric",
+        "Überträgt abgeschlossene Einträge in dein TMetric-Konto; Änderungen und Löschungen werden nachgezogen.",
+    ),
     NEXTCLOUD_CALENDAR(
         "Nextcloud-Kalender",
         "Schreibt jeden abgeschlossenen Eintrag als Termin in einen Nextcloud-Kalender (CalDAV).",

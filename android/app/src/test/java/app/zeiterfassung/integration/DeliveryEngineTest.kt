@@ -24,6 +24,10 @@ private class FakeDao : IntegrationDao {
     override suspend fun getConnector(id: String) = connectors[id]
     override suspend fun upsertConnector(connector: ConnectorEntity) { connectors[connector.id] = connector }
     override suspend fun deleteConnector(connector: ConnectorEntity) { connectors.remove(connector.id) }
+    override suspend fun getLink(connectorId: String, entryId: String): app.zeiterfassung.data.db.RemoteLinkEntity? = null
+    override suspend fun upsertLink(link: app.zeiterfassung.data.db.RemoteLinkEntity) = Unit
+    override suspend fun deleteLink(connectorId: String, entryId: String) = Unit
+    override suspend fun deleteLinks(connectorId: String) = Unit
     override suspend fun insertEvent(event: OutboxEventEntity) { events[event.eventId] = event }
     override suspend fun insertDeliveries(deliveries: List<DeliveryEntity>) { this.deliveries += deliveries }
     override suspend fun getPending() = deliveries.filter { it.status == DeliveryStatus.PENDING }

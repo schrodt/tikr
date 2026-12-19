@@ -212,3 +212,16 @@ data class DeliveryStats(
     val done: Int,
     val lastError: String?,
 )
+
+/**
+ * Merkt sich je Schnittstelle, was für einen Eintrag beim Ziel liegt (z. B. die in TMetric
+ * geschriebenen Zeiträume), damit Änderungen und Löschungen nachgezogen werden können.
+ */
+@Entity(tableName = "remote_links", primaryKeys = ["connectorId", "entryId"])
+data class RemoteLinkEntity(
+    val connectorId: String,
+    val entryId: String,
+    /** Zielabhängige Daten als JSON. */
+    val dataJson: String,
+    val updatedAt: Long,
+)

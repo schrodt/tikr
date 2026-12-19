@@ -27,6 +27,8 @@ docs/      Schnittstellen-Referenz
   - Dateien (WebDAV): PDF- und CSV-Stundenzettel für den aktuellen und den Vormonat im Ordner `Zeiterfassung/Berichte`
   - Backup & Abgleich: alle Daten in `Zeiterfassung/zeiterfassung-daten.json`; ein zweites Gerät übernimmt sie,
     Änderungen beider Geräte werden zusammengeführt (neueste Änderung gewinnt, Löschungen bleiben gelöscht)
+- **TMetric**: abgeschlossene Einträge landen in deinem TMetric-Konto (API-Token), mit Projektzuordnung und Tags;
+  Änderungen und Löschungen werden nachgezogen
 - **Schnittstellen** (beliebig viele, mit Ereignisfilter):
   - Webhook/REST mit Bearer-Token, HMAC-Signatur, eigenen Headern und Body-Vorlagen
   - Android-Broadcasts für Tasker und Co.

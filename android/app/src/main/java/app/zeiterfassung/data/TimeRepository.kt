@@ -316,7 +316,42 @@ class TimeRepository(
         onEventsQueued()
     }
 
-    suspend fun deleteConnector(connector: ConnectorEntity) = integration.deleteConnector(connector)
+    suspend fun deleteConnector(connector: ConnectorEntity) = db.withTransaction {
+        integration.deleteConnector(connector)
+        integration.deleteLinks(connector.id)
+    }
+
+    /**
+     * Schickt vorhandene, abgeschlossene Einträge ab [fromMs] erneut an genau eine Schnittstelle
+     * (z. B. nach dem Einrichten). @return Anzahl der Einträge.
+     */
+    suspend fun resendEntries(connectorId: String, fromMs: Long): Int {
+        val now = clock()
+        val list = entries.getRange(fromMs, Long.MAX_VALUE).filter { it.entry.endEpochMs != null }
+        db.withTransaction {
+            for (details in list) {
+                val eventId = UUID.randomUUID().toString()
+                val event = EventMapper.toEvent(
+                    EventType.ENTRY_UPDATED, eventId, EventMapper.toEntryDto(details), now,
+                    settings.current.deviceId, appVersion,
+                )
+                integration.insertEvent(
+                    OutboxEventEntity(
+                        eventId = eventId,
+                        type = EventType.ENTRY_UPDATED.wire,
+                        entryId = details.entry.id,
+                        payloadJson = PayloadJson.encodeToString(EventDto.serializer(), event),
+                        createdAt = now,
+                    ),
+                )
+                integration.insertDeliveries(
+                    listOf(DeliveryEntity(eventId = eventId, connectorId = connectorId, nextAttemptAt = now, updatedAt = now)),
+                )
+            }
+        }
+        if (list.isNotEmpty()) onEventsQueued()
+        return list.size
+    }
     suspend fun getConnector(id: String) = integration.getConnector(id)
 
     suspend fun retryFailedDeliveries() {

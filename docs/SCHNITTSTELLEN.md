@@ -6,6 +6,7 @@ Die App hat drei Wege nach außen und einen Weg nach innen:
 |---|---|---|
 | raus | **Webhook / REST** | Jedes Ereignis per HTTP an eine URL: eigener Server, n8n, Make, Zapier, Home Assistant, Tool-APIs |
 | raus | **Android-Broadcast** | Ereignisse an Apps auf dem Gerät (Tasker, Automate, MacroDroid) |
+| raus | **TMetric** | Abgeschlossene Einträge als Zeiteinträge in TMetric, inkl. Änderungen und Löschungen |
 | raus | **Export** | CSV, JSON oder iCal über das Teilen-Menü oder als Datei |
 | rein | **Befehls-Intents** | Andere Apps starten oder stoppen den Timer oder legen Einträge an |
 
@@ -195,6 +196,32 @@ Einrichtung unter *Optionen → Nextcloud*. Die App speichert nur ein App-Passwo
   beim App-Start und über „Jetzt abgleichen“.
 - Die Datei ist lesbares JSON (`clients`, `projects`, `tags`, `entries`, `tombstones`) und eignet sich auch als
   Quelle für eigene Auswertungen.
+
+## TMetric
+
+Einrichtung unter *Optionen → Schnittstellen → + TMetric*. Nötig ist nur ein API-Token aus TMetric
+(*Mein Profil → Get new API token*). Das Token gilt ein Jahr, ein neues macht das alte ungültig. Die Anmeldung
+auf der TMetric-Webseite (auch Firmen-SSO wie Microsoft) spielt dafür keine Rolle.
+
+- **API**: `https://app.tmetric.com/api/v3`, `Authorization: Bearer <token>`. Nach „Verbinden“ lädt die App
+  Konto, Zeitzone und Projekte (`GET /user`, `GET /accounts/<id>/timeentries/projects`).
+- **Was übertragen wird**: nur abgeschlossene Einträge (Timer gestoppt, Eintrag angelegt/geändert/gelöscht).
+  Laufende Timer werden nicht übertragen. Notiz, Tags (werden in TMetric bei Bedarf angelegt) und „abrechenbar“
+  gehen mit.
+- **Projekt**: feste Zuordnung je Projekt in der App → sonst die externe Kennung des Projekts (TMetric-Projekt-ID,
+  optional mit Präfix `tmetric:`) → sonst gleichnamiges TMetric-Projekt (beim Kunden gleichen Namens bevorzugt).
+  Ohne Treffer wird der Eintrag ohne Projekt angelegt und der Projektname in die Notiz geschrieben.
+- **Zeiten**: TMetric speichert lokale Zeiten in der Zeitzone deines TMetric-Profils, auf die Minute genau. Die
+  App rechnet in diese Zeitzone um. Die Pause wird vom Ende des Eintrags abgezogen (TMetric kennt keine Pausen im
+  Eintrag). Einträge über Mitternacht werden geteilt (bis 23:59 und ab 00:00), weil TMetric nur Einträge innerhalb
+  eines Tages erlaubt.
+- **Änderungen und Löschungen**: Die App merkt sich, welche Zeitabschnitte sie für einen Eintrag angelegt hat.
+  Bei einer Änderung oder Löschung entfernt sie in TMetric die Einträge, die vollständig in diesen Abschnitten
+  liegen, und legt sie bei Bedarf neu an. Andere Einträge des Tages bleiben unberührt.
+- **Achtung, Überschneidungen**: TMetric erlaubt keine überlappenden Einträge. Überträgt die App eine Zeit, die
+  sich mit einem bestehenden TMetric-Eintrag überschneidet, kürzt oder ersetzt TMetric den bestehenden Eintrag.
+  Wer parallel direkt in TMetric erfasst, sollte das beachten.
+- „Einträge der letzten 30 Tage übertragen“ schickt bestehende Einträge nachträglich an diese Schnittstelle.
 
 ## Mitgelieferter Server
 

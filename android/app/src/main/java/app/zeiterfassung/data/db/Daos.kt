@@ -100,6 +100,17 @@ interface IntegrationDao {
     suspend fun getConnector(id: String): ConnectorEntity?
 
     @Upsert suspend fun upsertConnector(connector: ConnectorEntity)
+
+    @Query("SELECT * FROM remote_links WHERE connectorId = :connectorId AND entryId = :entryId")
+    suspend fun getLink(connectorId: String, entryId: String): RemoteLinkEntity?
+
+    @Upsert suspend fun upsertLink(link: RemoteLinkEntity)
+
+    @Query("DELETE FROM remote_links WHERE connectorId = :connectorId AND entryId = :entryId")
+    suspend fun deleteLink(connectorId: String, entryId: String)
+
+    @Query("DELETE FROM remote_links WHERE connectorId = :connectorId")
+    suspend fun deleteLinks(connectorId: String)
     @Delete suspend fun deleteConnector(connector: ConnectorEntity)
 
     @Insert suspend fun insertEvent(event: OutboxEventEntity)

@@ -55,6 +55,7 @@ import app.zeiterfassung.integration.DeliveryResult
 import app.zeiterfassung.integration.EventType
 import app.zeiterfassung.integration.PayloadJson
 import app.zeiterfassung.integration.WebhookConfig
+import app.zeiterfassung.tmetric.TMetricConfig
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -106,7 +107,9 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
     var type by rememberSaveable { mutableStateOf(initialType ?: ConnectorType.WEBHOOK) }
     var name by rememberSaveable { mutableStateOf(initialType?.label ?: "") }
     var enabled by rememberSaveable { mutableStateOf(true) }
-    var events by rememberSaveable { mutableStateOf("") }
+    var events by rememberSaveable {
+        mutableStateOf(if (initialType == ConnectorType.TMETRIC) TMetricEvents else "")
+    }
 
     // Webhook
     var url by rememberSaveable { mutableStateOf("") }
@@ -119,6 +122,11 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
     // Broadcast
     var action by rememberSaveable { mutableStateOf(BroadcastConfig.DEFAULT_ACTION) }
     var targetPackage by rememberSaveable { mutableStateOf("") }
+    // TMetric (als JSON gehalten, damit es Bildschirmdrehungen übersteht)
+    var tmetricJson by rememberSaveable {
+        mutableStateOf(PayloadJson.encodeToString(TMetricConfig.serializer(), TMetricConfig()))
+    }
+    val tmetric = PayloadJson.decodeFromString(TMetricConfig.serializer(), tmetricJson)
 
     var showSecrets by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<String?>(null) }
@@ -145,6 +153,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                 val b = PayloadJson.decodeFromString(BroadcastConfig.serializer(), c.configJson)
                 action = b.action; targetPackage = b.targetPackage
             }
+            ConnectorType.TMETRIC -> tmetricJson = c.configJson
             ConnectorType.NEXTCLOUD_CALENDAR -> Unit // eigener Bildschirm
         }
         loaded = true
@@ -171,6 +180,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                 BroadcastConfig.serializer(),
                 BroadcastConfig(action.trim(), targetPackage.trim()),
             )
+            ConnectorType.TMETRIC -> tmetricJson
             ConnectorType.NEXTCLOUD_CALENDAR -> error("Wird im Nextcloud-Bildschirm eingerichtet")
         }
         return ConnectorEntity(
@@ -182,6 +192,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
     val valid = when (type) {
         ConnectorType.WEBHOOK -> url.trim().startsWith("http://") || url.trim().startsWith("https://")
         ConnectorType.BROADCAST -> action.isNotBlank()
+        ConnectorType.TMETRIC -> tmetric.token.isNotBlank() && tmetric.accountId != 0L
         ConnectorType.NEXTCLOUD_CALENDAR -> false
     }
 
@@ -282,6 +293,11 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                     )
                 }
+                ConnectorType.TMETRIC -> TMetricSection(
+                    config = tmetric,
+                    onChange = { tmetricJson = PayloadJson.encodeToString(TMetricConfig.serializer(), it) },
+                    connectorId = if (isNew) null else id,
+                )
                 ConnectorType.NEXTCLOUD_CALENDAR -> Unit
             }
 
@@ -328,3 +344,6 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
         }
     }
 }
+
+/** TMetric braucht nur abgeschlossene Einträge (laufende Timer werden ohnehin übersprungen). */
+private const val TMetricEvents = "timer.stopped,entry.created,entry.updated,entry.deleted"

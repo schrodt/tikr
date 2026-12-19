@@ -1,0 +1,75 @@
+package app.zeiterfassung.ui
+
+import android.graphics.Bitmap
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import app.zeiterfassung.integration.ConnectorFactory
+import app.zeiterfassung.integration.ConnectorType
+import app.zeiterfassung.tmetric.TMetricClient
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** TMetric einrichten wie ein Mensch; braucht ein erreichbares TMetric-Testkonto (siehe TMetricIntegrationTest). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestApp::class, sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class TMetricScreenTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val app get() = ApplicationProvider.getApplicationContext<TestApp>()
+    private val token = System.getenv("TMETRIC_TOKEN") ?: "proxy-injected"
+
+    private fun shot(name: String) {
+        compose.waitForIdle()
+        val view = compose.activity.window.decorView
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(bmp))
+        File("build/screenshots").apply { mkdirs() }.resolve("$name.png").outputStream().use {
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    private fun waitForText(text: String, substring: Boolean = false) =
+        compose.waitUntil(20_000) { compose.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty() }
+
+    @Test
+    fun setUpTMetric() {
+        val user = runCatching { runBlocking { TMetricClient(ConnectorFactory.sharedHttpClient, token).user() } }.getOrNull()
+        assumeTrue(user != null)
+        runBlocking {
+            app.container.repository.findOrCreateProject("Sample Project")
+            app.container.repository.findOrCreateProject("Interne Besprechungen")
+        }
+
+        waitForText("Kommen")
+        compose.onAllNodesWithText("Optionen").onFirst().performClick()
+        compose.onNodeWithText("TMetric").performScrollTo().performClick()
+        waitForText("API-Token")
+        compose.onNode(hasSetTextAction() and hasText("API-Token")).performTextInput(token)
+        compose.onNodeWithText("Verbinden").performClick()
+        waitForText("Konto:", substring = true)
+        waitForText("Automatisch: Sample Project")
+        shot("30_tmetric")
+        compose.onNodeWithText("Speichern").performScrollTo().performClick()
+        compose.waitUntil(10_000) { runBlocking { app.container.repository.getConnector("x") } == null }
+        waitForText("Einstellungen")
+        val saved = runBlocking { app.container.database.integrationDao().getEnabledConnectors() }.single()
+        assertEquals(ConnectorType.TMETRIC.name, saved.type)
+        shot("31_tmetric_gespeichert")
+    }
+}
