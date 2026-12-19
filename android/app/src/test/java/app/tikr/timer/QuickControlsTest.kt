@@ -65,17 +65,24 @@ class QuickControlsTest {
     fun widgetFollowsClockInPauseClockOut() {
         val idle = render("1-aus")
         assertEquals("Kommen", idle.findViewById<TextView>(R.id.w_main).text)
+        // Ohne laufenden Timer: feste Zeit statt Stoppuhr (die beim Neuzeichnen weiterzählen würde).
+        assertEquals(View.GONE, idle.findViewById<View>(R.id.w_time).visibility)
+        assertEquals(View.VISIBLE, idle.findViewById<View>(R.id.w_time_static).visibility)
+        assertEquals("0:00", idle.findViewById<TextView>(R.id.w_time_static).text.toString())
         assertEquals(View.GONE, idle.findViewById<View>(R.id.w_pause).visibility)
 
         send(TimerNotifier.ACTION_TOGGLE)
         assertNotNull(runBlocking { QuickState.load(app).running })
         val running = render("2-ein")
         assertEquals("Gehen", running.findViewById<TextView>(R.id.w_main).text)
+        assertEquals(View.VISIBLE, running.findViewById<View>(R.id.w_time).visibility)
+        assertEquals(View.GONE, running.findViewById<View>(R.id.w_time_static).visibility)
         assertEquals("Pause", running.findViewById<TextView>(R.id.w_pause).text)
 
         send(TimerNotifier.ACTION_PAUSE)
         val paused = render("3-pause")
         assertEquals("Weiter", paused.findViewById<TextView>(R.id.w_pause).text)
+        assertEquals(View.VISIBLE, paused.findViewById<View>(R.id.w_time_static).visibility)
 
         send(TimerNotifier.ACTION_TOGGLE)
         assertNull(runBlocking { QuickState.load(app).running })
@@ -118,6 +125,26 @@ class QuickControlsTest {
         val small = render("8-klein-dunkel", WidgetStage.SMALL) { it.copy(themeMode = ThemeMode.DARK) }
         assertEquals(0xFFFFFFFF.toInt(), small.findViewById<TextView>(R.id.w_time).currentTextColor)
         render("9-klein-hell", WidgetStage.SMALL)
+    }
+
+    @Test
+    fun switchingBackFromSystemColorsResetsColors() {
+        // Der Startbildschirm wendet neue Ansichten auf die vorhandenen an. Nach Systemfarben müssen die
+        // tikr-Farben jede Farbe wieder ausdrücklich setzen.
+        val state = runBlocking { QuickState.load(app) }
+        val parent = FrameLayout(app)
+        val view = TimerWidget.views(app, state.copy(dynamicColors = true), WidgetStage.MEDIUM).apply(app, parent)
+        TimerWidget.views(app, state.copy(dynamicColors = false), WidgetStage.MEDIUM).reapply(app, view)
+        val time = view.findViewById<TextView>(R.id.w_time_static)
+        assertEquals(WidgetPalette.Light.text, time.currentTextColor)
+        assertEquals(WidgetPalette.Light.surface, view.findViewById<View>(R.id.w_root).backgroundTintList?.defaultColor)
+        assertEquals(WidgetPalette.Light.primary, view.findViewById<View>(R.id.w_main).backgroundTintList?.defaultColor)
+
+        // Und von „Dunkel“ zurück auf „System“: helles Logo und helle Farben.
+        TimerWidget.views(app, state.copy(themeMode = ThemeMode.DARK), WidgetStage.MEDIUM).reapply(app, view)
+        assertEquals(WidgetPalette.Dark.text, time.currentTextColor)
+        TimerWidget.views(app, state, WidgetStage.MEDIUM).reapply(app, view)
+        assertEquals(WidgetPalette.Light.text, time.currentTextColor)
     }
 
     private fun sendProject(id: String) {

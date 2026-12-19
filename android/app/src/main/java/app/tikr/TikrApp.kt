@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -81,6 +82,20 @@ class AppContainer(
                 .map { TMetricTimerPull.enabled(it) }
                 .distinctUntilChanged()
                 .collect { TMetricPullScheduler.update(app, it) }
+        }
+        // Widget auch bei geänderten Einträgen, Projekten oder Kunden neu zeichnen (z. B. gelöschte Einträge
+        // von heute), nicht nur beim laufenden Timer. Mehrere Änderungen kurz hintereinander zählen einmal.
+        val widgetDirty = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(
+            extraBufferCapacity = 1, onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
+        )
+        database.invalidationTracker.addObserver(
+            object : androidx.room.InvalidationTracker.Observer(arrayOf("time_entries", "projects", "clients")) {
+                override fun onInvalidated(tables: Set<String>) { widgetDirty.tryEmit(Unit) }
+            },
+        )
+        appScope.launch {
+            @OptIn(kotlinx.coroutines.FlowPreview::class)
+            widgetDirty.debounce(500).collect { QuickControls.refresh(app) }
         }
         appScope.launch {
             repository.observeRunning().combine(settings.settings) { running, s -> running to s.showTimerNotification }
