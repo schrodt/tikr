@@ -128,7 +128,10 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
     val paused = r?.entry?.pauseStartedAtMs != null
     val snackbar = LocalSnackbar.current
     LaunchedEffect(repo) {
-        repo.discardedShort.collect { snackbar.showSnackbar("Eintrag unter 1 Minute verworfen") }
+        repo.discardedShort.collect {
+            val m = container.settings.current.minEntryMinutes
+            snackbar.showSnackbar(if (m == 1) "Eintrag unter 1 Minute verworfen" else "Eintrag unter $m Minuten verworfen")
+        }
     }
 
     Scaffold(

@@ -27,6 +27,8 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Farben aus dem Hintergrundbild übernehmen (Android 12+), statt der Markenfarben. */
     val dynamicColors: Boolean = false,
+    /** Timer-Einträge, die netto kürzer sind, werden beim Stoppen oder Wechseln verworfen. 0 = nie verwerfen. */
+    val minEntryMinutes: Int = 1,
 )
 
 class SettingsStore(context: Context) {
@@ -53,6 +55,7 @@ class SettingsStore(context: Context) {
             reportName = prefs.getString("report_name", "") ?: "",
             themeMode = prefs.getString("theme_mode", null)?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
             dynamicColors = prefs.getBoolean("dynamic_colors", false),
+            minEntryMinutes = prefs.getInt("min_entry_minutes", defaults.minEntryMinutes),
         )
     }
 
@@ -67,6 +70,7 @@ class SettingsStore(context: Context) {
             .putString("report_name", next.reportName)
             .putString("theme_mode", next.themeMode.name)
             .putBoolean("dynamic_colors", next.dynamicColors)
+            .putInt("min_entry_minutes", next.minEntryMinutes)
             .apply()
         state.value = next
     }

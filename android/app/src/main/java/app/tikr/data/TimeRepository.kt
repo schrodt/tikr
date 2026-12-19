@@ -148,10 +148,14 @@ class TimeRepository(
     }
 
     /**
-     * Mindestdauer eines Eintrags aus dem Timer. Kürzere Einträge werden beim Stoppen oder Wechseln verworfen.
-     * In Tests auf 0 setzbar.
+     * Mindestdauer eines Eintrags aus dem Timer, aus den Einstellungen (*Optionen → Arbeitszeit*).
+     * Kürzere Einträge werden beim Stoppen oder Wechseln verworfen. Ein gesetzter Wert (z. B. 0 in Tests)
+     * hat Vorrang vor der Einstellung.
      */
-    @Volatile var minEntrySeconds: Long = MIN_ENTRY_SECONDS
+    @Volatile private var minEntryOverride: Long? = null
+    var minEntrySeconds: Long
+        get() = minEntryOverride ?: (settings.current.minEntryMinutes.coerceAtLeast(0) * 60L)
+        set(value) { minEntryOverride = value }
 
     /** Meldet verworfene Einträge (ID), z. B. für einen Hinweis in der Oberfläche. */
     val discardedShort = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 4)
@@ -491,6 +495,5 @@ class TimeRepository(
     }
 
     companion object {
-        const val MIN_ENTRY_SECONDS = 60L
     }
 }

@@ -28,9 +28,12 @@ class RepositoryTest {
     @get:Rule
     val migrations = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), AppDatabase::class.java)
 
+    private lateinit var store: SettingsStore
+
     private fun repo(clock: () -> Long): Pair<TimeRepository, AppDatabase> {
         val db = Room.inMemoryDatabaseBuilder(ctx, AppDatabase::class.java).allowMainThreadQueries().build()
-        return TimeRepository(db, SettingsStore(ctx), "test", {}, clock) to db
+        store = SettingsStore(ctx)
+        return TimeRepository(db, store, "test", {}, clock) to db
     }
 
     @Test
@@ -59,6 +62,25 @@ class RepositoryTest {
         now += 150_000L
         r.stopTimer()
         assertNull(r.getEntry(c))
+
+        // Eigene Mindestdauer aus den Einstellungen: 5 min.
+        store.update { it.copy(minEntryMinutes = 5) }
+        val d = r.startTimer(null)
+        now += 4 * 60_000L
+        r.stopTimer()
+        assertNull(r.getEntry(d))
+        val e = r.startTimer(null)
+        now += 5 * 60_000L
+        r.stopTimer()
+        assertEquals(5 * 60_000L, r.getEntry(e)!!.entry.endEpochMs!! - r.getEntry(e)!!.entry.startEpochMs)
+
+        // 0 = nie verwerfen, auch 5 Sekunden bleiben.
+        store.update { it.copy(minEntryMinutes = 0) }
+        val f = r.startTimer(null)
+        now += 5_000L
+        r.stopTimer()
+        assertEquals(5_000L, r.getEntry(f)!!.entry.endEpochMs!! - r.getEntry(f)!!.entry.startEpochMs)
+        assertEquals(listOf(a, c, d), discarded)
         job.cancel()
     }
 

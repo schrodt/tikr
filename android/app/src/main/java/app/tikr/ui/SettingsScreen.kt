@@ -162,6 +162,9 @@ fun SettingsScreen(
                     "${Fmt.decimal(settings.weeklyTargetMinutes / 60.0).removeSuffix(",00").removeSuffix(".00")} h pro Woche",
                     workdayLabel(days),
                     if (settings.autoLegalBreaks) "gesetzliche Pausen" else null,
+                    if (settings.minEntryMinutes != 1) {
+                        if (settings.minEntryMinutes == 0) "kurze Einträge behalten" else "mind. ${settings.minEntryMinutes} min"
+                    } else null,
                 ).joinToString(" · "),
             ) { onOpenSection(SettingsSection.WORK) }
 
@@ -282,6 +285,7 @@ fun SettingsSectionScreen(
     val stats by repo.observeDeliveryStats().collectAsStateWithLifecycle(emptyList())
 
     var weeklyHours by remember { mutableStateOf(Fmt.decimal(settings.weeklyTargetMinutes / 60.0)) }
+    var minEntry by remember { mutableStateOf(settings.minEntryMinutes.toString()) }
     var pendingSave by remember { mutableStateOf<Pair<ExportFormat, ByteArray>?>(null) }
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
         val p = pendingSave
@@ -341,6 +345,33 @@ fun SettingsSectionScreen(
                             }
                             Switch(settings.autoLegalBreaks, { on -> store.update { it.copy(autoLegalBreaks = on) } })
                         }
+                        OutlinedTextField(
+                            value = minEntry,
+                            onValueChange = { v ->
+                                minEntry = v.filter { it.isDigit() }.take(3)
+                                minEntry.toIntOrNull()?.let { m ->
+                                    store.update { it.copy(minEntryMinutes = m.coerceIn(0, MaxMinEntryMinutes)) }
+                                }
+                            },
+                            label = { Text("Mindestdauer für Timer-Einträge") },
+                            suffix = { Text("min") },
+                            supportingText = {
+                                val m = minEntry.toIntOrNull()
+                                Text(
+                                    when {
+                                        m == null -> "Bitte eine Zahl eingeben"
+                                        m > MaxMinEntryMinutes -> "Höchstens $MaxMinEntryMinutes Minuten"
+                                        m == 0 -> "Kurze Einträge werden nie verworfen."
+                                        else -> "Kürzere Einträge aus dem Timer werden beim Stoppen oder Wechseln verworfen " +
+                                            "(Arbeitszeit ohne Pausen). Von Hand angelegte Einträge sind nicht betroffen. 0 = aus."
+                                    },
+                                )
+                            },
+                            isError = minEntry.toIntOrNull().let { it == null || it > MaxMinEntryMinutes },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        )
                 }
 
                 SettingsSection.LOOK -> {
@@ -527,3 +558,6 @@ fun SettingsSectionScreen(
         }
     }
 }
+
+/** Obergrenze für die Mindestdauer von Timer-Einträgen. */
+private const val MaxMinEntryMinutes = 60
