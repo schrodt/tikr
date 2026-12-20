@@ -49,7 +49,6 @@ data class WidgetPalette(
         )
 
         /** Farben aus dem Hintergrundbild (Android 12+), angelehnt an Material You. */
-        @RequiresApi(31)
         /** Hoher Kontrast: reiner Grund, Nebentexte in voller Textfarbe, deutliche Flächen. */
         fun highContrast(dark: Boolean): WidgetPalette = if (dark) WidgetPalette(
             surface = 0xFF000000.toInt(), text = 0xFFFFFFFF.toInt(), muted = 0xFFFFFFFF.toInt(),
@@ -65,6 +64,7 @@ data class WidgetPalette(
             track = 0xFFAAAAAA.toInt(), accent = 0xFF000000.toInt(),
         )
 
+        @RequiresApi(31)
         fun dynamic(context: Context, dark: Boolean): WidgetPalette {
             fun c(id: Int) = context.getColor(id)
             return if (!dark) WidgetPalette(
