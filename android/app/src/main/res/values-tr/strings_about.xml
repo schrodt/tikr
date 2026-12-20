@@ -4,4 +4,9 @@
     <string name="about_support_text">tikr ücretsizdir ve reklam içermez. Geliştirmeyi Ko-fi veya GitHub Sponsors üzerinden destekleyebilirsin.</string>
     <string name="about_license">Lisans</string>
     <string name="about_source_code">Kaynak kodu</string>
+    <string name="support_hint_title">tikr’ı beğendin mi?</string>
+    <string name="support_hint_text">tikr ücretsizdir ve reklam içermez. İşine yarıyorsa geliştirmeyi destekleyebilirsin.</string>
+    <string name="support_hint_support">Destekle</string>
+    <string name="support_hint_later">Daha sonra hatırlat</string>
+    <string name="support_hint_never">Bir daha gösterme</string>
 </resources>

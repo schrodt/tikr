@@ -28,6 +28,9 @@ Der Startbildschirm für den Arbeitstag.
 - **Projekte heute:** Gesamtzeit je Projekt, das du heute genutzt hast, das laufende zählt live mit.
 - **Vorschläge aus dem Kalender:** Wenn du [Termine als Arbeitszeit](nextcloud.md#termine-als-arbeitszeit)
   eingerichtet hast, erscheinen hier vergangene Termine zum Übernehmen.
+- **„Gefällt dir tikr?“:** Frühestens 30 Tage nach dem ersten Start erscheint unten einmal ein Hinweis, die
+  Entwicklung zu unterstützen. *Unterstützen* öffnet Ko-fi, *Später erinnern* blendet ihn für 90 Tage aus,
+  *Nicht mehr anzeigen* dauerhaft. Darüber hinaus fragt tikr nicht nach.
 
 **Kurze Einträge:** Timer-Einträge, die kürzer als die eingestellte Mindestdauer sind (Standard 1 Minute, netto ohne
 Pause), werden beim Stoppen oder Projektwechsel verworfen. Die Mindestdauer stellst du unter *Optionen →

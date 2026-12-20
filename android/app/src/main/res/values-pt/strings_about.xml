@@ -4,4 +4,9 @@
     <string name="about_support_text">O tikr é gratuito e sem anúncios. Você pode apoiar o desenvolvimento pelo Ko-fi ou pelo GitHub Sponsors.</string>
     <string name="about_license">Licença</string>
     <string name="about_source_code">Código-fonte</string>
+    <string name="support_hint_title">Você gosta do tikr?</string>
+    <string name="support_hint_text">O tikr é gratuito e sem anúncios. Se ele te ajuda, você pode apoiar o desenvolvimento.</string>
+    <string name="support_hint_support">Apoiar</string>
+    <string name="support_hint_later">Lembrar depois</string>
+    <string name="support_hint_never">Não mostrar novamente</string>
 </resources>

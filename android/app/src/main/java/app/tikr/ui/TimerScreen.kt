@@ -328,6 +328,9 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
             if (todayEntries.isNotEmpty()) {
                 TodayByProject(todayEntries, now, runningProjectId = r?.entry?.projectId, running = r != null)
             }
+
+            // ------------------------------------------------------------ Unterstützen (#7)
+            SupportHintCard()
             Spacer(Modifier.height(16.dp))
         }
     }
