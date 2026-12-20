@@ -2,6 +2,7 @@
 
 package app.tikr.ui
 
+import app.tikr.i18n.tr
 import app.tikr.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -33,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CloudOff
 import app.tikr.tmetric.TMetricConfig
@@ -64,6 +66,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -163,7 +167,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                 colors = CardDefaults.elevatedCardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().hcBorder(RoundedCornerShape(28.dp)),
             ) {
                 Column(
                     Modifier.fillMaxWidth().padding(20.dp),
@@ -290,8 +294,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
 
             // ------------------------------------------------------------ Terminvorschläge
             if (suggestions.isNotEmpty()) {
-                Card(
-                    onClick = onOpenSuggestions,
+                Card(border = hcBorderStroke(),                    onClick = onOpenSuggestions,
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                     modifier = Modifier.fillMaxWidth(),
@@ -350,7 +353,7 @@ private fun ProgressRing(
     val color by animateColorAsState(
         when {
             paused -> MaterialTheme.colorScheme.tertiary
-            target in 1..worked -> if (LocalDarkTheme.current) Brand.Green else Brand.GreenOnLight
+            target in 1..worked -> LocalStatusColors.current.positive
             active -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outline
         },
@@ -369,6 +372,14 @@ private fun ProgressRing(
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) { content() }
+        // Soll erreicht: zusätzlich ein Häkchen in der Lücke des Rings, damit es nicht nur an der Farbe hängt.
+        if (target in 1..worked) {
+            Icon(
+                Icons.Default.CheckCircle, contentDescription = stringResource(R.string.a11y_target_reached),
+                tint = LocalStatusColors.current.positive,
+                modifier = Modifier.align(Alignment.BottomCenter).size(32.dp),
+            )
+        }
     }
 }
 
@@ -405,7 +416,7 @@ private fun WeekCard(
     val balance = worked - target
     val max = days.maxOf { maxOf(secondsByDay[it] ?: 0L, targetFor(it)) }.coerceAtLeast(3600)
 
-    Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = RoundedCornerShape(20.dp), border = hcBorderStroke(), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -413,15 +424,7 @@ private fun WeekCard(
                     Text(stringResource(R.string.today_worked, Fmt.duration(days.sumOf { secondsByDay[it] ?: 0L })),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                 }
-                val positive = balance >= 0
-                Text(
-                    (if (positive) "+" else "") + Fmt.duration(balance),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (positive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.clip(RoundedCornerShape(50))
-                        .background(if (positive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                )
+                BalanceChip(balance)
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -452,6 +455,26 @@ private fun WeekCard(
             }
         }
     }
+}
+
+/**
+ * Saldo als Chip: ▲ für Plus, ▼ für Minus, damit die Bedeutung nicht nur an der Farbe hängt.
+ * Farben aus [LocalStatusColors] bzw. errorContainer, passend zur Einstellung für Farbsehschwächen.
+ */
+@Composable
+fun BalanceChip(balance: Long) {
+    val positive = balance >= 0
+    val st = LocalStatusColors.current
+    val cs = MaterialTheme.colorScheme
+    Text(
+        (if (positive) "▲ +" else "▼ ") + Fmt.duration(balance),
+        style = MaterialTheme.typography.labelLarge,
+        color = if (positive) st.onPositiveContainer else cs.onErrorContainer,
+        modifier = Modifier.clip(RoundedCornerShape(50))
+            .background(if (positive) st.positiveContainer else cs.errorContainer)
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .semantics { contentDescription = tr(if (positive) R.string.a11y_balance_plus else R.string.a11y_balance_minus, Fmt.duration(balance)) },
+    )
 }
 
 fun netSeconds(e: EntryWithDetails, now: Long): Long = e.entry.entryNetSeconds(now)
@@ -514,7 +537,7 @@ private fun TodayByProject(entries: List<EntryWithDetails>, now: Long, runningPr
         .sortedByDescending { it.seconds }
     val max = rows.maxOfOrNull { it.seconds }?.coerceAtLeast(1) ?: 1
     Text(stringResource(R.string.today_projects_today), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-    Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = RoundedCornerShape(20.dp), border = hcBorderStroke(), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             rows.forEach { row ->
                 val active = running && row.key == runningProjectId

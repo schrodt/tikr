@@ -150,7 +150,8 @@ fun TMetricSection(
             val unmatchedNames = localProjects.filter { it.project.id in unmatched }.map { it.project.name }
             if (unmatchedNames.isNotEmpty()) {
                 Card(
-                    Modifier.fillMaxWidth(),
+                    border = hcBorderStroke(),
+                    modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -308,7 +309,7 @@ private fun TMetricImportCard(
         }
         return
     }
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), border = hcBorderStroke()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.tm_import_projects), style = MaterialTheme.typography.titleSmall)
             Text(
@@ -344,7 +345,7 @@ private fun TMetricImportCard(
                             try {
                                 val repo = container.repository
                                 val chosen = fresh.map { it.remote }.filter { it.id in selected }
-                                val map = TMetricImport.apply(repo, chosen, repo.observeClients().first(), ProjectColors, local.size)
+                                val map = TMetricImport.apply(repo, chosen, repo.observeClients().first(), projectColorsFor(container.settings.settings.value.colorVision), local.size)
                                 onImported(map, map.size)
                                 open = false
                             } finally {
@@ -409,7 +410,7 @@ private fun TMetricEntryImportCard(connectorId: String, config: TMetricConfig, o
             }
         }
     }
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), border = hcBorderStroke()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.tm_import_entries), style = MaterialTheme.typography.titleSmall)
             Text(

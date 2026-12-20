@@ -41,6 +41,8 @@ data class QuickState(
     val recent: List<ProjectWithClient> = emptyList(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColors: Boolean = false,
+    val colorVision: app.tikr.data.ColorVision = app.tikr.data.ColorVision.STANDARD,
+    val highContrast: Boolean = false,
 ) {
     val paused get() = running?.entry?.pauseStartedAtMs != null
     val title get() = running?.project?.project?.name ?: tr(R.string.timer_clocked_in)
@@ -62,7 +64,8 @@ data class QuickState(
             val recent = repo.observeRecentProjectIds(8).first()
                 .mapNotNull { id -> projects.firstOrNull { it.project.id == id && !it.project.archived } }
                 .take(4)
-            return QuickState(running, done, now, target, recent, settings.themeMode, settings.dynamicColors)
+            return QuickState(running, done, now, target, recent, settings.themeMode, settings.dynamicColors,
+                settings.colorVision, settings.highContrast)
         }
     }
 }

@@ -73,6 +73,7 @@ fun QuickSwitch(
     val repo = container.repository
     val scope = rememberCoroutineScope()
     val clients by repo.observeClients().collectAsStateWithLifecycle(emptyList())
+    val palette = projectColors()
     var pick by remember { mutableStateOf(false) }
     var create by remember { mutableStateOf<ProjectEntity?>(null) }
 
@@ -113,7 +114,7 @@ fun QuickSwitch(
             }
             OutlinedButton(
                 onClick = {
-                    create = ProjectEntity(id = "", name = "", color = ProjectColors[all.size % ProjectColors.size])
+                    create = ProjectEntity(id = "", name = "", color = palette[all.size % palette.size])
                 },
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),

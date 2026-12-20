@@ -70,6 +70,7 @@ fun ManageScreen() {
     val projects by repo.observeProjects().collectAsStateWithLifecycle(emptyList())
     val clients by repo.observeClients().collectAsStateWithLifecycle(emptyList())
     val tags by repo.observeTags().collectAsStateWithLifecycle(emptyList())
+    val palette = projectColors()
     var tab by rememberSaveable { mutableStateOf(0) }
     var editProject by remember { mutableStateOf<ProjectEntity?>(null) }
     var editClient by remember { mutableStateOf<ClientEntity?>(null) }
@@ -80,7 +81,7 @@ fun ManageScreen() {
         floatingActionButton = {
             FloatingActionButton(onClick = {
                 when (tab) {
-                    0 -> editProject = ProjectEntity(id = "", name = "", color = ProjectColors[projects.size % ProjectColors.size])
+                    0 -> editProject = ProjectEntity(id = "", name = "", color = palette[projects.size % palette.size])
                     1 -> editClient = ClientEntity(id = "", name = "")
                     else -> editTag = TagEntity(id = "", name = "")
                 }
@@ -237,7 +238,7 @@ internal fun ProjectDialog(
                     onSelect = { clientId = it?.id },
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ProjectColors.forEach { c ->
+                    projectColors().forEach { c ->
                         Box(
                             Modifier
                                 .size(32.dp)

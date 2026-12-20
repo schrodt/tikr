@@ -35,7 +35,7 @@ data class BackupFile(
     companion object {
         const val KIND = "tikr-backup"
         const val FORMAT = 1
-        const val FORMAT_MINOR = 0
+        const val FORMAT_MINOR = 1
 
         val json = Json {
             ignoreUnknownKeys = true
@@ -62,6 +62,9 @@ data class BackupSettings(
     val notifyProblems: Boolean,
     /** Gewählte App-Sprache, leer = Gerätesprache. */
     val language: String = "",
+    /** Seit Format 1.1: Barrierefreiheit. Fehlt in älteren Backups → bisheriger Wert bleibt. */
+    val colorVision: String? = null,
+    val highContrast: Boolean? = null,
 )
 
 /** Verknüpfungen und Zuordnungen eines TMetric-Kontos – ohne Token. */

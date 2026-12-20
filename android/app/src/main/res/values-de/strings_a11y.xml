@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_title">Barrierefreiheit</string>
+    <string name="a11y_colors">Farbsehen</string>
+    <string name="a11y_colors_standard">Standard</string>
+    <string name="a11y_colors_red_green">Rot-Grün-sicher</string>
+    <string name="a11y_colors_blue_yellow">Blau-Gelb-sicher</string>
+    <string name="a11y_colors_hint">Ersetzt Rot und Grün (bzw. Blau und Gelb) durch Farben, die bei dieser Farbsehschwäche unterscheidbar bleiben. Symbole wie ✓ und ▲/▼ zeigen die Bedeutung immer zusätzlich.</string>
+    <string name="a11y_high_contrast">Hoher Kontrast</string>
+    <string name="a11y_high_contrast_hint">Reines Schwarz und Weiß, kräftigere Schrift und Rahmen um Karten und Knöpfe.</string>
+    <string name="a11y_summary">Barrierefreiheit</string>
+    <string name="a11y_target_reached">Tagesziel erreicht</string>
+    <string name="a11y_balance_plus">Saldo plus %1$s</string>
+    <string name="a11y_balance_minus">Saldo minus %1$s</string>
+</resources>

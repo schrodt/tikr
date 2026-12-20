@@ -118,7 +118,7 @@ fun SuggestionsScreen(onBack: () -> Unit, onOpenRules: () -> Unit, onOpenSetting
                 }
             }
             if (nc.importCalendars.isEmpty()) item {
-                Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth(), border = hcBorderStroke()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.nc_no_calendar_title), style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -197,7 +197,7 @@ private fun SuggestionCard(
     val start = Instant.ofEpochMilli(s.item.startEpochMs).atZone(zone)
     val end = Instant.ofEpochMilli(s.item.endEpochMs).atZone(zone)
     val minutes = (s.item.endEpochMs - s.item.startEpochMs) / 60_000
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), border = hcBorderStroke()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 s.item.title.ifBlank { stringResource(R.string.nc_no_title) },
@@ -280,7 +280,7 @@ fun AssignmentRulesScreen(onBack: () -> Unit) {
                 )
             }
             item {
-                Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth(), border = hcBorderStroke()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.nc_rule_new), style = MaterialTheme.typography.titleMedium)
                         OutlinedTextField(

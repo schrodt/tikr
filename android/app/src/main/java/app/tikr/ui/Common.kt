@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -71,6 +72,24 @@ val ProjectColors = listOf(
     0xFF1F5F8B, 0xFF2E7D32, 0xFFC62828, 0xFFEF6C00, 0xFF6A1B9A,
     0xFF00838F, 0xFFAD1457, 0xFF5D4037, 0xFF455A64, 0xFF9E9D24,
 )
+
+/**
+ * Projektfarben, die auch bei Farbsehschwächen unterscheidbar bleiben (Okabe-Ito, Gelb und Schwarz
+ * für Punkte auf hellem und dunklem Grund angepasst).
+ */
+val SafeProjectColors = listOf(
+    0xFF0072B2, 0xFFE69F00, 0xFF009E73, 0xFFD55E00, 0xFFCC79A7,
+    0xFF56B4E9, 0xFFB8A400, 0xFF6E6E6E,
+)
+
+/** Projektfarben passend zur Einstellung für Farbsehschwächen. */
+fun projectColorsFor(v: app.tikr.data.ColorVision): List<Long> =
+    if (v == app.tikr.data.ColorVision.STANDARD) ProjectColors else SafeProjectColors
+
+/** Projektfarben passend zur Einstellung für Farbsehschwächen (für Oberflächen). */
+@Composable
+fun projectColors(): List<Long> =
+    projectColorsFor(LocalContainer.current.settings.settings.collectAsStateWithLifecycle().value.colorVision)
 
 // ------------------------------------------------------------------ Formatierung
 

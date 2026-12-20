@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Hub
 import app.tikr.health.Problems
 import app.tikr.health.ProblemTarget
 import app.tikr.health.Problem
+import app.tikr.data.ColorVision
 import app.tikr.data.ThemeMode
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SegmentedButton
@@ -22,6 +23,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -188,6 +193,9 @@ fun SettingsScreen(
                         if (settings.dynamicColors && android.os.Build.VERSION.SDK_INT >= 31) R.string.settings_dynamic_colors
                         else R.string.settings_tikr_colors,
                     ),
+                    stringResource(R.string.a11y_summary).takeIf {
+                        settings.colorVision != ColorVision.STANDARD || settings.highContrast
+                    },
                     // Sprache nur nennen, wenn sie vom Gerät abweicht.
                     app.tikr.i18n.Lang.chosen(context).takeIf { it.isNotEmpty() }?.let { languageName(it) },
                 ).joinToString(" · "),
@@ -400,6 +408,10 @@ fun SettingsSectionScreen(
 
                         LanguageSetting()
 
+                        AccessibilitySetting(settings.colorVision, settings.highContrast,
+                            onVision = { v -> store.update { it.copy(colorVision = v) } },
+                            onContrast = { on -> store.update { it.copy(highContrast = on) } })
+
                 }
 
                 SettingsSection.DATA -> {
@@ -566,7 +578,7 @@ fun SettingsSectionScreen(
                             color = MaterialTheme.colorScheme.outline,
                         )
                         Spacer(Modifier.height(8.dp))
-                        Card(Modifier.fillMaxWidth()) {
+                        Card(Modifier.fillMaxWidth(), border = hcBorderStroke()) {
                             Text(
                                 "app.tikr.action.START_TIMER\n" +
                                     "app.tikr.action.STOP_TIMER\n" +
@@ -712,7 +724,8 @@ private fun ProblemsCard(problems: List<Problem>, onOpen: (Problem) -> Unit) {
     val snackbar = LocalSnackbar.current
     val scope = rememberCoroutineScope()
     Card(
-        Modifier.fillMaxWidth().padding(top = 8.dp),
+        border = hcBorderStroke(),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
     ) {
         Column(Modifier.padding(vertical = 12.dp)) {
@@ -756,5 +769,55 @@ private fun ProblemsCard(problems: List<Problem>, onOpen: (Problem) -> Unit) {
                 }
             }
         }
+    }
+}
+
+
+/** Barrierefreiheit (#4): Farben für Farbsehschwächen und hoher Kontrast. */
+@Composable
+private fun AccessibilitySetting(
+    vision: ColorVision,
+    highContrast: Boolean,
+    onVision: (ColorVision) -> Unit,
+    onContrast: (Boolean) -> Unit,
+) {
+    SectionHeader(stringResource(R.string.a11y_title))
+    Text(stringResource(R.string.a11y_colors), style = MaterialTheme.typography.bodyMedium)
+    val options = listOf(
+        ColorVision.STANDARD to R.string.a11y_colors_standard,
+        ColorVision.RED_GREEN to R.string.a11y_colors_red_green,
+        ColorVision.BLUE_YELLOW to R.string.a11y_colors_blue_yellow,
+    )
+    Column(Modifier.selectableGroup()) {
+        options.forEach { (v, label) ->
+            Row(
+                Modifier.fillMaxWidth()
+                    .selectable(selected = vision == v, role = Role.RadioButton, onClick = { onVision(v) })
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = vision == v, onClick = null)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(label), Modifier.weight(1f))
+            }
+        }
+    }
+    Text(
+        stringResource(R.string.a11y_colors_hint),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+    )
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp)
+            .toggleable(value = highContrast, role = Role.Switch, onValueChange = onContrast),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.a11y_high_contrast))
+            Text(
+                stringResource(R.string.a11y_high_contrast_hint),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+            )
+        }
+        Switch(highContrast, onCheckedChange = null)
     }
 }

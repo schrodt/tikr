@@ -76,7 +76,8 @@ class BackupTest {
         ))
         val c = a.tmetric("tmA", 42, TMetricConfig(token = "geheim-token", accountName = "Firma", projectMap = mapOf("p1" to 7L)))
         a.db.integrationDao().upsertLink(RemoteLinkEntity(c.id, e1, """{"slots":[]}""", now))
-        a.settings.update { it.copy(weeklyTargetMinutes = 30 * 60, commandToken = "befehl-geheim", themeMode = ThemeMode.DARK, reportName = "A. Muster") }
+        a.settings.update { it.copy(weeklyTargetMinutes = 30 * 60, commandToken = "befehl-geheim", themeMode = ThemeMode.DARK, reportName = "A. Muster",
+            colorVision = app.tikr.data.ColorVision.RED_GREEN, highContrast = true) }
         a.language = "fr"
         return a to listOf(e1, e2)
     }
@@ -118,6 +119,8 @@ class BackupTest {
         assertNull(b.db.importDao().get("s2"))
         assertEquals(30 * 60, b.settings.current.weeklyTargetMinutes)
         assertEquals(ThemeMode.DARK, b.settings.current.themeMode)
+        assertEquals(app.tikr.data.ColorVision.RED_GREEN, b.settings.current.colorVision)
+        assertTrue(b.settings.current.highContrast)
         assertTrue(result.languageChanged)
         assertEquals("fr", b.language)
 
@@ -181,7 +184,7 @@ class BackupTest {
         val tooNew = BackupCodec.read("""{"kind":"tikr-backup","format":2,"appVersion":"3.0.0"}""")
         assertEquals(BackupRead.TooNew("3.0.0"), tooNew)
         val base = BackupFile(appVersion = "1", createdAt = 0, data = app.tikr.sync.Snapshot(exportedAt = 0, deviceId = "")).encode()
-        val newer = base.replaceFirst("\"formatMinor\": 0", "\"formatMinor\": 3, \"zukunft\": [1, 2]")
+        val newer = base.replaceFirst("\"formatMinor\": ${BackupFile.FORMAT_MINOR}", "\"formatMinor\": ${BackupFile.FORMAT_MINOR + 2}, \"zukunft\": [1, 2]")
         val ok = BackupCodec.read(newer) as BackupRead.Ok
         assertTrue(ok.newerMinor)
         assertFalse((BackupCodec.read(base) as BackupRead.Ok).newerMinor)

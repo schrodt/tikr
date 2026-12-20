@@ -44,6 +44,7 @@ class TMetricTimerPull(
     private val http: OkHttpClient,
     private val baseUrl: String = TMetricClient.BASE_URL,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val colors: () -> List<Long> = { ProjectColors },
     private val health: app.tikr.health.HealthFlags? = null,
 ) {
     enum class Action { NONE, STARTED, STOPPED, UPDATED, WAITING }
@@ -157,7 +158,7 @@ class TMetricTimerPull(
         val local = repo.observeProjects().first()
         val candidate = TMetricImport.candidates(listOf(remote), local, config.projectMap).single()
         val id = candidate.existingId
-            ?: TMetricImport.apply(repo, listOf(remote), repo.observeClients().first(), ProjectColors, local.size).keys.single()
+            ?: TMetricImport.apply(repo, listOf(remote), repo.observeClients().first(), colors(), local.size).keys.single()
         return id to config.copy(projectMap = config.projectMap + (id to remote.id))
     }
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_title">无障碍</string>
+    <string name="a11y_colors">色觉</string>
+    <string name="a11y_colors_standard">标准</string>
+    <string name="a11y_colors_red_green">红绿安全</string>
+    <string name="a11y_colors_blue_yellow">蓝黄安全</string>
+    <string name="a11y_colors_hint">用在该色觉缺陷下仍可区分的颜色替换红色和绿色（或蓝色和黄色）。✓ 和 ▲/▼ 等符号始终会额外表示含义。</string>
+    <string name="a11y_high_contrast">高对比度</string>
+    <string name="a11y_high_contrast_hint">纯黑白、更醒目的文字，卡片和按钮带边框。</string>
+    <string name="a11y_summary">无障碍</string>
+    <string name="a11y_target_reached">已达成每日目标</string>
+    <string name="a11y_balance_plus">余额增加 %1$s</string>
+    <string name="a11y_balance_minus">余额减少 %1$s</string>
+</resources>

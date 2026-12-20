@@ -133,9 +133,17 @@ fun ReportsScreen() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatCard(
                     stringResource(R.string.reports_balance),
-                    (if (report.balanceSeconds > 0) "+" else "") + Fmt.duration(report.balanceSeconds),
+                    when {
+                        report.balanceSeconds > 0 -> "▲ +"
+                        report.balanceSeconds < 0 -> "▼ "
+                        else -> ""
+                    } + Fmt.duration(report.balanceSeconds),
                     Modifier.weight(1f),
-                    valueColor = if (report.balanceSeconds < 0) MaterialTheme.colorScheme.error else null,
+                    valueColor = when {
+                        report.balanceSeconds < 0 -> MaterialTheme.colorScheme.error
+                        report.balanceSeconds > 0 -> LocalStatusColors.current.positive
+                        else -> null
+                    },
                 )
                 StatCard(stringResource(R.string.common_billable), Fmt.money(report.amount), Modifier.weight(1f))
             }
@@ -205,7 +213,7 @@ fun ReportsScreen() {
 
 @Composable
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color? = null) {
-    Card(modifier) {
+    Card(modifier, border = hcBorderStroke()) {
         Column(Modifier.padding(12.dp)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,

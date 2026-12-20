@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_title">Acessibilidade</string>
+    <string name="a11y_colors">Visão das cores</string>
+    <string name="a11y_colors_standard">Padrão</string>
+    <string name="a11y_colors_red_green">Seguro para vermelho-verde</string>
+    <string name="a11y_colors_blue_yellow">Seguro para azul-amarelo</string>
+    <string name="a11y_colors_hint">Substitui o vermelho e o verde (ou o azul e o amarelo) por cores que continuam distinguíveis com essa deficiência de visão das cores. Símbolos como ✓ e ▲/▼ indicam sempre também o significado.</string>
+    <string name="a11y_high_contrast">Alto contraste</string>
+    <string name="a11y_high_contrast_hint">Preto e branco puros, texto mais forte e contornos em cartões e botões.</string>
+    <string name="a11y_summary">acessibilidade</string>
+    <string name="a11y_target_reached">Meta diária atingida</string>
+    <string name="a11y_balance_plus">Saldo mais %1$s</string>
+    <string name="a11y_balance_minus">Saldo menos %1$s</string>
+</resources>

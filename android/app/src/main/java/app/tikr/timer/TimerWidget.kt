@@ -50,6 +50,21 @@ data class WidgetPalette(
 
         /** Farben aus dem Hintergrundbild (Android 12+), angelehnt an Material You. */
         @RequiresApi(31)
+        /** Hoher Kontrast: reiner Grund, Nebentexte in voller Textfarbe, deutliche Flächen. */
+        fun highContrast(dark: Boolean): WidgetPalette = if (dark) WidgetPalette(
+            surface = 0xFF000000.toInt(), text = 0xFFFFFFFF.toInt(), muted = 0xFFFFFFFF.toInt(),
+            primary = 0xFFFFFFFF.toInt(), onPrimary = 0xFF000000.toInt(),
+            tonal = 0xFF3A3A3A.toInt(), onTonal = 0xFFFFFFFF.toInt(),
+            chip = 0xFF2A2A2A.toInt(), chipOn = 0xFF5A5A5A.toInt(),
+            track = 0xFF5A5A5A.toInt(), accent = 0xFFFFFFFF.toInt(),
+        ) else WidgetPalette(
+            surface = 0xFFFFFFFF.toInt(), text = 0xFF000000.toInt(), muted = 0xFF000000.toInt(),
+            primary = 0xFF000000.toInt(), onPrimary = 0xFFFFFFFF.toInt(),
+            tonal = 0xFFCCCCCC.toInt(), onTonal = 0xFF000000.toInt(),
+            chip = 0xFFE0E0E0.toInt(), chipOn = 0xFFAAAAAA.toInt(),
+            track = 0xFFAAAAAA.toInt(), accent = 0xFF000000.toInt(),
+        )
+
         fun dynamic(context: Context, dark: Boolean): WidgetPalette {
             fun c(id: Int) = context.getColor(id)
             return if (!dark) WidgetPalette(
@@ -257,12 +272,19 @@ class TimerWidget : AppWidgetProvider() {
  * - [Fixed] (vor Android 12): feste Drawables und Farben; „System“ nimmt den Modus beim Zeichnen.
  */
 sealed interface Painter {
+    /** Farbsehschwäche-Einstellung für den Stopp-Knopf. */
+    val vision: app.tikr.data.ColorVision get() = app.tikr.data.ColorVision.STANDARD
+    fun stopRes(round: Boolean): Int = when (vision) {
+        app.tikr.data.ColorVision.STANDARD -> if (round) R.drawable.w_round_stop else R.drawable.w_pill_stop
+        app.tikr.data.ColorVision.RED_GREEN -> if (round) R.drawable.w_round_stop_rg else R.drawable.w_pill_stop_rg
+        app.tikr.data.ColorVision.BLUE_YELLOW -> if (round) R.drawable.w_round_stop_by else R.drawable.w_pill_stop_by
+    }
     fun base(v: RemoteViews, stage: WidgetStage)
     fun progress(v: RemoteViews, value: Int, visible: Boolean)
     fun primaryButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean)
     fun tonalButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean)
     fun stopButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) {
-        v.setInt(id, "setBackgroundResource", if (round) R.drawable.w_round_stop else R.drawable.w_pill_stop)
+        v.setInt(id, "setBackgroundResource", stopRes(round))
         if (isText) v.setTextColor(iconOrText, 0xFFFFFFFF.toInt()) else v.setInt(iconOrText, "setColorFilter", 0xFFFFFFFF.toInt())
     }
     fun chip(v: RemoteViews, id: Int, text: Int, active: Boolean)
@@ -273,12 +295,15 @@ sealed interface Painter {
                 // Ab Android 12 immer alle Farben ausdrücklich setzen (als Paar hell/dunkel). Der Startbildschirm
                 // wendet neue Ansichten auf die vorhandenen an; was nicht gesetzt wird, bliebe vom vorigen
                 // Farbschema stehen (z. B. Systemfarben nach dem Zurückstellen auf tikr-Farben).
-                val (l, d) = if (s.dynamicColors) WidgetPalette.dynamic(context, false) to WidgetPalette.dynamic(context, true)
-                else WidgetPalette.Light to WidgetPalette.Dark
+                val (l, d) = when {
+                    s.highContrast -> WidgetPalette.highContrast(false) to WidgetPalette.highContrast(true)
+                    s.dynamicColors -> WidgetPalette.dynamic(context, false) to WidgetPalette.dynamic(context, true)
+                    else -> WidgetPalette.Light to WidgetPalette.Dark
+                }
                 return when (s.themeMode) {
-                    ThemeMode.SYSTEM -> Dynamic(l, d, null)
-                    ThemeMode.LIGHT -> Dynamic(l, l, false)
-                    ThemeMode.DARK -> Dynamic(d, d, true)
+                    ThemeMode.SYSTEM -> Dynamic(l, d, null, s.colorVision)
+                    ThemeMode.LIGHT -> Dynamic(l, l, false, s.colorVision)
+                    ThemeMode.DARK -> Dynamic(d, d, true, s.colorVision)
                 }
             }
             val dark = when (s.themeMode) {
@@ -287,7 +312,7 @@ sealed interface Painter {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            return Fixed(dark)
+            return Fixed(dark, s.colorVision, s.highContrast)
         }
 
         private val textIds = listOf(R.id.w_time, R.id.w_time_static, R.id.w_title, R.id.w_empty)
@@ -304,8 +329,16 @@ sealed interface Painter {
     }
 
     /** Feste Helligkeit mit tikr-Farben. */
-    data class Fixed(val dark: Boolean) : Painter {
-        private val p = if (dark) WidgetPalette.Dark else WidgetPalette.Light
+    data class Fixed(
+        val dark: Boolean,
+        override val vision: app.tikr.data.ColorVision = app.tikr.data.ColorVision.STANDARD,
+        val highContrast: Boolean = false,
+    ) : Painter {
+        private val p = when {
+            highContrast -> WidgetPalette.highContrast(dark)
+            dark -> WidgetPalette.Dark
+            else -> WidgetPalette.Light
+        }
         private fun d(l: Int, dk: Int) = if (dark) dk else l
 
         override fun base(v: RemoteViews, stage: WidgetStage) {
@@ -340,7 +373,10 @@ sealed interface Painter {
 
     /** Systemfarben: hell/dunkel als Paar, der Startbildschirm wählt (bei festem Modus zweimal dieselbe). */
     @RequiresApi(31)
-    data class Dynamic(val l: WidgetPalette, val d: WidgetPalette, val forcedDark: Boolean?) : Painter {
+    data class Dynamic(
+        val l: WidgetPalette, val d: WidgetPalette, val forcedDark: Boolean?,
+        override val vision: app.tikr.data.ColorVision = app.tikr.data.ColorVision.STANDARD,
+    ) : Painter {
         private fun color(v: RemoteViews, id: Int, method: String, f: (WidgetPalette) -> Int) =
             v.setColorInt(id, method, f(l), f(d))
         private fun tint(v: RemoteViews, id: Int, method: String, f: (WidgetPalette) -> Int) =
@@ -376,7 +412,7 @@ sealed interface Painter {
             color(v, iconOrText, if (isText) "setTextColor" else "setColorFilter") { it.onTonal }
         }
         override fun stopButton(v: RemoteViews, id: Int, round: Boolean, iconOrText: Int, isText: Boolean) {
-            v.setInt(id, "setBackgroundResource", if (round) R.drawable.w_round_stop else R.drawable.w_pill_stop)
+            v.setInt(id, "setBackgroundResource", stopRes(round))
             v.setColorStateList(id, "setBackgroundTintList", null as ColorStateList?)
             if (isText) v.setTextColor(iconOrText, 0xFFFFFFFF.toInt()) else v.setInt(iconOrText, "setColorFilter", 0xFFFFFFFF.toInt())
         }

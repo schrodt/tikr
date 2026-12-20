@@ -97,7 +97,7 @@ The overview shows one line per section with its current state.
 |---|---|
 | **Working time** | Target hours per week, workdays, add statutory breaks (German Working Hours Act (ArbZG § 4)), minimum duration for timer entries |
 | **Connections** | Nextcloud, TMetric, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
-| **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer |
+| **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer, accessibility |
 | **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports, [local backup](#local-backup) |
 | **About tikr** | “Support tikr” (Ko-fi, GitHub Sponsors), license, source code, version and device ID |
 
@@ -143,6 +143,18 @@ exports follow the selected language.
 colors from your wallpaper instead of the tikr colors.
 
 <img src="../images/en/today-dark.png" width="240" alt="Dark theme">
+
+**Accessibility:** Under *Options → Appearance → Accessibility*, free of charge:
+
+- **Color vision:** “Standard”, “Red-green safe” or “Blue-yellow safe”. The safe variants replace the colors for
+  “reached”/“plus”, errors and pause with colors that remain distinguishable with that color vision deficiency
+  (e.g. blue instead of green, orange instead of red). This also applies to the stop button in the widget.
+  New projects then get colors from a color-safe palette; existing projects keep their color.
+- **High contrast:** pure black and white, stronger text and outlines around cards and buttons; also in the widget.
+- **Symbols:** Regardless of these settings, tikr always shows the meaning as a symbol as well, e.g. ✓ in the
+  ring when the daily target is reached and ▲/▼ for the balance.
+
+Both settings are included in the local backup.
 
 **Crash report:** If the app has crashed, the report appears in the issues card at the top of Options. With
 “Share report” you can send it, e.g. to the developers.
