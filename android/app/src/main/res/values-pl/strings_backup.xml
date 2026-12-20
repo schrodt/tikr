@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Kopia zapasowa</string>
+    <string name="backup_hint">Zapisuje wpisy, projekty, reguły i ustawienia w pliku, np. na nowy telefon lub przy przejściu na wersję ze Sklepu Play. Dane logowania i działający licznik nie są uwzględniane.</string>
+    <string name="backup_create">Utwórz kopię</string>
+    <string name="backup_restore">Przywróć kopię</string>
+    <string name="backup_running_hint">Licznik jest uruchomiony. Nie trafia do kopii; zatrzymaj go wcześniej, jeśli ma się w niej znaleźć.</string>
+    <string name="backup_saved">Kopia zapisana</string>
+    <string name="backup_save_failed">Nie udało się zapisać kopii</string>
+    <string name="backup_not_a_backup">Ten plik nie jest kopią zapasową tikr lub jest uszkodzony.</string>
+    <string name="backup_too_new_title">Kopia z nowszej wersji</string>
+    <string name="backup_too_new">Ta kopia została utworzona w tikr %1$s i ma format, którego ta wersja nie potrafi odczytać. Najpierw zaktualizuj tikr.</string>
+    <string name="backup_created">Utworzono %1$s, %2$s · tikr %3$s</string>
+    <string name="backup_range">Wpisy od %1$s do %2$s</string>
+    <string name="backup_newer_minor">Utworzono w nowszej wersji tikr. Dane, których ta wersja jeszcze nie zna, zostaną pominięte.</string>
+    <string name="backup_mode_merge">Scal</string>
+    <string name="backup_mode_merge_desc">Łączy kopię z danymi na tym urządzeniu. Istniejące wpisy zostają; wygrywa nowsza zmiana.</string>
+    <string name="backup_mode_replace">Zastąp</string>
+    <string name="backup_mode_replace_desc">Najpierw usuwa wpisy, projekty i klientów na tym urządzeniu. Działający licznik zostaje zachowany.</string>
+    <string name="backup_replace_sync_hint">Kopia i synchronizacja Nextcloud jest włączona: usunięte tu dane mogą wrócić z Nextcloud przy następnej synchronizacji.</string>
+    <string name="backup_apply_settings">Zastosuj ustawienia (godziny docelowe, przerwy, wygląd, język)</string>
+    <string name="backup_import">Przywróć</string>
+    <string name="backup_replace_confirm">Wszystkie wpisy, projekty, klienci i reguły na tym urządzeniu zostaną zastąpione kopią. Tej operacji nie można cofnąć.</string>
+    <string name="backup_replace_do">Zastąp</string>
+    <string name="backup_links_pending">Powiązania z TMetric zostaną przywrócone, gdy tylko zostanie połączone to samo konto TMetric.</string>
+    <string name="backup_import_failed">Nie udało się przywrócić kopii.</string>
+    <plurals name="backup_entries">
+        <item quantity="one">%d wpis</item>
+        <item quantity="few">%d wpisy</item>
+        <item quantity="many">%d wpisów</item>
+        <item quantity="other">%d wpisu</item>
+    </plurals>
+    <plurals name="backup_projects">
+        <item quantity="one">%d projekt</item>
+        <item quantity="few">%d projekty</item>
+        <item quantity="many">%d projektów</item>
+        <item quantity="other">%d projektu</item>
+    </plurals>
+    <plurals name="backup_clients">
+        <item quantity="one">%d klient</item>
+        <item quantity="few">%d klienci</item>
+        <item quantity="many">%d klientów</item>
+        <item quantity="other">%d klienta</item>
+    </plurals>
+    <plurals name="backup_done">
+        <item quantity="one">Kopia przywrócona: %d zmiana.</item>
+        <item quantity="few">Kopia przywrócona: %d zmiany.</item>
+        <item quantity="many">Kopia przywrócona: %d zmian.</item>
+        <item quantity="other">Kopia przywrócona: %d zmiany.</item>
+    </plurals>
+</resources>

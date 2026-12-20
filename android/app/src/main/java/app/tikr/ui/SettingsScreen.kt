@@ -429,6 +429,9 @@ fun SettingsSectionScreen(
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         )
+
+                        Spacer(Modifier.height(16.dp))
+                        BackupSection()
                 }
 
                 SettingsSection.CONNECTIONS -> {

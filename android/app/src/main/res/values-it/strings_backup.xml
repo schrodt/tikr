@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Backup</string>
+    <string name="backup_hint">Salva voci, progetti, regole e impostazioni in un file, ad es. per un nuovo telefono o per passare alla versione Play Store. Credenziali e un timer in corso non sono inclusi.</string>
+    <string name="backup_create">Crea backup</string>
+    <string name="backup_restore">Ripristina backup</string>
+    <string name="backup_running_hint">C’è un timer in corso. Non è incluso nel backup; fermalo prima se deve farne parte.</string>
+    <string name="backup_saved">Backup salvato</string>
+    <string name="backup_save_failed">Impossibile salvare il backup</string>
+    <string name="backup_not_a_backup">Questo file non è un backup di tikr o è danneggiato.</string>
+    <string name="backup_too_new_title">Backup di una versione più recente</string>
+    <string name="backup_too_new">Questo backup è stato creato con tikr %1$s e usa un formato che questa versione non può leggere. Aggiorna prima tikr.</string>
+    <string name="backup_created">Creato il %1$s, %2$s · tikr %3$s</string>
+    <string name="backup_range">Voci dal %1$s al %2$s</string>
+    <string name="backup_newer_minor">Creato con una versione più recente di tikr. I dati che questa versione non conosce ancora verranno saltati.</string>
+    <string name="backup_mode_merge">Unisci</string>
+    <string name="backup_mode_merge_desc">Unisce il backup ai dati di questo dispositivo. Le voci esistenti restano; vince la modifica più recente.</string>
+    <string name="backup_mode_replace">Sostituisci</string>
+    <string name="backup_mode_replace_desc">Elimina prima voci, progetti e clienti su questo dispositivo. Un timer in corso viene mantenuto.</string>
+    <string name="backup_replace_sync_hint">Il backup e la sincronizzazione Nextcloud sono attivi: i dati eliminati qui potrebbero tornare da Nextcloud alla prossima sincronizzazione.</string>
+    <string name="backup_apply_settings">Applica impostazioni (ore previste, pause, aspetto, lingua)</string>
+    <string name="backup_import">Ripristina</string>
+    <string name="backup_replace_confirm">Tutte le voci, i progetti, i clienti e le regole su questo dispositivo verranno sostituiti dal backup. L’operazione non può essere annullata.</string>
+    <string name="backup_replace_do">Sostituisci</string>
+    <string name="backup_links_pending">I collegamenti a TMetric verranno ripristinati non appena sarà collegato lo stesso account TMetric.</string>
+    <string name="backup_import_failed">Impossibile ripristinare il backup.</string>
+    <plurals name="backup_entries">
+        <item quantity="one">%d voce</item>
+        <item quantity="many">%d voci</item>
+        <item quantity="other">%d voci</item>
+    </plurals>
+    <plurals name="backup_projects">
+        <item quantity="one">%d progetto</item>
+        <item quantity="many">%d progetti</item>
+        <item quantity="other">%d progetti</item>
+    </plurals>
+    <plurals name="backup_clients">
+        <item quantity="one">%d cliente</item>
+        <item quantity="many">%d clienti</item>
+        <item quantity="other">%d clienti</item>
+    </plurals>
+    <plurals name="backup_done">
+        <item quantity="one">Backup ripristinato: %d modifica.</item>
+        <item quantity="many">Backup ripristinato: %d modifiche.</item>
+        <item quantity="other">Backup ripristinato: %d modifiche.</item>
+    </plurals>
+</resources>

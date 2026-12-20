@@ -95,7 +95,7 @@ Die Übersicht zeigt zu jedem Bereich eine Zeile mit dem aktuellen Stand.
 | **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen ergänzen (ArbZG § 4), Mindestdauer für Timer-Einträge |
 | **Verbindungen** | Nextcloud, TMetric, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
 | **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung für den laufenden Timer |
-| **Daten & Export** | alle Daten exportieren (CSV, JSON, iCal, PDF), Name auf Berichten |
+| **Daten & Export** | alle Daten exportieren (CSV, JSON, iCal, PDF), Name auf Berichten, [lokales Backup](#lokales-backup) |
 | **Info** | Version und Geräte-ID |
 
 Unter **Verbindungen** stehen alle Anbindungen an andere Dienste:
@@ -143,6 +143,42 @@ Farben aus dem Hintergrundbild statt der tikr-Farben.
 
 **Fehlerbericht:** Ist die App abgestürzt, steht der Bericht in der Hinweis-Karte oben in den Optionen. Über
 „Bericht teilen“ kannst du ihn verschicken, z. B. an die Entwickler.
+
+## Lokales Backup
+
+Unter *Optionen → Daten & Export* sicherst du alles Wichtige in eine Datei, ohne Nextcloud. So nimmst du deine Daten
+auf ein neues Handy mit oder wechselst zwischen der GitHub- und einer späteren Play-Store-Version.
+
+- **Backup erstellen:** Speicherort im Android-Dateidialog wählen, z. B. Downloads, Google Drive oder die
+  Nextcloud-App. Die Datei heißt z. B. `tikr-backup-2026-12-20.json`.
+- **Backup einspielen:** Datei wählen. tikr zeigt vorher, wann und mit welcher Version das Backup erstellt wurde, wie
+  viele Einträge, Projekte und Kunden es enthält und aus welchem Zeitraum. Dann wählst du:
+  - **Zusammenführen:** Das Backup wird mit den Daten auf dem Gerät vereint, die neuere Änderung gewinnt. Vorhandene
+    Einträge bleiben erhalten.
+  - **Ersetzen:** Einträge, Projekte, Kunden und Zuordnungsregeln auf dem Gerät werden vorher gelöscht (mit
+    Sicherheitsabfrage). Ein gerade laufender Timer bleibt erhalten. Ist der
+    [Nextcloud-Abgleich](nextcloud.md#backup-und-abgleich) aktiv, können gelöschte Daten von dort zurückkommen.
+  - **Einstellungen übernehmen** (Haken, voreingestellt): Sollstunden, Arbeitstage, Pausenregeln, Mindestdauer,
+    Design, Sprache und Name auf Berichten.
+
+| Im Backup | Nicht im Backup |
+|---|---|
+| Kunden, Projekte, Tags, Einträge, Löschungen | Zugangsdaten (TMetric-Token, Nextcloud-App-Passwort, Webhook- und Befehls-Token) |
+| Zuordnungsregeln, übernommene und verworfene Terminvorschläge | ein laufender Timer – das Backup kann ja auch Wochen später eingespielt werden |
+| Einstellungen (siehe oben) | Verbindungen selbst: Nextcloud, TMetric und Webhooks richtest du neu ein |
+| Verknüpfungen zu TMetric und die TMetric-Projektzuordnung | Geräte-ID, Warteschlange der Übertragungen |
+
+**Keine doppelten Einträge:** Eingespielte Einträge werden nicht an TMetric, Webhooks oder den Kalender gesendet.
+tikr merkt sich außerdem, welcher TMetric-Eintrag zu welchem tikr-Eintrag gehört. Sobald du in der neuen App dasselbe
+TMetric-Konto verbindest – vor oder nach dem Einspielen –, werden diese Verknüpfungen und fehlende Projektzuordnungen
+übernommen. Änderst du später einen alten Eintrag, wird der vorhandene TMetric-Eintrag angepasst statt ein neuer
+angelegt. Kalendertermine und Webhooks erkennen ihre Einträge ohnehin an der Eintrags-ID.
+
+**Versionen:** Ein Backup aus einer neueren tikr-Version lässt sich einspielen, solange sich das Dateiformat nicht
+grundlegend geändert hat; Daten, die die ältere Version noch nicht kennt, werden dann übersprungen, und die Vorschau
+weist darauf hin. Ist das Format nicht lesbar, lehnt tikr die Datei mit einem Hinweis ab, statt sie halb einzulesen.
+
+Die Datei ist nicht verschlüsselt. Bewahre sie so auf wie andere persönliche Daten.
 
 ## Offline zuerst
 

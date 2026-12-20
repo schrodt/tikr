@@ -49,7 +49,8 @@ Beides liegt im **Ordner** (Standard `tikr`, änderbar unter *Erweitert*):
 - **Neues Handy:** tikr installieren, mit derselben Nextcloud und demselben Ordner verbinden, „Backup & Abgleich“
   einschalten und abgleichen. Alle Daten sind wieder da.
 - **Nicht im Backup** sind Einstellungen: Kalenderauswahl, Zuordnungsregeln, TMetric, Webhooks, Sollstunden und
-  Pausenregeln musst du auf einem neuen Gerät neu einrichten.
+  Pausenregeln musst du auf einem neuen Gerät neu einrichten. Regeln, Einstellungen und TMetric-Verknüpfungen nimmt
+  das [lokale Backup](app.md#lokales-backup) mit.
 
 Die Datei ist lesbares JSON (`clients`, `projects`, `tags`, `entries`, `tombstones`) und eignet sich auch für eigene
 Auswertungen.

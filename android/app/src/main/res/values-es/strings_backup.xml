@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Copia de seguridad</string>
+    <string name="backup_hint">Guarda entradas, proyectos, reglas y ajustes en un archivo, p. ej. para un teléfono nuevo o para pasar a la versión de Play Store. No incluye credenciales ni un temporizador en marcha.</string>
+    <string name="backup_create">Crear copia</string>
+    <string name="backup_restore">Restaurar copia</string>
+    <string name="backup_running_hint">Hay un temporizador en marcha. No se incluye en la copia; detenlo antes si debe estar incluido.</string>
+    <string name="backup_saved">Copia guardada</string>
+    <string name="backup_save_failed">No se pudo guardar la copia</string>
+    <string name="backup_not_a_backup">Este archivo no es una copia de tikr o está dañado.</string>
+    <string name="backup_too_new_title">Copia de una versión más reciente</string>
+    <string name="backup_too_new">Esta copia se creó con tikr %1$s y usa un formato que esta versión no puede leer. Actualiza tikr primero.</string>
+    <string name="backup_created">Creada el %1$s, %2$s · tikr %3$s</string>
+    <string name="backup_range">Entradas del %1$s al %2$s</string>
+    <string name="backup_newer_minor">Creada con una versión más reciente de tikr. Se omitirán los datos que esta versión aún no conoce.</string>
+    <string name="backup_mode_merge">Combinar</string>
+    <string name="backup_mode_merge_desc">Une la copia con los datos de este dispositivo. Las entradas existentes se conservan; gana el cambio más reciente.</string>
+    <string name="backup_mode_replace">Reemplazar</string>
+    <string name="backup_mode_replace_desc">Borra antes las entradas, proyectos y clientes de este dispositivo. Un temporizador en marcha se conserva.</string>
+    <string name="backup_replace_sync_hint">La copia y sincronización de Nextcloud está activa: los datos borrados aquí pueden volver desde Nextcloud en la próxima sincronización.</string>
+    <string name="backup_apply_settings">Aplicar ajustes (horas objetivo, pausas, apariencia, idioma)</string>
+    <string name="backup_import">Restaurar</string>
+    <string name="backup_replace_confirm">Todas las entradas, proyectos, clientes y reglas de este dispositivo se sustituirán por la copia. No se puede deshacer.</string>
+    <string name="backup_replace_do">Reemplazar</string>
+    <string name="backup_links_pending">Los vínculos con TMetric se restaurarán en cuanto se conecte la misma cuenta de TMetric.</string>
+    <string name="backup_import_failed">No se pudo restaurar la copia.</string>
+    <plurals name="backup_entries">
+        <item quantity="one">%d entrada</item>
+        <item quantity="many">%d entradas</item>
+        <item quantity="other">%d entradas</item>
+    </plurals>
+    <plurals name="backup_projects">
+        <item quantity="one">%d proyecto</item>
+        <item quantity="many">%d proyectos</item>
+        <item quantity="other">%d proyectos</item>
+    </plurals>
+    <plurals name="backup_clients">
+        <item quantity="one">%d cliente</item>
+        <item quantity="many">%d clientes</item>
+        <item quantity="other">%d clientes</item>
+    </plurals>
+    <plurals name="backup_done">
+        <item quantity="one">Copia restaurada: %d cambio.</item>
+        <item quantity="many">Copia restaurada: %d cambios.</item>
+        <item quantity="other">Copia restaurada: %d cambios.</item>
+    </plurals>
+</resources>

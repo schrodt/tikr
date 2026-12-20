@@ -133,7 +133,7 @@
     <string name="settings_theme_dark">Koyu</string>
     <string name="settings_dynamic_colors">Sistem renkleri</string>
     <string name="settings_tikr_colors">tikr renkleri</string>
-    <string name="settings_data_summary">CSV, JSON, iCal · Raporlardaki ad</string>
+    <string name="settings_data_summary">Yedek · CSV, JSON, iCal · Raporlardaki ad</string>
     <string name="settings_adv_no_webhooks">Webhook yok</string>
     <plurals name="settings_adv_integrations">
         <item quantity="one">%d entegrasyon</item>

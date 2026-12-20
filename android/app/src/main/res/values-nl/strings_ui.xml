@@ -132,7 +132,7 @@
     <string name="settings_theme_dark">Donker</string>
     <string name="settings_dynamic_colors">Systeemkleuren</string>
     <string name="settings_tikr_colors">tikr-kleuren</string>
-    <string name="settings_data_summary">CSV, JSON, iCal · Naam op rapporten</string>
+    <string name="settings_data_summary">Back-up · CSV, JSON, iCal · Naam op rapporten</string>
     <string name="settings_adv_no_webhooks">Geen webhooks</string>
     <plurals name="settings_adv_integrations">
         <item quantity="one">%d integratie</item>

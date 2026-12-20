@@ -133,7 +133,7 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_dynamic_colors">System colors</string>
     <string name="settings_tikr_colors">tikr colors</string>
-    <string name="settings_data_summary">CSV, JSON, iCal · Name on reports</string>
+    <string name="settings_data_summary">Backup · CSV, JSON, iCal · Name on reports</string>
     <string name="settings_adv_no_webhooks">No webhooks</string>
     <plurals name="settings_adv_integrations">
         <item quantity="one">%d integration</item>

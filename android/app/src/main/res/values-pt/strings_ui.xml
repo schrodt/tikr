@@ -137,7 +137,7 @@
     <string name="settings_theme_dark">Escuro</string>
     <string name="settings_dynamic_colors">Cores do sistema</string>
     <string name="settings_tikr_colors">Cores do tikr</string>
-    <string name="settings_data_summary">CSV, JSON, iCal · Nome nos relatórios</string>
+    <string name="settings_data_summary">Cópia de segurança · CSV, JSON, iCal · Nome nos relatórios</string>
     <string name="settings_adv_no_webhooks">Nenhum webhook</string>
     <plurals name="settings_adv_integrations">
         <item quantity="one">%d integração</item>
