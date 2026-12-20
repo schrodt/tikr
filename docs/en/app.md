@@ -96,7 +96,7 @@ The overview shows one line per section with its current state.
 | **Connections** | Nextcloud, TMetric, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer |
 | **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports, [local backup](#local-backup) |
-| **About** | Version and device ID |
+| **About tikr** | “Support tikr” (GitHub Sponsors), license, source code, version and device ID |
 
 **Connections** lists every link to another service:
 

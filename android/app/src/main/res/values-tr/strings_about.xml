@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_support_title">tikr’ı destekle</string>
+    <string name="about_support_text">tikr ücretsizdir ve reklam içermez. Geliştirmeyi GitHub Sponsors üzerinden destekleyebilirsin.</string>
+    <string name="about_license">Lisans</string>
+    <string name="about_source_code">Kaynak kodu</string>
+</resources>

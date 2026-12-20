@@ -102,7 +102,7 @@
     <string name="settings_section_work">Tempo de trabalho</string>
     <string name="settings_section_look">Aparência</string>
     <string name="settings_section_data">Dados e exportação</string>
-    <string name="settings_section_info">Sobre</string>
+    <string name="settings_section_info">Sobre o tikr</string>
     <string name="settings_crash_title">O app travou</string>
     <string name="settings_crash_text">Há um relatório da última falha. Ele contém a versão do app, o dispositivo e a mensagem de erro técnica, mas nenhum registro. Fique à vontade para anexá-lo ao relatar o problema.</string>
     <string name="settings_crash_subject">Relatório de falha do tikr</string>

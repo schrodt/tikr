@@ -606,12 +606,7 @@ fun SettingsSectionScreen(
 
                 SettingsSection.INFO -> {
                     Spacer(Modifier.height(16.dp))
-                    Text("tikr ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.settings_device_id, settings.deviceId),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline,
-                    )
+                    AboutSection(settings.deviceId)
                 }
             }
             Spacer(Modifier.height(32.dp))

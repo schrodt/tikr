@@ -98,7 +98,7 @@
     <string name="settings_section_work">工作时间</string>
     <string name="settings_section_look">外观</string>
     <string name="settings_section_data">数据与导出</string>
-    <string name="settings_section_info">关于</string>
+    <string name="settings_section_info">关于 tikr</string>
     <string name="settings_crash_title">应用崩溃了</string>
     <string name="settings_crash_text">存在上次崩溃的报告。其中包含应用版本、设备和技术错误信息，但不包含任何记录。报告问题时欢迎一并附上。</string>
     <string name="settings_crash_subject">tikr 崩溃报告</string>

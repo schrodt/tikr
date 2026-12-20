@@ -100,7 +100,7 @@
     <string name="settings_section_work">Working time</string>
     <string name="settings_section_look">Appearance</string>
     <string name="settings_section_data">Data &amp; export</string>
-    <string name="settings_section_info">About</string>
+    <string name="settings_section_info">About tikr</string>
     <string name="settings_crash_title">The app crashed</string>
     <string name="settings_crash_text">There is a report from the last crash. It contains the app version, device and the technical error message, but no entries. Feel free to include it when you report the bug.</string>
     <string name="settings_crash_subject">tikr crash report</string>

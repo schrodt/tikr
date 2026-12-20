@@ -99,7 +99,7 @@
     <string name="settings_section_work">Werktijd</string>
     <string name="settings_section_look">Weergave</string>
     <string name="settings_section_data">Gegevens &amp; export</string>
-    <string name="settings_section_info">Over</string>
+    <string name="settings_section_info">Over tikr</string>
     <string name="settings_crash_title">De app is gecrasht</string>
     <string name="settings_crash_text">Er is een rapport van de laatste crash. Het bevat de appversie, het apparaat en de technische foutmelding, maar geen registraties. Voeg het gerust toe als je de fout meldt.</string>
     <string name="settings_crash_subject">tikr-crashrapport</string>
