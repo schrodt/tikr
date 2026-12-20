@@ -18,8 +18,8 @@ on:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+*"
       - "[0-9]+.[0-9]+.[0-9]+*"
-  release:
-    types: [published]
+  # Kein zusätzlicher "release"-Auslöser: Ein Release legt den Tag an, und schon das löst
+  # "push" aus. Beide Auslöser zusammen erzeugten pro Version zwei Läufe.
   workflow_dispatch:
     inputs:
       tag:
