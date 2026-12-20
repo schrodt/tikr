@@ -132,7 +132,7 @@
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_dynamic_colors">Systemfarben</string>
     <string name="settings_tikr_colors">tikr-Farben</string>
-    <string name="settings_data_summary">CSV, JSON, iCal · Name auf Berichten</string>
+    <string name="settings_data_summary">Backup · CSV, JSON, iCal · Name auf Berichten</string>
     <string name="settings_adv_no_webhooks">Keine Webhooks</string>
     <plurals name="settings_adv_integrations">
         <item quantity="one">%d Schnittstelle</item>

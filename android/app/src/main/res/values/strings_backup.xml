@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Backup</string>
+    <string name="backup_hint">Saves entries, projects, rules and settings to a file, e.g. to move to a new phone or to the Play Store version. Credentials and a running timer are not included.</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_restore">Restore backup</string>
+    <string name="backup_running_hint">A timer is running. It is not included in the backup; stop it first if it should be.</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_save_failed">Backup could not be saved</string>
+    <string name="backup_not_a_backup">This file is not a tikr backup or is damaged.</string>
+    <string name="backup_too_new_title">Backup from a newer version</string>
+    <string name="backup_too_new">This backup was created with tikr %1$s and uses a format this version cannot read. Please update tikr first.</string>
+    <string name="backup_created">Created %1$s, %2$s · tikr %3$s</string>
+    <string name="backup_range">Entries from %1$s to %2$s</string>
+    <string name="backup_newer_minor">Created with a newer tikr version. Data this version does not know yet will be skipped.</string>
+    <string name="backup_mode_merge">Merge</string>
+    <string name="backup_mode_merge_desc">Combines the backup with the data on this device. Existing entries are kept; the newer change wins.</string>
+    <string name="backup_mode_replace">Replace</string>
+    <string name="backup_mode_replace_desc">Deletes entries, projects and clients on this device first. A running timer is kept.</string>
+    <string name="backup_replace_sync_hint">Nextcloud backup &amp; sync is on: data deleted here may come back from Nextcloud during the next sync.</string>
+    <string name="backup_apply_settings">Apply settings (target hours, breaks, appearance, language)</string>
+    <string name="backup_import">Restore</string>
+    <string name="backup_replace_confirm">All entries, projects, clients and rules on this device will be replaced by the backup. This cannot be undone.</string>
+    <string name="backup_replace_do">Replace</string>
+    <string name="backup_links_pending">TMetric links will be restored as soon as the same TMetric account is connected.</string>
+    <string name="backup_import_failed">Backup could not be restored.</string>
+    <plurals name="backup_entries">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <plurals name="backup_projects">
+        <item quantity="one">%d project</item>
+        <item quantity="other">%d projects</item>
+    </plurals>
+    <plurals name="backup_clients">
+        <item quantity="one">%d client</item>
+        <item quantity="other">%d clients</item>
+    </plurals>
+    <plurals name="backup_done">
+        <item quantity="one">Backup restored: %d change.</item>
+        <item quantity="other">Backup restored: %d changes.</item>
+    </plurals>
+</resources>

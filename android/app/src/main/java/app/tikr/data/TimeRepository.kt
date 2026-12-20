@@ -350,8 +350,12 @@ class TimeRepository(
 
     // ------------------------------------------------------------ Schnittstellen
 
+    /** Wird nach dem Speichern einer Verbindung aufgerufen (z. B. um Verknüpfungen aus einem Backup zuzuordnen). */
+    var connectorSaved: (suspend (ConnectorEntity) -> Unit)? = null
+
     suspend fun saveConnector(connector: ConnectorEntity) {
         integration.upsertConnector(connector)
+        connectorSaved?.invoke(connector)
         onEventsQueued()
     }
 

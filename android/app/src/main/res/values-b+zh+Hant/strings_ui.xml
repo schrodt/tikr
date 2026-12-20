@@ -129,7 +129,7 @@
     <string name="settings_theme_dark">深色</string>
     <string name="settings_dynamic_colors">系統色彩</string>
     <string name="settings_tikr_colors">tikr 色彩</string>
-    <string name="settings_data_summary">CSV、JSON、iCal · 報表上的姓名</string>
+    <string name="settings_data_summary">備份 · CSV、JSON、iCal · 報表上的姓名</string>
     <string name="settings_adv_no_webhooks">沒有 Webhook</string>
     <plurals name="settings_adv_integrations">
         <item quantity="other">%d 個整合服務</item>

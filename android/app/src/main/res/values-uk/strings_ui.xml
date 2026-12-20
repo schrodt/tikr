@@ -141,7 +141,7 @@
     <string name="settings_theme_dark">Темна</string>
     <string name="settings_dynamic_colors">Системні кольори</string>
     <string name="settings_tikr_colors">Кольори tikr</string>
-    <string name="settings_data_summary">CSV, JSON, iCal · Ім’я у звітах</string>
+    <string name="settings_data_summary">Резервна копія · CSV, JSON, iCal · Ім’я у звітах</string>
     <string name="settings_adv_no_webhooks">Немає Webhook</string>
     <plurals name="settings_adv_integrations">
         <item quantity="one">%d інтеграція</item>

@@ -115,6 +115,11 @@ interface IntegrationDao {
     @Query("SELECT * FROM remote_links WHERE connectorId = :connectorId")
     suspend fun getLinks(connectorId: String): List<RemoteLinkEntity>
 
+    @Upsert suspend fun upsertLinks(links: List<RemoteLinkEntity>)
+
+    @Query("SELECT * FROM connectors WHERE type = :type")
+    suspend fun connectorsOfType(type: String): List<ConnectorEntity>
+
     @Query("DELETE FROM remote_links WHERE connectorId = :connectorId")
     suspend fun deleteLinks(connectorId: String)
     @Delete suspend fun deleteConnector(connector: ConnectorEntity)
@@ -211,6 +216,13 @@ interface ImportDao {
     suspend fun inWindow(href: String, fromMs: Long): List<CalendarSuggestionEntity>
 
     @Upsert suspend fun upsert(items: List<CalendarSuggestionEntity>)
+
+    /** Übernommene und verworfene Vorschläge (für das lokale Backup). */
+    @Query("SELECT * FROM calendar_suggestions WHERE status != 'OPEN'")
+    suspend fun decided(): List<CalendarSuggestionEntity>
+
+    @Query("SELECT id FROM calendar_suggestions WHERE status != 'OPEN'")
+    suspend fun decidedIds(): List<String>
 
     @Query("UPDATE calendar_suggestions SET status = :status, entryId = :entryId, updatedAt = :now WHERE id = :id")
     suspend fun setStatus(id: String, status: String, entryId: String?, now: Long)

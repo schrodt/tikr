@@ -12,7 +12,7 @@ set the duration under *Options → Working time*; 0 turns this off.
 - From 0.4.1 or older: These versions had a different package ID. New versions are installed next to them,
   see [Getting started](getting-started.md#updates).
 - APKs you build yourself are signed with a different key than the release APKs. Android then rejects the update.
-  Either uninstall the self-built app (back up your data with the Nextcloud backup first) or stick to one
+  Either uninstall the self-built app (back up your data first with a [local backup](app.md#local-backup) or the Nextcloud backup) or stick to one
   variant.
 
 **The app crashed.**

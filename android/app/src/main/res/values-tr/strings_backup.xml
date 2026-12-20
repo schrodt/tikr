@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Yedek</string>
+    <string name="backup_hint">Kayıtları, projeleri, kuralları ve ayarları bir dosyaya kaydeder; örn. yeni bir telefon ya da Play Store sürümüne geçiş için. Erişim bilgileri ve çalışan bir zamanlayıcı dahil değildir.</string>
+    <string name="backup_create">Yedek oluştur</string>
+    <string name="backup_restore">Yedeği geri yükle</string>
+    <string name="backup_running_hint">Bir zamanlayıcı çalışıyor. Yedeğe dahil değildir; dahil olması gerekiyorsa önce durdur.</string>
+    <string name="backup_saved">Yedek kaydedildi</string>
+    <string name="backup_save_failed">Yedek kaydedilemedi</string>
+    <string name="backup_not_a_backup">Bu dosya bir tikr yedeği değil ya da bozuk.</string>
+    <string name="backup_too_new_title">Daha yeni bir sürümden yedek</string>
+    <string name="backup_too_new">Bu yedek tikr %1$s ile oluşturuldu ve bu sürümün okuyamadığı bir biçim kullanıyor. Lütfen önce tikr’ı güncelle.</string>
+    <string name="backup_created">Oluşturulma: %1$s, %2$s · tikr %3$s</string>
+    <string name="backup_range">%1$s – %2$s arası kayıtlar</string>
+    <string name="backup_newer_minor">Daha yeni bir tikr sürümüyle oluşturuldu. Bu sürümün henüz tanımadığı veriler atlanacak.</string>
+    <string name="backup_mode_merge">Birleştir</string>
+    <string name="backup_mode_merge_desc">Yedeği bu cihazdaki verilerle birleştirir. Mevcut kayıtlar korunur; daha yeni değişiklik geçerli olur.</string>
+    <string name="backup_mode_replace">Değiştir</string>
+    <string name="backup_mode_replace_desc">Önce bu cihazdaki kayıtları, projeleri ve müşterileri siler. Çalışan bir zamanlayıcı korunur.</string>
+    <string name="backup_replace_sync_hint">Nextcloud yedekleme ve eşitleme açık: Burada silinen veriler bir sonraki eşitlemede Nextcloud’dan geri gelebilir.</string>
+    <string name="backup_apply_settings">Ayarları uygula (hedef saatler, molalar, görünüm, dil)</string>
+    <string name="backup_import">Geri yükle</string>
+    <string name="backup_replace_confirm">Bu cihazdaki tüm kayıtlar, projeler, müşteriler ve kurallar yedekle değiştirilecek. Bu işlem geri alınamaz.</string>
+    <string name="backup_replace_do">Değiştir</string>
+    <string name="backup_links_pending">TMetric bağlantıları, aynı TMetric hesabı bağlanır bağlanmaz geri yüklenecek.</string>
+    <string name="backup_import_failed">Yedek geri yüklenemedi.</string>
+    <plurals name="backup_entries">
+        <item quantity="one">%d kayıt</item>
+        <item quantity="other">%d kayıt</item>
+    </plurals>
+    <plurals name="backup_projects">
+        <item quantity="one">%d proje</item>
+        <item quantity="other">%d proje</item>
+    </plurals>
+    <plurals name="backup_clients">
+        <item quantity="one">%d müşteri</item>
+        <item quantity="other">%d müşteri</item>
+    </plurals>
+    <plurals name="backup_done">
+        <item quantity="one">Yedek geri yüklendi: %d değişiklik.</item>
+        <item quantity="other">Yedek geri yüklendi: %d değişiklik.</item>
+    </plurals>
+</resources>

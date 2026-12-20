@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="backup_title">Cópia de segurança</string>
+    <string name="backup_hint">Guarda entradas, projetos, regras e definições num ficheiro, p. ex. para um telemóvel novo ou para passar à versão da Play Store. Credenciais e um temporizador em curso não são incluídos.</string>
+    <string name="backup_create">Criar cópia</string>
+    <string name="backup_restore">Restaurar cópia</string>
+    <string name="backup_running_hint">Há um temporizador em curso. Não está incluído na cópia; para-o antes se deve fazer parte dela.</string>
+    <string name="backup_saved">Cópia guardada</string>
+    <string name="backup_save_failed">Não foi possível guardar a cópia</string>
+    <string name="backup_not_a_backup">Este ficheiro não é uma cópia do tikr ou está danificado.</string>
+    <string name="backup_too_new_title">Cópia de uma versão mais recente</string>
+    <string name="backup_too_new">Esta cópia foi criada com o tikr %1$s e usa um formato que esta versão não consegue ler. Atualiza primeiro o tikr.</string>
+    <string name="backup_created">Criada em %1$s, %2$s · tikr %3$s</string>
+    <string name="backup_range">Entradas de %1$s a %2$s</string>
+    <string name="backup_newer_minor">Criada com uma versão mais recente do tikr. Os dados que esta versão ainda não conhece serão ignorados.</string>
+    <string name="backup_mode_merge">Juntar</string>
+    <string name="backup_mode_merge_desc">Junta a cópia com os dados deste dispositivo. As entradas existentes mantêm-se; ganha a alteração mais recente.</string>
+    <string name="backup_mode_replace">Substituir</string>
+    <string name="backup_mode_replace_desc">Apaga primeiro entradas, projetos e clientes neste dispositivo. Um temporizador em curso mantém-se.</string>
+    <string name="backup_replace_sync_hint">A cópia e sincronização com a Nextcloud está ativa: os dados apagados aqui podem voltar da Nextcloud na próxima sincronização.</string>
+    <string name="backup_apply_settings">Aplicar definições (horas previstas, pausas, aparência, idioma)</string>
+    <string name="backup_import">Restaurar</string>
+    <string name="backup_replace_confirm">Todas as entradas, projetos, clientes e regras deste dispositivo serão substituídos pela cópia. Não é possível anular.</string>
+    <string name="backup_replace_do">Substituir</string>
+    <string name="backup_links_pending">As ligações ao TMetric serão repostas assim que a mesma conta TMetric for ligada.</string>
+    <string name="backup_import_failed">Não foi possível restaurar a cópia.</string>
+    <plurals name="backup_entries" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%d entrada</item>
+        <item quantity="many">%d entradas</item>
+        <item quantity="other">%d entradas</item>
+    </plurals>
+    <plurals name="backup_projects" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%d projeto</item>
+        <item quantity="many">%d projetos</item>
+        <item quantity="other">%d projetos</item>
+    </plurals>
+    <plurals name="backup_clients" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%d cliente</item>
+        <item quantity="many">%d clientes</item>
+        <item quantity="other">%d clientes</item>
+    </plurals>
+    <plurals name="backup_done" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Cópia restaurada: %d alteração.</item>
+        <item quantity="many">Cópia restaurada: %d alterações.</item>
+        <item quantity="other">Cópia restaurada: %d alterações.</item>
+    </plurals>
+</resources>

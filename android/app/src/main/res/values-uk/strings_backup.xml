@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Резервна копія</string>
+    <string name="backup_hint">Зберігає записи, проєкти, правила й налаштування у файл, напр. для нового телефона або переходу на версію з Play Store. Облікові дані та запущений таймер не зберігаються.</string>
+    <string name="backup_create">Створити копію</string>
+    <string name="backup_restore">Відновити копію</string>
+    <string name="backup_running_hint">Таймер запущено. Він не потрапляє до копії; зупиніть його заздалегідь, якщо він має там бути.</string>
+    <string name="backup_saved">Копію збережено</string>
+    <string name="backup_save_failed">Не вдалося зберегти копію</string>
+    <string name="backup_not_a_backup">Цей файл не є резервною копією tikr або пошкоджений.</string>
+    <string name="backup_too_new_title">Копія з новішої версії</string>
+    <string name="backup_too_new">Цю копію створено в tikr %1$s, і вона має формат, який ця версія не може прочитати. Спершу оновіть tikr.</string>
+    <string name="backup_created">Створено %1$s, %2$s · tikr %3$s</string>
+    <string name="backup_range">Записи з %1$s по %2$s</string>
+    <string name="backup_newer_minor">Створено в новішій версії tikr. Дані, яких ця версія ще не знає, буде пропущено.</string>
+    <string name="backup_mode_merge">Об’єднати</string>
+    <string name="backup_mode_merge_desc">Поєднує копію з даними на цьому пристрої. Наявні записи залишаються; перемагає новіша зміна.</string>
+    <string name="backup_mode_replace">Замінити</string>
+    <string name="backup_mode_replace_desc">Спершу видаляє записи, проєкти й клієнтів на цьому пристрої. Запущений таймер зберігається.</string>
+    <string name="backup_replace_sync_hint">Увімкнено резервне копіювання й синхронізацію Nextcloud: видалені тут дані можуть повернутися з Nextcloud під час наступної синхронізації.</string>
+    <string name="backup_apply_settings">Застосувати налаштування (цільові години, перерви, вигляд, мова)</string>
+    <string name="backup_import">Відновити</string>
+    <string name="backup_replace_confirm">Усі записи, проєкти, клієнтів і правила на цьому пристрої буде замінено копією. Цю дію не можна скасувати.</string>
+    <string name="backup_replace_do">Замінити</string>
+    <string name="backup_links_pending">Зв’язки з TMetric буде відновлено, щойно підключиться той самий обліковий запис TMetric.</string>
+    <string name="backup_import_failed">Не вдалося відновити копію.</string>
+    <plurals name="backup_entries">
+        <item quantity="one">%d запис</item>
+        <item quantity="few">%d записи</item>
+        <item quantity="many">%d записів</item>
+        <item quantity="other">%d запису</item>
+    </plurals>
+    <plurals name="backup_projects">
+        <item quantity="one">%d проєкт</item>
+        <item quantity="few">%d проєкти</item>
+        <item quantity="many">%d проєктів</item>
+        <item quantity="other">%d проєкту</item>
+    </plurals>
+    <plurals name="backup_clients">
+        <item quantity="one">%d клієнт</item>
+        <item quantity="few">%d клієнти</item>
+        <item quantity="many">%d клієнтів</item>
+        <item quantity="other">%d клієнта</item>
+    </plurals>
+    <plurals name="backup_done">
+        <item quantity="one">Копію відновлено: %d зміна.</item>
+        <item quantity="few">Копію відновлено: %d зміни.</item>
+        <item quantity="many">Копію відновлено: %d змін.</item>
+        <item quantity="other">Копію відновлено: %d зміни.</item>
+    </plurals>
+</resources>

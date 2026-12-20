@@ -48,7 +48,8 @@ Both are stored in the **Folder** (default `tikr`, can be changed under *Advance
 - **New phone:** Install tikr, connect it to the same Nextcloud and the same folder, turn on “Backup & sync between
   devices” and sync. All your data is back.
 - **Not included in the backup** are settings: calendar selection, assignment rules, TMetric, webhooks, target
-  hours and break rules need to be set up again on a new device.
+  hours and break rules need to be set up again on a new device. The [local backup](app.md#local-backup) includes
+  rules, settings and TMetric links.
 
 The file is readable JSON (`clients`, `projects`, `tags`, `entries`, `tombstones`) and is also suitable for your
 own analyses.

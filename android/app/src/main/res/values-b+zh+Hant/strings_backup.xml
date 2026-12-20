@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">備份</string>
+    <string name="backup_hint">將記錄、專案、規則和設定儲存到檔案中，例如換新手機或改用 Play 商店版本時使用。不包含登入憑證和正在執行的計時器。</string>
+    <string name="backup_create">建立備份</string>
+    <string name="backup_restore">還原備份</string>
+    <string name="backup_running_hint">有計時器正在執行。它不會包含在備份中；如需包含，請先停止。</string>
+    <string name="backup_saved">備份已儲存</string>
+    <string name="backup_save_failed">無法儲存備份</string>
+    <string name="backup_not_a_backup">此檔案不是 tikr 備份或已損毀。</string>
+    <string name="backup_too_new_title">來自較新版本的備份</string>
+    <string name="backup_too_new">此備份由 tikr %1$s 建立，其格式無法被目前版本讀取。請先更新 tikr。</string>
+    <string name="backup_created">建立於 %1$s %2$s · tikr %3$s</string>
+    <string name="backup_range">記錄範圍：%1$s 至 %2$s</string>
+    <string name="backup_newer_minor">由較新版本的 tikr 建立。目前版本尚不認識的資料將被略過。</string>
+    <string name="backup_mode_merge">合併</string>
+    <string name="backup_mode_merge_desc">將備份與此裝置上的資料合併。現有記錄保留；以較新的變更為準。</string>
+    <string name="backup_mode_replace">取代</string>
+    <string name="backup_mode_replace_desc">先刪除此裝置上的記錄、專案和客戶。正在執行的計時器會保留。</string>
+    <string name="backup_replace_sync_hint">Nextcloud 備份與同步已開啟：在此刪除的資料可能會在下次同步時從 Nextcloud 回來。</string>
+    <string name="backup_apply_settings">套用設定（目標工時、休息、外觀、語言）</string>
+    <string name="backup_import">還原</string>
+    <string name="backup_replace_confirm">此裝置上的所有記錄、專案、客戶和規則都將被備份取代。此操作無法復原。</string>
+    <string name="backup_replace_do">取代</string>
+    <string name="backup_links_pending">連接同一個 TMetric 帳戶後，將還原與 TMetric 的關聯。</string>
+    <string name="backup_import_failed">無法還原備份。</string>
+    <plurals name="backup_entries">
+        <item quantity="other">%d 筆記錄</item>
+    </plurals>
+    <plurals name="backup_projects">
+        <item quantity="other">%d 個專案</item>
+    </plurals>
+    <plurals name="backup_clients">
+        <item quantity="other">%d 個客戶</item>
+    </plurals>
+    <plurals name="backup_done">
+        <item quantity="other">備份已還原：%d 項變更。</item>
+    </plurals>
+</resources>

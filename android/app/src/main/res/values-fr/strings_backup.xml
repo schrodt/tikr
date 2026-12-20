@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="backup_title">Sauvegarde</string>
+    <string name="backup_hint">Enregistre entrées, projets, règles et réglages dans un fichier, p. ex. pour un nouveau téléphone ou pour passer à la version Play Store. Les identifiants et un minuteur en cours ne sont pas inclus.</string>
+    <string name="backup_create">Créer une sauvegarde</string>
+    <string name="backup_restore">Restaurer une sauvegarde</string>
+    <string name="backup_running_hint">Un minuteur est en cours. Il n’est pas inclus dans la sauvegarde ; arrête-le avant s’il doit en faire partie.</string>
+    <string name="backup_saved">Sauvegarde enregistrée</string>
+    <string name="backup_save_failed">Impossible d’enregistrer la sauvegarde</string>
+    <string name="backup_not_a_backup">Ce fichier n’est pas une sauvegarde tikr ou il est endommagé.</string>
+    <string name="backup_too_new_title">Sauvegarde d’une version plus récente</string>
+    <string name="backup_too_new">Cette sauvegarde a été créée avec tikr %1$s et utilise un format que cette version ne peut pas lire. Mets d’abord tikr à jour.</string>
+    <string name="backup_created">Créée le %1$s, %2$s · tikr %3$s</string>
+    <string name="backup_range">Entrées du %1$s au %2$s</string>
+    <string name="backup_newer_minor">Créée avec une version plus récente de tikr. Les données que cette version ne connaît pas encore seront ignorées.</string>
+    <string name="backup_mode_merge">Fusionner</string>
+    <string name="backup_mode_merge_desc">Combine la sauvegarde avec les données de cet appareil. Les entrées existantes sont conservées ; la modification la plus récente l’emporte.</string>
+    <string name="backup_mode_replace">Remplacer</string>
+    <string name="backup_mode_replace_desc">Supprime d’abord les entrées, projets et clients de cet appareil. Un minuteur en cours est conservé.</string>
+    <string name="backup_replace_sync_hint">La sauvegarde et synchronisation Nextcloud est active : les données supprimées ici peuvent revenir depuis Nextcloud lors de la prochaine synchronisation.</string>
+    <string name="backup_apply_settings">Appliquer les réglages (heures cibles, pauses, apparence, langue)</string>
+    <string name="backup_import">Restaurer</string>
+    <string name="backup_replace_confirm">Toutes les entrées, projets, clients et règles de cet appareil seront remplacés par la sauvegarde. Cette action est irréversible.</string>
+    <string name="backup_replace_do">Remplacer</string>
+    <string name="backup_links_pending">Les liens TMetric seront rétablis dès que le même compte TMetric sera connecté.</string>
+    <string name="backup_import_failed">Impossible de restaurer la sauvegarde.</string>
+    <plurals name="backup_entries" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%d entrée</item>
+        <item quantity="many">%d entrées</item>
+        <item quantity="other">%d entrées</item>
+    </plurals>
+    <plurals name="backup_projects" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%d projet</item>
+        <item quantity="many">%d projets</item>
+        <item quantity="other">%d projets</item>
+    </plurals>
+    <plurals name="backup_clients" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%d client</item>
+        <item quantity="many">%d clients</item>
+        <item quantity="other">%d clients</item>
+    </plurals>
+    <plurals name="backup_done" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Sauvegarde restaurée : %d modification.</item>
+        <item quantity="many">Sauvegarde restaurée : %d modifications.</item>
+        <item quantity="other">Sauvegarde restaurée : %d modifications.</item>
+    </plurals>
+</resources>

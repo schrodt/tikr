@@ -20,7 +20,7 @@ Weboberfläche.
 - **Ein- und Ausstempeln** mit Pausen, Tagessoll, Wochensaldo und gesetzlichen Mindestpausen
 - **Projekte, Kunden und Tags** mit Stundensätzen; Projekt wechseln mit einem Tipp
 - **Einträge** nachtragen und bearbeiten, **Berichte** je Woche, Monat oder Jahr
-- **PDF-Stundenzettel** und Export als CSV, JSON oder iCal
+- **PDF-Stundenzettel** und Export als CSV, JSON oder iCal; **lokales Backup** als Datei
 - **Widget** in drei Größen, **Schnellkachel** und Benachrichtigung mit der laufenden Zeit
 - **Nextcloud:** Einträge im Kalender, Monatsberichte als Dateien, Backup und Abgleich zwischen Geräten, Termine
   als Arbeitszeit vorschlagen

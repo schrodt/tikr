@@ -19,7 +19,7 @@ to your Nextcloud, to TMetric, via webhook to any tool, or to a small server of 
 - **Clock in and out** with breaks, daily target, weekly balance and statutory minimum breaks
 - **Projects, clients and tags** with hourly rates; switch projects with one tap
 - **Add and edit entries** afterwards, **reports** per week, month or year
-- **PDF timesheets** and export as CSV, JSON or iCal
+- **PDF timesheets** and export as CSV, JSON or iCal; **local backup** as a file
 - **Widget** in three sizes, **quick settings tile** and a notification with the running time
 - **Nextcloud:** entries in your calendar, monthly reports as files, backup and sync between devices, events
   suggested as work time

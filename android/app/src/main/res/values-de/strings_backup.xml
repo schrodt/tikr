@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Backup</string>
+    <string name="backup_hint">Sichert Einträge, Projekte, Regeln und Einstellungen in eine Datei, z. B. für ein neues Handy oder den Wechsel zur Play-Store-Version. Zugangsdaten und ein laufender Timer sind nicht enthalten.</string>
+    <string name="backup_create">Backup erstellen</string>
+    <string name="backup_restore">Backup einspielen</string>
+    <string name="backup_running_hint">Ein Timer läuft. Er ist nicht im Backup; stoppe ihn vorher, wenn er dazugehören soll.</string>
+    <string name="backup_saved">Backup gespeichert</string>
+    <string name="backup_save_failed">Backup konnte nicht gespeichert werden</string>
+    <string name="backup_not_a_backup">Diese Datei ist kein tikr-Backup oder beschädigt.</string>
+    <string name="backup_too_new_title">Backup aus einer neueren Version</string>
+    <string name="backup_too_new">Dieses Backup wurde mit tikr %1$s erstellt und hat ein Format, das diese Version nicht lesen kann. Bitte aktualisiere tikr zuerst.</string>
+    <string name="backup_created">Erstellt am %1$s, %2$s · tikr %3$s</string>
+    <string name="backup_range">Einträge vom %1$s bis %2$s</string>
+    <string name="backup_newer_minor">Mit einer neueren tikr-Version erstellt. Daten, die diese Version noch nicht kennt, werden übersprungen.</string>
+    <string name="backup_mode_merge">Zusammenführen</string>
+    <string name="backup_mode_merge_desc">Vereint das Backup mit den Daten auf diesem Gerät. Vorhandene Einträge bleiben erhalten, die neuere Änderung gewinnt.</string>
+    <string name="backup_mode_replace">Ersetzen</string>
+    <string name="backup_mode_replace_desc">Löscht vorher Einträge, Projekte und Kunden auf diesem Gerät. Ein laufender Timer bleibt erhalten.</string>
+    <string name="backup_replace_sync_hint">Nextcloud „Backup &amp; Abgleich“ ist aktiv: Hier gelöschte Daten können beim nächsten Abgleich aus der Nextcloud zurückkommen.</string>
+    <string name="backup_apply_settings">Einstellungen übernehmen (Sollstunden, Pausen, Darstellung, Sprache)</string>
+    <string name="backup_import">Einspielen</string>
+    <string name="backup_replace_confirm">Alle Einträge, Projekte, Kunden und Regeln auf diesem Gerät werden durch das Backup ersetzt. Das lässt sich nicht rückgängig machen.</string>
+    <string name="backup_replace_do">Ersetzen</string>
+    <string name="backup_links_pending">TMetric-Verknüpfungen werden zugeordnet, sobald dasselbe TMetric-Konto verbunden ist.</string>
+    <string name="backup_import_failed">Backup konnte nicht eingespielt werden.</string>
+    <plurals name="backup_entries">
+        <item quantity="one">%d Eintrag</item>
+        <item quantity="other">%d Einträge</item>
+    </plurals>
+    <plurals name="backup_projects">
+        <item quantity="one">%d Projekt</item>
+        <item quantity="other">%d Projekte</item>
+    </plurals>
+    <plurals name="backup_clients">
+        <item quantity="one">%d Kunde</item>
+        <item quantity="other">%d Kunden</item>
+    </plurals>
+    <plurals name="backup_done">
+        <item quantity="one">Backup eingespielt: %d Änderung.</item>
+        <item quantity="other">Backup eingespielt: %d Änderungen.</item>
+    </plurals>
+</resources>

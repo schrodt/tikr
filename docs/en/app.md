@@ -95,7 +95,7 @@ The overview shows one line per section with its current state.
 | **Working time** | Target hours per week, workdays, add statutory breaks (German Working Hours Act (ArbZG § 4)), minimum duration for timer entries |
 | **Connections** | Nextcloud, TMetric, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer |
-| **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports |
+| **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports, [local backup](#local-backup) |
 | **About** | Version and device ID |
 
 **Connections** lists every link to another service:
@@ -143,6 +143,41 @@ colors from your wallpaper instead of the tikr colors.
 
 **Crash report:** If the app has crashed, the report appears in the issues card at the top of Options. With
 “Share report” you can send it, e.g. to the developers.
+
+## Local backup
+
+Under *Options → Data & export* you save everything important to a file, without Nextcloud. Use it to take your data
+to a new phone or to switch between the GitHub version and a later Play Store version.
+
+- **Create backup:** Choose a location in the Android file dialog, e.g. Downloads, Google Drive or the Nextcloud app.
+  The file is called e.g. `tikr-backup-2026-12-20.json`.
+- **Restore backup:** Choose the file. tikr first shows when and with which version the backup was created, how many
+  entries, projects and clients it contains and which period it covers. Then you choose:
+  - **Merge:** The backup is combined with the data on the device; the newer change wins. Existing entries are kept.
+  - **Replace:** Entries, projects, clients and assignment rules on the device are deleted first (with a
+    confirmation). A timer that is currently running is kept. If [Nextcloud sync](nextcloud.md#backup-and-sync) is
+    on, deleted data may come back from there.
+  - **Apply settings** (checkbox, on by default): target hours, workdays, break rules, minimum duration, theme,
+    language and name on reports.
+
+| In the backup | Not in the backup |
+|---|---|
+| Clients, projects, tags, entries, deletions | Credentials (TMetric token, Nextcloud app password, webhook and command tokens) |
+| Assignment rules, accepted and dismissed event suggestions | A running timer – the backup might be restored weeks later |
+| Settings (see above) | The connections themselves: you set up Nextcloud, TMetric and webhooks again |
+| Links to TMetric and the TMetric project mapping | Device ID, delivery queue |
+
+**No duplicate entries:** Restored entries are not sent to TMetric, webhooks or the calendar. tikr also remembers
+which TMetric entry belongs to which tikr entry. As soon as you connect the same TMetric account in the new app –
+before or after restoring – these links and any missing project mappings are applied. If you later edit an old
+entry, the existing TMetric entry is updated instead of a new one being created. Calendar events and webhooks
+recognize their entries by the entry ID anyway.
+
+**Versions:** A backup from a newer tikr version can be restored as long as the file format has not changed
+fundamentally; data the older version does not know yet is skipped, and the preview tells you so. If the format
+cannot be read, tikr rejects the file with a message instead of reading it halfway.
+
+The file is not encrypted. Keep it as safe as other personal data.
 
 ## Offline first
 

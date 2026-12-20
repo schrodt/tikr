@@ -137,7 +137,7 @@
     <string name="settings_theme_dark">Oscuro</string>
     <string name="settings_dynamic_colors">Colores del sistema</string>
     <string name="settings_tikr_colors">Colores de tikr</string>
-    <string name="settings_data_summary">CSV, JSON, iCal · Nombre en informes</string>
+    <string name="settings_data_summary">Copia de seguridad · CSV, JSON, iCal · Nombre en informes</string>
     <string name="settings_adv_no_webhooks">Sin webhooks</string>
     <plurals name="settings_adv_integrations">
         <item quantity="one">%d integración</item>

@@ -12,7 +12,7 @@ Dauer stellst du unter *Optionen → Arbeitszeit* ein; 0 schaltet das ab.
 - Von 0.4.1 oder älter: Diese Versionen hatten eine andere Paket-ID. Neue Versionen werden daneben installiert,
   siehe [Erste Schritte](getting-started.md#updates).
 - Selbst gebaute APKs sind mit einem anderen Schlüssel signiert als die Release-APKs. Android lehnt dann ein Update
-  ab. Entweder die selbst gebaute App deinstallieren (Daten vorher über das Nextcloud-Backup sichern) oder bei einer
+  ab. Entweder die selbst gebaute App deinstallieren (Daten vorher über ein [lokales Backup](app.md#lokales-backup) oder das Nextcloud-Backup sichern) oder bei einer
   Variante bleiben.
 
 **Die App ist abgestürzt.**
