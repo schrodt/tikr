@@ -90,7 +90,7 @@ speakers are especially welcome.
 ## Support
 
 tikr is free and has no ads. If you like the app, you can support its development through
-[Ko-fi](https://ko-fi.com/schrodt) or [GitHub Sponsors](https://github.com/sponsors/schrodt).
+[GitHub Sponsors](https://github.com/sponsors/schrodt) or [Ko-fi](https://ko-fi.com/schrodt).
 
 ## License
 

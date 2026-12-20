@@ -91,7 +91,7 @@ Muttersprachlern sind besonders willkommen.
 ## Unterstützen
 
 tikr ist kostenlos und ohne Werbung. Wenn dir die App gefällt, kannst du die Entwicklung über
-[Ko-fi](https://ko-fi.com/schrodt) oder [GitHub Sponsors](https://github.com/sponsors/schrodt) unterstützen.
+[GitHub Sponsors](https://github.com/sponsors/schrodt) oder [Ko-fi](https://ko-fi.com/schrodt) unterstützen.
 
 ## Lizenz
 
