@@ -9,6 +9,10 @@
 
 **Zeiterfassung für Android, die deine Daten dorthin bringt, wo du sie brauchst.**
 
+[![Version](https://img.shields.io/github/v/release/schrodt/tikr?include_prereleases&label=Version&color=5FFF00&labelColor=141414)](https://github.com/schrodt/tikr/releases/latest)
+[![Lizenz: Apache 2.0](https://img.shields.io/badge/Lizenz-Apache%202.0-5FFF00?labelColor=141414)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-5FFF00?logo=githubsponsors&logoColor=white&labelColor=141414)](https://github.com/sponsors/schrodt)
+
 tikr erfasst Arbeitszeiten mit einem Tipp, funktioniert komplett offline und gibt die Zeiten an andere Dienste
 weiter: an deine Nextcloud, an TMetric, per Webhook an beliebige Tools oder an einen eigenen kleinen Server mit
 Weboberfläche.
