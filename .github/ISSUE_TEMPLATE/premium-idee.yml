@@ -1,0 +1,41 @@
+name: Premium-Idee
+description: Idee für eine Funktion, die in der Play-Store-Version kostenpflichtig sein könnte
+title: "[Premium] "
+labels: [premium]
+body:
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Beschreibung
+      description: Was soll die Funktion tun?
+    validations:
+      required: true
+  - type: textarea
+    id: nutzen
+    attributes:
+      label: Nutzen
+      description: Für wen ist sie interessant und warum würde jemand dafür zahlen?
+  - type: dropdown
+    id: einordnung
+    attributes:
+      label: Kostenlos oder Premium?
+      options:
+        - Premium
+        - Kostenlos
+        - Noch offen
+    validations:
+      required: true
+  - type: dropdown
+    id: aufwand
+    attributes:
+      label: Geschätzter Aufwand
+      options:
+        - Klein (Stunden)
+        - Mittel (Tage)
+        - Groß (Wochen)
+        - Unklar
+  - type: textarea
+    id: notizen
+    attributes:
+      label: Notizen
+      description: Offene Fragen, Abhängigkeiten, Vorbilder in anderen Apps
