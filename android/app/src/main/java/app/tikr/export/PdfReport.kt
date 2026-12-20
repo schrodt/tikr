@@ -5,11 +5,12 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import app.tikr.R
 import app.tikr.domain.Timesheet
+import app.tikr.i18n.tr
+import app.tikr.ui.Fmt
 import java.io.ByteArrayOutputStream
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import java.time.LocalDate
 import kotlin.math.abs
 
 /** Zeichnet einen [Timesheet] als A4-PDF (Stundenzettel). */
@@ -17,9 +18,6 @@ object PdfReport {
     private const val W = 595 // A4 in Punkt
     private const val H = 842
     private const val M = 40f
-    private val locale = Locale.GERMANY
-    private val dayFmt = DateTimeFormatter.ofPattern("EE dd.MM.", locale)
-    private val dateFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy", locale)
 
     private val accent = Color.rgb(0x1F, 0x5F, 0x8B)
 
@@ -70,10 +68,13 @@ object PdfReport {
             c.drawText("tikr", M, 50f, paint(9f, color = accent))
             c.drawText(title, M, 72f, paint(18f, bold = true))
             val sub = listOfNotNull(name.takeIf { it.isNotBlank() },
-                "${sheet.from.format(dateFmt)} – ${sheet.to.format(dateFmt)}").joinToString("  ·  ")
+                "${Fmt.date(sheet.from)} – ${Fmt.date(sheet.to)}").joinToString("  ·  ")
             c.drawText(sub, M, 90f, paint(10f, color = Color.DKGRAY))
             y = 115f
-            val labels = listOf("Tag", "Kommen", "Gehen", "Pause", "Arbeitszeit", "Projekt / Notiz")
+            val labels = listOf(
+                R.string.pdf_col_day, R.string.timer_clock_in, R.string.timer_clock_out, R.string.timer_break,
+                R.string.pdf_col_work_time, R.string.pdf_col_project_note,
+            ).map { tr(it) }
             labels.forEachIndexed { i, l -> c.drawText(l, cols[i], y, bold) }
             y += 5f
             c.drawLine(M, y, W - M, y, Paint().apply { color = accent; strokeWidth = 1f })
@@ -81,8 +82,8 @@ object PdfReport {
         }
 
         fun footer() {
-            c.drawText("Seite $pageNo · erstellt ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))}",
-                M, H - 25f, muted)
+            val created = Fmt.date(LocalDate.now()) + " " + Fmt.time(System.currentTimeMillis())
+            c.drawText(tr(R.string.pdf_footer, pageNo, created), M, H - 25f, muted)
         }
 
         fun newPage() {
@@ -113,7 +114,7 @@ object PdfReport {
             val rows = day.rows.ifEmpty { listOf(null) }
             ensure(14f * rows.size + 16f)
             rows.forEachIndexed { i, r ->
-                if (i == 0) c.drawText(day.date.format(dayFmt), cols[0], y, bold)
+                if (i == 0) c.drawText(Fmt.shortDay(day.date), cols[0], y, bold)
                 if (r != null) {
                     c.drawText(r.start, cols[1], y, text)
                     c.drawText(r.end, cols[2], y, text)
@@ -127,8 +128,9 @@ object PdfReport {
                 y += 14f
             }
             if (day.rows.size > 1 || day.targetSeconds > 0) {
-                val summary = "Summe ${hm(day.seconds)}" +
-                    if (day.targetSeconds > 0) "  ·  Soll ${hm(day.targetSeconds)}  ·  ${if (day.seconds >= day.targetSeconds) "+" else ""}${hm(day.seconds - day.targetSeconds)}" else ""
+                val summary = tr(R.string.pdf_day_sum, hm(day.seconds)) +
+                    if (day.targetSeconds > 0) "  ·  " + tr(R.string.pdf_day_target, hm(day.targetSeconds)) +
+                        "  ·  ${if (day.seconds >= day.targetSeconds) "+" else ""}${hm(day.seconds - day.targetSeconds)}" else ""
                 if (day.breakSeconds > 0) c.drawText(hm(day.breakSeconds), cols[3], y - 2f, muted)
                 c.drawText(summary, cols[4], y - 2f, muted)
                 y += 10f
@@ -140,14 +142,14 @@ object PdfReport {
         // Zusammenfassung
         ensure(130f)
         y += 10f
-        c.drawText("Zusammenfassung", M, y, paint(12f, bold = true))
+        c.drawText(tr(R.string.pdf_summary), M, y, paint(12f, bold = true))
         y += 18f
         val summary = buildList {
-            add("Arbeitszeit (Ist)" to hm(sheet.totalSeconds) + " h")
-            add("Sollzeit" to hm(sheet.targetSeconds) + " h")
-            add("Saldo" to (if (sheet.balanceSeconds >= 0) "+" else "") + hm(sheet.balanceSeconds) + " h")
-            add("Pausen gesamt" to hm(sheet.totalBreakSeconds) + " h")
-            if (sheet.amount > 0) add("Abrechenbar" to String.format(locale, "%,.2f €", sheet.amount))
+            add(tr(R.string.pdf_actual_time) to hm(sheet.totalSeconds) + " h")
+            add(tr(R.string.pdf_target_time) to hm(sheet.targetSeconds) + " h")
+            add(tr(R.string.pdf_balance) to (if (sheet.balanceSeconds >= 0) "+" else "") + hm(sheet.balanceSeconds) + " h")
+            add(tr(R.string.pdf_total_breaks) to hm(sheet.totalBreakSeconds) + " h")
+            if (sheet.amount > 0) add(tr(R.string.common_billable) to Fmt.money(sheet.amount))
         }
         summary.forEach { (k, v) ->
             c.drawText(k, M, y, text)
@@ -160,8 +162,8 @@ object PdfReport {
         y += 40f
         c.drawLine(M, y, M + 200, y, Paint().apply { color = Color.DKGRAY; strokeWidth = 0.7f })
         c.drawLine(W - M - 200, y, W - M, y, Paint().apply { color = Color.DKGRAY; strokeWidth = 0.7f })
-        c.drawText("Datum, Unterschrift Mitarbeiter/in", M, y + 12f, muted)
-        c.drawText("Datum, Unterschrift Vorgesetzte/r bzw. Kunde", W - M - 200, y + 12f, muted)
+        c.drawText(tr(R.string.pdf_signature_employee), M, y + 12f, muted)
+        c.drawText(tr(R.string.pdf_signature_supervisor), W - M - 200, y + 12f, muted)
 
         footer()
         endPage()

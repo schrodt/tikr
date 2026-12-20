@@ -1,8 +1,6 @@
 package app.tikr.integration
 
 import android.content.Context
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -12,11 +10,15 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import app.tikr.R
 import app.tikr.TikrApp
 import app.tikr.data.db.ConnectorEntity
 import app.tikr.data.db.DeliveryStatus
 import app.tikr.data.db.IntegrationDao
+import app.tikr.i18n.tr
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Stellt fällige Ereignisse an die Schnittstellen zu.
@@ -61,7 +63,7 @@ class DeliveryEngine(
             }
             val event = runCatching { PayloadJson.decodeFromString(EventDto.serializer(), p.payloadJson) }.getOrNull()
             val result = if (event == null) {
-                DeliveryResult.Fatal("Ereignis nicht lesbar")
+                DeliveryResult.Fatal(tr(R.string.conn_error_unreadable))
             } else {
                 runCatching { resolved.second.deliver(event) }
                     .getOrElse { DeliveryResult.Retry(it.message ?: it.javaClass.simpleName) }

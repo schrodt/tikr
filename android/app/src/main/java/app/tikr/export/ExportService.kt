@@ -1,15 +1,16 @@
 package app.tikr.export
 
+import app.tikr.R
 import app.tikr.data.SettingsStore
 import app.tikr.data.TimeRepository
 import app.tikr.domain.Timesheet
+import app.tikr.i18n.tr
 import app.tikr.integration.EventMapper
+import app.tikr.ui.Fmt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** Erzeugt Exportdateien; genutzt von Teilen/Speichern und vom Nextcloud-Upload. */
 class ExportService(private val repo: TimeRepository, private val settings: SettingsStore) {
@@ -41,8 +42,8 @@ class ExportService(private val repo: TimeRepository, private val settings: Sett
     companion object {
         fun title(from: LocalDate, to: LocalDate): String = when {
             from.dayOfMonth == 1 && to == from.plusMonths(1).minusDays(1) ->
-                "Stundenzettel " + from.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.GERMANY))
-            else -> "Stundenzettel"
+                tr(R.string.pdf_title_month, Fmt.month(from))
+            else -> tr(R.string.pdf_title)
         }
     }
 }

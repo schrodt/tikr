@@ -162,3 +162,34 @@ def test_version_from_environment(client, monkeypatch):
     finally:
         monkeypatch.delenv("TIKR_VERSION")
         importlib.reload(m)
+
+
+def _csv_lines(client, qs=""):
+    r = client.get(f"/api/v1/export.csv{qs}", headers=AUTH)
+    assert r.status_code == 200
+    return r, r.text.lstrip("\ufeff").splitlines()
+
+
+def test_csv_default_is_german(client):
+    client.post("/api/v1/events", json=event(), headers=AUTH)
+    client.post("/api/v1/events", json=event(project=None, billable=False, duration_seconds=900), headers=AUTH)
+    for qs in ["", "?lang=de", "?lang=fr", "?lang="]:
+        r, lines = _csv_lines(client, qs)
+        assert lines[0] == "id;datum;start_utc;ende_utc;pause_min;dauer_h;projekt;kunde;tags;notiz;abrechenbar"
+        assert ";1,83;" in r.text and ";0,25;" in r.text
+        assert lines[1].endswith(";ja") or lines[2].endswith(";ja")
+        assert any(l.endswith(";nein") for l in lines[1:])
+        assert 'filename="zeiterfassung.csv"' in r.headers["content-disposition"]
+
+
+def test_csv_english(client):
+    client.post("/api/v1/events", json=event(), headers=AUTH)
+    client.post("/api/v1/events", json=event(project=None, billable=False, duration_seconds=900), headers=AUTH)
+    for qs in ["?lang=en", "?lang=EN&billable=false"]:
+        r, lines = _csv_lines(client, qs)
+        assert lines[0] == "id;date;start_utc;end_utc;break_min;duration_h;project;client;tags;note;billable"
+        assert 'filename="tikr.csv"' in r.headers["content-disposition"]
+        assert ",83" not in r.text and ";ja" not in r.text and ";nein" not in r.text
+    r, lines = _csv_lines(client, "?lang=en")
+    assert ";1.83;" in r.text and ";0.25;" in r.text
+    assert sorted(l.rsplit(";", 1)[1] for l in lines[1:]) == ["no", "yes"]

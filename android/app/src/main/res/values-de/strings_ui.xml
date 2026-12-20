@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_today">Heute</string>
+    <string name="nav_entries">Einträge</string>
+    <string name="nav_reports">Berichte</string>
+    <string name="nav_projects">Projekte</string>
+    <string name="nav_settings">Optionen</string>
+
+    <!-- Allgemeine Bausteine -->
+    <string name="ui_next">Weiter</string>
+    <string name="ui_expand">Ausklappen</string>
+    <string name="ui_collapse">Einklappen</string>
+
+    <!-- Absturzbericht -->
+    <string name="crash_time">Zeit</string>
+
+    <!-- Export -->
+    <string name="export_share_title">Export teilen</string>
+    <string name="export_share">Teilen</string>
+
+    <!-- Einträge -->
+    <string name="entries_title">Einträge</string>
+    <string name="entries_add">Eintrag hinzufügen</string>
+    <plurals name="entries_total">
+        <item quantity="one">Gesamt: %1$s · %2$d Eintrag</item>
+        <item quantity="other">Gesamt: %1$s · %2$d Einträge</item>
+    </plurals>
+    <string name="entries_empty">Keine Einträge in diesem Zeitraum. Mit + kannst du Zeiten nachtragen.</string>
+    <string name="entries_week_label">KW %1$d · %2$s – %3$s</string>
+
+    <!-- Eintrag bearbeiten -->
+    <string name="entry_title_new">Neuer Eintrag</string>
+    <string name="entry_title_edit">Eintrag bearbeiten</string>
+    <string name="entry_date">Datum: %1$s</string>
+    <string name="entry_start_button">Beginn %1$s</string>
+    <string name="entry_end_button">Ende %1$s</string>
+    <string name="entry_end_running">Ende: läuft</string>
+    <string name="entry_running">Timer läuft noch</string>
+    <string name="entry_break_minutes">Pause (Minuten)</string>
+    <string name="entry_working_time">Arbeitszeit: %1$s</string>
+    <string name="entry_tags_hint">Tags (kommagetrennt)</string>
+    <string name="entry_send_tmetric">An TMetric senden</string>
+    <string name="entry_tmetric_project_default">Vorgabe des Projekts</string>
+    <string name="entry_tmetric_override">Abweichend von der Projektvorgabe</string>
+    <string name="entry_error_break_too_long">Die Pause ist länger als die Arbeitszeit.</string>
+    <string name="entry_start">Beginn</string>
+    <string name="entry_end">Ende</string>
+    <string name="entry_delete_title">Eintrag löschen?</string>
+    <string name="entry_delete_text">Der Eintrag wird entfernt. Angebundene Schnittstellen erhalten ein Lösch-Ereignis.</string>
+
+    <!-- Projekte, Kunden, Tags -->
+    <string name="manage_title">Projekte</string>
+    <string name="manage_tab_clients">Kunden</string>
+    <string name="manage_projects_empty">Lege Projekte an, um Zeiten zuzuordnen und auszuwerten.</string>
+    <string name="manage_clients_empty">Kunden lassen sich Projekten zuordnen.</string>
+    <string name="manage_tags_empty">Tags entstehen automatisch, wenn du sie bei Einträgen eingibst.</string>
+    <string name="manage_archived_suffix">%1$s (archiviert)</string>
+    <string name="manage_billable_lower">abrechenbar</string>
+    <string name="manage_ref">Ref: %1$s</string>
+    <plurals name="manage_client_projects">
+        <item quantity="one">%d Projekt</item>
+        <item quantity="other">%d Projekte</item>
+    </plurals>
+    <string name="manage_client_new">Neuer Kunde</string>
+    <string name="manage_client_edit">Kunde bearbeiten</string>
+    <string name="manage_tag_new">Neuer Tag</string>
+    <string name="manage_tag_edit">Tag bearbeiten</string>
+    <string name="manage_project_new">Neues Projekt</string>
+    <string name="manage_project_edit">Projekt bearbeiten</string>
+    <string name="manage_no_client">Kein Kunde</string>
+    <string name="manage_hourly_rate">Stundensatz (€)</string>
+    <string name="manage_external_ref">Externe Kennung (optional)</string>
+    <string name="manage_external_ref_hint">Wird an Schnittstellen mitgesendet, z. B. Ticket oder Kostenstelle</string>
+    <string name="manage_tmetric_project">TMetric-Projekt</string>
+    <string name="manage_tmetric_auto">Automatisch: %1$s</string>
+    <string name="manage_tmetric_no_match_send">Kein Gegenstück · ohne Projekt übertragen</string>
+    <string name="manage_tmetric_no_match_skip">Kein Gegenstück · nicht übertragen</string>
+    <string name="manage_tmetric_skip">Nicht übertragen</string>
+    <string name="manage_archived">Archiviert</string>
+    <string name="manage_project_delete">Projekt löschen</string>
+    <string name="manage_project_delete_title">Projekt löschen?</string>
+    <string name="manage_project_delete_text">Bestehende Einträge bleiben erhalten, verlieren aber die Projektzuordnung. Alternativ kannst du das Projekt archivieren.</string>
+
+    <!-- Auswertung -->
+    <string name="reports_title">Auswertung</string>
+    <string name="reports_actual">Ist</string>
+    <string name="reports_target">Soll</string>
+    <string name="reports_balance">Saldo bis heute</string>
+    <string name="reports_distribution">Verteilung</string>
+    <string name="reports_group_projects">Projekte</string>
+    <string name="reports_group_clients">Kunden</string>
+    <string name="reports_empty">Keine Zeiten erfasst.</string>
+    <string name="reports_per_day">Pro Tag</string>
+    <string name="reports_export">Export dieses Zeitraums</string>
+
+    <!-- Optionen -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_section_work">Arbeitszeit</string>
+    <string name="settings_section_look">Darstellung</string>
+    <string name="settings_section_data">Daten &amp; Export</string>
+    <string name="settings_section_info">Info</string>
+    <string name="settings_crash_title">Die App ist abgestürzt</string>
+    <string name="settings_crash_text">Es gibt einen Fehlerbericht vom letzten Absturz. Er enthält App-Version, Gerät und die technische Fehlermeldung, aber keine Einträge. Schick ihn gern mit, wenn du den Fehler meldest.</string>
+    <string name="settings_crash_subject">tikr Fehlerbericht</string>
+    <string name="settings_crash_share_chooser">Fehlerbericht teilen</string>
+    <string name="settings_crash_share">Bericht teilen</string>
+    <string name="settings_crash_copied">Fehlerbericht kopiert</string>
+    <string name="settings_crash_dismiss">Verwerfen</string>
+    <string name="settings_copy">Kopieren</string>
+    <string name="settings_work_hours_per_week">%1$s h pro Woche</string>
+    <string name="settings_work_legal_breaks">gesetzliche Pausen</string>
+    <string name="settings_work_keep_short">kurze Einträge behalten</string>
+    <string name="settings_work_min_entry">mind. %1$d min</string>
+    <string name="settings_no_workdays">keine Arbeitstage</string>
+    <string name="settings_nc_connected">Verbunden · %1$s</string>
+    <string name="settings_nc_not_connected">Nicht verbunden</string>
+    <string name="settings_tm_not_set_up">Nicht eingerichtet</string>
+    <string name="settings_tm_off">Ausgeschaltet</string>
+    <plurals name="settings_tm_failed">
+        <item quantity="one">%d Übertragung fehlgeschlagen</item>
+        <item quantity="other">%d Übertragungen fehlgeschlagen</item>
+    </plurals>
+    <string name="settings_connected">Verbunden</string>
+    <string name="settings_tm_pull_timer">Timer wird übernommen</string>
+    <plurals name="settings_tm_unmatched">
+        <item quantity="one">%d Projekt ohne Zuordnung</item>
+        <item quantity="other">%d Projekte ohne Zuordnung</item>
+    </plurals>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_dark">Dunkel</string>
+    <string name="settings_dynamic_colors">Systemfarben</string>
+    <string name="settings_tikr_colors">tikr-Farben</string>
+    <string name="settings_data_summary">CSV, JSON, iCal · Name auf Berichten</string>
+    <string name="settings_adv_no_webhooks">Keine Webhooks</string>
+    <plurals name="settings_adv_integrations">
+        <item quantity="one">%d Schnittstelle</item>
+        <item quantity="other">%d Schnittstellen</item>
+    </plurals>
+    <string name="settings_adv_token">Befehle mit Token</string>
+    <string name="settings_adv_control">Steuerung durch andere Apps</string>
+    <string name="settings_failed_count">%1$d fehlgeschlagen</string>
+    <string name="settings_sent_count">%1$d gesendet</string>
+    <string name="settings_pending_count">%1$d offen</string>
+    <string name="settings_info_version">Version %1$s</string>
+    <string name="settings_weekly_target">Sollstunden pro Woche</string>
+    <string name="settings_workdays">Arbeitstage</string>
+    <string name="settings_legal_breaks">Gesetzliche Pausen ergänzen</string>
+    <string name="settings_legal_breaks_hint">Beim Gehen: 30 min ab 6 h, 45 min ab 9 h Arbeit (ArbZG § 4)</string>
+    <string name="settings_min_entry">Mindestdauer für Timer-Einträge</string>
+    <string name="settings_min_unit">min</string>
+    <string name="settings_enter_number">Bitte eine Zahl eingeben</string>
+    <string name="settings_min_entry_max">Höchstens %1$d Minuten</string>
+    <string name="settings_min_entry_zero">Kurze Einträge werden nie verworfen.</string>
+    <string name="settings_min_entry_hint">Kürzere Einträge aus dem Timer werden beim Stoppen oder Wechseln verworfen (Arbeitszeit ohne Pausen). Von Hand angelegte Einträge sind nicht betroffen. 0 = aus.</string>
+    <string name="settings_theme">Design</string>
+    <string name="settings_theme_hint">„System“ folgt der Einstellung des Geräts für den hellen oder dunklen Modus.</string>
+    <string name="settings_dynamic_colors_hint">Farben aus dem Hintergrundbild übernehmen statt der tikr-Farben.</string>
+    <string name="settings_timer_notification">Laufenden Timer als Benachrichtigung zeigen</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_system">Wie das Gerät</string>
+    <string name="settings_export_all">Alle Daten exportieren</string>
+    <string name="settings_report_name">Name auf Berichten</string>
+    <string name="settings_webhooks">Webhooks und Broadcasts</string>
+    <string name="settings_webhooks_text">Webhooks und Broadcasts bekommen jede Änderung an einem Eintrag als Ereignis, z. B. für den eigenen Server, n8n oder Tasker. Ohne Netz wird gespeichert und später automatisch nachgeliefert.</string>
+    <string name="settings_retry_failed">Fehlgeschlagene erneut senden</string>
+    <string name="settings_control_text">Tasker, Automate &amp; Co. können per Broadcast-Intent den Timer starten, stoppen oder Einträge anlegen. Paket: %1$s</string>
+    <string name="settings_token">Token für Befehle (leer = keine Prüfung)</string>
+    <string name="settings_token_generate">Token erzeugen</string>
+    <string name="settings_token_copied">Token kopiert</string>
+    <string name="settings_device_id">Geräte-ID: %1$s</string>
+</resources>

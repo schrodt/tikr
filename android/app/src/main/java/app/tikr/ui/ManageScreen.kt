@@ -43,6 +43,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.tikr.R
 import app.tikr.data.db.ClientEntity
 import app.tikr.data.db.ProjectEntity
 import app.tikr.data.db.TagEntity
@@ -73,7 +76,7 @@ fun ManageScreen() {
     var editTag by remember { mutableStateOf<TagEntity?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Projekte") }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.manage_title)) }) },
         floatingActionButton = {
             FloatingActionButton(onClick = {
                 when (tab) {
@@ -81,27 +84,31 @@ fun ManageScreen() {
                     1 -> editClient = ClientEntity(id = "", name = "")
                     else -> editTag = TagEntity(id = "", name = "")
                 }
-            }) { Icon(Icons.Default.Add, "Hinzufügen") }
+            }) { Icon(Icons.Default.Add, stringResource(R.string.common_add)) }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             TabRow(selectedTabIndex = tab) {
-                listOf("Projekte", "Kunden", "Tags").forEachIndexed { i, t ->
+                listOf(
+                    stringResource(R.string.manage_title),
+                    stringResource(R.string.manage_tab_clients),
+                    stringResource(R.string.common_tags),
+                ).forEachIndexed { i, t ->
                     Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) })
                 }
             }
             LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 when (tab) {
                     0 -> {
-                        if (projects.isEmpty()) item { Hint("Lege Projekte an, um Zeiten zuzuordnen und auszuwerten.") }
+                        if (projects.isEmpty()) item { Hint(stringResource(R.string.manage_projects_empty)) }
                         items(projects, key = { it.project.id }) { p ->
                             ListRow(
-                                title = p.project.name + if (p.project.archived) " (archiviert)" else "",
+                                title = if (p.project.archived) stringResource(R.string.manage_archived_suffix, p.project.name) else p.project.name,
                                 subtitle = listOfNotNull(
                                     p.client?.name,
                                     p.project.hourlyRate?.let { Fmt.money(it) + "/h" },
-                                    if (p.project.billable) "abrechenbar" else null,
-                                    p.project.externalRef?.takeIf { it.isNotBlank() }?.let { "Ref: $it" },
+                                    if (p.project.billable) stringResource(R.string.manage_billable_lower) else null,
+                                    p.project.externalRef?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.manage_ref, it) },
                                 ).joinToString(" · "),
                                 color = p.project.color,
                                 onClick = { editProject = p.project },
@@ -109,14 +116,15 @@ fun ManageScreen() {
                         }
                     }
                     1 -> {
-                        if (clients.isEmpty()) item { Hint("Kunden lassen sich Projekten zuordnen.") }
+                        if (clients.isEmpty()) item { Hint(stringResource(R.string.manage_clients_empty)) }
                         items(clients, key = { it.id }) { c ->
-                            ListRow(c.name + if (c.archived) " (archiviert)" else "",
-                                "${projects.count { it.project.clientId == c.id }} Projekte", null) { editClient = c }
+                            val count = projects.count { it.project.clientId == c.id }
+                            ListRow(if (c.archived) stringResource(R.string.manage_archived_suffix, c.name) else c.name,
+                                pluralStringResource(R.plurals.manage_client_projects, count, count), null) { editClient = c }
                         }
                     }
                     else -> {
-                        if (tags.isEmpty()) item { Hint("Tags entstehen automatisch, wenn du sie bei Einträgen eingibst.") }
+                        if (tags.isEmpty()) item { Hint(stringResource(R.string.manage_tags_empty)) }
                         items(tags, key = { it.id }) { t -> ListRow("#${t.name}", null, null) { editTag = t } }
                     }
                 }
@@ -135,7 +143,7 @@ fun ManageScreen() {
     }
     editClient?.let { c ->
         NameDialog(
-            title = if (c.id.isEmpty()) "Neuer Kunde" else "Kunde bearbeiten",
+            title = stringResource(if (c.id.isEmpty()) R.string.manage_client_new else R.string.manage_client_edit),
             initial = c.name,
             archived = c.archived,
             onDismiss = { editClient = null },
@@ -147,7 +155,7 @@ fun ManageScreen() {
     }
     editTag?.let { t ->
         NameDialog(
-            title = if (t.id.isEmpty()) "Neuer Tag" else "Tag bearbeiten",
+            title = stringResource(if (t.id.isEmpty()) R.string.manage_tag_new else R.string.manage_tag_edit),
             initial = t.name,
             archived = null,
             onDismiss = { editTag = null },
@@ -190,7 +198,7 @@ internal fun ProjectDialog(
     onSave: (ProjectEntity) -> Unit,
     onDelete: (() -> Unit)?,
     title: String? = null,
-    confirmLabel: String = "Speichern",
+    confirmLabel: String = stringResource(R.string.common_save),
 ) {
     var name by remember { mutableStateOf(project.name) }
     var clientId by remember { mutableStateOf(project.clientId) }
@@ -215,16 +223,17 @@ internal fun ProjectDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title ?: if (project.id.isEmpty()) "Neues Projekt" else "Projekt bearbeiten") },
+        title = { Text(title ?: stringResource(if (project.id.isEmpty()) R.string.manage_project_new else R.string.manage_project_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.common_name)) }, singleLine = true)
                 val clientOptions = listOf<ClientEntity?>(null) + clients.filter { !it.archived || it.id == clientId }
+                val noClient = stringResource(R.string.manage_no_client)
                 SimpleDropdown(
-                    label = "Kunde",
+                    label = stringResource(R.string.common_client),
                     options = clientOptions,
                     selected = clients.firstOrNull { it.id == clientId },
-                    optionLabel = { it?.name ?: "Kein Kunde" },
+                    optionLabel = { it?.name ?: noClient },
                     onSelect = { clientId = it?.id },
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -244,24 +253,27 @@ internal fun ProjectDialog(
                 }
                 OutlinedTextField(
                     rate, { v -> rate = v.filter { it.isDigit() || it == ',' || it == '.' } },
-                    label = { Text("Stundensatz (€)") }, singleLine = true,
+                    label = { Text(stringResource(R.string.manage_hourly_rate)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
-                OutlinedTextField(ref, { ref = it }, label = { Text("Externe Kennung (optional)") }, singleLine = true,
-                    supportingText = { Text("Wird an Schnittstellen mitgesendet, z. B. Ticket oder Kostenstelle") })
+                OutlinedTextField(ref, { ref = it }, label = { Text(stringResource(R.string.manage_external_ref)) }, singleLine = true,
+                    supportingText = { Text(stringResource(R.string.manage_external_ref_hint)) })
                 if (tmetric != null && tmetricRemote != null) {
                     val clientName = clients.firstOrNull { it.id == clientId }?.name
                     val auto = app.tikr.tmetric.TMetricConnector.matchProject(name, clientName, tmetricRemote)
+                    val autoLabel = auto?.let { stringResource(R.string.manage_tmetric_auto, it.name) }
+                        ?: stringResource(
+                            if (tmetric.sendUnmatched) R.string.manage_tmetric_no_match_send else R.string.manage_tmetric_no_match_skip,
+                        )
+                    val skipLabel = stringResource(R.string.manage_tmetric_skip)
                     SimpleDropdown(
-                        label = "TMetric-Projekt",
+                        label = stringResource(R.string.manage_tmetric_project),
                         options = listOf<Long?>(TMetricChoiceAuto, TMetricChoiceSkip) + tmetricRemote.filter { it.active }.map { it.id },
                         selected = tmetricChoice,
                         optionLabel = { c ->
                             when (c) {
-                                TMetricChoiceAuto -> auto?.let { "Automatisch: ${it.name}" }
-                                    ?: if (tmetric.sendUnmatched) "Kein Gegenstück · ohne Projekt übertragen"
-                                    else "Kein Gegenstück · nicht übertragen"
-                                TMetricChoiceSkip -> "Nicht übertragen"
+                                TMetricChoiceAuto -> autoLabel
+                                TMetricChoiceSkip -> skipLabel
                                 else -> tmetricRemote.firstOrNull { it.id == c }?.let { listOfNotNull(it.name, it.client).joinToString(" · ") } ?: "?"
                             }
                         },
@@ -269,16 +281,16 @@ internal fun ProjectDialog(
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Abrechenbar", Modifier.weight(1f))
+                    Text(stringResource(R.string.common_billable), Modifier.weight(1f))
                     Switch(billable, { billable = it })
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Archiviert", Modifier.weight(1f))
+                    Text(stringResource(R.string.manage_archived), Modifier.weight(1f))
                     Switch(archived, { archived = it })
                 }
                 if (onDelete != null) {
                     TextButton(onClick = { confirmDelete = true }) {
-                        Text("Projekt löschen", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.manage_project_delete), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -307,13 +319,13 @@ internal fun ProjectDialog(
                 },
             ) { Text(confirmLabel) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
     if (confirmDelete && onDelete != null) {
         ConfirmDialog(
-            "Projekt löschen?",
-            "Bestehende Einträge bleiben erhalten, verlieren aber die Projektzuordnung. Alternativ kannst du das Projekt archivieren.",
-            "Löschen",
+            stringResource(R.string.manage_project_delete_title),
+            stringResource(R.string.manage_project_delete_text),
+            stringResource(R.string.common_delete),
             onDismiss = { confirmDelete = false },
         ) {
             onDelete()
@@ -338,26 +350,26 @@ private fun NameDialog(
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.common_name)) }, singleLine = true)
                 if (archived != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Archiviert", Modifier.weight(1f))
+                        Text(stringResource(R.string.manage_archived), Modifier.weight(1f))
                         Switch(isArchived, { isArchived = it })
                     }
                 }
                 if (onDelete != null) {
                     TextButton(onClick = { onDelete(); onDismiss() }) {
-                        Text("Löschen", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
         },
         confirmButton = {
             TextButton(enabled = name.isNotBlank(), onClick = { onSave(name.trim(), isArchived); onDismiss() }) {
-                Text("Speichern")
+                Text(stringResource(R.string.common_save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 

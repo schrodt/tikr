@@ -1,12 +1,15 @@
 package app.tikr.nextcloud
 
 import androidx.room.withTransaction
+import app.tikr.R
 import app.tikr.data.EntryDraft
 import app.tikr.data.TimeRepository
 import app.tikr.data.db.AppDatabase
 import app.tikr.data.db.AssignmentRuleEntity
 import app.tikr.data.db.CalendarSuggestionEntity
 import app.tikr.data.db.SuggestionStatus
+import app.tikr.i18n.tr
+import app.tikr.i18n.trPlural
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import okhttp3.OkHttpClient
@@ -81,7 +84,7 @@ class CalendarImporter(
     /** Ruft die gewählten Kalender ab und aktualisiert die offenen Vorschläge. */
     suspend fun fetch(): Result {
         val settings = store.current
-        val account = settings.account ?: throw NextcloudException(401, "Nextcloud ist nicht verbunden")
+        val account = settings.account ?: throw NextcloudException(401, tr(R.string.nc_err_not_connected))
         var client = NextcloudClient(http, account)
         // Ältere Anmeldungen kennen die E-Mail-Adresse noch nicht; sie wird für abgelehnte Einladungen gebraucht.
         if (account.email.isBlank()) {
@@ -183,7 +186,7 @@ class CalendarImporter(
     }
 
     suspend fun saveRule(keyword: String, projectId: String, id: String? = null) {
-        require(keyword.isNotBlank()) { "Stichwort fehlt" }
+        require(keyword.isNotBlank()) { tr(R.string.nc_err_keyword_missing) }
         dao.upsertRule(AssignmentRuleEntity(id ?: UUID.randomUUID().toString(), keyword.trim(), projectId, false, clock()))
     }
 
@@ -193,9 +196,10 @@ class CalendarImporter(
         private const val DAY = 24 * 60 * 60 * 1000L
 
         fun describe(r: Result) = buildList {
-            add(if (r.added == 1) "1 neuer Vorschlag" else "${r.added} neue Vorschläge")
-            if (r.updated > 0) add("${r.updated} aktualisiert")
-            if (r.skipped > 0) add("${r.skipped} Termine übersprungen")
+            add(trPlural(R.plurals.nc_import_new_suggestions, r.added))
+            if (r.updated > 0) add(tr(R.string.nc_import_updated, r.updated))
+            if (r.skipped > 0) add(trPlural(R.plurals.nc_import_skipped, r.skipped))
+
         }.joinToString(" · ")
     }
 }

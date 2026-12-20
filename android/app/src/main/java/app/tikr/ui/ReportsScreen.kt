@@ -41,9 +41,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.tikr.R
 import app.tikr.domain.GroupTotal
 import app.tikr.domain.Period
 import app.tikr.domain.PeriodKind
@@ -101,7 +103,7 @@ fun ReportsScreen() {
     }
     val baseName = "tikr_${period.from}_${period.to}"
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Auswertung") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.reports_title)) }) }) { padding ->
         Column(
             Modifier
                 .padding(padding)
@@ -124,22 +126,26 @@ fun ReportsScreen() {
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatCard("Ist", Fmt.duration(report.totalSeconds), Modifier.weight(1f))
-                StatCard("Soll", Fmt.duration(report.targetSeconds), Modifier.weight(1f))
+                StatCard(stringResource(R.string.reports_actual), Fmt.duration(report.totalSeconds), Modifier.weight(1f))
+                StatCard(stringResource(R.string.reports_target), Fmt.duration(report.targetSeconds), Modifier.weight(1f))
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatCard(
-                    "Saldo bis heute",
+                    stringResource(R.string.reports_balance),
                     (if (report.balanceSeconds > 0) "+" else "") + Fmt.duration(report.balanceSeconds),
                     Modifier.weight(1f),
                     valueColor = if (report.balanceSeconds < 0) MaterialTheme.colorScheme.error else null,
                 )
-                StatCard("Abrechenbar", Fmt.money(report.amount), Modifier.weight(1f))
+                StatCard(stringResource(R.string.common_billable), Fmt.money(report.amount), Modifier.weight(1f))
             }
 
-            SectionHeader("Verteilung")
-            val groups = listOf("Projekte", "Kunden", "Tags")
+            SectionHeader(stringResource(R.string.reports_distribution))
+            val groups = listOf(
+                stringResource(R.string.reports_group_projects),
+                stringResource(R.string.reports_group_clients),
+                stringResource(R.string.common_tags),
+            )
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 groups.forEachIndexed { i, g ->
                     SegmentedButton(selected = group == i, onClick = { group = i },
@@ -152,12 +158,12 @@ fun ReportsScreen() {
                 1 -> report.byClient
                 else -> report.byTag
             }
-            if (list.isEmpty()) Text("Keine Zeiten erfasst.", color = MaterialTheme.colorScheme.outline)
+            if (list.isEmpty()) Text(stringResource(R.string.reports_empty), color = MaterialTheme.colorScheme.outline)
             val max = list.maxOfOrNull { it.seconds }?.coerceAtLeast(1) ?: 1
             list.forEach { GroupRow(it, max) }
 
             if (kind != PeriodKind.YEAR) {
-                SectionHeader("Pro Tag")
+                SectionHeader(stringResource(R.string.reports_per_day))
                 val dayMax = report.byDay.maxOfOrNull { maxOf(it.seconds, it.targetSeconds) }?.coerceAtLeast(1) ?: 1
                 report.byDay.forEach { d ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -172,7 +178,7 @@ fun ReportsScreen() {
                 }
             }
 
-            SectionHeader("Export dieses Zeitraums")
+            SectionHeader(stringResource(R.string.reports_export))
             ExportFormat.entries.forEach { format ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -182,14 +188,14 @@ fun ReportsScreen() {
                             val content = container.exporter.render(format, period.from, period.to)
                             ExportActions.share(context, content, format, baseName)
                         }
-                    }) { Icon(Icons.Default.Share, "Teilen") }
+                    }) { Icon(Icons.Default.Share, stringResource(R.string.export_share)) }
                     OutlinedButton(onClick = {
                         scope.launch {
                             val content = container.exporter.render(format, period.from, period.to)
                             pendingSave = format to content
                             saveLauncher.launch("$baseName.${format.extension}")
                         }
-                    }) { Icon(Icons.Default.Save, "Speichern") }
+                    }) { Icon(Icons.Default.Save, stringResource(R.string.common_save)) }
                 }
             }
             Spacer(Modifier.height(24.dp))

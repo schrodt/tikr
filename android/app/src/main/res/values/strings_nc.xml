@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nextcloud: services and errors -->
+    <string name="nc_err_not_connected">Nextcloud is not connected</string>
+    <string name="nc_err_no_calendar">No calendar selected</string>
+    <string name="nc_err_keyword_missing">Keyword missing</string>
+    <string name="nc_err_no_free_calendar_name">No free calendar name found</string>
+    <string name="nc_err_concurrent_changes">The file was changed several times at once, please try again</string>
+    <string name="nc_err_server_unreachable_detail">Server not reachable: %1$s</string>
+    <string name="nc_http_401">Login rejected – app password invalid or revoked</string>
+    <string name="nc_http_403">Permission denied</string>
+    <string name="nc_http_404">Not found – is the server address correct?</string>
+    <string name="nc_http_405">Method not allowed</string>
+    <string name="nc_http_412">File was changed in the meantime</string>
+    <string name="nc_http_507">Nextcloud storage is full</string>
+
+    <!-- Texts tikr writes into Nextcloud -->
+    <string name="nc_default_calendar_name">Working hours</string>
+    <string name="nc_connector_name">Nextcloud calendar “%1$s”</string>
+    <string name="nc_reports_folder">Reports</string>
+    <string name="nc_report_file_name">Timesheet %1$s</string>
+
+    <!-- Status messages -->
+    <string name="nc_data_synced">Data synced</string>
+    <plurals name="nc_data_synced_changes">
+        <item quantity="one">Data synced, %d change applied</item>
+        <item quantity="other">Data synced, %d changes applied</item>
+    </plurals>
+    <plurals name="nc_reports_uploaded">
+        <item quantity="one">%d report saved</item>
+        <item quantity="other">%d reports saved</item>
+    </plurals>
+    <plurals name="nc_import_new_suggestions">
+        <item quantity="one">%d new suggestion</item>
+        <item quantity="other">%d new suggestions</item>
+    </plurals>
+    <string name="nc_import_updated">%d updated</string>
+    <plurals name="nc_import_skipped">
+        <item quantity="one">%d event skipped</item>
+        <item quantity="other">%d events skipped</item>
+    </plurals>
+
+    <!-- Background fetch interval -->
+    <plurals name="nc_interval_minutes">
+        <item quantity="one">Every minute</item>
+        <item quantity="other">Every %d minutes</item>
+    </plurals>
+    <string name="nc_interval_hourly">Every hour</string>
+    <string name="nc_interval_daily">Once a day</string>
+    <plurals name="nc_interval_hours">
+        <item quantity="one">Every hour</item>
+        <item quantity="other">Every %d hours</item>
+    </plurals>
+
+    <!-- Nextcloud screen -->
+    <string name="nc_quoted">“%1$s”</string>
+    <string name="nc_checking_login">Checking login…</string>
+    <string name="nc_connected_as">Connected as %1$s</string>
+    <string name="nc_disconnecting">Disconnecting…</string>
+    <string name="nc_disconnected">Nextcloud disconnected</string>
+    <string name="nc_calendar_write_title">Write entries to calendar</string>
+    <string name="nc_calendar_write_on">Your entries appear as events in “%1$s”</string>
+    <string name="nc_off">Off</string>
+    <string name="nc_calendar_setting_up">Setting up calendar…</string>
+    <string name="nc_calendar_write_off">Calendar sync off</string>
+    <string name="nc_calendar_new_entries_to">New entries go to “%1$s”</string>
+    <string name="nc_calendar_creating">Creating calendar…</string>
+    <string name="nc_calendar_created">Calendar “%1$s” created</string>
+    <string name="nc_stats_done">%d sent</string>
+    <string name="nc_stats_pending">%d pending</string>
+    <string name="nc_stats_failed">%d failed</string>
+    <string name="nc_import_title">Events as work time</string>
+    <string name="nc_import_suggestions_from">Suggestions from %1$s</string>
+    <string name="nc_import_explain">Past events from the selected calendars appear as suggestions on the Today screen. Accept them with one tap; the project comes from your rules.</string>
+    <string name="nc_import_background">Fetch in background</string>
+    <string name="nc_import_also_on_open">Also every time the app opens. Android may delay background fetching, e.g. in battery saver mode.</string>
+    <string name="nc_import_skipped_explain">All-day, cancelled, declined and “free” events are skipped, as are events with an exclusion keyword (under “Advanced”).</string>
+    <string name="nc_last_run">Last run %1$s: %2$s</string>
+    <string name="nc_suggestions">Suggestions</string>
+    <string name="nc_assignment_rules">Assignment rules</string>
+    <string name="nc_files_title">Files, backup &amp; sync</string>
+    <string name="nc_files_folder">Folder “%1$s” in your Nextcloud files</string>
+    <string name="nc_reports_switch">Save monthly reports</string>
+    <string name="nc_reports_switch_desc">Timesheets as PDF and CSV for the current and previous month, updated every 6 hours</string>
+    <string name="nc_sync_switch">Backup &amp; sync between devices</string>
+    <string name="nc_sync_switch_desc">All projects and entries are stored in %1$s/zeiterfassung-daten.json. A second device with the same account picks them up; changes are merged (newest wins).</string>
+    <string name="nc_syncing">Syncing…</string>
+    <string name="nc_sync_now">Sync now</string>
+    <string name="nc_folder">Folder</string>
+    <string name="nc_folder_explain">Monthly reports and the backup file are stored here.</string>
+    <string name="nc_exclude_label">Exclusion keywords</string>
+    <string name="nc_exclude_hint">Comma-separated; events with one of them in the title or as a category are skipped</string>
+    <string name="nc_time_range">Time range</string>
+    <plurals name="nc_last_days">
+        <item quantity="one">Last %d day</item>
+        <item quantity="other">Last %d days</item>
+    </plurals>
+    <string name="nc_pushing">Transferring entries…</string>
+    <string name="nc_pushing_progress">Transferring %1$d of %2$d…</string>
+    <plurals name="nc_entries_in_calendar">
+        <item quantity="one">%d entry in calendar</item>
+        <item quantity="other">%d entries in calendar</item>
+    </plurals>
+    <string name="nc_push_all">Transfer existing entries</string>
+    <string name="nc_push_all_explain">Writes all existing entries to the calendar “%1$s”.</string>
+    <string name="nc_app_password_note">The app signs in with its own app password. You can revoke it at any time in Nextcloud under Personal settings → Security.</string>
+    <string name="nc_login_timeout">Login timed out</string>
+    <string name="nc_connect_title">Connect to Nextcloud</string>
+    <string name="nc_connect_explain">Entries as calendar events, monthly reports as files, and a backup you can restore on a second device.</string>
+    <string name="nc_server_address">Server address</string>
+    <string name="nc_confirm_in_browser">Please confirm in the browser…</string>
+    <string name="nc_no_browser">No browser found</string>
+    <string name="nc_server_unreachable">Server not reachable</string>
+    <string name="nc_sign_in_browser">Sign in with browser</string>
+    <string name="nc_enter_app_password">Enter app password instead</string>
+    <string name="nc_username">Username</string>
+    <string name="nc_app_password">App password</string>
+    <string name="nc_app_password_hint">Nextcloud → Personal settings → Security → Create new app password</string>
+    <string name="nc_invalid_server">Invalid server address</string>
+    <string name="nc_connect">Connect</string>
+    <string name="nc_disconnect">Disconnect</string>
+    <string name="nc_calendars_unavailable">Couldn\'t load calendars</string>
+    <string name="nc_calendars_loading">Loading calendars…</string>
+    <string name="nc_calendar_none">Don\'t transfer</string>
+    <string name="nc_calendar_create">Create own calendar “%1$s”</string>
+
+    <!-- Suggestions screen -->
+    <string name="nc_suggestions_title">Event suggestions</string>
+    <string name="nc_fetch">Fetch</string>
+    <string name="nc_fetching">Fetching calendars…</string>
+    <string name="nc_no_calendar_title">No calendar selected yet</string>
+    <string name="nc_no_calendar_explain">Under Nextcloud, choose the calendars whose events should be suggested as work time.</string>
+    <string name="nc_open_settings">Go to Nextcloud settings</string>
+    <string name="nc_no_suggestions">No open suggestions. Past events from the last %1$d days in %2$s appear here.</string>
+    <plurals name="nc_suggestions_accepted">
+        <item quantity="one">%d event accepted</item>
+        <item quantity="other">%d events accepted</item>
+    </plurals>
+    <string name="nc_accept_all">Accept all %1$d with project</string>
+    <string name="nc_event_fallback">Event</string>
+    <string name="nc_suggestion_accepted">“%1$s” accepted</string>
+    <string name="nc_no_title">(no title)</string>
+    <string name="nc_assigned_by">Assigned by %1$s</string>
+    <string name="nc_assigned_learned">Assigned by learned rule</string>
+    <string name="nc_assigned_rule">Assigned by rule “%1$s”</string>
+    <string name="nc_running">running</string>
+    <string name="nc_overlaps">Overlaps an existing entry (%1$s–%2$s)</string>
+    <string name="nc_accept">Accept</string>
+    <string name="nc_dismiss">Dismiss</string>
+
+    <!-- Assignment rules screen -->
+    <string name="nc_rules_explain">If an event contains the keyword in its title, location, description or category, the project is suggested. With several matches, the longest keyword wins. Learned rules are created when you accept an event with a project; they apply to events with exactly that title and take precedence.</string>
+    <string name="nc_rule_new">New rule</string>
+    <string name="nc_rule_keyword">Keyword</string>
+    <string name="nc_rule_keyword_example">e.g. Smith Ltd</string>
+    <string name="nc_rule_add">Add rule</string>
+    <string name="nc_rule_not_saved">Rule not saved: %1$s</string>
+    <string name="nc_rules_empty">No rules yet.</string>
+    <string name="nc_rule_title_equals">Title = “%1$s”</string>
+    <string name="nc_rule_contains">contains “%1$s”</string>
+    <string name="nc_rule_target">→ %1$s</string>
+    <string name="nc_rule_target_learned">→ %1$s · learned</string>
+    <string name="nc_rule_delete">Delete rule</string>
+</resources>

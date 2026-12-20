@@ -2,6 +2,7 @@ package app.tikr
 
 import android.content.Context
 import android.os.Build
+import app.tikr.i18n.tr
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -35,7 +36,9 @@ object CrashLog {
         return buildString {
             appendLine("tikr ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             appendLine("Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}), ${Build.MANUFACTURER} ${Build.MODEL}")
-            appendLine("Zeit: ${ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)}")
+            // Beim Absturz kann der Sprachkontext fehlen; dann bleibt es beim deutschen Wort.
+            val time = runCatching { tr(R.string.crash_time) }.getOrDefault("Zeit")
+            appendLine("$time: ${ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)}")
             appendLine("Thread: ${thread.name}")
             appendLine()
             append(trace)

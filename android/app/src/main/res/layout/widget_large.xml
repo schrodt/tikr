@@ -269,7 +269,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="Zuletzt genutzte Projekte erscheinen hier."
+        android:text="@string/widget_recent_empty"
         android:textColor="@color/w_muted"
         android:textSize="12sp"
         android:visibility="gone" />

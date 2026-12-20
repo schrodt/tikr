@@ -10,6 +10,9 @@ import java.io.File
  * Hält das Ereignisformat stabil. Schreibt außerdem Beispiel-Ereignisse nach build/contract/,
  * die der Server-Test (server/tests/test_contract.py) gegen seine API prüfen kann.
  */
+// Robolectric mit TestApp, damit übersetzte Texte (Lang/tr) verfügbar sind; Sprache Deutsch.
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(application = app.tikr.ui.TestApp::class, sdk = [34])
 class PayloadContractTest {
     @Test
     fun fieldNamesMatchDocumentedSchema() {

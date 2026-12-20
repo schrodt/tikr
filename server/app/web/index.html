@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tikr-Server</title>
+<title data-i18n="title">tikr-Server</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
 <script src="app.js" defer></script>
@@ -14,83 +14,89 @@
     <svg class="mark" viewBox="16 16 64 64" aria-hidden="true"><path d="M48 22 A26 26 0 1 1 22.58 42.55" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M48 48 L60 36" fill="none" stroke="#5FFF00" stroke-width="8" stroke-linecap="round"/><circle cx="48" cy="48" r="5" fill="#5FFF00"/></svg>
     <span class="word">tikr</span><span class="sub">Server <span id="version"></span></span>
   </div>
-  <div class="top-actions" id="top-actions" hidden>
-    <span id="health" class="pill">…</span>
-    <button id="logout" class="ghost">Abmelden</button>
+  <div class="top-right">
+    <div class="top-actions" id="top-actions" hidden>
+      <span id="health" class="pill">…</span>
+      <button id="logout" class="ghost" data-i18n="logout">Abmelden</button>
+    </div>
+    <div class="lang" id="lang" role="group" data-i18n-aria-label="language">
+      <button type="button" data-lang="de" lang="de" title="Deutsch">DE</button>
+      <button type="button" data-lang="en" lang="en" title="English">EN</button>
+    </div>
   </div>
 </header>
 
 <main>
   <section id="login" class="card narrow" hidden>
-    <h1>Anmelden</h1>
-    <p class="muted">Gib das Token ein, das du beim Einrichten des Servers als <code>ZE_API_TOKEN</code> festgelegt hast.</p>
+    <h1 data-i18n="login.title">Anmelden</h1>
+    <p class="muted"><span data-i18n="login.hint1">Gib das Token ein, das du beim Einrichten des Servers als</span> <code>ZE_API_TOKEN</code> <span data-i18n="login.hint2">festgelegt hast.</span></p>
     <form id="login-form">
-      <label for="token">Token</label>
+      <label for="token" data-i18n="login.token">Token</label>
       <input id="token" type="password" autocomplete="current-password" required>
-      <label class="check"><input id="remember" type="checkbox"> Angemeldet bleiben (in diesem Browser speichern)</label>
+      <label class="check"><input id="remember" type="checkbox"> <span data-i18n="login.remember">Angemeldet bleiben (in diesem Browser speichern)</span></label>
       <p id="login-error" class="error" hidden></p>
-      <button type="submit">Anmelden</button>
+      <button type="submit" data-i18n="login.submit">Anmelden</button>
     </form>
   </section>
 
   <div id="app" hidden>
     <section class="toolbar card">
-      <div class="ranges" id="ranges" role="group" aria-label="Zeitraum">
-        <button data-range="this-week">Diese Woche</button>
-        <button data-range="last-week">Letzte Woche</button>
-        <button data-range="this-month">Dieser Monat</button>
-        <button data-range="last-month">Letzter Monat</button>
+      <div class="ranges" id="ranges" role="group" data-i18n-aria-label="range">
+        <button data-range="this-week" data-i18n="range.this-week">Diese Woche</button>
+        <button data-range="last-week" data-i18n="range.last-week">Letzte Woche</button>
+        <button data-range="this-month" data-i18n="range.this-month">Dieser Monat</button>
+        <button data-range="last-month" data-i18n="range.last-month">Letzter Monat</button>
       </div>
       <div class="custom">
-        <label>von <input type="date" id="from"></label>
-        <label>bis <input type="date" id="to"></label>
-        <button id="refresh" class="ghost">Aktualisieren</button>
-        <button id="csv" class="ghost">CSV herunterladen</button>
+        <label><span data-i18n="from">von</span> <input type="date" id="from"></label>
+        <label><span data-i18n="to">bis</span> <input type="date" id="to"></label>
+        <button id="refresh" class="ghost" data-i18n="refresh">Aktualisieren</button>
+        <button id="csv" class="ghost" data-i18n="csv">CSV herunterladen</button>
       </div>
       <div class="filters">
-        <label>Kunde <select id="f-client"><option value="">alle</option></select></label>
-        <label>Projekt <select id="f-project"><option value="">alle</option></select></label>
-        <label class="check"><input type="checkbox" id="f-billable"> nur abrechenbar</label>
-        <button id="open-report">Bericht</button>
+        <label><span data-i18n="client">Kunde</span> <select id="f-client"><option value="">alle</option></select></label>
+        <label><span data-i18n="project">Projekt</span> <select id="f-project"><option value="">alle</option></select></label>
+        <label class="check"><input type="checkbox" id="f-billable"> <span data-i18n="billableOnly">nur abrechenbar</span></label>
+        <button id="open-report" data-i18n="report">Bericht</button>
       </div>
     </section>
 
     <section class="stats">
-      <div class="card stat"><div class="label">Arbeitszeit</div><div class="value" id="total">–</div></div>
-      <div class="card stat"><div class="label">Einträge</div><div class="value" id="count">–</div></div>
-      <div class="card stat"><div class="label">Abrechenbar</div><div class="value" id="amount">–</div></div>
-      <div class="card stat"><div class="label">Zuletzt empfangen</div><div class="value small" id="last">–</div></div>
+      <div class="card stat"><div class="label" data-i18n="stat.total">Arbeitszeit</div><div class="value" id="total">–</div></div>
+      <div class="card stat"><div class="label" data-i18n="stat.count">Einträge</div><div class="value" id="count">–</div></div>
+      <div class="card stat"><div class="label" data-i18n="stat.amount">Abrechenbar</div><div class="value" id="amount">–</div></div>
+      <div class="card stat"><div class="label" data-i18n="stat.last">Zuletzt empfangen</div><div class="value small" id="last">–</div></div>
     </section>
 
     <section class="card">
       <div class="head">
-        <h2>Summen</h2>
-        <select id="group" aria-label="Gruppieren nach">
-          <option value="project">nach Projekt</option>
-          <option value="client">nach Kunde</option>
-          <option value="day">nach Tag</option>
-          <option value="tag">nach Schlagwort</option>
+        <h2 data-i18n="totals">Summen</h2>
+        <select id="group" data-i18n-aria-label="groupBy">
+          <option value="project" data-i18n="group.project">nach Projekt</option>
+          <option value="client" data-i18n="group.client">nach Kunde</option>
+          <option value="day" data-i18n="group.day">nach Tag</option>
+          <option value="tag" data-i18n="group.tag">nach Schlagwort</option>
         </select>
       </div>
       <div id="groups"></div>
-      <p class="muted small">Laufende Timer zählen erst mit, wenn sie gestoppt sind.</p>
+      <p class="muted small" data-i18n="runningHint">Laufende Timer zählen erst mit, wenn sie gestoppt sind.</p>
     </section>
 
     <section class="card">
-      <h2>Einträge</h2>
+      <h2 data-i18n="entries">Einträge</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Datum</th><th>Zeit</th><th class="num">Pause</th><th class="num">Dauer</th><th>Projekt</th><th>Notiz</th><th>Tags</th><th>€</th></tr></thead>
+          <thead><tr><th data-i18n="col.date">Datum</th><th data-i18n="col.time">Zeit</th><th class="num" data-i18n="col.break">Pause</th><th class="num" data-i18n="col.duration">Dauer</th><th data-i18n="col.project">Projekt</th><th data-i18n="col.note">Notiz</th><th data-i18n="col.tags">Tags</th><th>€</th></tr></thead>
           <tbody id="entries"></tbody>
         </table>
       </div>
     </section>
 
     <section class="card">
-      <h2>Zuletzt empfangene Ereignisse</h2>
+      <h2 data-i18n="events">Zuletzt empfangene Ereignisse</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Empfangen</th><th>Ereignis</th><th>Eintrag</th><th>Gerät</th></tr></thead>
+          <thead><tr><th data-i18n="col.received">Empfangen</th><th data-i18n="col.event">Ereignis</th><th data-i18n="col.entry">Eintrag</th><th data-i18n="col.device">Gerät</th></tr></thead>
           <tbody id="events"></tbody>
         </table>
       </div>
@@ -99,21 +105,21 @@
   <section id="report" hidden>
     <div class="card report-controls no-print">
       <div class="custom">
-        <label>Name auf dem Bericht <input id="r-name" type="text" placeholder="z. B. Max Mustermann"></label>
-        <label class="check"><input type="checkbox" id="r-days" checked> Tagesübersicht</label>
-        <label class="check"><input type="checkbox" id="r-entries" checked> Einzelne Einträge</label>
-        <label class="check"><input type="checkbox" id="r-sign"> Unterschriftszeilen</label>
+        <label><span data-i18n="r.name">Name auf dem Bericht</span> <input id="r-name" type="text" placeholder="z. B. Max Mustermann" data-i18n-placeholder="r.namePlaceholder"></label>
+        <label class="check"><input type="checkbox" id="r-days" checked> <span data-i18n="r.days">Tagesübersicht</span></label>
+        <label class="check"><input type="checkbox" id="r-entries" checked> <span data-i18n="r.entries">Einzelne Einträge</span></label>
+        <label class="check"><input type="checkbox" id="r-sign"> <span data-i18n="r.sign">Unterschriftszeilen</span></label>
       </div>
       <div class="custom">
-        <button id="r-back" class="ghost">Zurück</button>
-        <button id="r-print">Drucken / als PDF</button>
+        <button id="r-back" class="ghost" data-i18n="r.back">Zurück</button>
+        <button id="r-print" data-i18n="r.print">Drucken / als PDF</button>
       </div>
-      <p class="muted small">Zum Speichern als PDF im Druckdialog „Als PDF speichern“ wählen. Laufende Timer sind nicht enthalten.</p>
+      <p class="muted small" data-i18n="r.hint">Zum Speichern als PDF im Druckdialog „Als PDF speichern“ wählen. Laufende Timer sind nicht enthalten.</p>
     </div>
     <article id="paper" class="paper"></article>
   </section>
   <p id="error" class="error banner" hidden></p>
 </main>
-<footer class="muted small no-print">Nur Ansicht – Einträge bearbeitest du in der tikr-App. · <a href="docs">API</a></footer>
+<footer class="muted small no-print"><span data-i18n="footer">Nur Ansicht – Einträge bearbeitest du in der tikr-App.</span> · <a href="docs">API</a></footer>
 </body>
 </html>

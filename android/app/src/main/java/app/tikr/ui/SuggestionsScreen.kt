@@ -42,21 +42,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.tikr.R
 import app.tikr.data.db.EntryWithDetails
+import app.tikr.i18n.tr
+import app.tikr.i18n.trPlural
 import app.tikr.nextcloud.Suggestion
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-private val dayFormat = DateTimeFormatter.ofPattern("EEE, d. MMM", Locale.GERMAN)
-private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 /** Termine aus der Nextcloud, die als Arbeitszeit übernommen werden können. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,7 +84,7 @@ fun SuggestionsScreen(onBack: () -> Unit, onOpenRules: () -> Unit, onOpenSetting
         scope.launch {
             val r = importer.fetchAndRecord()
             busy = false
-            snackbar.showSnackbar(r.fold({ app.tikr.nextcloud.CalendarImporter.describe(it) }, { it.message ?: "Fehler" }))
+            snackbar.showSnackbar(r.fold({ app.tikr.nextcloud.CalendarImporter.describe(it) }, { it.message ?: tr(R.string.common_error) }))
         }
     }
     LaunchedEffect(Unit) { if (nc.importCalendars.isNotEmpty() && nc.connected) refresh() }
@@ -95,12 +94,12 @@ fun SuggestionsScreen(onBack: () -> Unit, onOpenRules: () -> Unit, onOpenSetting
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Terminvorschläge") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
+                title = { Text(stringResource(R.string.nc_suggestions_title)) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
                 actions = {
-                    IconButton(onClick = onOpenRules) { Icon(Icons.Default.Rule, "Zuordnungsregeln") }
+                    IconButton(onClick = onOpenRules) { Icon(Icons.Default.Rule, stringResource(R.string.nc_assignment_rules)) }
                     IconButton(enabled = !busy && nc.importCalendars.isNotEmpty(), onClick = { refresh() }) {
-                        Icon(Icons.Default.Refresh, "Abrufen")
+                        Icon(Icons.Default.Refresh, stringResource(R.string.nc_fetch))
                     }
                 },
             )
@@ -115,24 +114,26 @@ fun SuggestionsScreen(onBack: () -> Unit, onOpenRules: () -> Unit, onOpenSetting
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("Kalender werden abgerufen …")
+                    Text(stringResource(R.string.nc_fetching))
                 }
             }
             if (nc.importCalendars.isEmpty()) item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Noch kein Kalender gewählt", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.nc_no_calendar_title), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Wähle unter Nextcloud die Kalender, deren Termine als Arbeitszeit vorgeschlagen werden sollen.",
+                            stringResource(R.string.nc_no_calendar_explain),
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        Button(onClick = onOpenSettings) { Text("Zu den Nextcloud-Einstellungen") }
+                        Button(onClick = onOpenSettings) { Text(stringResource(R.string.nc_open_settings)) }
                     }
                 }
             } else if (suggestions.isEmpty() && !busy) item {
                 Text(
-                    "Keine offenen Vorschläge. Vergangene Termine der letzten ${nc.importDays} Tage aus " +
-                        nc.importCalendars.joinToString { "„${it.name}“" } + " erscheinen hier.",
+                    stringResource(
+                        R.string.nc_no_suggestions, nc.importDays,
+                        nc.importCalendars.joinToString { tr(R.string.nc_quoted, it.name) },
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.outline,
                 )
@@ -147,10 +148,10 @@ fun SuggestionsScreen(onBack: () -> Unit, onOpenRules: () -> Unit, onOpenSetting
                     onClick = {
                         scope.launch {
                             withProject.forEach { importer.accept(it.item.id, projectOf(it)) }
-                            snackbar.showSnackbar("${withProject.size} Termine übernommen")
+                            snackbar.showSnackbar(trPlural(R.plurals.nc_suggestions_accepted, withProject.size))
                         }
                     },
-                ) { Text("Alle ${withProject.size} mit Projekt übernehmen") }
+                ) { Text(stringResource(R.string.nc_accept_all, withProject.size)) }
             }
             items(suggestions, key = { it.item.id }) { s ->
                 SuggestionCard(
@@ -162,7 +163,9 @@ fun SuggestionsScreen(onBack: () -> Unit, onOpenRules: () -> Unit, onOpenSetting
                     onAccept = {
                         scope.launch {
                             importer.accept(s.item.id, projectOf(s))
-                            snackbar.showSnackbar("„${s.item.title.ifBlank { "Termin" }}“ übernommen")
+                            snackbar.showSnackbar(
+                                tr(R.string.nc_suggestion_accepted, s.item.title.ifBlank { tr(R.string.nc_event_fallback) }),
+                            )
                         }
                     },
                     onDismiss = { scope.launch { importer.dismiss(s.item.id) } },
@@ -197,15 +200,15 @@ private fun SuggestionCard(
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                s.item.title.ifBlank { "(ohne Titel)" },
+                s.item.title.ifBlank { stringResource(R.string.nc_no_title) },
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             val sameDay = start.toLocalDate() == end.toLocalDate()
             Text(
-                start.format(dayFormat) + ", " + start.format(timeFormat) + "–" +
-                    (if (sameDay) "" else end.format(dayFormat) + ", ") + end.format(timeFormat) +
-                    " · " + "%d:%02d h".format(minutes / 60, minutes % 60),
+                Fmt.dayMonth(start.toLocalDate()) + ", " + Fmt.time(s.item.startEpochMs, zone) + "–" +
+                    (if (sameDay) "" else Fmt.dayMonth(end.toLocalDate()) + ", ") + Fmt.time(s.item.endEpochMs, zone) +
+                    " · " + Fmt.duration(minutes * 60),
                 style = MaterialTheme.typography.bodyMedium,
             )
             val meta = listOfNotNull(
@@ -218,20 +221,28 @@ private fun SuggestionCard(
             }
             ProjectDropdown(projects, projectId, onProject, Modifier.fillMaxWidth())
             if (projectId != null && projectId == s.projectId && s.reason != null) {
-                Text("Zugeordnet per ${s.reason}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                // Der Grund kommt sprachunabhängig aus SuggestionRules.match ("gelernt" bzw. "Regel „…“").
+                val reason = s.reason.orEmpty()
+                val text = when {
+                    reason == "gelernt" -> stringResource(R.string.nc_assigned_learned)
+                    reason.startsWith("Regel „") && reason.endsWith("“") ->
+                        stringResource(R.string.nc_assigned_rule, reason.removePrefix("Regel „").removeSuffix("“"))
+                    else -> stringResource(R.string.nc_assigned_by, reason)
+                }
+                Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             }
             if (overlaps.isNotEmpty()) {
                 val o = overlaps.first().entry
-                val oStart = Instant.ofEpochMilli(o.startEpochMs).atZone(zone).format(timeFormat)
-                val oEnd = o.endEpochMs?.let { Instant.ofEpochMilli(it).atZone(zone).format(timeFormat) } ?: "läuft"
+                val oStart = Fmt.time(o.startEpochMs, zone)
+                val oEnd = o.endEpochMs?.let { Fmt.time(it, zone) } ?: stringResource(R.string.nc_running)
                 Text(
-                    "Überschneidet sich mit einem vorhandenen Eintrag ($oStart–$oEnd)",
+                    stringResource(R.string.nc_overlaps, oStart, oEnd),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onAccept) { Text("Übernehmen") }
-                TextButton(onClick = onDismiss) { Text("Verwerfen") }
+                Button(onClick = onAccept) { Text(stringResource(R.string.nc_accept)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.nc_dismiss)) }
             }
         }
     }
@@ -253,8 +264,8 @@ fun AssignmentRulesScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Zuordnungsregeln") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
+                title = { Text(stringResource(R.string.nc_assignment_rules)) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
             )
         },
     ) { padding ->
@@ -264,19 +275,17 @@ fun AssignmentRulesScreen(onBack: () -> Unit) {
         ) {
             item {
                 Text(
-                    "Enthält ein Termin das Stichwort in Titel, Ort, Beschreibung oder Kategorie, wird das Projekt " +
-                        "vorgeschlagen. Bei mehreren Treffern gewinnt das längste Stichwort. Gelernte Regeln entstehen, " +
-                        "wenn du einen Termin mit Projekt übernimmst; sie gelten für Termine mit genau diesem Titel und gehen vor.",
+                    stringResource(R.string.nc_rules_explain),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                 )
             }
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Neue Regel", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.nc_rule_new), style = MaterialTheme.typography.titleMedium)
                         OutlinedTextField(
-                            keyword, { keyword = it }, label = { Text("Stichwort") },
-                            placeholder = { Text("z. B. Müller GmbH") }, singleLine = true,
+                            keyword, { keyword = it }, label = { Text(stringResource(R.string.nc_rule_keyword)) },
+                            placeholder = { Text(stringResource(R.string.nc_rule_keyword_example)) }, singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         ProjectDropdown(projects, projectId, { projectId = it }, Modifier.fillMaxWidth())
@@ -291,16 +300,16 @@ fun AssignmentRulesScreen(onBack: () -> Unit) {
                                         keyword = ""
                                     } catch (e: Exception) {
                                         android.util.Log.e("tikr", "Regel speichern fehlgeschlagen", e)
-                                        snackbar.showSnackbar("Regel nicht gespeichert: ${e.message ?: e.javaClass.simpleName}")
+                                        snackbar.showSnackbar(tr(R.string.nc_rule_not_saved, e.message ?: e.javaClass.simpleName))
                                     }
                                 }
                             },
-                        ) { Text("Regel hinzufügen") }
+                        ) { Text(stringResource(R.string.nc_rule_add)) }
                     }
                 }
             }
             if (rules.isEmpty()) item {
-                Text("Noch keine Regeln.", color = MaterialTheme.colorScheme.outline)
+                Text(stringResource(R.string.nc_rules_empty), color = MaterialTheme.colorScheme.outline)
             }
             items(rules, key = { it.id }) { rule ->
                 val p = projects.firstOrNull { it.project.id == rule.projectId }
@@ -309,16 +318,20 @@ fun AssignmentRulesScreen(onBack: () -> Unit) {
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            (if (rule.learned) "Titel = " else "enthält ") + "„${rule.keyword}“",
+                            stringResource(if (rule.learned) R.string.nc_rule_title_equals else R.string.nc_rule_contains, rule.keyword),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                         Text(
-                            "→ " + (p?.let { projectLabel(it) } ?: "?") + if (rule.learned) " · gelernt" else "",
+                            stringResource(
+                                if (rule.learned) R.string.nc_rule_target_learned else R.string.nc_rule_target,
+                                p?.let { projectLabel(it) } ?: "?",
+                            ),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                         )
                     }
                     IconButton(onClick = { scope.launch { importer.deleteRule(rule.id) } }) {
-                        Icon(Icons.Default.Delete, "Regel löschen")
+                        Icon(Icons.Default.Delete, stringResource(R.string.nc_rule_delete))
+
                     }
                 }
             }

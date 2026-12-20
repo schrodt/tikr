@@ -6,6 +6,9 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId
 
+// Robolectric mit TestApp, damit übersetzte Texte (Lang/tr) verfügbar sind; Sprache Deutsch.
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(application = app.tikr.ui.TestApp::class, sdk = [34])
 class CommandParseTest {
     private val zone = ZoneId.of("Europe/Berlin")
     private val today = LocalDate.of(2026, 12, 1)

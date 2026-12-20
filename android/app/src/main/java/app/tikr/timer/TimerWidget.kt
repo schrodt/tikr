@@ -16,6 +16,7 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import app.tikr.R
+import app.tikr.i18n.tr
 import app.tikr.data.ThemeMode
 import app.tikr.domain.netSeconds
 import app.tikr.ui.MainActivity
@@ -152,11 +153,12 @@ class TimerWidget : AppWidgetProvider() {
 
             val project = running?.project?.project?.name
             val client = running?.project?.client?.name
+            val noProject = tr(R.string.common_no_project)
             val sub = when {
-                running == null && s.todaySeconds == 0L -> "Noch nichts erfasst"
-                running == null -> "Heute ${QuickControls.hm(s.todaySeconds)} h"
+                running == null && s.todaySeconds == 0L -> tr(R.string.widget_nothing_tracked)
+                running == null -> tr(R.string.widget_today_hours, QuickControls.hm(s.todaySeconds))
                 stage == WidgetStage.MEDIUM -> progressText(s)
-                else -> listOfNotNull(if (s.paused) "Pause" else null, project ?: "Ohne Projekt").joinToString(" · ")
+                else -> listOfNotNull(if (s.paused) tr(R.string.timer_break) else null, project ?: noProject).joinToString(" · ")
             }
             v.setTextViewText(R.id.w_sub, sub)
 
@@ -164,9 +166,9 @@ class TimerWidget : AppWidgetProvider() {
                 v.setTextViewText(
                     R.id.w_title,
                     when {
-                        running == null -> "Ausgestempelt"
-                        s.paused -> "Pause · ${project ?: "Ohne Projekt"}"
-                        else -> project ?: "Ohne Projekt"
+                        running == null -> tr(R.string.timer_clocked_out)
+                        s.paused -> tr(R.string.notif_title_paused, project ?: noProject)
+                        else -> project ?: noProject
                     },
                 )
                 v.setTextViewText(R.id.w_client, client.orEmpty())
@@ -183,7 +185,7 @@ class TimerWidget : AppWidgetProvider() {
             // Hauptknopf: Kommen (primär) bzw. Gehen (rot).
             val textButtons = stage == WidgetStage.MEDIUM
             if (textButtons) {
-                v.setTextViewText(R.id.w_main, if (running == null) "Kommen" else "Gehen")
+                v.setTextViewText(R.id.w_main, tr(if (running == null) R.string.timer_clock_in else R.string.timer_clock_out))
             } else {
                 v.setImageViewResource(R.id.w_main_icon, if (running == null) R.drawable.w_ic_play else R.drawable.w_ic_stop)
             }
@@ -194,7 +196,7 @@ class TimerWidget : AppWidgetProvider() {
             if (stage != WidgetStage.SMALL) {
                 v.setViewVisibility(R.id.w_pause, if (running == null) View.GONE else View.VISIBLE)
                 v.setOnClickPendingIntent(R.id.w_pause, QuickControls.actionIntent(context, TimerNotifier.ACTION_PAUSE, 11))
-                if (textButtons) v.setTextViewText(R.id.w_pause, if (s.paused) "Weiter" else "Pause")
+                if (textButtons) v.setTextViewText(R.id.w_pause, tr(if (s.paused) R.string.timer_resume else R.string.timer_break))
                 else v.setImageViewResource(R.id.w_pause_icon, if (s.paused) R.drawable.w_ic_play else R.drawable.w_ic_pause)
                 paint.tonalButton(v, R.id.w_pause, round = !textButtons, iconOrText = if (textButtons) R.id.w_pause else R.id.w_pause_icon, isText = textButtons)
             }
@@ -205,8 +207,8 @@ class TimerWidget : AppWidgetProvider() {
         }
 
         private fun progressText(s: QuickState): String =
-            if (s.targetSeconds > 0) "Heute ${QuickControls.hm(s.totalSeconds)} von ${QuickControls.hm(s.targetSeconds)} h"
-            else "Heute ${QuickControls.hm(s.totalSeconds)} h · freier Tag"
+            if (s.targetSeconds > 0) tr(R.string.widget_today_of_target, QuickControls.hm(s.totalSeconds), QuickControls.hm(s.targetSeconds))
+            else tr(R.string.widget_today_day_off, QuickControls.hm(s.totalSeconds))
 
         private val chipIds = listOf(
             Triple(R.id.w_chip0, R.id.w_chip0_dot, R.id.w_chip0_text),

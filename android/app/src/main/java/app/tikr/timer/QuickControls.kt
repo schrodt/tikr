@@ -13,6 +13,7 @@ import android.service.quicksettings.TileService
 import android.view.View
 import android.widget.RemoteViews
 import app.tikr.R
+import app.tikr.i18n.tr
 import app.tikr.TikrApp
 import app.tikr.data.ThemeMode
 import app.tikr.data.db.EntryWithDetails
@@ -42,7 +43,7 @@ data class QuickState(
     val dynamicColors: Boolean = false,
 ) {
     val paused get() = running?.entry?.pauseStartedAtMs != null
-    val title get() = running?.project?.project?.name ?: "Eingestempelt"
+    val title get() = running?.project?.project?.name ?: tr(R.string.timer_clocked_in)
     /** Heute insgesamt inkl. laufendem Eintrag. */
     val totalSeconds get() = todaySeconds + (running?.entry?.netSeconds(now) ?: 0)
 
@@ -98,11 +99,11 @@ class TimerTileService : TileService() {
             val tile = qsTile ?: return@launch
             tile.icon = Icon.createWithResource(this@TimerTileService, R.drawable.ic_notification)
             tile.label = when {
-                s.running == null -> "Kommen"
-                s.paused -> "Pause"
-                else -> "Eingestempelt"
+                s.running == null -> tr(R.string.timer_clock_in)
+                s.paused -> tr(R.string.timer_break)
+                else -> tr(R.string.timer_clocked_in)
             }
-            if (android.os.Build.VERSION.SDK_INT >= 29) tile.subtitle = s.running?.let { "${s.title} · ${QuickControls.hm(it.entry.netSeconds(s.now))}" } ?: "Ausgestempelt"
+            if (android.os.Build.VERSION.SDK_INT >= 29) tile.subtitle = s.running?.let { "${s.title} · ${QuickControls.hm(it.entry.netSeconds(s.now))}" } ?: tr(R.string.timer_clocked_out)
             tile.state = if (s.running == null) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
             tile.updateTile()
         }

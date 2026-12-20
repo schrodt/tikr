@@ -1,12 +1,22 @@
 package app.tikr.tmetric
 
+import app.tikr.R
 import app.tikr.data.db.IntegrationDao
 import app.tikr.data.db.RemoteLinkEntity
+import app.tikr.i18n.tr
 import app.tikr.integration.Connector
 import app.tikr.integration.DeliveryResult
 import app.tikr.integration.EntryDto
 import app.tikr.integration.EventDto
 import app.tikr.integration.EventType
+import java.io.IOException
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -17,8 +27,8 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -30,14 +40,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.IOException
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.OffsetDateTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 
 @Serializable
 data class TMetricConfig(
@@ -213,7 +215,7 @@ class TMetricClient(
             val resp = try {
                 http.newCall(req).execute()
             } catch (e: IOException) {
-                throw TMetricException(0, "TMetric nicht erreichbar: ${e.message}")
+                throw TMetricException(0, tr(R.string.tm_error_unreachable, e.message.orEmpty()))
             }
             resp.use {
                 val text = it.body?.string().orEmpty()
@@ -310,11 +312,11 @@ class TMetricClient(
                 Json.parseToJsonElement(body).jsonObject["message"]?.jsonPrimitive?.content
             }.getOrNull()
             val hint = when (code) {
-                401 -> "TMetric lehnt das Token ab (ungültig oder abgelaufen)"
-                403 -> "Keine Berechtigung in TMetric"
-                404 -> "In TMetric nicht gefunden"
-                429 -> "Zu viele Anfragen an TMetric"
-                else -> "TMetric: HTTP $code"
+                401 -> tr(R.string.tm_error_401)
+                403 -> tr(R.string.tm_error_403)
+                404 -> tr(R.string.tm_error_404)
+                429 -> tr(R.string.tm_error_429)
+                else -> tr(R.string.tm_error_http, code)
             }
             return if (msg.isNullOrBlank()) hint else "$hint ($msg)"
         }
@@ -341,7 +343,7 @@ class TMetricConnector(
     private val slotsJson = Json { ignoreUnknownKeys = true }
 
     override suspend fun deliver(event: EventDto): DeliveryResult {
-        if (config.token.isBlank() || config.accountId == 0L) return DeliveryResult.Fatal("TMetric ist nicht eingerichtet")
+        if (config.token.isBlank() || config.accountId == 0L) return DeliveryResult.Fatal(tr(R.string.tm_error_not_configured))
         return try {
             val entry = event.entry
             when {
@@ -358,7 +360,7 @@ class TMetricConnector(
             }
             DeliveryResult.Success
         } catch (e: TMetricException) {
-            if (e.temporary) DeliveryResult.Retry(e.message ?: "Fehler") else DeliveryResult.Fatal(e.message ?: "Fehler")
+            if (e.temporary) DeliveryResult.Retry(e.message ?: tr(R.string.common_error)) else DeliveryResult.Fatal(e.message ?: tr(R.string.common_error))
         }
     }
 

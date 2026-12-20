@@ -417,6 +417,18 @@ def summary(
     }
 
 
+CSV_TEXT = {
+    "de": {
+        "header": ["id", "datum", "start_utc", "ende_utc", "pause_min", "dauer_h", "projekt", "kunde", "tags", "notiz", "abrechenbar"],
+        "yes": "ja", "no": "nein", "decimal": ",", "filename": "zeiterfassung.csv",
+    },
+    "en": {
+        "header": ["id", "date", "start_utc", "end_utc", "break_min", "duration_h", "project", "client", "tags", "note", "billable"],
+        "yes": "yes", "no": "no", "decimal": ".", "filename": "tikr.csv",
+    },
+}
+
+
 @app.get("/api/v1/export.csv", dependencies=[Depends(require_token)], response_class=PlainTextResponse)
 def export_csv(
     date_from: Optional[date] = Query(default=None, alias="from"),
@@ -424,23 +436,25 @@ def export_csv(
     project: Optional[str] = None,
     client: Optional[str] = None,
     billable: Optional[bool] = None,
+    lang: str = Query(default="de", description="Sprache der Spaltenköpfe und Werte: de (Standard) oder en"),
 ) -> Response:
+    text = CSV_TEXT.get((lang or "").lower(), CSV_TEXT["de"])
     with db() as conn:
         rows = _query_entries(conn, date_from, date_to, project, client=client, billable=billable)
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
-    w.writerow(["id", "datum", "start_utc", "ende_utc", "pause_min", "dauer_h", "projekt", "kunde", "tags", "notiz", "abrechenbar"])
+    w.writerow(text["header"])
     for r in rows:
         dur = r["duration_seconds"]
         w.writerow([
             r["id"], r["local_date"], r["start_utc"], r["end_utc"] or "",
             r["break_seconds"] // 60,
-            f"{dur / 3600:.2f}".replace(".", ",") if dur is not None else "",
+            f"{dur / 3600:.2f}".replace(".", text["decimal"]) if dur is not None else "",
             r["project_name"] or "", r["client_name"] or "",
-            ", ".join(json.loads(r["tags"])), r["note"], "ja" if r["billable"] else "nein",
+            ", ".join(json.loads(r["tags"])), r["note"], text["yes"] if r["billable"] else text["no"],
         ])
     return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="zeiterfassung.csv"'})
+                    headers={"Content-Disposition": f'attachment; filename="{text["filename"]}"'})
 
 
 @app.get("/api/v1/events", dependencies=[Depends(require_token)])

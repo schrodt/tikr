@@ -64,27 +64,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tikr.BuildConfig
+import app.tikr.R
+import app.tikr.i18n.Lang
+import app.tikr.i18n.tr
 import app.tikr.export.ExportFormat
 import app.tikr.integration.ConnectorType
 import kotlinx.coroutines.launch
 import java.security.SecureRandom
 import java.time.DayOfWeek
 import java.time.format.TextStyle
-import java.util.Locale
 
 /** Bereiche der Optionen; jeder öffnet eine eigene Seite. */
-enum class SettingsSection(val route: String, val title: String) {
-    WORK("arbeitszeit", "Arbeitszeit"),
-    LOOK("darstellung", "Darstellung"),
-    DATA("daten", "Daten & Export"),
-    ADVANCED("erweitert", "Erweitert"),
-    INFO("info", "Info"),
+enum class SettingsSection(val route: String, @StringRes val title: Int) {
+    WORK("arbeitszeit", R.string.settings_section_work),
+    LOOK("darstellung", R.string.settings_section_look),
+    DATA("daten", R.string.settings_section_data),
+    ADVANCED("erweitert", R.string.common_advanced),
+    INFO("info", R.string.settings_section_info),
     ;
 
     companion object {
@@ -111,7 +116,7 @@ fun SettingsScreen(
     val stats by repo.observeDeliveryStats().collectAsStateWithLifecycle(emptyList())
     val nc by container.nextcloudStore.settings.collectAsStateWithLifecycle()
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Einstellungen") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }) { padding ->
         Column(
             Modifier
                 .padding(padding)
@@ -127,25 +132,24 @@ fun SettingsScreen(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Die App ist abgestürzt", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.settings_crash_title), style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "Es gibt einen Fehlerbericht vom letzten Absturz. Er enthält App-Version, Gerät und die " +
-                                    "technische Fehlermeldung, aber keine Einträge. Schick ihn gern mit, wenn du den Fehler meldest.",
+                                stringResource(R.string.settings_crash_text),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(onClick = {
                                     val send = android.content.Intent(android.content.Intent.ACTION_SEND)
                                         .setType("text/plain")
-                                        .putExtra(android.content.Intent.EXTRA_SUBJECT, "tikr Fehlerbericht")
+                                        .putExtra(android.content.Intent.EXTRA_SUBJECT, tr(R.string.settings_crash_subject))
                                         .putExtra(android.content.Intent.EXTRA_TEXT, report)
-                                    context.startActivity(android.content.Intent.createChooser(send, "Fehlerbericht teilen"))
-                                }) { Text("Bericht teilen") }
+                                    context.startActivity(android.content.Intent.createChooser(send, tr(R.string.settings_crash_share_chooser)))
+                                }) { Text(stringResource(R.string.settings_crash_share)) }
                                 TextButton(onClick = {
                                     clipboard.setText(androidx.compose.ui.text.AnnotatedString(report))
-                                    scope.launch { snackbar.showSnackbar("Fehlerbericht kopiert") }
-                                }) { Text("Kopieren") }
-                                TextButton(onClick = { app.tikr.CrashLog.clear(context); crash = null }) { Text("Verwerfen") }
+                                    scope.launch { snackbar.showSnackbar(tr(R.string.settings_crash_copied)) }
+                                }) { Text(stringResource(R.string.settings_copy)) }
+                                TextButton(onClick = { app.tikr.CrashLog.clear(context); crash = null }) { Text(stringResource(R.string.settings_crash_dismiss)) }
                             }
                         }
                     }
@@ -157,13 +161,17 @@ fun SettingsScreen(
             // Arbeitszeit
             val days = DayOfWeek.entries.filter { it in settings.workdays }
             SettingsRow(
-                Icons.Default.Schedule, "Arbeitszeit",
+                Icons.Default.Schedule, stringResource(R.string.settings_section_work),
                 listOfNotNull(
-                    "${Fmt.decimal(settings.weeklyTargetMinutes / 60.0).removeSuffix(",00").removeSuffix(".00")} h pro Woche",
+                    stringResource(
+                        R.string.settings_work_hours_per_week,
+                        Fmt.decimal(settings.weeklyTargetMinutes / 60.0).removeSuffix(",00").removeSuffix(".00"),
+                    ),
                     workdayLabel(days),
-                    if (settings.autoLegalBreaks) "gesetzliche Pausen" else null,
+                    if (settings.autoLegalBreaks) stringResource(R.string.settings_work_legal_breaks) else null,
                     if (settings.minEntryMinutes != 1) {
-                        if (settings.minEntryMinutes == 0) "kurze Einträge behalten" else "mind. ${settings.minEntryMinutes} min"
+                        if (settings.minEntryMinutes == 0) stringResource(R.string.settings_work_keep_short)
+                        else stringResource(R.string.settings_work_min_entry, settings.minEntryMinutes)
                     } else null,
                 ).joinToString(" · "),
             ) { onOpenSection(SettingsSection.WORK) }
@@ -171,7 +179,8 @@ fun SettingsScreen(
             // Nextcloud
             SettingsRow(
                 Icons.Default.Cloud, "Nextcloud",
-                nc.account?.let { "Verbunden · ${it.server.removePrefix("https://")}" } ?: "Nicht verbunden",
+                nc.account?.let { stringResource(R.string.settings_nc_connected, it.server.removePrefix("https://")) }
+                    ?: stringResource(R.string.settings_nc_not_connected),
                 error = nc.account != null && nc.lastFailed,
                 onClick = onOpenNextcloud,
             )
@@ -184,16 +193,16 @@ fun SettingsScreen(
             SettingsRow(
                 Icons.Default.Timer, "TMetric",
                 when {
-                    tmetric == null -> "Nicht eingerichtet"
-                    !tmetric.enabled -> "Ausgeschaltet"
-                    tmStats != null && tmStats.failed > 0 -> "${tmStats.failed} Übertragungen fehlgeschlagen"
+                    tmetric == null -> stringResource(R.string.settings_tm_not_set_up)
+                    !tmetric.enabled -> stringResource(R.string.settings_tm_off)
+                    tmStats != null && tmStats.failed > 0 ->
+                        pluralStringResource(R.plurals.settings_tm_failed, tmStats.failed, tmStats.failed)
                     else -> listOfNotNull(
-                        "Verbunden",
-                        if (tmConfig?.pullTimer == true) "Timer wird übernommen" else null,
+                        stringResource(R.string.settings_connected),
+                        if (tmConfig?.pullTimer == true) stringResource(R.string.settings_tm_pull_timer) else null,
                         when (val n = tmActive?.unmatched?.size ?: 0) {
                             0 -> null
-                            1 -> "1 Projekt ohne Zuordnung"
-                            else -> "$n Projekte ohne Zuordnung"
+                            else -> pluralStringResource(R.plurals.settings_tm_unmatched, n, n)
                         },
                     ).joinToString(" · ")
                 },
@@ -202,14 +211,21 @@ fun SettingsScreen(
 
             // Darstellung
             SettingsRow(
-                Icons.Default.Palette, "Darstellung",
-                listOf(
-                    when (settings.themeMode) { ThemeMode.SYSTEM -> "System"; ThemeMode.LIGHT -> "Hell"; ThemeMode.DARK -> "Dunkel" },
-                    if (settings.dynamicColors && android.os.Build.VERSION.SDK_INT >= 31) "Systemfarben" else "tikr-Farben",
+                Icons.Default.Palette, stringResource(R.string.settings_section_look),
+                listOfNotNull(
+                    stringResource(themeLabel(settings.themeMode)),
+                    stringResource(
+                        if (settings.dynamicColors && android.os.Build.VERSION.SDK_INT >= 31) R.string.settings_dynamic_colors
+                        else R.string.settings_tikr_colors,
+                    ),
+                    // Sprache nur nennen, wenn sie vom Gerät abweicht.
+                    app.tikr.i18n.Lang.chosen(context).takeIf { it.isNotEmpty() }?.let { languageName(it) },
                 ).joinToString(" · "),
             ) { onOpenSection(SettingsSection.LOOK) }
 
-            SettingsRow(Icons.Default.Download, "Daten & Export", "CSV, JSON, iCal · Name auf Berichten") {
+            SettingsRow(
+                Icons.Default.Download, stringResource(R.string.settings_section_data), stringResource(R.string.settings_data_summary),
+            ) {
                 onOpenSection(SettingsSection.DATA)
             }
 
@@ -217,15 +233,22 @@ fun SettingsScreen(
             val others = connectors.filter { it.type != ConnectorType.TMETRIC.name }
             val failed = stats.filter { st -> others.any { it.id == st.connectorId } }.sumOf { it.failed }
             SettingsRow(
-                Icons.Default.Tune, "Erweitert",
-                listOf(
-                    when (others.size) { 0 -> "Keine Webhooks"; 1 -> "1 Schnittstelle"; else -> "${others.size} Schnittstellen" },
-                    if (settings.commandToken.isNotEmpty()) "Befehle mit Token" else "Steuerung durch andere Apps",
-                ).joinToString(" · ") + if (failed > 0) " · $failed fehlgeschlagen" else "",
+                Icons.Default.Tune, stringResource(R.string.common_advanced),
+                listOfNotNull(
+                    when (others.size) {
+                        0 -> stringResource(R.string.settings_adv_no_webhooks)
+                        else -> pluralStringResource(R.plurals.settings_adv_integrations, others.size, others.size)
+                    },
+                    stringResource(if (settings.commandToken.isNotEmpty()) R.string.settings_adv_token else R.string.settings_adv_control),
+                    if (failed > 0) stringResource(R.string.settings_failed_count, failed) else null,
+                ).joinToString(" · "),
                 error = failed > 0,
             ) { onOpenSection(SettingsSection.ADVANCED) }
 
-            SettingsRow(Icons.Default.Info, "Info", "Version ${BuildConfig.VERSION_NAME}") {
+            SettingsRow(
+                Icons.Default.Info, stringResource(R.string.settings_section_info),
+                stringResource(R.string.settings_info_version, BuildConfig.VERSION_NAME),
+            ) {
                 onOpenSection(SettingsSection.INFO)
             }
             Spacer(Modifier.height(24.dp))
@@ -234,8 +257,8 @@ fun SettingsScreen(
 }
 
 private fun workdayLabel(days: List<DayOfWeek>): String {
-    if (days.isEmpty()) return "keine Arbeitstage"
-    val short = { d: DayOfWeek -> d.getDisplayName(TextStyle.SHORT, Locale.GERMANY).removeSuffix(".") }
+    if (days.isEmpty()) return tr(R.string.settings_no_workdays)
+    val short = { d: DayOfWeek -> Fmt.weekdayShort(d) }
     val contiguous = days.zipWithNext().all { (a, b) -> b.value == a.value + 1 }
     return if (contiguous && days.size > 2) "${short(days.first())}–${short(days.last())}" else days.joinToString(", ") { short(it) }
 }
@@ -296,8 +319,8 @@ fun SettingsSectionScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(section.title) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
+                title = { Text(stringResource(section.title)) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
             )
         },
     ) { padding ->
@@ -318,12 +341,12 @@ fun SettingsSectionScreen(
                                     store.update { it.copy(weeklyTargetMinutes = (h * 60).toInt().coerceIn(0, 168 * 60)) }
                                 }
                             },
-                            label = { Text("Sollstunden pro Woche") },
+                            label = { Text(stringResource(R.string.settings_weekly_target)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        Text("Arbeitstage", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+                        Text(stringResource(R.string.settings_workdays), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             DayOfWeek.entries.forEach { d ->
                                 FilterChip(
@@ -333,14 +356,14 @@ fun SettingsSectionScreen(
                                             it.copy(workdays = if (d in it.workdays) it.workdays - d else it.workdays + d)
                                         }
                                     },
-                                    label = { Text(d.getDisplayName(TextStyle.SHORT, Locale.GERMANY)) },
+                                    label = { Text(d.getDisplayName(TextStyle.SHORT, Fmt.locale)) },
                                 )
                             }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("Gesetzliche Pausen ergänzen")
-                                Text("Beim Gehen: 30 min ab 6 h, 45 min ab 9 h Arbeit (ArbZG § 4)",
+                                Text(stringResource(R.string.settings_legal_breaks))
+                                Text(stringResource(R.string.settings_legal_breaks_hint),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                             }
                             Switch(settings.autoLegalBreaks, { on -> store.update { it.copy(autoLegalBreaks = on) } })
@@ -353,17 +376,16 @@ fun SettingsSectionScreen(
                                     store.update { it.copy(minEntryMinutes = m.coerceIn(0, MaxMinEntryMinutes)) }
                                 }
                             },
-                            label = { Text("Mindestdauer für Timer-Einträge") },
-                            suffix = { Text("min") },
+                            label = { Text(stringResource(R.string.settings_min_entry)) },
+                            suffix = { Text(stringResource(R.string.settings_min_unit)) },
                             supportingText = {
                                 val m = minEntry.toIntOrNull()
                                 Text(
                                     when {
-                                        m == null -> "Bitte eine Zahl eingeben"
-                                        m > MaxMinEntryMinutes -> "Höchstens $MaxMinEntryMinutes Minuten"
-                                        m == 0 -> "Kurze Einträge werden nie verworfen."
-                                        else -> "Kürzere Einträge aus dem Timer werden beim Stoppen oder Wechseln verworfen " +
-                                            "(Arbeitszeit ohne Pausen). Von Hand angelegte Einträge sind nicht betroffen. 0 = aus."
+                                        m == null -> stringResource(R.string.settings_enter_number)
+                                        m > MaxMinEntryMinutes -> stringResource(R.string.settings_min_entry_max, MaxMinEntryMinutes)
+                                        m == 0 -> stringResource(R.string.settings_min_entry_zero)
+                                        else -> stringResource(R.string.settings_min_entry_hint)
                                     },
                                 )
                             },
@@ -375,20 +397,20 @@ fun SettingsSectionScreen(
                 }
 
                 SettingsSection.LOOK -> {
-                        Text("Design", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(8.dp))
                         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                            val modes = listOf(ThemeMode.SYSTEM to "System", ThemeMode.LIGHT to "Hell", ThemeMode.DARK to "Dunkel")
-                            modes.forEachIndexed { i, (mode, label) ->
+                            val modes = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
+                            modes.forEachIndexed { i, mode ->
                                 SegmentedButton(
                                     selected = settings.themeMode == mode,
                                     onClick = { store.update { it.copy(themeMode = mode) } },
                                     shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                                ) { Text(label) }
+                                ) { Text(stringResource(themeLabel(mode))) }
                             }
                         }
                         Text(
-                            "„System“ folgt der Einstellung des Geräts für den hellen oder dunklen Modus.",
+                            stringResource(R.string.settings_theme_hint),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                             modifier = Modifier.padding(top = 4.dp),
                         )
@@ -401,9 +423,9 @@ fun SettingsSectionScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("Systemfarben")
+                                    Text(stringResource(R.string.settings_dynamic_colors))
                                     Text(
-                                        "Farben aus dem Hintergrundbild übernehmen statt der tikr-Farben.",
+                                        stringResource(R.string.settings_dynamic_colors_hint),
                                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                                     )
                                 }
@@ -412,14 +434,16 @@ fun SettingsSectionScreen(
                         }
 
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Laufenden Timer als Benachrichtigung zeigen", Modifier.weight(1f))
+                            Text(stringResource(R.string.settings_timer_notification), Modifier.weight(1f))
                             Switch(settings.showTimerNotification, { on -> store.update { it.copy(showTimerNotification = on) } })
                         }
+
+                        LanguageSetting()
 
                 }
 
                 SettingsSection.DATA -> {
-                    SectionHeader("Alle Daten exportieren")
+                    SectionHeader(stringResource(R.string.settings_export_all))
                         ExportFormat.entries.forEach { format ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
@@ -428,30 +452,29 @@ fun SettingsSectionScreen(
                                     scope.launch {
                                         ExportActions.share(context, container.exporter.render(format, null, null), format, "tikr")
                                     }
-                                }) { Icon(Icons.Default.Share, "Teilen") }
+                                }) { Icon(Icons.Default.Share, stringResource(R.string.export_share)) }
                                 OutlinedButton(onClick = {
                                     scope.launch {
                                         pendingSave = format to container.exporter.render(format, null, null)
                                         saveLauncher.launch("tikr.${format.extension}")
                                     }
-                                }) { Icon(Icons.Default.Save, "Speichern") }
+                                }) { Icon(Icons.Default.Save, stringResource(R.string.common_save)) }
                             }
                         }
 
                         OutlinedTextField(
                             value = settings.reportName,
                             onValueChange = { v -> store.update { it.copy(reportName = v) } },
-                            label = { Text("Name auf Berichten") },
+                            label = { Text(stringResource(R.string.settings_report_name)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         )
                 }
 
                 SettingsSection.ADVANCED -> {
-                    SectionHeader("Webhooks und Broadcasts")
+                    SectionHeader(stringResource(R.string.settings_webhooks))
                         Text(
-                            "Webhooks und Broadcasts bekommen jede Änderung an einem Eintrag als Ereignis, z. B. für den eigenen Server, " +
-                                "n8n oder Tasker. Ohne Netz wird gespeichert und später automatisch nachgeliefert.",
+                            stringResource(R.string.settings_webhooks_text),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.outline,
                         )
@@ -468,9 +491,9 @@ fun SettingsSectionScreen(
                                     val status = buildList {
                                         add(type?.label ?: c.type)
                                         if (s != null) {
-                                            add("${s.done} gesendet")
-                                            if (s.pending > 0) add("${s.pending} offen")
-                                            if (s.failed > 0) add("${s.failed} fehlgeschlagen")
+                                            add(stringResource(R.string.settings_sent_count, s.done))
+                                            if (s.pending > 0) add(stringResource(R.string.settings_pending_count, s.pending))
+                                            if (s.failed > 0) add(stringResource(R.string.settings_failed_count, s.failed))
                                         }
                                     }.joinToString(" · ")
                                     Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
@@ -494,14 +517,13 @@ fun SettingsSectionScreen(
                         if (stats.any { it.failed > 0 }) {
                             TextButton(onClick = { scope.launch { repo.retryFailedDeliveries() } }) {
                                 Icon(Icons.Default.Refresh, null)
-                                Text("Fehlgeschlagene erneut senden", Modifier.padding(start = 4.dp))
+                                Text(stringResource(R.string.settings_retry_failed), Modifier.padding(start = 4.dp))
                             }
                         }
 
-                    SectionHeader("Steuerung durch andere Apps")
+                    SectionHeader(stringResource(R.string.settings_adv_control))
                         Text(
-                            "Tasker, Automate & Co. können per Broadcast-Intent den Timer starten, stoppen oder Einträge anlegen. " +
-                                "Paket: ${context.packageName}",
+                            stringResource(R.string.settings_control_text, context.packageName),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.outline,
                         )
@@ -524,7 +546,7 @@ fun SettingsSectionScreen(
                         OutlinedTextField(
                             value = settings.commandToken,
                             onValueChange = { v -> store.update { it.copy(commandToken = v.trim()) } },
-                            label = { Text("Token für Befehle (leer = keine Prüfung)") },
+                            label = { Text(stringResource(R.string.settings_token)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -533,12 +555,12 @@ fun SettingsSectionScreen(
                                 val bytes = ByteArray(16).also { SecureRandom().nextBytes(it) }
                                 val token = bytes.joinToString("") { "%02x".format(it) }
                                 store.update { it.copy(commandToken = token) }
-                            }) { Text("Token erzeugen") }
+                            }) { Text(stringResource(R.string.settings_token_generate)) }
                             if (settings.commandToken.isNotEmpty()) {
                                 TextButton(onClick = {
                                     clipboard.setText(AnnotatedString(settings.commandToken))
-                                    scope.launch { snackbar.showSnackbar("Token kopiert") }
-                                }) { Text("Kopieren") }
+                                    scope.launch { snackbar.showSnackbar(tr(R.string.settings_token_copied)) }
+                                }) { Text(stringResource(R.string.settings_copy)) }
                             }
                         }
 
@@ -548,7 +570,7 @@ fun SettingsSectionScreen(
                     Spacer(Modifier.height(16.dp))
                     Text("tikr ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Geräte-ID: ${settings.deviceId}",
+                        stringResource(R.string.settings_device_id, settings.deviceId),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline,
                     )
@@ -561,3 +583,47 @@ fun SettingsSectionScreen(
 
 /** Obergrenze für die Mindestdauer von Timer-Einträgen. */
 private const val MaxMinEntryMinutes = 60
+
+@StringRes
+private fun themeLabel(mode: ThemeMode): Int = when (mode) {
+    ThemeMode.SYSTEM -> R.string.settings_theme_system
+    ThemeMode.LIGHT -> R.string.settings_theme_light
+    ThemeMode.DARK -> R.string.settings_theme_dark
+}
+
+/** Sprachnamen in der eigenen Sprache; neue Sprachen hier und in [Lang.SUPPORTED] ergänzen. */
+private val LanguageNames = mapOf(
+    "de" to R.string.settings_language_name_de,
+    "en" to R.string.settings_language_name_en,
+)
+
+private fun languageName(tag: String): String {
+    val locale = java.util.Locale.forLanguageTag(tag)
+    return (LanguageNames[tag] ?: LanguageNames[locale.language])?.let { tr(it) } ?: locale.getDisplayName(locale)
+}
+
+/** Auswahl der App-Sprache: wie das Gerät oder eine der übersetzten Sprachen. */
+@Composable
+private fun LanguageSetting() {
+    val context = LocalContext.current
+    val system = stringResource(R.string.settings_language_system)
+    val current = remember { Lang.chosen(context) }
+    val options = listOf("") + Lang.SUPPORTED
+    SimpleDropdown(
+        label = stringResource(R.string.settings_language),
+        options = options,
+        // Aus den Android-Einstellungen kann auch z. B. "de-DE" kommen.
+        selected = current.takeIf { it in options }
+            ?: options.firstOrNull { it.isNotEmpty() && it == java.util.Locale.forLanguageTag(current).language }
+            ?: "",
+        optionLabel = { tag -> if (tag.isEmpty()) system else languageName(tag) },
+        onSelect = { tag ->
+            if (tag != current) {
+                Lang.set(context, tag)
+                // Ab Android 13 erstellt das System die Activity selbst neu.
+                if (android.os.Build.VERSION.SDK_INT < 33) (context as? android.app.Activity)?.recreate()
+            }
+        },
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+    )
+}

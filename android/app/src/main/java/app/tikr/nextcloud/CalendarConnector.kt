@@ -1,10 +1,12 @@
 package app.tikr.nextcloud
 
+import app.tikr.R
 import app.tikr.export.Exporters
 import app.tikr.integration.Connector
 import app.tikr.integration.DeliveryResult
 import app.tikr.integration.EventDto
 import app.tikr.integration.EventType
+import app.tikr.i18n.tr
 import kotlinx.serialization.Serializable
 import okhttp3.OkHttpClient
 
@@ -22,8 +24,8 @@ class CalendarConnector(
     private val http: OkHttpClient,
 ) : Connector {
     override suspend fun deliver(event: EventDto): DeliveryResult {
-        val acc = account() ?: return DeliveryResult.Fatal("Nextcloud ist nicht verbunden")
-        if (config.calendarHref.isBlank()) return DeliveryResult.Fatal("Kein Kalender ausgewählt")
+        val acc = account() ?: return DeliveryResult.Fatal(tr(R.string.nc_err_not_connected))
+        if (config.calendarHref.isBlank()) return DeliveryResult.Fatal(tr(R.string.nc_err_no_calendar))
         val client = NextcloudClient(http, acc)
         return try {
             val entry = event.entry
@@ -36,7 +38,9 @@ class CalendarConnector(
             }
             DeliveryResult.Success
         } catch (e: NextcloudException) {
-            if (e.temporary) DeliveryResult.Retry(e.message ?: "Fehler") else DeliveryResult.Fatal(e.message ?: "Fehler")
+            if (e.temporary) DeliveryResult.Retry(e.message ?: tr(R.string.common_error))
+            else DeliveryResult.Fatal(e.message ?: tr(R.string.common_error))
+
         }
     }
 

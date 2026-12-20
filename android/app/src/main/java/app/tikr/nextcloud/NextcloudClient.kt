@@ -1,5 +1,7 @@
 package app.tikr.nextcloud
 
+import app.tikr.R
+import app.tikr.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -236,12 +238,12 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
 
         fun describe(code: Int, body: String): String {
             val hint = when (code) {
-                401 -> "Anmeldung abgelehnt – App-Passwort ungültig oder widerrufen"
-                403 -> "Keine Berechtigung"
-                404 -> "Nicht gefunden – stimmt die Server-Adresse?"
-                405 -> "Methode nicht erlaubt"
-                412 -> "Datei wurde zwischenzeitlich geändert"
-                507 -> "Speicherplatz in der Nextcloud voll"
+                401 -> tr(R.string.nc_http_401)
+                403 -> tr(R.string.nc_http_403)
+                404 -> tr(R.string.nc_http_404)
+                405 -> tr(R.string.nc_http_405)
+                412 -> tr(R.string.nc_http_412)
+                507 -> tr(R.string.nc_http_507)
                 else -> "HTTP $code"
             }
             val detail = Regex("<s:message>(.*?)</s:message>").find(body)?.groupValues?.get(1)
@@ -293,7 +295,8 @@ class NextcloudLoginFlow(private val http: OkHttpClient) {
             .header("User-Agent", "tikr-Android")
             .post(ByteArray(0).toRequestBody(null)).build()
         val resp = try { http.newCall(req).execute() } catch (e: IOException) {
-            throw NextcloudException(0, "Server nicht erreichbar: ${e.message}")
+            throw NextcloudException(0, tr(R.string.nc_err_server_unreachable_detail, e.message.toString()))
+
         }
         resp.use {
             if (!it.isSuccessful) throw NextcloudException(it.code, NextcloudClient.describe(it.code, ""))

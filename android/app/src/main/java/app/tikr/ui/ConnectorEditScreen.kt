@@ -47,7 +47,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import app.tikr.R
 import app.tikr.data.db.ConnectorEntity
+import app.tikr.i18n.tr
+import app.tikr.i18n.trPlural
 import app.tikr.integration.BroadcastConfig
 import app.tikr.integration.ConnectorFactory
 import app.tikr.integration.ConnectorType
@@ -60,13 +65,13 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 /** Vorlagen für häufige Ziele; ausgefüllt werden URL, Methode, Inhaltstyp und Body. */
-private data class Preset(val label: String, val urlHint: String?, val contentType: String, val body: String)
+private data class Preset(@StringRes val label: Int, val urlHint: String?, val contentType: String, val body: String)
 
 private val presets = listOf(
-    Preset("Eigener Server", "https://dein-server.de/api/v1/events", "application/json", ""),
-    Preset("Vollständiges Ereignis (JSON)", null, "application/json", ""),
+    Preset(R.string.conn_preset_own_server, "https://dein-server.de/api/v1/events", "application/json", ""),
+    Preset(R.string.conn_preset_full_event, null, "application/json", ""),
     Preset(
-        "Kompaktes JSON", null, "application/json",
+        R.string.conn_preset_compact_json, null, "application/json",
         """
         {
           "id": "{{entry.id}}",
@@ -84,11 +89,11 @@ private val presets = listOf(
         """.trimIndent(),
     ),
     Preset(
-        "Chat-Nachricht (Slack, Mattermost, Rocket.Chat)", null, "application/json",
+        R.string.conn_preset_chat, null, "application/json",
         """{"text": "{{event}}: {{entry.project_name}} {{entry.start_time}}–{{entry.end_time}} ({{entry.duration_hours}} h) {{entry.note}}"}""",
     ),
     Preset(
-        "Formular (x-www-form-urlencoded)", null, "application/x-www-form-urlencoded",
+        R.string.conn_preset_form, null, "application/x-www-form-urlencoded",
         "event={{event}}&id={{entry.id}}&start={{entry.start}}&end={{entry.end}}&minutes={{entry.duration_minutes}}&project={{entry.project_name}}&note={{entry.note}}",
     ),
 )
@@ -201,10 +206,10 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(type.label) },
-                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
+                title = { Text(stringResource(type.labelRes)) },
+                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
                 actions = {
-                    if (!isNew) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Löschen") }
+                    if (!isNew) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, stringResource(R.string.common_delete)) }
                 },
             )
         },
@@ -213,15 +218,15 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
             Modifier.padding(padding).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(type.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
-            OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Text(stringResource(type.descriptionRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.common_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Aktiv", Modifier.weight(1f))
+                Text(stringResource(R.string.conn_active), Modifier.weight(1f))
                 Switch(enabled, { enabled = it })
             }
 
             if (type != ConnectorType.TMETRIC) {
-            Text("Ereignisse (keine Auswahl = alle)", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.conn_events_hint), style = MaterialTheme.typography.bodyMedium)
             val selected = events.split(',').filter { it.isNotBlank() }.toSet()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 EventType.entries.filter { it != EventType.TEST }.forEach { t ->
@@ -230,7 +235,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                         onClick = {
                             events = (if (t.wire in selected) selected - t.wire else selected + t.wire).joinToString(",")
                         },
-                        label = { Text(t.label) },
+                        label = { Text(stringResource(t.labelRes)) },
                     )
                 }
             }
@@ -238,7 +243,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
 
             when (type) {
                 ConnectorType.WEBHOOK -> {
-                    Text("Vorlage übernehmen", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.conn_apply_preset), style = MaterialTheme.typography.bodyMedium)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         presets.forEach { p ->
                             AssistChip(onClick = {
@@ -246,7 +251,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                                 contentType = p.contentType
                                 body = p.body
                                 if (method == "GET") method = "POST"
-                            }, label = { Text(p.label) })
+                            }, label = { Text(stringResource(p.label)) })
                         }
                     }
                     OutlinedTextField(url, { url = it }, label = { Text("URL") }, singleLine = true,
@@ -254,50 +259,48 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                         supportingText = {
                             val hint = app.tikr.integration.UrlSafety.cleartextHint(url)
                             if (hint != null) Text(hint, color = MaterialTheme.colorScheme.error)
-                            else Text("Platzhalter erlaubt, z. B. …/entries/{{entry.id}}")
+                            else Text(stringResource(R.string.conn_url_placeholder_hint))
                         },
                         modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SimpleDropdown("Methode", listOf("POST", "PUT", "PATCH", "GET"), method, { it }, { method = it },
+                        SimpleDropdown(stringResource(R.string.conn_method), listOf("POST", "PUT", "PATCH", "GET"), method, { it }, { method = it },
                             Modifier.weight(1f))
                         OutlinedTextField(contentType, { contentType = it }, label = { Text("Content-Type") },
                             singleLine = true, modifier = Modifier.weight(2f))
                     }
                     val secretTransform = if (showSecrets) VisualTransformation.None else PasswordVisualTransformation()
-                    OutlinedTextField(bearer, { bearer = it }, label = { Text("Bearer-Token (optional)") }, singleLine = true,
+                    OutlinedTextField(bearer, { bearer = it }, label = { Text(stringResource(R.string.conn_bearer)) }, singleLine = true,
                         visualTransformation = secretTransform, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(hmac, { hmac = it }, label = { Text("HMAC-Geheimnis (optional)") }, singleLine = true,
+                    OutlinedTextField(hmac, { hmac = it }, label = { Text(stringResource(R.string.conn_hmac)) }, singleLine = true,
                         visualTransformation = secretTransform,
-                        supportingText = { Text("Signiert den Body: X-ZE-Signature = sha256(Zeitstempel.Body)") },
+                        supportingText = { Text(stringResource(R.string.conn_hmac_hint)) },
                         modifier = Modifier.fillMaxWidth())
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Geheimnisse anzeigen", Modifier.weight(1f))
+                        Text(stringResource(R.string.conn_show_secrets), Modifier.weight(1f))
                         Switch(showSecrets, { showSecrets = it })
                     }
-                    OutlinedTextField(headers, { headers = it }, label = { Text("Weitere Header (je Zeile Name: Wert)") },
+                    OutlinedTextField(headers, { headers = it }, label = { Text(stringResource(R.string.conn_headers)) },
                         minLines = 2, textStyle = TextStyle(fontFamily = FontFamily.Monospace),
-                        supportingText = { Text("z. B. X-Api-Key: abc123") },
+                        supportingText = { Text(stringResource(R.string.conn_headers_hint)) },
                         modifier = Modifier.fillMaxWidth())
                     if (method != "GET") {
-                        OutlinedTextField(body, { body = it }, label = { Text("Body-Vorlage (leer = komplettes Ereignis)") },
+                        OutlinedTextField(body, { body = it }, label = { Text(stringResource(R.string.conn_body)) },
                             minLines = 4, textStyle = TextStyle(fontFamily = FontFamily.Monospace),
                             supportingText = {
-                                Text("Platzhalter: {{event}}, {{entry.id}}, {{entry.start}}, {{entry.end}}, " +
-                                    "{{entry.duration_minutes}}, {{entry.project_name}}, {{entry.note}}, {{json:…}}, {{payload}}")
+                                Text(stringResource(R.string.conn_body_hint))
                             },
                             modifier = Modifier.fillMaxWidth())
                     }
                 }
                 ConnectorType.BROADCAST -> {
-                    OutlinedTextField(action, { action = it }, label = { Text("Intent-Aktion") }, singleLine = true,
+                    OutlinedTextField(action, { action = it }, label = { Text(stringResource(R.string.conn_intent_action)) }, singleLine = true,
                         modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(targetPackage, { targetPackage = it }, label = { Text("Ziel-Paket (optional)") },
+                    OutlinedTextField(targetPackage, { targetPackage = it }, label = { Text(stringResource(R.string.conn_target_package)) },
                         singleLine = true,
-                        supportingText = { Text("Leer = alle Apps, die die Aktion empfangen (z. B. Tasker-Profil \"Intent empfangen\")") },
+                        supportingText = { Text(stringResource(R.string.conn_target_package_hint)) },
                         modifier = Modifier.fillMaxWidth())
                     Text(
-                        "Extras: event, event_id, entry_id, start, end, running, duration_seconds, duration_minutes, " +
-                            "project, project_id, client, note, tags, payload (JSON)",
+                        stringResource(R.string.conn_broadcast_extras),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                     )
                 }
@@ -322,16 +325,16 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                             val connector = ConnectorFactory.create(context, build())
                             val result = connector?.deliver(repo.buildTestEvent())
                             testResult = when (result) {
-                                DeliveryResult.Success -> "OK: Testereignis zugestellt"
-                                is DeliveryResult.Retry -> "Fehler (vorübergehend): ${result.message}"
-                                is DeliveryResult.Fatal -> "Fehler: ${result.message}"
-                                null -> "Unbekannter Typ"
+                                DeliveryResult.Success -> tr(R.string.conn_test_ok)
+                                is DeliveryResult.Retry -> tr(R.string.conn_test_retry, result.message)
+                                is DeliveryResult.Fatal -> tr(R.string.conn_test_fatal, result.message)
+                                null -> tr(R.string.conn_test_unknown)
                             }
                             testing = false
                         }
                     },
                     modifier = Modifier.weight(1f),
-                ) { Text(if (testing) "Sende …" else "Test senden") }
+                ) { Text(stringResource(if (testing) R.string.conn_sending else R.string.conn_send_test)) }
                 Button(
                     enabled = valid && loaded,
                     onClick = {
@@ -344,22 +347,22 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                                 val changed = PayloadJson.decodeFromString(TMetricConfig.serializer(), entity.configJson)
                                     .changedProjects(PayloadJson.decodeFromString(TMetricConfig.serializer(), old.configJson))
                                 val n = repo.resendProjects(entity.id, changed, System.currentTimeMillis() - 30L * 24 * 3600 * 1000)
-                                if (n > 0) container.appScope.launch { snackbar.showSnackbar("$n Einträge werden in TMetric nachgezogen") }
+                                if (n > 0) container.appScope.launch { snackbar.showSnackbar(trPlural(R.plurals.tm_resync_entries, n)) }
                             }
                             onDone()
                         }
                     },
                     modifier = Modifier.weight(1f),
-                ) { Text("Speichern") }
+                ) { Text(stringResource(R.string.common_save)) }
             }
         }
     }
 
     if (confirmDelete) {
         ConfirmDialog(
-            "Schnittstelle löschen?",
-            "Noch nicht zugestellte Ereignisse für diese Schnittstelle werden verworfen.",
-            "Löschen",
+            stringResource(R.string.conn_delete_title),
+            stringResource(R.string.conn_delete_text),
+            stringResource(R.string.common_delete),
             onDismiss = { confirmDelete = false },
         ) {
             scope.launch { repo.deleteConnector(build()); onDone() }

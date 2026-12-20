@@ -21,7 +21,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.annotation.StringRes
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import app.tikr.R
+import app.tikr.i18n.tr
+import app.tikr.i18n.trPlural
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -75,7 +81,7 @@ fun TMetricSection(
                 val account = user.accounts.firstOrNull { it.id == cfg.accountId }
                     ?: user.accounts.firstOrNull { it.id == user.activeAccountId }
                     ?: user.accounts.firstOrNull()
-                    ?: error("Kein TMetric-Konto gefunden")
+                    ?: error(tr(R.string.tm_error_no_account))
                 val next = cfg.copy(accountId = account.id, accountName = account.name, timeZone = user.timeZone)
                 projects = client.projects(account.id).also { TMetricProjectCache.put(context, account.id, it) }
                 if (next != cfg) onChange(next)
@@ -96,10 +102,10 @@ fun TMetricSection(
         val tokenField = @Composable {
             OutlinedTextField(
                 config.token, { onChange(config.copy(token = it.trim())) },
-                label = { Text("API-Token") }, singleLine = true,
+                label = { Text(stringResource(R.string.tm_api_token)) }, singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                supportingText = { Text("TMetric → Mein Profil → „Get new API token“. Gilt ein Jahr.") },
+                supportingText = { Text(stringResource(R.string.tm_api_token_hint)) },
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -107,7 +113,7 @@ fun TMetricSection(
         if (!connected) tokenField()
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(enabled = config.token.isNotBlank() && !busy, onClick = { load(config) }) {
-                Text(if (projects == null) "Verbinden" else "Neu laden")
+                Text(stringResource(if (projects == null) R.string.tm_connect else R.string.tm_reload))
             }
             if (busy) {
                 Spacer(Modifier.width(12.dp))
@@ -118,7 +124,7 @@ fun TMetricSection(
 
         val list = projects
         if (list != null) {
-            Text("Konto: ${config.accountName} · ${list.size} Projekte", style = MaterialTheme.typography.bodyMedium)
+            Text(pluralStringResource(R.plurals.tm_account_summary, list.size, config.accountName, list.size), style = MaterialTheme.typography.bodyMedium)
 
             TMetricImportCard(
                 remote = list,
@@ -128,7 +134,7 @@ fun TMetricSection(
                     onChange(config.copy(projectMap = config.projectMap + map))
                     scope.launch {
                         snackbar.showSnackbar(
-                            (if (count == 1) "1 Projekt übernommen" else "$count Projekte übernommen") + if (connectorId == null) "" else ". Zuordnung mit „Speichern“ sichern.",
+                            trPlural(R.plurals.tm_projects_imported, count) + if (connectorId == null) "" else tr(R.string.tm_projects_imported_save_hint),
                         )
                     }
                 },
@@ -148,26 +154,21 @@ fun TMetricSection(
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            if (unmatchedNames.size == 1) "1 Projekt ohne TMetric-Projekt"
-                            else "${unmatchedNames.size} Projekte ohne TMetric-Projekt",
+                            pluralStringResource(R.plurals.tm_unmatched_title, unmatchedNames.size, unmatchedNames.size),
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(unmatchedNames.joinToString(", "), style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            if (config.sendUnmatched) "Ihre Einträge gehen ohne Projekt an TMetric, der Projektname steht in der Notiz. " +
-                                "Ordne sie unten zu oder wähle „Nicht übertragen“."
-                            else "Ihre Einträge werden nicht übertragen, bis du sie unten zuordnest.",
+                            stringResource(if (config.sendUnmatched) R.string.tm_unmatched_send else R.string.tm_unmatched_hold),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
             }
 
-            Text("Projektzuordnung", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.tm_project_mapping), style = MaterialTheme.typography.titleSmall)
             Text(
-                "Ohne Zuordnung wird das TMetric-Projekt mit gleichem Namen genommen. Gibt es keins, landet der " +
-                    "Projektname in der Notiz. Mit „Nicht übertragen“ bleiben die Einträge eines Projekts nur in " +
-                    "der App; einzelne Einträge lassen sich beim Bearbeiten abweichend ein- oder ausschließen.",
+                stringResource(R.string.tm_project_mapping_hint),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
             )
             val none = TMetricProject(-1, "", null)
@@ -182,10 +183,10 @@ fun TMetricSection(
                     if (pid in config.excludedProjects) skip else explicit ?: none,
                     { o ->
                         when (o.id) {
-                            -1L -> auto?.let { "Automatisch: ${it.name}" }
-                                ?: if (config.sendUnmatched) "Kein TMetric-Projekt · ohne Projekt übertragen"
-                                else "Kein TMetric-Projekt · wird nicht übertragen"
-                            -2L -> "Nicht übertragen"
+                            -1L -> auto?.let { tr(R.string.tm_map_auto, it.name) }
+                                ?: if (config.sendUnmatched) tr(R.string.tm_map_none_send)
+                                else tr(R.string.tm_map_none_skip)
+                            -2L -> tr(R.string.tm_do_not_send)
                             else -> listOfNotNull(o.name, o.client).joinToString(" · ")
                         }
                     },
@@ -205,28 +206,25 @@ fun TMetricSection(
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Timer aus TMetric übernehmen")
+                Text(stringResource(R.string.tm_pull_timer))
                 Text(
-                    "Startest oder stoppst du in TMetric einen Timer, macht tikr das nach. Bei offener App nach etwa " +
-                        "einer Minute, sonst nach etwa 15 Minuten. Die Startzeit kommt aus TMetric.",
+                    stringResource(R.string.tm_pull_timer_hint),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                 )
             }
             Switch(config.pullTimer, { onChange(config.copy(pullTimer = it)) })
         }
         Text(
-            "Hinweis: TMetric führt eine lückenlose Zeitleiste. Ein übertragener Eintrag überschreibt dort, was im " +
-                "selben Zeitraum liegt. Pausen werden vom Ende abgezogen, Einträge über Mitternacht geteilt.",
+            stringResource(R.string.tm_timeline_note),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
         )
         AdvancedSection {
             if (connected) tokenField()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Projekte ohne TMetric-Gegenstück übertragen")
+                    Text(stringResource(R.string.tm_send_unmatched))
                     Text(
-                        if (config.sendUnmatched) "Ohne Projekt, der Projektname steht in der Notiz"
-                        else "Aus: Einträge bleiben nur in tikr, bis das Projekt zugeordnet ist",
+                        stringResource(if (config.sendUnmatched) R.string.tm_send_unmatched_on else R.string.tm_send_unmatched_off),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                     )
                 }
@@ -235,23 +233,23 @@ fun TMetricSection(
             val list = projects
             if (list != null && accounts.size > 1) {
                 SimpleDropdown(
-                    "Konto", accounts, accounts.firstOrNull { it.id == config.accountId } ?: accounts.first(), { it.name },
+                    stringResource(R.string.tm_account), accounts, accounts.firstOrNull { it.id == config.accountId } ?: accounts.first(), { it.name },
                     onSelect = { a -> onChange(config.copy(accountId = a.id, accountName = a.name, projectMap = emptyMap())); load(config.copy(accountId = a.id)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Einträge ohne Projekt übertragen")
-                        Text("Gilt, solange beim Eintrag nichts anderes eingestellt ist", style = MaterialTheme.typography.bodySmall,
+                        Text(stringResource(R.string.tm_send_without_project))
+                        Text(stringResource(R.string.tm_send_without_project_hint), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.outline)
                     }
                     Switch(config.sendWithoutProject, { onChange(config.copy(sendWithoutProject = it)) })
                 }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Tags übertragen")
-                    Text("Fehlende Tags legt TMetric selbst an", style = MaterialTheme.typography.bodySmall,
+                    Text(stringResource(R.string.tm_send_tags))
+                    Text(stringResource(R.string.tm_send_tags_hint), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline)
                 }
                 Switch(config.sendTags, { onChange(config.copy(sendTags = it)) })
@@ -263,10 +261,10 @@ fun TMetricSection(
                         scope.launch {
                             val from = System.currentTimeMillis() - 30L * 24 * 3600 * 1000
                             val n = container.repository.resendEntries(connectorId, from)
-                            snackbar.showSnackbar("$n Einträge werden übertragen")
+                            snackbar.showSnackbar(trPlural(R.plurals.tm_resend_started, n))
                         }
                     },
-                ) { Text("Einträge der letzten 30 Tage übertragen") }
+                ) { Text(stringResource(R.string.tm_resend_30_days)) }
             }
         }
     }
@@ -305,16 +303,15 @@ private fun TMetricImportCard(
 
     if (!open) {
         OutlinedButton(enabled = fresh.isNotEmpty(), onClick = { open = true }) {
-            Text(if (fresh.isEmpty()) "Alle TMetric-Projekte sind vorhanden" else "Projekte aus TMetric übernehmen (${fresh.size} neu)")
+            Text(if (fresh.isEmpty()) stringResource(R.string.tm_import_all_present) else stringResource(R.string.tm_import_projects_button, fresh.size))
         }
         return
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Projekte aus TMetric übernehmen", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.tm_import_projects), style = MaterialTheme.typography.titleSmall)
             Text(
-                "Die gewählten Projekte werden mit ihrem Kunden in tikr angelegt und dem TMetric-Projekt zugeordnet. " +
-                    "Fehlende Kunden legt die App an.",
+                stringResource(R.string.tm_import_projects_hint),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
             )
             candidates.forEach { c ->
@@ -329,7 +326,7 @@ private fun TMetricImportCard(
                     Column(Modifier.weight(1f)) {
                         Text(r.name)
                         Text(
-                            listOfNotNull(r.client, if (r.billable) "abrechenbar" else "nicht abrechenbar", if (exists) "bereits vorhanden" else null)
+                            listOfNotNull(r.client, stringResource(if (r.billable) R.string.tm_billable else R.string.tm_not_billable), if (exists) stringResource(R.string.tm_already_present) else null)
                                 .joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                         )
@@ -337,7 +334,7 @@ private fun TMetricImportCard(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(enabled = !working, onClick = { open = false }) { Text("Abbrechen") }
+                TextButton(enabled = !working, onClick = { open = false }) { Text(stringResource(R.string.common_cancel)) }
                 Button(
                     enabled = !working && selected.isNotEmpty(),
                     onClick = {
@@ -354,15 +351,16 @@ private fun TMetricImportCard(
                             }
                         }
                     },
-                ) { Text("${selected.size} übernehmen") }
+                ) { Text(stringResource(R.string.tm_import_count, selected.size)) }
             }
         }
     }
 }
 
 /** Zeiträume für die Übernahme von Einträgen. */
-private enum class ImportRange(val label: String) {
-    THIS_WEEK("Diese Woche"), LAST_WEEK("Letzte Woche"), THIS_MONTH("Dieser Monat"), LAST_MONTH("Letzter Monat"), LAST_30("Letzte 30 Tage");
+private enum class ImportRange(@StringRes val label: Int) {
+    THIS_WEEK(R.string.tm_range_this_week), LAST_WEEK(R.string.tm_range_last_week), THIS_MONTH(R.string.tm_range_this_month),
+    LAST_MONTH(R.string.tm_range_last_month), LAST_30(R.string.tm_range_last_30);
 
     fun dates(today: java.time.LocalDate): Pair<java.time.LocalDate, java.time.LocalDate> {
         val monday = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
@@ -391,7 +389,7 @@ private fun TMetricEntryImportCard(connectorId: String, config: TMetricConfig, o
     var error by remember { mutableStateOf<String?>(null) }
 
     if (!open) {
-        OutlinedButton(onClick = { open = true }) { Text("Einträge aus TMetric übernehmen") }
+        OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.tm_import_entries)) }
         return
     }
     fun load() {
@@ -404,7 +402,7 @@ private fun TMetricEntryImportCard(connectorId: String, config: TMetricConfig, o
                 loaded = result
                 selected = result.candidates.filter { it.state == app.tikr.tmetric.TMetricEntryImport.State.NEW }.map { it.remote.id }.toSet()
             } catch (e: Exception) {
-                error = e.message ?: "Laden fehlgeschlagen"
+                error = e.message ?: tr(R.string.tm_error_load_failed)
             } finally {
                 working = false
             }
@@ -412,10 +410,9 @@ private fun TMetricEntryImportCard(connectorId: String, config: TMetricConfig, o
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Einträge aus TMetric übernehmen", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.tm_import_entries), style = MaterialTheme.typography.titleSmall)
             Text(
-                "Fertige Einträge aus TMetric werden in tikr angelegt und bleiben mit TMetric verknüpft. Fehlende " +
-                    "Projekte legt tikr an. Einträge, die tikr schon kennt, werden nicht angeboten.",
+                stringResource(R.string.tm_import_entries_hint),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
             )
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -423,19 +420,23 @@ private fun TMetricEntryImportCard(connectorId: String, config: TMetricConfig, o
                     androidx.compose.material3.FilterChip(
                         selected = range == r, enabled = !working,
                         onClick = { range = r; loaded = null },
-                        label = { Text(r.label) },
+                        label = { Text(stringResource(r.label)) },
                     )
                 }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             val result = loaded
             if (result != null) {
-                val fmtDay = java.time.format.DateTimeFormatter.ofPattern("EE dd.MM.", java.util.Locale.GERMANY)
                 val fmtTime = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+                val noProject = stringResource(R.string.common_no_project)
+                val overlaps = stringResource(R.string.tm_overlaps)
+                val summary = if (result.candidates.isEmpty()) stringResource(R.string.tm_no_new_entries)
+                else stringResource(R.string.tm_new_count, result.candidates.size)
+                val known = stringResource(R.string.tm_known_count, result.known)
                 Text(
                     buildString {
-                        append(if (result.candidates.isEmpty()) "Keine neuen Einträge" else "${result.candidates.size} neu")
-                        if (result.known > 0) append(" · ${result.known} schon in tikr")
+                        append(summary)
+                        if (result.known > 0) append(" · ").append(known)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -447,11 +448,11 @@ private fun TMetricEntryImportCard(connectorId: String, config: TMetricConfig, o
                             onCheckedChange = { on -> selected = if (on) selected + e.id else selected - e.id },
                         )
                         Column(Modifier.weight(1f)) {
-                            Text("${fmtDay.format(e.start)} ${fmtTime.format(e.start)}–${fmtTime.format(e.end)} · ${e.project?.name ?: "Ohne Projekt"}")
+                            Text("${Fmt.shortDay(e.start.toLocalDate())} ${fmtTime.format(e.start)}–${fmtTime.format(e.end)} · ${e.project?.name ?: noProject}")
                             val sub = listOfNotNull(
                                 e.note.takeIf { it.isNotBlank() },
                                 e.project?.client,
-                                if (c.state == app.tikr.tmetric.TMetricEntryImport.State.OVERLAP) "überschneidet sich mit tikr-Eintrag" else null,
+                                if (c.state == app.tikr.tmetric.TMetricEntryImport.State.OVERLAP) overlaps else null,
                             ).joinToString(" · ")
                             if (sub.isNotEmpty()) {
                                 Text(
@@ -465,9 +466,9 @@ private fun TMetricEntryImportCard(connectorId: String, config: TMetricConfig, o
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(enabled = !working, onClick = { open = false; loaded = null }) { Text("Schließen") }
+                TextButton(enabled = !working, onClick = { open = false; loaded = null }) { Text(stringResource(R.string.common_close)) }
                 if (result == null) {
-                    Button(enabled = !working, onClick = { load() }) { Text("Laden") }
+                    Button(enabled = !working, onClick = { load() }) { Text(stringResource(R.string.tm_load)) }
                 } else {
                     Button(
                         enabled = !working && selected.isNotEmpty(),
@@ -480,15 +481,15 @@ private fun TMetricEntryImportCard(connectorId: String, config: TMetricConfig, o
                                     onConfigUpdated(cfg)
                                     loaded = null
                                     open = false
-                                    snackbar.showSnackbar(if (n == 1) "1 Eintrag übernommen" else "$n Einträge übernommen")
+                                    snackbar.showSnackbar(trPlural(R.plurals.tm_entries_imported, n))
                                 } catch (e: Exception) {
-                                    error = e.message ?: "Übernahme fehlgeschlagen"
+                                    error = e.message ?: tr(R.string.tm_error_import_failed)
                                 } finally {
                                     working = false
                                 }
                             }
                         },
-                    ) { Text(if (selected.size == 1) "1 übernehmen" else "${selected.size} übernehmen") }
+                    ) { Text(stringResource(R.string.tm_import_count, selected.size)) }
                 }
             }
         }

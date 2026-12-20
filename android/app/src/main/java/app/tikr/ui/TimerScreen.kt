@@ -4,6 +4,9 @@ package app.tikr.ui
 
 import app.tikr.R
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import app.tikr.i18n.trPlural
 import androidx.compose.foundation.Image
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -84,8 +87,6 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 fun secondTicker() = flow {
     while (true) {
@@ -93,8 +94,6 @@ fun secondTicker() = flow {
         delay(1000 - System.currentTimeMillis() % 1000)
     }
 }.flowOn(Dispatchers.Default)
-
-private val headerDate = DateTimeFormatter.ofPattern("EEEE, d. MMMM", Locale.GERMANY)
 
 /** Heute-Ansicht: Kommen/Gehen, Pause, Fortschritt zum Tagessoll, Woche im Überblick. */
 @Composable
@@ -130,7 +129,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
     LaunchedEffect(repo) {
         repo.discardedShort.collect {
             val m = container.settings.current.minEntryMinutes
-            snackbar.showSnackbar(if (m == 1) "Eintrag unter 1 Minute verworfen" else "Eintrag unter $m Minuten verworfen")
+            snackbar.showSnackbar(trPlural(R.plurals.today_entry_discarded, m, m))
         }
     }
 
@@ -138,8 +137,8 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
         topBar = {
             TopAppBar(title = {
                 Column {
-                    Text("Heute", style = MaterialTheme.typography.titleLarge)
-                    Text(today.format(headerDate), style = MaterialTheme.typography.bodyMedium,
+                    Text(stringResource(R.string.today_title), style = MaterialTheme.typography.titleLarge)
+                    Text(Fmt.weekdayLong(today), style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.outline)
                 }
             }, actions = {
@@ -179,16 +178,16 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                     ) {
                         Text(Fmt.clock(todaySeconds), fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
                         Text(
-                            if (dailyTarget > 0) "von ${Fmt.duration(dailyTarget)}" else "freier Tag",
+                            if (dailyTarget > 0) stringResource(R.string.today_of_target, Fmt.duration(dailyTarget)) else stringResource(R.string.today_day_off),
                             color = MaterialTheme.colorScheme.outline,
                         )
                         Spacer(Modifier.height(6.dp))
                         StatusPill(
                             when {
-                                r == null -> "Nicht eingestempelt"
-                                paused -> "Pause seit ${Fmt.time(r.entry.pauseStartedAtMs!!)} · " +
-                                    Fmt.duration((now - r.entry.pauseStartedAtMs!!) / 1000)
-                                else -> "Seit ${Fmt.time(r.entry.startEpochMs)} · ${Fmt.duration(netSeconds(r, now))}"
+                                r == null -> stringResource(R.string.today_not_clocked_in)
+                                paused -> stringResource(R.string.today_paused_since, Fmt.time(r.entry.pauseStartedAtMs!!),
+                                    Fmt.duration((now - r.entry.pauseStartedAtMs!!) / 1000))
+                                else -> stringResource(R.string.today_running_since, Fmt.time(r.entry.startEpochMs), Fmt.duration(netSeconds(r, now)))
                             },
                             highlight = r != null,
                             paused = paused,
@@ -204,20 +203,21 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                             ColorDot(r.project?.project?.color)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(r.project?.let { projectLabel(it) } ?: "Ohne Projekt",
+                                Text(r.project?.let { projectLabel(it) } ?: stringResource(R.string.common_no_project),
                                     style = MaterialTheme.typography.titleMedium, maxLines = 1,
                                     overflow = TextOverflow.Ellipsis)
+                                val breakSeconds = r.entry.effectiveBreakSeconds(now)
+                                val breakLabel = if (breakSeconds > 0) stringResource(R.string.today_break_duration, Fmt.duration(breakSeconds)) else null
                                 val sub = listOfNotNull(
                                     r.entry.note.takeIf { it.isNotBlank() },
-                                    r.entry.effectiveBreakSeconds(now).takeIf { it > 0 }
-                                        ?.let { "Pause ${Fmt.duration(it)}" },
+                                    breakLabel,
                                 ).joinToString(" · ")
                                 if (sub.isNotEmpty()) {
                                     Text(sub, style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.outline, maxLines = 1)
                                 }
                             }
-                            Icon(Icons.Default.Edit, "Bearbeiten", tint = MaterialTheme.colorScheme.outline)
+                            Icon(Icons.Default.Edit, stringResource(R.string.common_edit), tint = MaterialTheme.colorScheme.outline)
                         }
                     }
 
@@ -236,7 +236,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.Login, null)
                                 Spacer(Modifier.width(10.dp))
-                                Text("Kommen", fontSize = 18.sp)
+                                Text(stringResource(R.string.timer_clock_in), fontSize = 18.sp)
                             }
                         } else {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -247,7 +247,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                                 ) {
                                     Icon(if (paused) Icons.Default.PlayArrow else Icons.Default.Coffee, null)
                                     Spacer(Modifier.width(8.dp))
-                                    Text(if (paused) "Weiter" else "Pause", fontSize = 18.sp)
+                                    Text(if (paused) stringResource(R.string.timer_resume) else stringResource(R.string.timer_break), fontSize = 18.sp)
                                 }
                                 Button(
                                     onClick = { scope.launch { repo.stopTimer() } },
@@ -260,7 +260,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                                 ) {
                                     Icon(Icons.AutoMirrored.Filled.Logout, null)
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Gehen", fontSize = 18.sp)
+                                    Text(stringResource(R.string.timer_clock_out), fontSize = 18.sp)
                                 }
                             }
                         }
@@ -268,11 +268,11 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
 
                     if (r == null) {
                         TextButton(onClick = { showDetails = !showDetails }) {
-                            Text(if (showDetails) "Weniger Optionen" else "Projekt oder Notiz angeben")
+                            Text(if (showDetails) stringResource(R.string.today_fewer_options) else stringResource(R.string.today_add_project_or_note))
                         }
                         if (showDetails) {
                             ProjectDropdown(projects, projectId, { projectId = it })
-                            OutlinedTextField(note, { note = it }, label = { Text("Notiz") },
+                            OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.common_note)) },
                                 modifier = Modifier.fillMaxWidth())
                         }
                     }
@@ -300,13 +300,13 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                         Icon(Icons.Default.EventAvailable, null)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
+                            val appointment = stringResource(R.string.today_appointment)
                             Text(
-                                if (suggestions.size == 1) "1 Termin als Arbeitszeit übernehmen?"
-                                else "${suggestions.size} Termine als Arbeitszeit übernehmen?",
+                                pluralStringResource(R.plurals.today_suggestions_title, suggestions.size, suggestions.size),
                                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                suggestions.take(3).joinToString(", ") { it.item.title.ifBlank { "Termin" } },
+                                suggestions.take(3).joinToString(", ") { it.item.title.ifBlank { appointment } },
                                 style = MaterialTheme.typography.bodySmall, maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
@@ -406,8 +406,8 @@ private fun WeekCard(
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Diese Woche", style = MaterialTheme.typography.titleMedium)
-                    Text("${Fmt.duration(days.sumOf { secondsByDay[it] ?: 0L })} gearbeitet",
+                    Text(stringResource(R.string.today_this_week), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.today_worked, Fmt.duration(days.sumOf { secondsByDay[it] ?: 0L })),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                 }
                 val positive = balance >= 0
@@ -439,7 +439,7 @@ private fun WeekCard(
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            d.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.GERMANY).take(2),
+                            Fmt.weekdayShort(d.dayOfWeek),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
                             color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
@@ -470,15 +470,17 @@ fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit, tmetric: TMetr
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                e.project?.let { projectLabel(it) } ?: "Ohne Projekt",
+                e.project?.let { projectLabel(it) } ?: stringResource(R.string.common_no_project),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            val runningLabel = stringResource(R.string.today_running)
+            val pause = e.entry.effectiveBreakSeconds(now)
+            val pauseLabel = if (pause > 0) stringResource(R.string.today_break_minutes, pause / 60) else null
             val detail = buildList {
-                add(Fmt.time(e.entry.startEpochMs) + " – " + (e.entry.endEpochMs?.let { Fmt.time(it) } ?: "läuft"))
-                val pause = e.entry.effectiveBreakSeconds(now)
-                if (pause > 0) add("Pause ${pause / 60} min")
+                add(Fmt.time(e.entry.startEpochMs) + " – " + (e.entry.endEpochMs?.let { Fmt.time(it) } ?: runningLabel))
+                if (pauseLabel != null) add(pauseLabel)
                 if (e.entry.note.isNotBlank()) add(e.entry.note)
                 if (e.tags.isNotEmpty()) add(e.tags.joinToString(" ") { "#${it.name}" })
             }.joinToString(" · ")
@@ -487,7 +489,7 @@ fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit, tmetric: TMetr
         }
         if (tmetric != null && !tmetric.shouldSend(e.entry.projectId, e.entry.sendToTMetric)) {
             Icon(
-                Icons.Default.CloudOff, "Nicht an TMetric",
+                Icons.Default.CloudOff, stringResource(R.string.today_not_sent_to_tmetric),
                 tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(8.dp))
@@ -508,7 +510,7 @@ private fun TodayByProject(entries: List<EntryWithDetails>, now: Long, runningPr
         .map { (key, list) -> Row(key, list.first().project, list.sumOf { netSeconds(it, now) }, list.size) }
         .sortedByDescending { it.seconds }
     val max = rows.maxOfOrNull { it.seconds }?.coerceAtLeast(1) ?: 1
-    Text("Projekte heute", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    Text(stringResource(R.string.today_projects_today), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
     Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             rows.forEach { row ->
@@ -521,13 +523,13 @@ private fun TodayByProject(entries: List<EntryWithDetails>, now: Long, runningPr
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                row.project?.project?.name ?: "Ohne Projekt",
+                                row.project?.project?.name ?: stringResource(R.string.common_no_project),
                                 style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                             val sub = listOfNotNull(
                                 row.project?.client?.name,
-                                if (row.count == 1) "1 Eintrag" else "${row.count} Einträge",
-                                if (active) "läuft" else null,
+                                pluralStringResource(R.plurals.today_entry_count, row.count, row.count),
+                                if (active) stringResource(R.string.today_running) else null,
                             ).joinToString(" · ")
                             Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                         }

@@ -17,7 +17,7 @@ import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], application = android.app.Application::class)
+@Config(sdk = [34], application = app.tikr.ui.TestApp::class)
 class PdfReportTest {
     private val workdays = setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
     private val project = ProjectDto("p1", "Website-Relaunch", null, ClientDto("c1", "Muster GmbH"), 95.0)

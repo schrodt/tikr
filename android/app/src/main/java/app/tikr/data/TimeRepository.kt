@@ -1,6 +1,8 @@
 package app.tikr.data
 
 import androidx.room.withTransaction
+import app.tikr.R
+import app.tikr.i18n.tr
 import app.tikr.data.db.AppDatabase
 import app.tikr.data.db.ClientEntity
 import app.tikr.data.db.ConnectorEntity
@@ -200,7 +202,7 @@ class TimeRepository(
 
     suspend fun saveEntry(draft: EntryDraft): String {
         require(draft.endEpochMs == null || draft.endEpochMs >= draft.startEpochMs) {
-            "Ende liegt vor dem Beginn"
+            tr(R.string.repo_end_before_start)
         }
         val now = clock()
         val id = draft.id ?: UUID.randomUUID().toString()
@@ -450,7 +452,7 @@ class TimeRepository(
                 durationSeconds = 3600,
                 running = false,
                 billable = false,
-                note = "Testereignis aus tikr",
+                note = tr(R.string.repo_test_event_note),
                 tags = listOf("test"),
                 project = null,
                 createdAt = EventMapper.isoAt(now, zone),

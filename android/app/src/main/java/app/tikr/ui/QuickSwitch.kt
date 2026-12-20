@@ -1,5 +1,6 @@
 package app.tikr.ui
 
+import app.tikr.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -81,12 +83,12 @@ fun QuickSwitch(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            if (running) "Projekt wechseln" else "Schnellstart",
+            if (running) stringResource(R.string.quick_switch_project) else stringResource(R.string.quick_quick_start),
             style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
         )
         if (running) {
             Text(
-                "Beendet den laufenden Abschnitt und startet ab jetzt einen neuen Eintrag.",
+                stringResource(R.string.quick_switch_hint),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
             )
         }
@@ -107,7 +109,7 @@ fun QuickSwitch(
             ) {
                 Icon(Icons.Default.Search, null)
                 Spacer(Modifier.width(6.dp))
-                Text("Anderes Projekt", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.quick_other_project), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
                 onClick = {
@@ -118,7 +120,7 @@ fun QuickSwitch(
             ) {
                 Icon(Icons.Default.Add, null)
                 Spacer(Modifier.width(6.dp))
-                Text("Neues Projekt", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.quick_new_project), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -143,8 +145,8 @@ fun QuickSwitch(
                 scope.launch { repo.createProjectAndStart(new) }
             },
             onDelete = null,
-            title = "Neues Projekt",
-            confirmLabel = if (running) "Anlegen und wechseln" else "Anlegen und starten",
+            title = stringResource(R.string.quick_new_project),
+            confirmLabel = if (running) stringResource(R.string.quick_create_and_switch) else stringResource(R.string.quick_create_and_start),
         )
     }
 }
@@ -162,7 +164,7 @@ private fun ProjectTile(p: ProjectWithClient, active: Boolean, modifier: Modifie
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(p.project.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val sub = if (active) "läuft" else p.client?.name
+                val sub = if (active) stringResource(R.string.today_running) else p.client?.name
                 if (sub != null) {
                     Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -192,16 +194,17 @@ private fun ProjectPickerDialog(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
         ) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp)) {
-            Text("Projekt wählen", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.quick_choose_project), style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(
                 query, { query = it }, singleLine = true,
-                label = { Text("Suchen") },
+                label = { Text(stringResource(R.string.quick_search)) },
                 leadingIcon = { Icon(Icons.Default.Search, null) },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             )
+            val noProject = stringResource(R.string.common_no_project)
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                 if (q.isEmpty()) {
-                    item { PickerRow("Ohne Projekt", null, null, active = false) { choose(null) } }
+                    item { PickerRow(noProject, null, null, active = false) { choose(null) } }
                 }
                 items(shown, key = { it.project.id }) { p ->
                     PickerRow(p.project.name, p.client?.name, p.project.color, active = p.project.id == runningProjectId) {
@@ -210,13 +213,13 @@ private fun ProjectPickerDialog(
                 }
                 if (shown.isEmpty()) {
                     item {
-                        Text("Kein Projekt gefunden", color = MaterialTheme.colorScheme.outline,
+                        Text(stringResource(R.string.quick_no_project_found), color = MaterialTheme.colorScheme.outline,
                             modifier = Modifier.padding(vertical = 16.dp))
                     }
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss) { Text("Abbrechen") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
         }
         }
@@ -233,7 +236,7 @@ private fun PickerRow(title: String, subtitle: String?, color: Long?, active: Bo
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            val sub = listOfNotNull(subtitle, "läuft".takeIf { active }).joinToString(" · ")
+            val sub = listOfNotNull(subtitle, stringResource(R.string.today_running).takeIf { active }).joinToString(" · ")
             if (sub.isNotEmpty()) {
                 Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             }

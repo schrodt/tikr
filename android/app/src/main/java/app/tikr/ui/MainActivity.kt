@@ -41,6 +41,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -48,6 +50,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.tikr.nextcloud.CalendarConnector
 import app.tikr.TikrApp
+import app.tikr.R
 
 // Wie die Standard-Scrims von enableEdgeToEdge
 private val LightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
@@ -105,14 +108,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector)
+private data class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
 
 private val tabs = listOf(
-    Tab("timer", "Heute", Icons.Default.Timer),
-    Tab("entries", "Einträge", Icons.AutoMirrored.Filled.List),
-    Tab("reports", "Berichte", Icons.Default.BarChart),
-    Tab("manage", "Projekte", Icons.Default.Folder),
-    Tab("settings", "Optionen", Icons.Default.Settings),
+    Tab("timer", R.string.nav_today, Icons.Default.Timer),
+    Tab("entries", R.string.nav_entries, Icons.AutoMirrored.Filled.List),
+    Tab("reports", R.string.nav_reports, Icons.Default.BarChart),
+    Tab("manage", R.string.nav_projects, Icons.Default.Folder),
+    Tab("settings", R.string.nav_settings, Icons.Default.Settings),
 )
 
 @Composable
@@ -152,7 +155,7 @@ private fun AppRoot() {
                                     }
                                 },
                                 icon = { Icon(tab.icon, null) },
-                                label = { Text(tab.label, maxLines = 1) },
+                                label = { Text(stringResource(tab.label), maxLines = 1) },
                             )
                         }
                     }

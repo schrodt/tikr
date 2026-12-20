@@ -1,12 +1,21 @@
 package app.tikr.domain
 
+import androidx.annotation.StringRes
+import app.tikr.R
+import app.tikr.i18n.tr
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
-enum class PeriodKind(val label: String) { DAY("Tag"), WEEK("Woche"), MONTH("Monat"), YEAR("Jahr") }
+enum class PeriodKind(@StringRes private val labelRes: Int) {
+    DAY(R.string.report_period_day), WEEK(R.string.report_period_week),
+    MONTH(R.string.report_period_month), YEAR(R.string.report_period_year);
+
+    /** Anzeigename in der App-Sprache. */
+    val label: String get() = tr(labelRes)
+}
 
 data class Period(val kind: PeriodKind, val from: LocalDate, val to: LocalDate) {
     fun shift(steps: Long): Period = of(
@@ -119,10 +128,10 @@ object Reports {
                 acc.seconds += seconds
                 acc.amount += money
             }
-            add(projects, item.projectKey ?: "", item.projectName ?: "Ohne Projekt", item.color)
-            add(clients, item.clientName ?: "", item.clientName ?: "Ohne Kunde", null)
+            add(projects, item.projectKey ?: "", item.projectName ?: tr(R.string.common_no_project), item.color)
+            add(clients, item.clientName ?: "", item.clientName ?: tr(R.string.report_no_client), null)
             if (item.tags.isEmpty()) {
-                add(tags, "", "Ohne Tag", null)
+                add(tags, "", tr(R.string.report_no_tag), null)
             } else {
                 item.tags.forEach { add(tags, it.lowercase(), it, null) }
             }

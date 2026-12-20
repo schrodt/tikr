@@ -1,25 +1,26 @@
 package app.tikr.integration
 
+import androidx.annotation.StringRes
+import app.tikr.R
+import app.tikr.i18n.tr
 import kotlinx.serialization.Serializable
 
-enum class ConnectorType(val label: String, val description: String, val userCreatable: Boolean = true) {
-    WEBHOOK(
-        "Webhook / REST",
-        "Sendet jedes Ereignis per HTTP an eine URL, z. B. an den eigenen Server, n8n, Make oder eine Tool-API.",
-    ),
-    BROADCAST(
-        "Android-Broadcast",
-        "Sendet ein Intent an andere Apps auf dem Gerät, z. B. Tasker oder Automate.",
-    ),
-    TMETRIC(
-        "TMetric",
-        "Überträgt abgeschlossene Einträge in dein TMetric-Konto; Änderungen und Löschungen werden nachgezogen.",
-    ),
-    NEXTCLOUD_CALENDAR(
-        "Nextcloud-Kalender",
-        "Schreibt jeden abgeschlossenen Eintrag als Termin in einen Nextcloud-Kalender (CalDAV).",
-        userCreatable = false,
-    ),
+enum class ConnectorType(
+    @StringRes val labelRes: Int,
+    @StringRes val descriptionRes: Int,
+    val userCreatable: Boolean = true,
+) {
+    WEBHOOK(R.string.conn_type_webhook, R.string.conn_type_webhook_desc),
+    BROADCAST(R.string.conn_type_broadcast, R.string.conn_type_broadcast_desc),
+    TMETRIC(R.string.conn_type_tmetric, R.string.conn_type_tmetric_desc),
+    NEXTCLOUD_CALENDAR(R.string.conn_type_nextcloud, R.string.conn_type_nextcloud_desc, userCreatable = false),
+    ;
+
+    /** Name in der App-Sprache. */
+    val label: String get() = tr(labelRes)
+
+    /** Beschreibung in der App-Sprache. */
+    val description: String get() = tr(descriptionRes)
 }
 
 @Serializable

@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.tikr.R
+import app.tikr.i18n.tr
 import app.tikr.TikrApp
 import app.tikr.data.db.EntryWithDetails
 import app.tikr.ui.MainActivity
@@ -25,8 +26,8 @@ import kotlinx.coroutines.launch
 class TimerNotifier(private val context: Context) {
 
     fun createChannel() {
-        val channel = NotificationChannel(CHANNEL, "Laufender Timer", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Zeigt die laufende Zeit an"
+        val channel = NotificationChannel(CHANNEL, tr(R.string.notif_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
+            description = tr(R.string.notif_channel_description)
             setShowBadge(false)
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -44,7 +45,7 @@ class TimerNotifier(private val context: Context) {
         ) {
             return
         }
-        val title = running.project?.project?.name ?: "Ohne Projekt"
+        val title = running.project?.project?.name ?: tr(R.string.common_no_project)
         val text = listOfNotNull(
             running.project?.client?.name,
             running.entry.note.takeIf { it.isNotBlank() },
@@ -70,17 +71,17 @@ class TimerNotifier(private val context: Context) {
         val base = running.entry.startEpochMs + running.entry.breakSeconds * 1000
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(if (pausedSince != null) "Pause · $title" else title)
-            .setContentText(text.ifEmpty { if (pausedSince != null) "Pause läuft" else "Eingestempelt" })
+            .setContentTitle(if (pausedSince != null) tr(R.string.notif_title_paused, title) else title)
+            .setContentText(text.ifEmpty { if (pausedSince != null) tr(R.string.notif_break_running) else tr(R.string.timer_clocked_in) })
             .setWhen(pausedSince ?: base)
             .setShowWhen(true)
             .setUsesChronometer(true)
-            .addAction(0, if (pausedSince != null) "Weiter" else "Pause", pause)
+            .addAction(0, if (pausedSince != null) tr(R.string.timer_resume) else tr(R.string.timer_break), pause)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setContentIntent(open)
-            .addAction(0, "Gehen", stop)
+            .addAction(0, tr(R.string.timer_clock_out), stop)
             .build()
         @Suppress("MissingPermission")
         manager.notify(NOTIFICATION_ID, notification)

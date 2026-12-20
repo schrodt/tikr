@@ -1,5 +1,8 @@
 package app.tikr.integration
 
+import androidx.annotation.StringRes
+import app.tikr.R
+import app.tikr.i18n.tr
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
@@ -9,16 +12,19 @@ import kotlinx.serialization.json.Json
 /** Version des Ereignisformats. Bei inkompatiblen Änderungen erhöhen. */
 const val SCHEMA_VERSION = 1
 
-enum class EventType(val wire: String, val label: String) {
-    TIMER_STARTED("timer.started", "Timer gestartet"),
-    TIMER_STOPPED("timer.stopped", "Timer gestoppt"),
-    PAUSE_STARTED("pause.started", "Pause begonnen"),
-    PAUSE_ENDED("pause.ended", "Pause beendet"),
-    ENTRY_CREATED("entry.created", "Eintrag angelegt"),
-    ENTRY_UPDATED("entry.updated", "Eintrag geändert"),
-    ENTRY_DELETED("entry.deleted", "Eintrag gelöscht"),
-    TEST("test", "Testereignis"),
+enum class EventType(val wire: String, @StringRes val labelRes: Int) {
+    TIMER_STARTED("timer.started", R.string.conn_event_timer_started),
+    TIMER_STOPPED("timer.stopped", R.string.conn_event_timer_stopped),
+    PAUSE_STARTED("pause.started", R.string.conn_event_pause_started),
+    PAUSE_ENDED("pause.ended", R.string.conn_event_pause_ended),
+    ENTRY_CREATED("entry.created", R.string.conn_event_entry_created),
+    ENTRY_UPDATED("entry.updated", R.string.conn_event_entry_updated),
+    ENTRY_DELETED("entry.deleted", R.string.conn_event_entry_deleted),
+    TEST("test", R.string.conn_event_test),
     ;
+
+    /** Anzeigename in der App-Sprache (nicht Teil des Ereignisformats). */
+    val label: String get() = tr(labelRes)
 
     companion object {
         fun fromWire(value: String): EventType? = entries.firstOrNull { it.wire == value }

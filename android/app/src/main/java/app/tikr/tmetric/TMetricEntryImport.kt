@@ -1,20 +1,22 @@
 package app.tikr.tmetric
 
+import app.tikr.R
 import app.tikr.data.EntryDraft
 import app.tikr.data.TimeRepository
 import app.tikr.data.db.ConnectorEntity
 import app.tikr.data.db.IntegrationDao
 import app.tikr.data.db.RemoteLinkEntity
+import app.tikr.i18n.tr
 import app.tikr.integration.PayloadJson
 import app.tikr.ui.ProjectColors
-import kotlinx.coroutines.flow.first
-import kotlinx.serialization.json.Json
-import okhttp3.OkHttpClient
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.UUID
+import kotlinx.coroutines.flow.first
+import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
 
 /**
  * Übernahme fertiger Zeiteinträge aus TMetric (manuell, für einen Zeitraum).
@@ -79,7 +81,7 @@ class TMetricEntryImport(
      * Projektzuordnungen werden dort gleich gespeichert. Liefert die Anzahl und die neue Konfiguration.
      */
     suspend fun apply(connectorId: String, zone: String, selected: List<TMetricEntry>): Pair<Int, TMetricConfig> {
-        val connector: ConnectorEntity = dao.getConnector(connectorId) ?: error("TMetric-Schnittstelle nicht gefunden")
+        val connector: ConnectorEntity = dao.getConnector(connectorId) ?: error(tr(R.string.tm_error_connector_missing))
         val config = runCatching { PayloadJson.decodeFromString(TMetricConfig.serializer(), connector.configJson) }
             .getOrDefault(TMetricConfig())
         val zoneId = runCatching { ZoneId.of(zone) }.getOrNull() ?: ZoneId.systemDefault()

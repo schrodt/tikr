@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TMetric: Einstellungen -->
+    <string name="tm_error_no_account">Kein TMetric-Konto gefunden</string>
+    <string name="tm_api_token">API-Token</string>
+    <string name="tm_api_token_hint">TMetric → Mein Profil → „Get new API token“. Gilt ein Jahr.</string>
+    <string name="tm_connect">Verbinden</string>
+    <string name="tm_reload">Neu laden</string>
+    <plurals name="tm_account_summary">
+        <item quantity="one">Konto: %1$s · %2$d Projekt</item>
+        <item quantity="other">Konto: %1$s · %2$d Projekte</item>
+    </plurals>
+    <plurals name="tm_projects_imported">
+        <item quantity="one">%d Projekt übernommen</item>
+        <item quantity="other">%d Projekte übernommen</item>
+    </plurals>
+    <string name="tm_projects_imported_save_hint">. Zuordnung mit „Speichern“ sichern.</string>
+    <plurals name="tm_unmatched_title">
+        <item quantity="one">%d Projekt ohne TMetric-Projekt</item>
+        <item quantity="other">%d Projekte ohne TMetric-Projekt</item>
+    </plurals>
+    <string name="tm_unmatched_send">Ihre Einträge gehen ohne Projekt an TMetric, der Projektname steht in der Notiz. Ordne sie unten zu oder wähle „Nicht übertragen“.</string>
+    <string name="tm_unmatched_hold">Ihre Einträge werden nicht übertragen, bis du sie unten zuordnest.</string>
+    <string name="tm_project_mapping">Projektzuordnung</string>
+    <string name="tm_project_mapping_hint">Ohne Zuordnung wird das TMetric-Projekt mit gleichem Namen genommen. Gibt es keins, landet der Projektname in der Notiz. Mit „Nicht übertragen“ bleiben die Einträge eines Projekts nur in der App; einzelne Einträge lassen sich beim Bearbeiten abweichend ein- oder ausschließen.</string>
+    <string name="tm_map_auto">Automatisch: %1$s</string>
+    <string name="tm_map_none_send">Kein TMetric-Projekt · ohne Projekt übertragen</string>
+    <string name="tm_map_none_skip">Kein TMetric-Projekt · wird nicht übertragen</string>
+    <string name="tm_do_not_send">Nicht übertragen</string>
+    <string name="tm_pull_timer">Timer aus TMetric übernehmen</string>
+    <string name="tm_pull_timer_hint">Startest oder stoppst du in TMetric einen Timer, macht tikr das nach. Bei offener App nach etwa einer Minute, sonst nach etwa 15 Minuten. Die Startzeit kommt aus TMetric.</string>
+    <string name="tm_timeline_note">Hinweis: TMetric führt eine lückenlose Zeitleiste. Ein übertragener Eintrag überschreibt dort, was im selben Zeitraum liegt. Pausen werden vom Ende abgezogen, Einträge über Mitternacht geteilt.</string>
+    <string name="tm_send_unmatched">Projekte ohne TMetric-Gegenstück übertragen</string>
+    <string name="tm_send_unmatched_on">Ohne Projekt, der Projektname steht in der Notiz</string>
+    <string name="tm_send_unmatched_off">Aus: Einträge bleiben nur in tikr, bis das Projekt zugeordnet ist</string>
+    <string name="tm_account">Konto</string>
+    <string name="tm_send_without_project">Einträge ohne Projekt übertragen</string>
+    <string name="tm_send_without_project_hint">Gilt, solange beim Eintrag nichts anderes eingestellt ist</string>
+    <string name="tm_send_tags">Tags übertragen</string>
+    <string name="tm_send_tags_hint">Fehlende Tags legt TMetric selbst an</string>
+    <plurals name="tm_resend_started">
+        <item quantity="one">%d Eintrag wird übertragen</item>
+        <item quantity="other">%d Einträge werden übertragen</item>
+    </plurals>
+    <string name="tm_resend_30_days">Einträge der letzten 30 Tage übertragen</string>
+    <plurals name="tm_resync_entries">
+        <item quantity="one">%d Eintrag wird in TMetric nachgezogen</item>
+        <item quantity="other">%d Einträge werden in TMetric nachgezogen</item>
+    </plurals>
+
+    <!-- TMetric: Projekte übernehmen -->
+    <string name="tm_import_all_present">Alle TMetric-Projekte sind vorhanden</string>
+    <string name="tm_import_projects_button">Projekte aus TMetric übernehmen (%1$d neu)</string>
+    <string name="tm_import_projects">Projekte aus TMetric übernehmen</string>
+    <string name="tm_import_projects_hint">Die gewählten Projekte werden mit ihrem Kunden in tikr angelegt und dem TMetric-Projekt zugeordnet. Fehlende Kunden legt die App an.</string>
+    <string name="tm_billable">abrechenbar</string>
+    <string name="tm_not_billable">nicht abrechenbar</string>
+    <string name="tm_already_present">bereits vorhanden</string>
+    <string name="tm_import_count">%1$d übernehmen</string>
+
+    <!-- TMetric: Einträge übernehmen -->
+    <string name="tm_range_this_week">Diese Woche</string>
+    <string name="tm_range_last_week">Letzte Woche</string>
+    <string name="tm_range_this_month">Dieser Monat</string>
+    <string name="tm_range_last_month">Letzter Monat</string>
+    <string name="tm_range_last_30">Letzte 30 Tage</string>
+    <string name="tm_import_entries">Einträge aus TMetric übernehmen</string>
+    <string name="tm_import_entries_hint">Fertige Einträge aus TMetric werden in tikr angelegt und bleiben mit TMetric verknüpft. Fehlende Projekte legt tikr an. Einträge, die tikr schon kennt, werden nicht angeboten.</string>
+    <string name="tm_error_load_failed">Laden fehlgeschlagen</string>
+    <string name="tm_no_new_entries">Keine neuen Einträge</string>
+    <string name="tm_new_count">%1$d neu</string>
+    <string name="tm_known_count">%1$d schon in tikr</string>
+    <string name="tm_overlaps">überschneidet sich mit tikr-Eintrag</string>
+    <string name="tm_load">Laden</string>
+    <plurals name="tm_entries_imported">
+        <item quantity="one">%d Eintrag übernommen</item>
+        <item quantity="other">%d Einträge übernommen</item>
+    </plurals>
+    <string name="tm_error_import_failed">Übernahme fehlgeschlagen</string>
+
+    <!-- TMetric: Fehler -->
+    <string name="tm_error_unreachable">TMetric nicht erreichbar: %1$s</string>
+    <string name="tm_error_401">TMetric lehnt das Token ab (ungültig oder abgelaufen)</string>
+    <string name="tm_error_403">Keine Berechtigung in TMetric</string>
+    <string name="tm_error_404">In TMetric nicht gefunden</string>
+    <string name="tm_error_429">Zu viele Anfragen an TMetric</string>
+    <string name="tm_error_http">TMetric: HTTP %1$d</string>
+    <string name="tm_error_not_configured">TMetric ist nicht eingerichtet</string>
+    <string name="tm_error_connector_missing">TMetric-Schnittstelle nicht gefunden</string>
+
+    <!-- Schnittstellen: Typen -->
+    <string name="conn_type_webhook">Webhook / REST</string>
+    <string name="conn_type_webhook_desc">Sendet jedes Ereignis per HTTP an eine URL, z. B. an den eigenen Server, n8n, Make oder eine Tool-API.</string>
+    <string name="conn_type_broadcast">Android-Broadcast</string>
+    <string name="conn_type_broadcast_desc">Sendet ein Intent an andere Apps auf dem Gerät, z. B. Tasker oder Automate.</string>
+    <string name="conn_type_tmetric">TMetric</string>
+    <string name="conn_type_tmetric_desc">Überträgt abgeschlossene Einträge in dein TMetric-Konto; Änderungen und Löschungen werden nachgezogen.</string>
+    <string name="conn_type_nextcloud">Nextcloud-Kalender</string>
+    <string name="conn_type_nextcloud_desc">Schreibt jeden abgeschlossenen Eintrag als Termin in einen Nextcloud-Kalender (CalDAV).</string>
+
+    <!-- Schnittstellen: Ereignisse -->
+    <string name="conn_event_timer_started">Timer gestartet</string>
+    <string name="conn_event_timer_stopped">Timer gestoppt</string>
+    <string name="conn_event_pause_started">Pause begonnen</string>
+    <string name="conn_event_pause_ended">Pause beendet</string>
+    <string name="conn_event_entry_created">Eintrag angelegt</string>
+    <string name="conn_event_entry_updated">Eintrag geändert</string>
+    <string name="conn_event_entry_deleted">Eintrag gelöscht</string>
+    <string name="conn_event_test">Testereignis</string>
+
+    <!-- Schnittstellen: Bearbeiten -->
+    <string name="conn_preset_own_server">Eigener Server</string>
+    <string name="conn_preset_full_event">Vollständiges Ereignis (JSON)</string>
+    <string name="conn_preset_compact_json">Kompaktes JSON</string>
+    <string name="conn_preset_chat">Chat-Nachricht (Slack, Mattermost, Rocket.Chat)</string>
+    <string name="conn_preset_form">Formular (x-www-form-urlencoded)</string>
+    <string name="conn_active">Aktiv</string>
+    <string name="conn_events_hint">Ereignisse (keine Auswahl = alle)</string>
+    <string name="conn_apply_preset">Vorlage übernehmen</string>
+    <string name="conn_url_placeholder_hint">Platzhalter erlaubt, z. B. …/entries/{{entry.id}}</string>
+    <string name="conn_method">Methode</string>
+    <string name="conn_bearer">Bearer-Token (optional)</string>
+    <string name="conn_hmac">HMAC-Geheimnis (optional)</string>
+    <string name="conn_hmac_hint">Signiert den Body: X-ZE-Signature = sha256(Zeitstempel.Body)</string>
+    <string name="conn_show_secrets">Geheimnisse anzeigen</string>
+    <string name="conn_headers">Weitere Header (je Zeile Name: Wert)</string>
+    <string name="conn_headers_hint">z. B. X-Api-Key: abc123</string>
+    <string name="conn_body">Body-Vorlage (leer = komplettes Ereignis)</string>
+    <string name="conn_body_hint">Platzhalter: {{event}}, {{entry.id}}, {{entry.start}}, {{entry.end}}, {{entry.duration_minutes}}, {{entry.project_name}}, {{entry.note}}, {{json:…}}, {{payload}}</string>
+    <string name="conn_intent_action">Intent-Aktion</string>
+    <string name="conn_target_package">Ziel-Paket (optional)</string>
+    <string name="conn_target_package_hint">Leer = alle Apps, die die Aktion empfangen (z. B. Tasker-Profil \"Intent empfangen\")</string>
+    <string name="conn_broadcast_extras">Extras: event, event_id, entry_id, start, end, running, duration_seconds, duration_minutes, project, project_id, client, note, tags, payload (JSON)</string>
+    <string name="conn_test_ok">OK: Testereignis zugestellt</string>
+    <string name="conn_test_retry">Fehler (vorübergehend): %1$s</string>
+    <string name="conn_test_fatal">Fehler: %1$s</string>
+    <string name="conn_test_unknown">Unbekannter Typ</string>
+    <string name="conn_sending">Sende …</string>
+    <string name="conn_send_test">Test senden</string>
+    <string name="conn_delete_title">Schnittstelle löschen?</string>
+    <string name="conn_delete_text">Noch nicht zugestellte Ereignisse für diese Schnittstelle werden verworfen.</string>
+
+    <!-- Schnittstellen: Zustellung und Hinweise -->
+    <string name="conn_error_unreadable">Ereignis nicht lesbar</string>
+    <string name="conn_error_invalid_config">Ungültige Konfiguration: %1$s</string>
+    <string name="conn_cleartext_unknown">Unverschlüsselt (http). Token und Zeiten sind mitlesbar.</string>
+    <string name="conn_cleartext_local">Unverschlüsselt (http) – nur im eigenen Netz oder über VPN verwenden.</string>
+    <string name="conn_cleartext_internet">Unverschlüsselt (http) über das Internet: Token und Zeiten sind mitlesbar. Besser https:// verwenden.</string>
+</resources>

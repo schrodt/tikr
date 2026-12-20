@@ -10,12 +10,15 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import app.tikr.R
 import app.tikr.TikrApp
 import app.tikr.data.TimeRepository
 import app.tikr.data.db.ConnectorEntity
 import app.tikr.export.ExportFormat
 import app.tikr.export.ExportService
 import app.tikr.export.Exporters
+import app.tikr.i18n.tr
+import app.tikr.i18n.trPlural
 import app.tikr.integration.EventMapper
 import app.tikr.integration.PayloadJson
 import app.tikr.sync.Snapshot
@@ -35,7 +38,7 @@ class NextcloudService(
     private val importer: CalendarImporter? = null,
 ) {
     fun client(): NextcloudClient =
-        NextcloudClient(http, store.current.account ?: throw NextcloudException(401, "Nextcloud ist nicht verbunden"))
+        NextcloudClient(http, store.current.account ?: throw NextcloudException(401, tr(R.string.nc_err_not_connected)))
 
     /** Prüft die Zugangsdaten, ergänzt Benutzer-ID/Namen und speichert das Konto. */
     suspend fun connect(account: NextcloudAccount): NextcloudAccount {
@@ -63,7 +66,7 @@ class NextcloudService(
         repo.saveConnector(
             ConnectorEntity(
                 id = CalendarConnector.ID,
-                name = "Nextcloud-Kalender „$name“",
+                name = tr(R.string.nc_connector_name, name),
                 type = app.tikr.integration.ConnectorType.NEXTCLOUD_CALENDAR.name,
                 enabled = true,
                 configJson = PayloadJson.encodeToString(CalendarConfig.serializer(), CalendarConfig(href)),
@@ -74,7 +77,7 @@ class NextcloudService(
     }
 
     /** Legt den Kalender „Arbeitszeit“ an (oder nimmt einen freien Namen) und wählt ihn aus. */
-    suspend fun createAndSelectCalendar(name: String = "Arbeitszeit"): NcCalendar {
+    suspend fun createAndSelectCalendar(name: String = tr(R.string.nc_default_calendar_name)): NcCalendar {
         val client = client()
         val existing = client.listCalendars()
         val base = "zeiterfassung"
@@ -92,7 +95,7 @@ class NextcloudService(
                 if (e.code != 405) throw e
             }
         }
-        if (href == null) throw NextcloudException(405, "Kein freier Kalendername gefunden")
+        if (href == null) throw NextcloudException(405, tr(R.string.nc_err_no_free_calendar_name))
         selectCalendar(href, name)
         return NcCalendar(href, name, "#1F5F8B", true)
     }
@@ -135,7 +138,7 @@ class NextcloudService(
                 if (e.code != 412) throw e
             }
         }
-        throw NextcloudException(409, "Die Datei wurde mehrfach gleichzeitig geändert, bitte erneut versuchen")
+        throw NextcloudException(409, tr(R.string.nc_err_concurrent_changes))
     }
 
     /** Legt PDF- und CSV-Bericht für den aktuellen und den Vormonat in den Ordner „Berichte“. */
@@ -144,14 +147,14 @@ class NextcloudService(
         formats: List<ExportFormat> = listOf(ExportFormat.PDF, ExportFormat.CSV),
     ): List<String> {
         val client = client()
-        val folder = store.current.folder.trim('/') + "/Berichte"
+        val folder = store.current.folder.trim('/') + "/" + tr(R.string.nc_reports_folder)
         client.ensureFolder(folder)
         val uploaded = mutableListOf<String>()
         for (month in listOf(YearMonth.from(today).minusMonths(1), YearMonth.from(today))) {
             val from = month.atDay(1)
             val to = month.atEndOfMonth()
             for (format in formats) {
-                val name = "$folder/Stundenzettel $month.${format.extension}"
+                val name = "$folder/" + tr(R.string.nc_report_file_name, month.toString()) + ".${format.extension}"
                 client.putFile(name, exporter.render(format, from, to), format.mimeType)
                 uploaded += name
             }
@@ -168,9 +171,9 @@ class NextcloudService(
             buildList {
                 if (s.syncData) {
                     val n = syncData()
-                    add(if (n == 0) "Daten abgeglichen" else "Daten abgeglichen, $n Änderungen übernommen")
+                    add(if (n == 0) tr(R.string.nc_data_synced) else trPlural(R.plurals.nc_data_synced_changes, n))
                 }
-                if (s.uploadReports) add("${uploadReports().size} Berichte abgelegt")
+                if (s.uploadReports) add(uploadReports().size.let { trPlural(R.plurals.nc_reports_uploaded, it) })
             }.joinToString(" · ")
         }
         store.update {
@@ -217,10 +220,11 @@ object CalendarImportScheduler {
     private val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     fun label(minutes: Int): String = when {
-        minutes < 60 -> "alle $minutes Minuten"
-        minutes == 60 -> "jede Stunde"
-        minutes == 1440 -> "einmal am Tag"
-        else -> "alle ${minutes / 60} Stunden"
+        minutes < 60 -> trPlural(R.plurals.nc_interval_minutes, minutes)
+        minutes == 60 -> tr(R.string.nc_interval_hourly)
+        minutes == 1440 -> tr(R.string.nc_interval_daily)
+        else -> trPlural(R.plurals.nc_interval_hours, minutes / 60)
+
     }
 
     /** Hintergrundabruf an die Einstellungen anpassen: aus, wenn nicht verbunden oder kein Kalender gewählt. */

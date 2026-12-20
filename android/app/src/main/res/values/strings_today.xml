@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_title">Today</string>
+    <string name="today_of_target">of %1$s</string>
+    <string name="today_day_off">Day off</string>
+    <string name="today_not_clocked_in">Not clocked in</string>
+    <string name="today_paused_since">Break since %1$s · %2$s</string>
+    <string name="today_running_since">Since %1$s · %2$s</string>
+    <string name="today_break_duration">Break %1$s</string>
+    <string name="today_break_minutes">Break %1$d min</string>
+    <string name="today_fewer_options">Fewer options</string>
+    <string name="today_add_project_or_note">Add project or note</string>
+    <string name="today_appointment">Event</string>
+    <string name="today_this_week">This week</string>
+    <string name="today_worked">%1$s worked</string>
+    <string name="today_running">running</string>
+    <string name="today_not_sent_to_tmetric">Not sent to TMetric</string>
+    <string name="today_projects_today">Projects today</string>
+    <string name="timer_clock_in">Clock in</string>
+    <string name="timer_clock_out">Clock out</string>
+    <string name="timer_break">Break</string>
+    <string name="timer_resume">Resume</string>
+    <string name="timer_clocked_in">Clocked in</string>
+    <string name="timer_clocked_out">Clocked out</string>
+    <string name="quick_switch_project">Switch project</string>
+    <string name="quick_quick_start">Quick start</string>
+    <string name="quick_switch_hint">Ends the current segment and starts a new entry from now.</string>
+    <string name="quick_other_project">Other project</string>
+    <string name="quick_new_project">New project</string>
+    <string name="quick_create_and_switch">Create and switch</string>
+    <string name="quick_create_and_start">Create and start</string>
+    <string name="quick_choose_project">Choose project</string>
+    <string name="quick_search">Search</string>
+    <string name="quick_no_project_found">No project found</string>
+    <string name="notif_channel_name">Running timer</string>
+    <string name="notif_channel_description">Shows the running time</string>
+    <string name="notif_title_paused">Break · %1$s</string>
+    <string name="notif_break_running">On break</string>
+    <string name="widget_nothing_tracked">Nothing tracked yet</string>
+    <string name="widget_today_hours">Today %1$s h</string>
+    <string name="widget_today_of_target">Today %1$s of %2$s h</string>
+    <string name="widget_today_day_off">Today %1$s h · day off</string>
+    <string name="widget_recent_empty">Recently used projects appear here.</string>
+    <string name="pdf_title">Timesheet</string>
+    <string name="pdf_title_month">Timesheet %1$s</string>
+    <string name="pdf_col_day">Day</string>
+    <string name="pdf_col_work_time">Work time</string>
+    <string name="pdf_col_project_note">Project / note</string>
+    <string name="pdf_footer">Page %1$d · created %2$s</string>
+    <string name="pdf_day_sum">Total %1$s</string>
+    <string name="pdf_day_target">Target %1$s</string>
+    <string name="pdf_summary">Summary</string>
+    <string name="pdf_actual_time">Work time (actual)</string>
+    <string name="pdf_target_time">Target time</string>
+    <string name="pdf_balance">Balance</string>
+    <string name="pdf_total_breaks">Total breaks</string>
+    <string name="pdf_signature_employee">Date, employee signature</string>
+    <string name="pdf_signature_supervisor">Date, signature of supervisor or client</string>
+    <string name="export_file_format_csv" translatable="false">CSV (Excel)</string>
+    <string name="export_file_format_json" translatable="false">JSON</string>
+    <string name="export_file_format_ical">Calendar (iCal)</string>
+    <string name="export_file_format_pdf">PDF timesheet</string>
+    <string name="export_file_ical_default_title">Work time</string>
+    <string name="export_file_ical_client">Client: %1$s</string>
+    <string name="export_file_ical_tags">Tags: %1$s</string>
+    <string name="export_file_ical_break">Break: %1$d min</string>
+    <string name="export_file_ical_duration">Duration: %1$s h</string>
+    <string name="csv_date">Date</string>
+    <string name="csv_start">Start</string>
+    <string name="csv_end">End</string>
+    <string name="csv_break_min">Break (min)</string>
+    <string name="csv_duration_h">Duration (h)</string>
+    <string name="csv_hourly_rate">Hourly rate</string>
+    <string name="csv_amount">Amount</string>
+    <string name="csv_id" translatable="false">ID</string>
+    <string name="csv_yes">yes</string>
+    <string name="csv_no">no</string>
+    <string name="report_period_day">Day</string>
+    <string name="report_period_week">Week</string>
+    <string name="report_period_month">Month</string>
+    <string name="report_period_year">Year</string>
+    <string name="report_no_client">No client</string>
+    <string name="report_no_tag">No tag</string>
+    <string name="repo_end_before_start">End is before start</string>
+    <string name="repo_test_event_note">Test event from tikr</string>
+    <plurals name="today_entry_discarded">
+        <item quantity="one">Entry under %d minute discarded</item>
+        <item quantity="other">Entry under %d minutes discarded</item>
+    </plurals>
+    <plurals name="today_suggestions_title">
+        <item quantity="one">Log %d event as work time?</item>
+        <item quantity="other">Log %d events as work time?</item>
+    </plurals>
+    <plurals name="today_entry_count">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+</resources>

@@ -29,11 +29,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.tikr.R
 import app.tikr.domain.Period
 import app.tikr.domain.PeriodKind
+import app.tikr.i18n.tr
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -55,9 +59,9 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
         .toSortedMap(compareByDescending { it })
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Einträge") }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.entries_title)) }) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { onEdit("new") }) { Icon(Icons.Default.Add, "Eintrag hinzufügen") }
+            FloatingActionButton(onClick = { onEdit("new") }) { Icon(Icons.Default.Add, stringResource(R.string.entries_add)) }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -79,13 +83,13 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
             )
             val total = entries.sumOf { netSeconds(it, now) }
             Text(
-                "Gesamt: ${Fmt.duration(total)} · ${entries.size} Einträge",
+                pluralStringResource(R.plurals.entries_total, entries.size, Fmt.duration(total), entries.size),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
             if (entries.isEmpty()) {
                 Text(
-                    "Keine Einträge in diesem Zeitraum. Mit + kannst du Zeiten nachtragen.",
+                    stringResource(R.string.entries_empty),
                     color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier.padding(16.dp),
                 )
@@ -114,8 +118,10 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
 
 fun periodLabel(p: Period): String = when (p.kind) {
     PeriodKind.DAY -> Fmt.day(p.from)
-    PeriodKind.WEEK -> "KW ${p.from.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR)} · " +
-        "${Fmt.shortDay(p.from)} – ${Fmt.shortDay(p.to)}"
+    PeriodKind.WEEK -> tr(
+        R.string.entries_week_label,
+        p.from.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR), Fmt.shortDay(p.from), Fmt.shortDay(p.to),
+    )
     PeriodKind.MONTH -> Fmt.month(p.from)
     PeriodKind.YEAR -> p.from.year.toString()
 }

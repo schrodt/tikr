@@ -1,18 +1,25 @@
 package app.tikr.export
 
+import androidx.annotation.StringRes
+import app.tikr.R
+import app.tikr.i18n.Lang
+import app.tikr.i18n.tr
 import app.tikr.integration.EntryDto
 import app.tikr.integration.PayloadJson
 import kotlinx.serialization.builtins.ListSerializer
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-enum class ExportFormat(val label: String, val extension: String, val mimeType: String) {
-    CSV("CSV (Excel)", "csv", "text/csv"),
-    JSON("JSON", "json", "application/json"),
-    ICAL("Kalender (iCal)", "ics", "text/calendar"),
-    PDF("PDF-Stundenzettel", "pdf", "application/pdf"),
+enum class ExportFormat(@StringRes private val labelRes: Int, val extension: String, val mimeType: String) {
+    CSV(R.string.export_file_format_csv, "csv", "text/csv"),
+    JSON(R.string.export_file_format_json, "json", "application/json"),
+    ICAL(R.string.export_file_format_ical, "ics", "text/calendar"),
+    PDF(R.string.export_file_format_pdf, "pdf", "application/pdf"),
+    ;
+
+    /** Anzeigename in der App-Sprache. */
+    val label: String get() = tr(labelRes)
 }
 
 object Exporters {
@@ -29,9 +36,10 @@ object Exporters {
         val sb = StringBuilder("\uFEFF")
         sb.append(
             listOf(
-                "Datum", "Beginn", "Ende", "Pause (min)", "Dauer (h)", "Projekt", "Kunde", "Tags",
-                "Notiz", "Abrechenbar", "Stundensatz", "Betrag", "ID",
-            ).joinToString(";"),
+                R.string.csv_date, R.string.csv_start, R.string.csv_end, R.string.csv_break_min, R.string.csv_duration_h,
+                R.string.common_project, R.string.common_client, R.string.common_tags, R.string.common_note,
+                R.string.common_billable, R.string.csv_hourly_rate, R.string.csv_amount, R.string.csv_id,
+            ).joinToString(";") { tr(it) },
         ).append("\r\n")
         for (e in entries.sortedBy { it.start }) {
             val hours = e.durationSeconds?.let { it / 3600.0 }
@@ -47,7 +55,7 @@ object Exporters {
                 e.project?.client?.name ?: "",
                 e.tags.joinToString(", "),
                 e.note,
-                if (e.billable) "ja" else "nein",
+                if (e.billable) tr(R.string.csv_yes) else tr(R.string.csv_no),
                 rate?.let { decimal(it) } ?: "",
                 amount?.let { decimal(it) } ?: "",
                 e.id,
@@ -70,12 +78,12 @@ object Exporters {
         for (e in entries) {
             val end = e.end ?: continue
             val title = listOfNotNull(e.project?.name, e.note.takeIf { it.isNotBlank() })
-                .joinToString(": ").ifEmpty { "Arbeitszeit" }
+                .joinToString(": ").ifEmpty { tr(R.string.export_file_ical_default_title) }
             val description = buildString {
-                e.project?.client?.let { append("Kunde: ${it.name}\n") }
-                if (e.tags.isNotEmpty()) append("Tags: ${e.tags.joinToString(", ")}\n")
-                if (e.breakSeconds > 0) append("Pause: ${e.breakSeconds / 60} min\n")
-                e.durationSeconds?.let { append("Dauer: ${decimal(it / 3600.0)} h\n") }
+                e.project?.client?.let { append(tr(R.string.export_file_ical_client, it.name)).append('\n') }
+                if (e.tags.isNotEmpty()) append(tr(R.string.export_file_ical_tags, e.tags.joinToString(", "))).append('\n')
+                if (e.breakSeconds > 0) append(tr(R.string.export_file_ical_break, e.breakSeconds / 60)).append('\n')
+                e.durationSeconds?.let { append(tr(R.string.export_file_ical_duration, decimal(it / 3600.0))).append('\n') }
                 if (e.note.isNotBlank()) append(e.note)
             }.trimEnd()
             sb.line("BEGIN:VEVENT")
@@ -95,7 +103,7 @@ object Exporters {
     private val utcFormat = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
     private fun utc(t: OffsetDateTime) = t.withOffsetSameInstant(ZoneOffset.UTC).format(utcFormat)
 
-    private fun decimal(v: Double) = String.format(Locale.GERMANY, "%.2f", v)
+    private fun decimal(v: Double) = String.format(Lang.locale(), "%.2f", v)
 
     private fun csvField(v: String): String =
         if (v.any { it == ';' || it == '"' || it == '\n' || it == '\r' }) "\"" + v.replace("\"", "\"\"") + "\"" else v

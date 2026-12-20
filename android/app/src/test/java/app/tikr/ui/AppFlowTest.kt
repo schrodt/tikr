@@ -43,10 +43,17 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /** Anwendung mit In-Memory-Datenbank und synchronem WorkManager. */
-class TestApp : TikrApp() {
+open class TestApp : TikrApp() {
+    /** Sprache der Tests; [TestAppEnglish] prüft die englische Oberfläche. */
+    open val testLanguage = "de"
+
     override fun onCreate() {
         // Tests prüfen die deutschen Texte; einzelne Tests stellen auf andere Sprachen um.
-        getSharedPreferences("settings", MODE_PRIVATE).edit().putString("app_language", "de").commit()
+        getSharedPreferences("settings", MODE_PRIVATE).edit().putString("app_language", testLanguage).commit()
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getSystemService(android.app.LocaleManager::class.java)?.applicationLocales =
+                android.os.LocaleList.forLanguageTags(testLanguage)
+        }
         WorkManagerTestInitHelper.initializeTestWorkManager(
             this,
             Configuration.Builder().setExecutor(SynchronousExecutor()).build(),

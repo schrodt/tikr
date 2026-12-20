@@ -58,11 +58,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.tikr.R
+import app.tikr.i18n.tr
+import app.tikr.i18n.trPlural
 import app.tikr.integration.ConnectorFactory
 import app.tikr.nextcloud.NcCalendar
 import app.tikr.nextcloud.NextcloudAccount
@@ -107,7 +111,7 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
         topBar = {
             TopAppBar(
                 title = { Text("Nextcloud") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
             )
         },
     ) { padding ->
@@ -119,46 +123,47 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
             val account = nc.account
             if (account == null) {
                 LoginCard(onConnected = { acc ->
-                    run("Anmeldung wird geprüft …") {
+                    run(tr(R.string.nc_checking_login)) {
                         val full = service.connect(acc)
-                        "Verbunden als ${full.displayName.ifBlank { full.userId }}"
+                        tr(R.string.nc_connected_as, full.displayName.ifBlank { full.userId })
                     }
                 }, onError = { error = it })
             } else {
                 AccountCard(account, onDisconnect = {
-                    run("Wird getrennt …") { service.disconnect(); "Nextcloud getrennt" }
+                    run(tr(R.string.nc_disconnecting)) { service.disconnect(); tr(R.string.nc_disconnected) }
                 })
 
                 // ------------------------------------------------------ Kalender
                 FeatureCard(
                     icon = { Icon(Icons.Default.DateRange, null, tint = MaterialTheme.colorScheme.primary) },
-                    title = "Einträge in Kalender schreiben",
-                    subtitle = if (nc.calendarHref != null) "Deine Einträge erscheinen als Termine in „${nc.calendarName}“" else "Aus",
+                    title = stringResource(R.string.nc_calendar_write_title),
+                    subtitle = if (nc.calendarHref != null) stringResource(R.string.nc_calendar_write_on, nc.calendarName)
+                    else stringResource(R.string.nc_off),
                 ) {
                     CalendarPicker(
                         selectedHref = nc.calendarHref,
                         load = { service.client().listCalendars() },
                         onSelect = { cal ->
-                            run("Kalender wird eingerichtet …") {
+                            run(tr(R.string.nc_calendar_setting_up)) {
                                 service.selectCalendar(cal?.href, cal?.name ?: "")
-                                if (cal == null) "Kalender-Übertragung aus" else "Neue Einträge gehen an „${cal.name}“"
+                                if (cal == null) tr(R.string.nc_calendar_write_off) else tr(R.string.nc_calendar_new_entries_to, cal.name)
                             }
                         },
                         onCreate = {
-                            run("Kalender wird angelegt …") {
+                            run(tr(R.string.nc_calendar_creating)) {
                                 val cal = service.createAndSelectCalendar()
-                                "Kalender „${cal.name}“ angelegt"
+                                tr(R.string.nc_calendar_created, cal.name)
                             }
                         },
                         onError = { error = it },
                     )
                     if (nc.calendarHref != null) {
                         calendarStats?.let { s ->
-                            val parts = buildList {
-                                add("${s.done} übertragen")
-                                if (s.pending > 0) add("${s.pending} ausstehend")
-                                if (s.failed > 0) add("${s.failed} fehlgeschlagen")
-                            }
+                            val parts = listOfNotNull(
+                                stringResource(R.string.nc_stats_done, s.done),
+                                if (s.pending > 0) stringResource(R.string.nc_stats_pending, s.pending) else null,
+                                if (s.failed > 0) stringResource(R.string.nc_stats_failed, s.failed) else null,
+                            )
                             Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.outline)
                             if (s.failed > 0 && s.lastError != null) {
@@ -171,13 +176,15 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                 // ------------------------------------------------------ Termine als Arbeitszeit
                 FeatureCard(
                     icon = { Icon(Icons.Default.EventAvailable, null, tint = MaterialTheme.colorScheme.primary) },
-                    title = "Termine als Arbeitszeit",
-                    subtitle = if (nc.importCalendars.isEmpty()) "Aus"
-                    else "Vorschläge aus " + nc.importCalendars.joinToString { "„${it.name}“" },
+                    title = stringResource(R.string.nc_import_title),
+                    subtitle = if (nc.importCalendars.isEmpty()) stringResource(R.string.nc_off)
+                    else stringResource(
+                        R.string.nc_import_suggestions_from,
+                        nc.importCalendars.joinToString { tr(R.string.nc_quoted, it.name) },
+                    ),
                 ) {
                     Text(
-                        "Vergangene Termine aus den gewählten Kalendern erscheinen auf dem Heute-Bildschirm als " +
-                            "Vorschläge. Du übernimmst sie mit einem Tipp; das Projekt kommt aus deinen Regeln.",
+                        stringResource(R.string.nc_import_explain),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                     )
                     ImportCalendarPicker(
@@ -191,7 +198,7 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                     )
                     if (nc.importCalendars.isNotEmpty()) {
                         SimpleDropdown(
-                            label = "Im Hintergrund abrufen",
+                            label = stringResource(R.string.nc_import_background),
                             options = app.tikr.nextcloud.CalendarImportScheduler.INTERVALS,
                             selected = nc.importIntervalMinutes,
                             optionLabel = { app.tikr.nextcloud.CalendarImportScheduler.label(it) },
@@ -199,26 +206,24 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Text(
-                            "Außerdem bei jedem Öffnen der App. Android kann den Abruf im Hintergrund verzögern, " +
-                                "z. B. im Energiesparmodus.",
+                            stringResource(R.string.nc_import_also_on_open),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                         )
                         Text(
-                            "Übersprungen werden ganztägige, abgesagte, abgelehnte und als „frei“ markierte Termine " +
-                                "sowie Termine mit einem Ausschluss-Stichwort (unter „Erweitert“).",
+                            stringResource(R.string.nc_import_skipped_explain),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                         )
                         if (nc.importLastRunAt > 0) {
-                            val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(nc.importLastRunAt))
+                            val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Fmt.locale).format(Date(nc.importLastRunAt))
                             Text(
-                                "Zuletzt $time: ${nc.importMessage}",
+                                stringResource(R.string.nc_last_run, time, nc.importMessage),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (nc.importFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = onOpenSuggestions) { Text("Vorschläge") }
-                            OutlinedButton(onClick = onOpenRules) { Text("Zuordnungsregeln") }
+                            Button(onClick = onOpenSuggestions) { Text(stringResource(R.string.nc_suggestions)) }
+                            OutlinedButton(onClick = onOpenRules) { Text(stringResource(R.string.nc_assignment_rules)) }
                         }
                     }
                 }
@@ -226,25 +231,24 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                 // ------------------------------------------------------ Dateien
                 FeatureCard(
                     icon = { Icon(Icons.Default.Cloud, null, tint = MaterialTheme.colorScheme.primary) },
-                    title = "Dateien, Backup & Abgleich",
-                    subtitle = "Ordner „${nc.folder}“ in deinen Nextcloud-Dateien",
+                    title = stringResource(R.string.nc_files_title),
+                    subtitle = stringResource(R.string.nc_files_folder, nc.folder),
                 ) {
                     SwitchRow(
-                        "Monatsberichte ablegen",
-                        "Stundenzettel als PDF und CSV für den aktuellen und den Vormonat, alle 6 Stunden aktualisiert",
+                        stringResource(R.string.nc_reports_switch),
+                        stringResource(R.string.nc_reports_switch_desc),
                         nc.uploadReports,
                     ) { on -> store.update { it.copy(uploadReports = on) }; if (on) NextcloudScheduler.soon(context) }
                     SwitchRow(
-                        "Backup & Abgleich zwischen Geräten",
-                        "Alle Projekte und Einträge liegen in ${nc.folder}/zeiterfassung-daten.json. Ein zweites Gerät " +
-                            "mit demselben Konto übernimmt sie; Änderungen werden zusammengeführt (neueste gewinnt).",
+                        stringResource(R.string.nc_sync_switch),
+                        stringResource(R.string.nc_sync_switch_desc, nc.folder),
                         nc.syncData,
                     ) { on -> store.update { it.copy(syncData = on) }; if (on) NextcloudScheduler.soon(context) }
 
                     if (nc.lastRunAt > 0) {
-                        val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(nc.lastRunAt))
+                        val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Fmt.locale).format(Date(nc.lastRunAt))
                         Text(
-                            "Zuletzt $time: ${nc.lastMessage}",
+                            stringResource(R.string.nc_last_run, time, nc.lastMessage),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (nc.lastFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
                         )
@@ -252,14 +256,14 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                     Button(
                         enabled = busy == null && (nc.uploadReports || nc.syncData),
                         onClick = {
-                            run("Abgleich läuft …") {
+                            run(tr(R.string.nc_syncing)) {
                                 service.runScheduled().getOrThrow().ifBlank { null }
                             }
                         },
                     ) {
                         Icon(Icons.Default.Refresh, null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Jetzt abgleichen")
+                        Text(stringResource(R.string.nc_sync_now))
                     }
                 }
 
@@ -268,35 +272,35 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                         var folder by rememberSaveable(nc.folder) { mutableStateOf(nc.folder) }
                         OutlinedTextField(
                             folder, { folder = it },
-                            label = { Text("Ordner") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                            label = { Text(stringResource(R.string.nc_folder)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                             trailingIcon = {
                                 if (folder.trim('/', ' ') != nc.folder && folder.isNotBlank()) {
-                                    TextButton(onClick = { store.update { it.copy(folder = folder.trim('/', ' ')) } }) { Text("Übernehmen") }
+                                    TextButton(onClick = { store.update { it.copy(folder = folder.trim('/', ' ')) } }) { Text(stringResource(R.string.common_apply)) }
                                 }
                             },
                         )
                     Text(
-                        "Hier liegen Monatsberichte und die Backup-Datei.",
+                        stringResource(R.string.nc_folder_explain),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                     )
                     if (nc.importCalendars.isNotEmpty()) {
                             var exclude by rememberSaveable(nc.importExclude) { mutableStateOf(nc.importExclude) }
                             OutlinedTextField(
                                 exclude, { exclude = it },
-                                label = { Text("Ausschluss-Stichwörter") },
-                                supportingText = { Text("Kommagetrennt; Termine mit einem davon im Titel oder als Kategorie werden übersprungen") },
+                                label = { Text(stringResource(R.string.nc_exclude_label)) },
+                                supportingText = { Text(stringResource(R.string.nc_exclude_hint)) },
                                 singleLine = true, modifier = Modifier.fillMaxWidth(),
                                 trailingIcon = {
                                     if (exclude != nc.importExclude) {
-                                        TextButton(onClick = { store.update { it.copy(importExclude = exclude) } }) { Text("Übernehmen") }
+                                        TextButton(onClick = { store.update { it.copy(importExclude = exclude) } }) { Text(stringResource(R.string.common_apply)) }
                                     }
                                 },
                             )
                             SimpleDropdown(
-                                label = "Zeitraum",
+                                label = stringResource(R.string.nc_time_range),
                                 options = listOf(7, 14, 30, 60),
                                 selected = nc.importDays,
-                                optionLabel = { "Letzte $it Tage" },
+                                optionLabel = { trPlural(R.plurals.nc_last_days, it) },
                                 onSelect = { d -> store.update { it.copy(importDays = d) } },
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -305,14 +309,14 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                         OutlinedButton(
                             enabled = busy == null,
                             onClick = {
-                                run("Einträge werden übertragen …") {
-                                    val n = service.pushAllToCalendar { i, total -> busy = "Übertrage $i von $total …" }
-                                    "$n Einträge im Kalender"
+                                run(tr(R.string.nc_pushing)) {
+                                    val n = service.pushAllToCalendar { i, total -> busy = tr(R.string.nc_pushing_progress, i, total) }
+                                    trPlural(R.plurals.nc_entries_in_calendar, n)
                                 }
                             },
-                        ) { Text("Bisherige Einträge übertragen") }
+                        ) { Text(stringResource(R.string.nc_push_all)) }
                         Text(
-                            "Schreibt alle bisherigen Einträge in den Kalender „${nc.calendarName}“.",
+                            stringResource(R.string.nc_push_all_explain, nc.calendarName),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                         )
                     }
@@ -329,8 +333,7 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
             Text(
-                "Die App meldet sich mit einem eigenen App-Passwort an. Du kannst es jederzeit in Nextcloud unter " +
-                    "Persönliche Einstellungen → Sicherheit widerrufen.",
+                stringResource(R.string.nc_app_password_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
             )
@@ -355,7 +358,7 @@ private fun LoginCard(onConnected: (NextcloudAccount) -> Unit, onError: (String)
         val started = waiting ?: return@LaunchedEffect
         repeat(600) {
             delay(2000)
-            val acc = runCatching { flow.poll(started) }.getOrElse { e -> onError(e.message ?: "Fehler"); waiting = null; return@LaunchedEffect }
+            val acc = runCatching { flow.poll(started) }.getOrElse { e -> onError(e.message ?: tr(R.string.common_error)); waiting = null; return@LaunchedEffect }
             if (acc != null) {
                 waiting = null
                 onConnected(acc)
@@ -363,7 +366,7 @@ private fun LoginCard(onConnected: (NextcloudAccount) -> Unit, onError: (String)
             }
         }
         waiting = null
-        onError("Zeit für die Anmeldung abgelaufen")
+        onError(tr(R.string.nc_login_timeout))
     }
 
     Card(
@@ -371,15 +374,14 @@ private fun LoginCard(onConnected: (NextcloudAccount) -> Unit, onError: (String)
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Mit Nextcloud verbinden", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.nc_connect_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(
-                "Einträge als Termine im Kalender, Monatsberichte als Dateien und ein Backup, das du auf einem " +
-                    "zweiten Gerät übernehmen kannst.",
+                stringResource(R.string.nc_connect_explain),
                 style = MaterialTheme.typography.bodyMedium,
             )
             OutlinedTextField(
                 server, { server = it },
-                label = { Text("Server-Adresse") },
+                label = { Text(stringResource(R.string.nc_server_address)) },
                 placeholder = { Text("cloud.example.de") },
                 supportingText = app.tikr.integration.UrlSafety.cleartextHint(server)?.let { hint ->
                     { Text(hint, color = MaterialTheme.colorScheme.error) }
@@ -392,8 +394,8 @@ private fun LoginCard(onConnected: (NextcloudAccount) -> Unit, onError: (String)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("Bitte im Browser bestätigen …", Modifier.weight(1f))
-                    TextButton(onClick = { waiting = null }) { Text("Abbrechen") }
+                    Text(stringResource(R.string.nc_confirm_in_browser), Modifier.weight(1f))
+                    TextButton(onClick = { waiting = null }) { Text(stringResource(R.string.common_cancel)) }
                 }
             } else if (!manual) {
                 Button(
@@ -405,22 +407,22 @@ private fun LoginCard(onConnected: (NextcloudAccount) -> Unit, onError: (String)
                                     waiting = it
                                     runCatching {
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it.loginUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                    }.onFailure { onError("Kein Browser gefunden") }
+                                    }.onFailure { onError(tr(R.string.nc_no_browser)) }
                                 }
-                                .onFailure { onError(it.message ?: "Server nicht erreichbar") }
+                                .onFailure { onError(it.message ?: tr(R.string.nc_server_unreachable)) }
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Im Browser anmelden") }
-                TextButton(onClick = { manual = true }) { Text("Stattdessen App-Passwort eingeben") }
+                ) { Text(stringResource(R.string.nc_sign_in_browser)) }
+                TextButton(onClick = { manual = true }) { Text(stringResource(R.string.nc_enter_app_password)) }
             } else {
-                OutlinedTextField(user, { user = it }, label = { Text("Benutzername") }, singleLine = true,
+                OutlinedTextField(user, { user = it }, label = { Text(stringResource(R.string.nc_username)) }, singleLine = true,
                     modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
-                    password, { password = it }, label = { Text("App-Passwort") }, singleLine = true,
+                    password, { password = it }, label = { Text(stringResource(R.string.nc_app_password)) }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    supportingText = { Text("Nextcloud → Persönliche Einstellungen → Sicherheit → Neues App-Passwort") },
+                    supportingText = { Text(stringResource(R.string.nc_app_password_hint)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -428,10 +430,10 @@ private fun LoginCard(onConnected: (NextcloudAccount) -> Unit, onError: (String)
                         enabled = server.isNotBlank() && user.isNotBlank() && password.isNotBlank(),
                         onClick = {
                             runCatching { NextcloudAccount(app.tikr.nextcloud.NextcloudClient.normalizeServer(server), user.trim(), password.trim()) }
-                                .onSuccess(onConnected).onFailure { onError("Ungültige Server-Adresse") }
+                                .onSuccess(onConnected).onFailure { onError(tr(R.string.nc_invalid_server)) }
                         },
-                    ) { Text("Verbinden") }
-                    TextButton(onClick = { manual = false }) { Text("Zurück") }
+                    ) { Text(stringResource(R.string.nc_connect)) }
+                    TextButton(onClick = { manual = false }) { Text(stringResource(R.string.common_back)) }
                 }
             }
         }
@@ -452,7 +454,7 @@ private fun AccountCard(account: NextcloudAccount, onDisconnect: () -> Unit) {
                     fontWeight = FontWeight.SemiBold)
                 Text(account.server.removePrefix("https://"), style = MaterialTheme.typography.bodySmall)
             }
-            TextButton(onClick = onDisconnect) { Text("Trennen") }
+            TextButton(onClick = onDisconnect) { Text(stringResource(R.string.nc_disconnect)) }
         }
     }
 }
@@ -501,27 +503,29 @@ private fun CalendarPicker(
 ) {
     var calendars by remember { mutableStateOf<List<NcCalendar>?>(null) }
     LaunchedEffect(selectedHref) {
-        calendars = runCatching { load() }.getOrElse { onError(it.message ?: "Kalender nicht abrufbar"); emptyList() }
+        calendars = runCatching { load() }.getOrElse { onError(it.message ?: tr(R.string.nc_calendars_unavailable)); emptyList() }
     }
     val list = calendars
     if (list == null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(8.dp))
-            Text("Kalender werden geladen …", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.nc_calendars_loading), style = MaterialTheme.typography.bodySmall)
         }
         return
     }
-    CalendarOption("Nicht übertragen", null, selectedHref == null) { onSelect(null) }
+    CalendarOption(stringResource(R.string.nc_calendar_none), null, selectedHref == null) { onSelect(null) }
     list.filter { it.writable }.forEach { cal ->
         CalendarOption(cal.name, cal.color, cal.href == selectedHref) { onSelect(cal) }
     }
-    if (list.none { it.name == "Arbeitszeit" }) {
+    val defaultName = stringResource(R.string.nc_default_calendar_name)
+    // Eigene Kalender erkennt die App auch am Pfad, damit ein Sprachwechsel keinen zweiten anbietet.
+    if (list.none { it.name == defaultName || it.href.trimEnd('/').substringAfterLast('/').startsWith("zeiterfassung") }) {
         HorizontalDivider()
         TextButton(onClick = onCreate) {
             Icon(Icons.Default.Add, null)
             Spacer(Modifier.width(4.dp))
-            Text("Eigenen Kalender „Arbeitszeit“ anlegen")
+            Text(stringResource(R.string.nc_calendar_create, defaultName))
         }
     }
 }
@@ -535,7 +539,8 @@ private fun ImportCalendarPicker(
 ) {
     var calendars by remember { mutableStateOf<List<NcCalendar>?>(null) }
     LaunchedEffect(Unit) {
-        calendars = runCatching { load() }.getOrElse { onError(it.message ?: "Kalender nicht abrufbar"); emptyList() }
+        calendars = runCatching { load() }.getOrElse { onError(it.message ?: tr(R.string.nc_calendars_unavailable)); emptyList() }
+
     }
     val list = calendars ?: return
     // Auch der Kalender, in den die App schreibt, ist wählbar: ihre eigenen Termine erkennt sie an der UID.

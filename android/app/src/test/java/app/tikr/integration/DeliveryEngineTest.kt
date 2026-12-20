@@ -52,6 +52,9 @@ private class FakeDao : IntegrationDao {
     }
 }
 
+// Robolectric mit TestApp, damit übersetzte Texte (Lang/tr) verfügbar sind; Sprache Deutsch.
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(application = app.tikr.ui.TestApp::class, sdk = [34])
 class DeliveryEngineTest {
     private fun connector(id: String, enabled: Boolean = true) =
         ConnectorEntity(id, id, ConnectorType.WEBHOOK.name, enabled, "{}", "", 0)

@@ -1,5 +1,7 @@
 package app.tikr.integration
 
+import app.tikr.R
+import app.tikr.i18n.tr
 import java.net.URI
 
 /** Hinweise zu unverschlüsselten Adressen (http://) für Schnittstellen und Nextcloud. */
@@ -36,11 +38,11 @@ object UrlSafety {
     /** Hinweistext für eine http://-Adresse, sonst null. */
     fun cleartextHint(url: String): String? {
         if (!isCleartext(url)) return null
-        val host = host(url) ?: return "Unverschlüsselt (http). Token und Zeiten sind mitlesbar."
+        val host = host(url) ?: return tr(R.string.conn_cleartext_unknown)
         return if (isLocal(host)) {
-            "Unverschlüsselt (http) – nur im eigenen Netz oder über VPN verwenden."
+            tr(R.string.conn_cleartext_local)
         } else {
-            "Unverschlüsselt (http) über das Internet: Token und Zeiten sind mitlesbar. Besser https:// verwenden."
+            tr(R.string.conn_cleartext_internet)
         }
     }
 }

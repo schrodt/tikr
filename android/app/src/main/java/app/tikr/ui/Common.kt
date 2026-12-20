@@ -46,9 +46,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.tikr.AppContainer
+import app.tikr.R
 import app.tikr.data.db.ProjectWithClient
 import java.time.Instant
 import java.time.LocalDate
@@ -172,11 +174,11 @@ fun PeriodNavigator(label: String, onPrev: () -> Unit, onNext: () -> Unit, onLab
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        IconButton(onClick = onPrev) { Icon(Icons.Default.ChevronLeft, "Zurück") }
+        IconButton(onClick = onPrev) { Icon(Icons.Default.ChevronLeft, stringResource(R.string.common_back)) }
         TextButton(onClick = { onLabelClick?.invoke() }, enabled = onLabelClick != null) {
             Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         }
-        IconButton(onClick = onNext) { Icon(Icons.Default.ChevronRight, "Weiter") }
+        IconButton(onClick = onNext) { Icon(Icons.Default.ChevronRight, stringResource(R.string.ui_next)) }
     }
 }
 
@@ -186,14 +188,15 @@ fun ProjectDropdown(
     selectedId: String?,
     onSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "Projekt",
+    label: String = stringResource(R.string.common_project),
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val noProject = stringResource(R.string.common_no_project)
     val active = projects.filter { !it.project.archived || it.project.id == selectedId }
     val selected = projects.firstOrNull { it.project.id == selectedId }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
         OutlinedTextField(
-            value = selected?.let { projectLabel(it) } ?: "Ohne Projekt",
+            value = selected?.let { projectLabel(it) } ?: noProject,
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
@@ -203,7 +206,7 @@ fun ProjectDropdown(
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("Ohne Projekt") },
+                text = { Text(noProject) },
                 leadingIcon = { ColorDot(null) },
                 onClick = { onSelect(null); expanded = false },
             )
@@ -256,9 +259,9 @@ fun DatePickerDialogField(initial: LocalDate, onDismiss: () -> Unit, onPick: (Lo
             TextButton(onClick = {
                 state.selectedDateMillis?.let { onPick(it.utcMsToLocalDate()) }
                 onDismiss()
-            }) { Text("OK") }
+            }) { Text(stringResource(R.string.common_ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     ) { DatePicker(state = state) }
 }
 
@@ -270,9 +273,9 @@ fun TimePickerDialogField(initial: LocalTime, title: String, onDismiss: () -> Un
         title = { Text(title) },
         text = { TimePicker(state = state) },
         confirmButton = {
-            TextButton(onClick = { onPick(LocalTime.of(state.hour, state.minute)); onDismiss() }) { Text("OK") }
+            TextButton(onClick = { onPick(LocalTime.of(state.hour, state.minute)); onDismiss() }) { Text(stringResource(R.string.common_ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 
@@ -283,14 +286,14 @@ fun ConfirmDialog(title: String, text: String, confirm: String, onDismiss: () ->
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = { TextButton(onClick = { onConfirm(); onDismiss() }) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 
 /** Eingeklappter Bereich „Erweitert“ für selten gebrauchte Einstellungen. */
 @Composable
 fun AdvancedSection(
-    title: String = "Erweitert",
+    title: String = stringResource(R.string.common_advanced),
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -311,7 +314,7 @@ fun AdvancedSection(
             Icon(
                 if (open) androidx.compose.material.icons.Icons.Default.ExpandLess
                 else androidx.compose.material.icons.Icons.Default.ExpandMore,
-                if (open) "Einklappen" else "Ausklappen",
+                stringResource(if (open) R.string.ui_collapse else R.string.ui_expand),
             )
         }
         if (open) {

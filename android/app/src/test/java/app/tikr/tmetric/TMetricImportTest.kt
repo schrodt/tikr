@@ -6,6 +6,9 @@ import app.tikr.data.db.ProjectWithClient
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+// Robolectric mit TestApp, damit übersetzte Texte (Lang/tr) verfügbar sind; Sprache Deutsch.
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(application = app.tikr.ui.TestApp::class, sdk = [34])
 class TMetricImportTest {
     private val mueller = ClientEntity("c1", "Müller GmbH")
     private fun local(id: String, name: String, client: ClientEntity? = null) =

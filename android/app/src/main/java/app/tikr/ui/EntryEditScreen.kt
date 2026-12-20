@@ -39,10 +39,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.tikr.R
 import app.tikr.data.EntryDraft
+import app.tikr.i18n.tr
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -109,13 +112,13 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (entryId == null) "Neuer Eintrag" else "Eintrag bearbeiten") },
+                title = { Text(stringResource(if (entryId == null) R.string.entry_title_new else R.string.entry_title_edit)) },
                 navigationIcon = {
-                    IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
+                    IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) }
                 },
                 actions = {
                     if (entryId != null) {
-                        IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Löschen") }
+                        IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, stringResource(R.string.common_delete)) }
                     }
                 },
             )
@@ -131,38 +134,38 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             OutlinedButton(onClick = { picker = "date" }, modifier = Modifier.fillMaxWidth()) {
-                Text("Datum: " + Fmt.day(LocalDate.parse(date)))
+                Text(stringResource(R.string.entry_date, Fmt.day(LocalDate.parse(date))))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { picker = "start" }, modifier = Modifier.weight(1f)) {
-                    Text("Beginn $start")
+                    Text(stringResource(R.string.entry_start_button, start))
                 }
                 OutlinedButton(onClick = { picker = "end" }, enabled = !running, modifier = Modifier.weight(1f)) {
-                    Text(if (running) "Ende: läuft" else "Ende $end")
+                    Text(if (running) stringResource(R.string.entry_end_running) else stringResource(R.string.entry_end_button, end))
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Timer läuft noch", modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.entry_running), modifier = Modifier.weight(1f))
                 Switch(checked = running, onCheckedChange = { running = it })
             }
             OutlinedTextField(
                 breakMinutes,
                 { v -> breakMinutes = v.filter { it.isDigit() }.take(4) },
-                label = { Text("Pause (Minuten)") },
+                label = { Text(stringResource(R.string.entry_break_minutes)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (!running) {
                 Text(
-                    "Arbeitszeit: " + Fmt.duration(netMinutes * 60),
+                    stringResource(R.string.entry_working_time, Fmt.duration(netMinutes * 60)),
                     color = if (netMinutes < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 )
             }
             ProjectDropdown(projects, projectId, { projectId = it; billable = null })
-            OutlinedTextField(note, { note = it }, label = { Text("Notiz") }, minLines = 2,
+            OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.common_note)) }, minLines = 2,
                 modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(tags, { tags = it }, label = { Text("Tags (kommagetrennt)") }, singleLine = true,
+            OutlinedTextField(tags, { tags = it }, label = { Text(stringResource(R.string.entry_tags_hint)) }, singleLine = true,
                 modifier = Modifier.fillMaxWidth())
             if (allTags.isNotEmpty()) {
                 val current = tags.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
@@ -185,16 +188,16 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Abrechenbar", modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.common_billable), modifier = Modifier.weight(1f))
                 Switch(checked = effectiveBillable, onCheckedChange = { billable = it })
             }
             if (tmetric != null) {
                 val default = tmetric.projectDefault(projectId)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("An TMetric senden")
+                        Text(stringResource(R.string.entry_send_tmetric))
                         Text(
-                            if (sendToTMetric == null) "Vorgabe des Projekts" else "Abweichend von der Projektvorgabe",
+                            stringResource(if (sendToTMetric == null) R.string.entry_tmetric_project_default else R.string.entry_tmetric_override),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                         )
                     }
@@ -211,7 +214,7 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                     val startMs = startDateTime.atZone(zone).toInstant().toEpochMilli()
                     val endMs = if (running) null else endDateTime.atZone(zone).toInstant().toEpochMilli()
                     if (!running && netMinutes < 0) {
-                        error = "Die Pause ist länger als die Arbeitszeit."
+                        error = tr(R.string.entry_error_break_too_long)
                         return@Button
                     }
                     scope.launch {
@@ -239,20 +242,20 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                 },
                 enabled = loaded,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Speichern") }
+            ) { Text(stringResource(R.string.common_save)) }
         }
     }
 
     when (picker) {
         "date" -> DatePickerDialogField(LocalDate.parse(date), { picker = null }) { date = it.toString() }
-        "start" -> TimePickerDialogField(LocalTime.parse(start), "Beginn", { picker = null }) { start = it.toString() }
-        "end" -> TimePickerDialogField(LocalTime.parse(end), "Ende", { picker = null }) { end = it.toString() }
+        "start" -> TimePickerDialogField(LocalTime.parse(start), stringResource(R.string.entry_start), { picker = null }) { start = it.toString() }
+        "end" -> TimePickerDialogField(LocalTime.parse(end), stringResource(R.string.entry_end), { picker = null }) { end = it.toString() }
     }
     if (confirmDelete && entryId != null) {
         ConfirmDialog(
-            title = "Eintrag löschen?",
-            text = "Der Eintrag wird entfernt. Angebundene Schnittstellen erhalten ein Lösch-Ereignis.",
-            confirm = "Löschen",
+            title = stringResource(R.string.entry_delete_title),
+            text = stringResource(R.string.entry_delete_text),
+            confirm = stringResource(R.string.common_delete),
             onDismiss = { confirmDelete = false },
         ) {
             scope.launch {

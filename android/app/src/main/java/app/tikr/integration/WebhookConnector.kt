@@ -1,5 +1,11 @@
 package app.tikr.integration
 
+import app.tikr.R
+import app.tikr.i18n.tr
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Headers.Companion.toHeaders
@@ -7,10 +13,6 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.IOException
-import java.util.concurrent.TimeUnit
-import javax.crypto.Mac
-import javax.crypto.spec.SecretKeySpec
 
 class WebhookConnector(
     private val config: WebhookConfig,
@@ -64,7 +66,7 @@ class WebhookConnector(
         val request = try {
             buildRequest(event)
         } catch (e: IllegalArgumentException) {
-            return@withContext DeliveryResult.Fatal("Ungültige Konfiguration: ${e.message}")
+            return@withContext DeliveryResult.Fatal(tr(R.string.conn_error_invalid_config, e.message.orEmpty()))
         }
         val client = if (config.timeoutSeconds > 0) {
             baseClient.newBuilder().callTimeout(config.timeoutSeconds.toLong(), TimeUnit.SECONDS).build()

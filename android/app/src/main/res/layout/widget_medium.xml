@@ -123,7 +123,7 @@
             android:layout_weight="1"
             android:background="@drawable/w_pill_tonal"
             android:gravity="center"
-            android:text="Pause"
+            android:text="@string/timer_break"
             android:textColor="@color/w_text"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -135,7 +135,7 @@
             android:layout_weight="1"
             android:background="@drawable/w_pill_primary"
             android:gravity="center"
-            android:text="Kommen"
+            android:text="@string/timer_clock_in"
             android:textColor="@color/w_on_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
