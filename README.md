@@ -77,7 +77,8 @@ More, including TrueNAS: [Server](docs/en/server.md)
 
 ## Contributing
 
-Bug reports and ideas are welcome as issues. How to build and test the app and the server is described under
+Bug reports and ideas are welcome as issues, improvements as pull requests. Development happens in a private
+repository; merged pull requests appear here with the next version. How to build and test the app and the server is described under
 [Development](docs/en/development.md). The app's translations were machine-generated; improvements from native
 speakers are especially welcome.
 

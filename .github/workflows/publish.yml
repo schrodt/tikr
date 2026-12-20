@@ -1,0 +1,118 @@
+# Veröffentlicht eine Version aus dem privaten Entwicklungs-Repository (schrodt/tikr-dev) im
+# öffentlichen Repository (schrodt/tikr):
+#
+#   1. Der Commit des Tags wird als `main` ins öffentliche Repository geschoben – mit dem
+#      vollständigen Verlauf, nur als Vorspulen (nie erzwungen).
+#   2. Dort wird das Release mit Titel, Beschreibung und Vorabversion-Kennzeichen angelegt.
+#      Das stößt die öffentlichen Workflows an (APK bauen und anhängen, Server-Image).
+#
+# Auslöser: Release im Entwicklungs-Repository veröffentlichen, oder von Hand mit einem Tag.
+# Benötigt das Secret PUBLIC_REPO_TOKEN: Token mit Schreibrecht auf Inhalte und Workflows des
+# öffentlichen Repositorys. Nutzt nur git und curl, läuft also auch auf Gitea.
+name: Veröffentlichen
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Vorhandener Tag, z. B. v0.7.0"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name || github.event.inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  PUBLIC_REPO: schrodt/tikr
+
+jobs:
+  publish:
+    # Nur im Entwicklungs-Repository, nie im öffentlichen selbst.
+    if: github.repository != 'schrodt/tikr'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
+      TOKEN: ${{ github.token }}
+      PUBLIC_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+    steps:
+      - name: Token vorhanden?
+        run: |
+          if [ -z "$PUBLIC_TOKEN" ]; then
+            echo "::error::Secret PUBLIC_REPO_TOKEN fehlt (Schreibrecht auf $PUBLIC_REPO, siehe docs/de/development.md)"
+            exit 1
+          fi
+
+      # Klonen per git statt actions/checkout: das Repository nutzt SHA-256-Objekte.
+      - name: Verlauf holen
+        env:
+          SERVER: ${{ github.server_url }}
+        run: |
+          git clone --quiet "${SERVER/:\/\//://x-access-token:${TOKEN}@}/${{ github.repository }}.git" src
+          cd src
+          git fetch --quiet --tags origin
+          sha="$(git rev-parse "refs/tags/$TAG^{commit}")"
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::Tag $TAG liegt nicht auf main"
+            exit 1
+          fi
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+
+      - name: Code ins öffentliche Repository schieben
+        run: |
+          cd src
+          git remote add public "https://x-access-token:${PUBLIC_TOKEN}@github.com/${PUBLIC_REPO}.git"
+          # Kein --force: Hat das öffentliche Repository Commits, die hier fehlen (z. B. ein dort
+          # angenommener Pull Request), schlägt das fehl. Dann zuerst `git pull public main`.
+          if ! git push public "$SHA:refs/heads/main"; then
+            echo "::error::$PUBLIC_REPO/main lässt sich nicht vorspulen. Erst die öffentlichen Commits holen: git pull public main"
+            exit 1
+          fi
+
+      - name: Beschreibung des Releases lesen
+        env:
+          API: ${{ github.api_url }}
+          RELEASE_JSON: ${{ github.event.release && toJson(github.event.release) || '' }}
+        run: |
+          # Bei Auslösung über ein Release steht alles im Ereignis, sonst per API nachschlagen.
+          if [ -n "$RELEASE_JSON" ]; then
+            printf '%s' "$RELEASE_JSON" > release.json
+          else
+            curl -fsS -H "Authorization: token $TOKEN" "$API/repos/${{ github.repository }}/releases/tags/$TAG" > release.json \
+              || echo '{}' > release.json
+          fi
+
+      - name: Öffentliches Release anlegen
+        run: |
+          python3 - <<'PY' > payload.json
+          import json, os
+          r = json.load(open("release.json"))
+          tag = os.environ["TAG"]
+          print(json.dumps({
+              "tag_name": tag,
+              "target_commitish": os.environ["SHA"],
+              "name": r.get("name") or tag,
+              "body": r.get("body") or "",
+              "prerelease": bool(r.get("prerelease", "-" in tag)),
+          }))
+          PY
+          api="https://api.github.com/repos/$PUBLIC_REPO"
+          auth=(-H "Authorization: Bearer $PUBLIC_TOKEN" -H "Accept: application/vnd.github+json")
+          existing="$(curl -fsS "${auth[@]}" "$api/releases/tags/$TAG" 2>/dev/null || true)"
+          if [ -z "$existing" ]; then
+            curl -fsS "${auth[@]}" -X POST "$api/releases" -d @payload.json > /dev/null
+            echo "Release $TAG in $PUBLIC_REPO angelegt"
+          else
+            # Erneuter Lauf: nur Titel und Kennzeichen angleichen, die Beschreibung mit den
+            # angehängten Installationshinweisen nicht überschreiben.
+            id="$(python3 -c "import json,sys; print(json.load(sys.stdin)['id'])" <<<"$existing")"
+            python3 -c "import json; d=json.load(open('payload.json')); print(json.dumps({'name': d['name'], 'prerelease': d['prerelease']}))" > patch.json
+            curl -fsS "${auth[@]}" -X PATCH "$api/releases/$id" -d @patch.json > /dev/null
+            echo "Release $TAG in $PUBLIC_REPO gab es schon"
+          fi
+          echo "https://github.com/$PUBLIC_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"

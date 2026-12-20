@@ -78,7 +78,8 @@ Mehr dazu, auch für TrueNAS: [Server](docs/de/server.md)
 
 ## Mitmachen
 
-Fehler und Ideen gerne als Issue. Wie die App und der Server gebaut und getestet werden, steht unter
+Fehler und Ideen gerne als Issue, Verbesserungen gerne als Pull Request. Entwickelt wird in einem privaten
+Repository; angenommene Pull Requests erscheinen hier mit der nächsten Version. Wie die App und der Server gebaut und getestet werden, steht unter
 [Entwicklung](docs/de/development.md). Übersetzungen der App wurden maschinell erstellt; Verbesserungen von
 Muttersprachlern sind besonders willkommen.
 

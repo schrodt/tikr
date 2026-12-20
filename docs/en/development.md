@@ -92,13 +92,47 @@ cd .. && python3 docs/tools/update-screenshots.py   # needs Pillow
 The web interface images (`web.png`, `web-report.png`, 1200 px wide) are taken by hand and placed in
 `android/app/build/docs-screenshots/<language>/` before running the script.
 
+## Repositories: development and publishing
+
+tikr is developed in the private repository `schrodt/tikr-dev`. The public repository `schrodt/tikr` receives
+the code only with each version, but then with the complete commit history. Releases, APKs and the server image
+are created only in the public repository.
+
+| | `schrodt/tikr-dev` (private) | `schrodt/tikr` (public) |
+|---|---|---|
+| Contents | all branches, work in progress | `main` at the state of the latest version |
+| Workflows | tests, “Veröffentlichen” (publish) | tests, release (APK), server image |
+| Secrets | `PUBLIC_REPO_TOKEN` | signing key (`TIKR_KEYSTORE_…`) |
+| Issues, pull requests | – | yes |
+
+**Pull requests in the public repository** are merged there and brought into the development repository
+before the next version:
+
+```bash
+git remote add public https://github.com/schrodt/tikr.git   # once
+git pull public main && git push origin main
+```
+
+Without this step, “Veröffentlichen” stops instead of overwriting public commits.
+
+**Setting up `PUBLIC_REPO_TOKEN` (once):** On GitHub, under *Settings → Developer settings → Personal access
+tokens → Fine-grained tokens*, create a token: resource owner `schrodt`, only repository `schrodt/tikr`,
+permissions **Contents: Read and write** and **Workflows: Read and write** (needed because workflow files are
+pushed along with the code). Save it in `schrodt/tikr-dev` under *Settings → Secrets and variables → Actions*
+as `PUBLIC_REPO_TOKEN`. When the token expires, “Veröffentlichen” fails with a message.
+
 ## Publishing a new version
 
-A new version is created automatically as soon as there is a tag with a version number on GitHub (`0.2.0` or
-`v0.2.0`). The easiest way: *Releases → Draft a new release*, type the tag `0.2.0`, “Publish release”. The
-workflow `.github/workflows/release.yml` runs the tests, builds the APK with this version number and attaches
-`tikr-0.2.0.apk` with its checksum to the release. Tags with a hyphen (`0.2.0-beta.1`, `v0.5.0-rc1`) are
-marked as pre-releases. You can rebuild an existing tag under *Actions → Release → Run workflow*.
+1. In the development repository `schrodt/tikr-dev`: *Releases → Draft a new release*, type the tag (e.g.
+   `v0.7.0`, target `main`), paste the release notes, “Publish release”.
+2. The workflow `.github/workflows/publish.yml` pushes the tag's commit as `main` to the public repository and
+   creates the release there with the same description.
+3. In the public repository, `.github/workflows/release.yml` builds the APK with this version number and attaches
+   `tikr-0.7.0.apk` with its checksum and installation notes; `server-image.yml` publishes the server image.
+
+Tags with a hyphen (`0.2.0-beta.1`, `v0.5.0-rc1`) are marked as pre-releases. You can publish a tag again under
+*Actions → Veröffentlichen → Run workflow*, and rebuild an existing public tag in the public repository under
+*Actions → Release → Run workflow*.
 
 For updates to install over the previous version, every APK must be signed with the same key. Generate a key once
 and store it under *Settings → Secrets and variables → Actions*:

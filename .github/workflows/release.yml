@@ -35,6 +35,9 @@ concurrency:
 
 jobs:
   apk:
+    # Releases entstehen nur im öffentlichen Repository; im Entwicklungs-Repository
+    # (schrodt/tikr-dev) übernimmt das der Workflow „Veröffentlichen“.
+    if: github.repository == 'schrodt/tikr' || github.server_url != 'https://github.com'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

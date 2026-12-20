@@ -92,13 +92,48 @@ cd .. && python3 docs/tools/update-screenshots.py   # braucht Pillow
 Die Bilder der Weboberfläche (`web.png`, `web-report.png`, 1200 px breit) werden von Hand aufgenommen und vor dem
 Skript nach `android/app/build/docs-screenshots/<sprache>/` gelegt.
 
+## Repositorys: Entwicklung und Veröffentlichung
+
+tikr wird im privaten Repository `schrodt/tikr-dev` entwickelt. Das öffentliche Repository `schrodt/tikr`
+bekommt den Code erst mit jeder Version, dann aber mit dem vollständigen Commit-Verlauf. Releases, APKs und das
+Server-Image entstehen nur im öffentlichen Repository.
+
+| | `schrodt/tikr-dev` (privat) | `schrodt/tikr` (öffentlich) |
+|---|---|---|
+| Inhalt | alle Branches, laufende Arbeit | `main` mit dem Stand der letzten Version |
+| Workflows | Tests, „Veröffentlichen“ | Tests, Release (APK), Server-Image |
+| Secrets | `PUBLIC_REPO_TOKEN` | Signaturschlüssel (`TIKR_KEYSTORE_…`) |
+| Issues, Pull Requests | – | ja |
+
+**Pull Requests aus dem öffentlichen Repository** werden dort angenommen und vor der nächsten Version ins
+Entwicklungs-Repository geholt:
+
+```bash
+git remote add public https://github.com/schrodt/tikr.git   # einmalig
+git pull public main && git push origin main
+```
+
+Ohne diesen Schritt bricht „Veröffentlichen“ ab, statt öffentliche Commits zu überschreiben.
+
+**`PUBLIC_REPO_TOKEN` einrichten (einmalig):** Auf GitHub unter *Settings → Developer settings → Personal access
+tokens → Fine-grained tokens* ein Token anlegen: Resource owner `schrodt`, nur Repository `schrodt/tikr`,
+Berechtigungen **Contents: Read and write** und **Workflows: Read and write** (nötig, weil mit dem Code auch
+Workflow-Dateien übertragen werden). Das Token in `schrodt/tikr-dev` unter *Settings → Secrets and variables →
+Actions* als `PUBLIC_REPO_TOKEN` speichern. Läuft das Token ab, schlägt „Veröffentlichen“ mit einem Hinweis fehl.
+
 ## Neue Version veröffentlichen
 
-Eine neue Version entsteht automatisch, sobald es auf GitHub einen Tag mit Versionsnummer gibt (`0.2.0` oder
-`v0.2.0`). Am einfachsten: *Releases → Draft a new release*, Tag `0.2.0` eintippen, „Publish release“. Der
-Workflow `.github/workflows/release.yml` führt die Tests aus, baut die APK mit dieser Versionsnummer und hängt
-`tikr-0.2.0.apk` samt Prüfsumme an das Release. Tags mit Bindestrich (`0.2.0-beta.1`, `v0.5.0-rc1`) werden
-als Vorabversion markiert. Ein vorhandener Tag lässt sich unter *Actions → Release → Run workflow* nachbauen.
+1. Im Entwicklungs-Repository `schrodt/tikr-dev`: *Releases → Draft a new release*, Tag eintippen (z. B.
+   `v0.7.0`, Ziel `main`), Release Notes einfügen, „Publish release“.
+2. Der Workflow `.github/workflows/publish.yml` schiebt den Commit des Tags als `main` ins öffentliche Repository
+   und legt dort das Release mit derselben Beschreibung an.
+3. Im öffentlichen Repository baut `.github/workflows/release.yml` die APK mit dieser Versionsnummer und hängt
+   `tikr-0.7.0.apk` samt Prüfsumme und Installationshinweis an; `server-image.yml` veröffentlicht das
+   Server-Image.
+
+Tags mit Bindestrich (`0.2.0-beta.1`, `v0.5.0-rc1`) werden als Vorabversion markiert. Ein Tag lässt sich unter
+*Actions → Veröffentlichen → Run workflow* erneut veröffentlichen, ein vorhandener öffentlicher Tag unter
+*Actions → Release → Run workflow* im öffentlichen Repository nachbauen.
 
 Damit Updates sich über die vorige Version installieren lassen, muss jede APK mit demselben Schlüssel signiert
 sein. Einmalig einen Schlüssel erzeugen und unter *Settings → Secrets and variables → Actions* hinterlegen:

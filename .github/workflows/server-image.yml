@@ -31,7 +31,8 @@ concurrency:
 
 jobs:
   image:
-    if: github.server_url == 'https://github.com'
+    # Nur im öffentlichen Repository: Das Image liegt unter ghcr.io/schrodt/tikr-server.
+    if: github.repository == 'schrodt/tikr'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
