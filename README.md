@@ -12,6 +12,7 @@
 [![Version](https://img.shields.io/github/v/release/schrodt/tikr?include_prereleases&label=Version&color=5FFF00&labelColor=141414)](https://github.com/schrodt/tikr/releases/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-5FFF00?labelColor=141414)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-5FFF00?logo=githubsponsors&logoColor=white&labelColor=141414)](https://github.com/sponsors/schrodt)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-%E2%98%95-5FFF00?logo=kofi&logoColor=white&labelColor=141414)](https://ko-fi.com/schrodt)
 
 tikr tracks working hours with a single tap, works completely offline and passes your times on to other services:
 to your Nextcloud, to TMetric, via webhook to any tool, or to a small server of your own with a web interface.
@@ -89,7 +90,7 @@ speakers are especially welcome.
 ## Support
 
 tikr is free and has no ads. If you like the app, you can support its development through
-[GitHub Sponsors](https://github.com/sponsors/schrodt).
+[Ko-fi](https://ko-fi.com/schrodt) or [GitHub Sponsors](https://github.com/sponsors/schrodt).
 
 ## License
 

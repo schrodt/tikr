@@ -102,7 +102,7 @@
     <string name="settings_section_work">Jornada laboral</string>
     <string name="settings_section_look">Apariencia</string>
     <string name="settings_section_data">Datos y exportación</string>
-    <string name="settings_section_info">Información</string>
+    <string name="settings_section_info">Acerca de tikr</string>
     <string name="settings_crash_title">La app se cerró inesperadamente</string>
     <string name="settings_crash_text">Hay un informe del último fallo. Contiene la versión de la app, el dispositivo y el mensaje de error técnico, pero ningún registro. Puedes adjuntarlo cuando informes del error.</string>
     <string name="settings_crash_subject">Informe de fallo de tikr</string>

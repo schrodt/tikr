@@ -100,7 +100,7 @@
     <string name="settings_section_work">Çalışma süresi</string>
     <string name="settings_section_look">Görünüm</string>
     <string name="settings_section_data">Veriler ve dışa aktarma</string>
-    <string name="settings_section_info">Hakkında</string>
+    <string name="settings_section_info">tikr hakkında</string>
     <string name="settings_crash_title">Uygulama çöktü</string>
     <string name="settings_crash_text">Son çökmeye ait bir rapor var. Uygulama sürümünü, cihazı ve teknik hata mesajını içerir, ancak hiçbir kayıt içermez. Hatayı bildirirken eklemekten çekinme.</string>
     <string name="settings_crash_subject">tikr çökme raporu</string>

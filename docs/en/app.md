@@ -28,6 +28,9 @@ The home screen for your working day.
 - **Projects today:** total time per project you used today; the running one counts live.
 - **Suggestions from the calendar:** If you have set up [events as work time](nextcloud.md#events-as-work-time),
   past events appear here for you to accept.
+- **“Do you like tikr?”:** No earlier than 30 days after the first start, a hint to support development appears
+  at the bottom. *Support* opens Ko-fi, *Remind me later* hides it for 90 days, *Don’t show again* hides it for
+  good. tikr does not ask beyond that.
 
 **Short entries:** Timer entries shorter than the configured minimum duration (default 1 minute, net without
 breaks) are discarded when you stop or switch projects. You set the minimum duration under *Options →
@@ -96,7 +99,7 @@ The overview shows one line per section with its current state.
 | **Connections** | Nextcloud, TMetric, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer |
 | **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports, [local backup](#local-backup) |
-| **About** | Version and device ID |
+| **About tikr** | “Support tikr” (Ko-fi, GitHub Sponsors), license, source code, version and device ID |
 
 **Connections** lists every link to another service:
 

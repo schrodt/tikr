@@ -103,7 +103,7 @@
     <string name="settings_section_work">Czas pracy</string>
     <string name="settings_section_look">Wygląd</string>
     <string name="settings_section_data">Dane i eksport</string>
-    <string name="settings_section_info">Informacje</string>
+    <string name="settings_section_info">O tikr</string>
     <string name="settings_crash_title">Aplikacja uległa awarii</string>
     <string name="settings_crash_text">Jest raport z ostatniej awarii. Zawiera wersję aplikacji, urządzenie i techniczny komunikat błędu, ale żadnych wpisów. Możesz go dołączyć, zgłaszając błąd.</string>
     <string name="settings_crash_subject">Raport awarii tikr</string>

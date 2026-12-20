@@ -104,7 +104,7 @@
     <string name="settings_section_work">Робочий час</string>
     <string name="settings_section_look">Вигляд</string>
     <string name="settings_section_data">Дані й експорт</string>
-    <string name="settings_section_info">Про застосунок</string>
+    <string name="settings_section_info">Про tikr</string>
     <string name="settings_crash_title">Застосунок аварійно завершився</string>
     <string name="settings_crash_text">Є звіт про останній збій. Він містить версію застосунку, пристрій і технічне повідомлення про помилку, але жодних записів. Можеш додати його, коли повідомлятимеш про помилку.</string>
     <string name="settings_crash_subject">Звіт про збій tikr</string>

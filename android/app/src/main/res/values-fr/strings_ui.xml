@@ -102,7 +102,7 @@
     <string name="settings_section_work">Temps de travail</string>
     <string name="settings_section_look">Apparence</string>
     <string name="settings_section_data">Données &amp; export</string>
-    <string name="settings_section_info">À propos</string>
+    <string name="settings_section_info">À propos de tikr</string>
     <string name="settings_crash_title">L\'application a planté</string>
     <string name="settings_crash_text">Un rapport du dernier plantage est disponible. Il contient la version de l\'application, l\'appareil et le message d\'erreur technique, mais aucune saisie. N\'hésitez pas à le joindre lorsque vous signalez le bug.</string>
     <string name="settings_crash_subject">Rapport de plantage tikr</string>

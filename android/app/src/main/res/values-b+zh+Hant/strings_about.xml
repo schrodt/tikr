@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_support_title">支持 tikr</string>
+    <string name="about_support_text">tikr 免費且無廣告。你可以透過 Ko-fi 或 GitHub Sponsors 支持它的開發。</string>
+    <string name="about_license">授權條款</string>
+    <string name="about_source_code">原始碼</string>
+    <string name="support_hint_title">喜歡 tikr 嗎？</string>
+    <string name="support_hint_text">tikr 免費且無廣告。如果它對你有幫助，你可以支持它的開發。</string>
+    <string name="support_hint_support">支持</string>
+    <string name="support_hint_later">稍後提醒</string>
+    <string name="support_hint_never">不再顯示</string>
+</resources>

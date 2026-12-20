@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_support_title">tikr steunen</string>
+    <string name="about_support_text">tikr is gratis en zonder advertenties. Via Ko-fi of GitHub Sponsors kun je de ontwikkeling steunen.</string>
+    <string name="about_license">Licentie</string>
+    <string name="about_source_code">Broncode</string>
+    <string name="support_hint_title">Vind je tikr fijn?</string>
+    <string name="support_hint_text">tikr is gratis en zonder advertenties. Als de app je helpt, kun je de ontwikkeling steunen.</string>
+    <string name="support_hint_support">Steunen</string>
+    <string name="support_hint_later">Later herinneren</string>
+    <string name="support_hint_never">Niet meer tonen</string>
+</resources>

@@ -99,7 +99,7 @@
     <string name="settings_section_work">Arbeitszeit</string>
     <string name="settings_section_look">Darstellung</string>
     <string name="settings_section_data">Daten &amp; Export</string>
-    <string name="settings_section_info">Info</string>
+    <string name="settings_section_info">Über tikr</string>
     <string name="settings_crash_title">Die App ist abgestürzt</string>
     <string name="settings_crash_text">Es gibt einen Fehlerbericht vom letzten Absturz. Er enthält App-Version, Gerät und die technische Fehlermeldung, aber keine Einträge. Schick ihn gern mit, wenn du den Fehler meldest.</string>
     <string name="settings_crash_subject">tikr Fehlerbericht</string>

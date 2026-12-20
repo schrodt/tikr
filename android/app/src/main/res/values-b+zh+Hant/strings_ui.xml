@@ -98,7 +98,7 @@
     <string name="settings_section_work">工作時間</string>
     <string name="settings_section_look">外觀</string>
     <string name="settings_section_data">資料與匯出</string>
-    <string name="settings_section_info">關於</string>
+    <string name="settings_section_info">關於 tikr</string>
     <string name="settings_crash_title">應用程式已當機</string>
     <string name="settings_crash_text">有一份上次當機的報告，內含應用程式版本、裝置及技術錯誤訊息，但不包含任何紀錄。回報錯誤時歡迎附上這份報告。</string>
     <string name="settings_crash_subject">tikr 當機報告</string>

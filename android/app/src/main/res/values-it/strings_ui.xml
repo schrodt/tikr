@@ -102,7 +102,7 @@
     <string name="settings_section_work">Orario di lavoro</string>
     <string name="settings_section_look">Aspetto</string>
     <string name="settings_section_data">Dati ed esportazione</string>
-    <string name="settings_section_info">Info</string>
+    <string name="settings_section_info">Informazioni su tikr</string>
     <string name="settings_crash_title">L\'app si è arrestata</string>
     <string name="settings_crash_text">C\'è un report dell\'ultimo arresto anomalo. Contiene versione dell\'app, dispositivo e messaggio di errore tecnico, ma nessuna voce. Allegalo pure quando segnali il bug.</string>
     <string name="settings_crash_subject">Report arresto anomalo tikr</string>

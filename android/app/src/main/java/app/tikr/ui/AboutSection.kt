@@ -1,0 +1,108 @@
+package app.tikr.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import app.tikr.BuildConfig
+import app.tikr.R
+
+const val SPONSOR_URL = "https://github.com/sponsors/schrodt"
+const val KOFI_URL = "https://ko-fi.com/schrodt"
+const val SOURCE_URL = "https://github.com/schrodt/tikr"
+const val LICENSE_URL = "https://github.com/schrodt/tikr/blob/main/LICENSE"
+
+/** Inhalt von „Über tikr“: Unterstützen (Ko-fi, GitHub Sponsors), Lizenz, Quellcode, Version und Geräte-ID. */
+@Composable
+fun AboutSection(deviceId: String) {
+    val uri = LocalUriHandler.current
+    fun open(url: String) { runCatching { uri.openUri(url) } }
+    val cs = MaterialTheme.colorScheme
+    val heart = if (LocalDarkTheme.current) Brand.Green else Brand.GreenOnLight
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = cs.surfaceContainer,
+            border = BorderStroke(1.dp, heart),
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Favorite, contentDescription = null, tint = heart)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.about_support_title), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.about_support_text), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SupportButton("Ko-fi", Modifier.weight(1f)) { open(KOFI_URL) }
+                    SupportButton("GitHub Sponsors", Modifier.weight(1f)) { open(SPONSOR_URL) }
+                }
+            }
+        }
+
+        Surface(shape = RoundedCornerShape(16.dp), color = cs.surfaceContainer) {
+            Column {
+                LinkRow(stringResource(R.string.about_license), "Apache 2.0") { open(LICENSE_URL) }
+                HorizontalDivider(color = cs.outlineVariant)
+                LinkRow(stringResource(R.string.about_source_code), "github.com/schrodt/tikr") { open(SOURCE_URL) }
+                HorizontalDivider(color = cs.outlineVariant)
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("tikr ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.settings_device_id, deviceId),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.outline,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SupportButton(label: String, modifier: Modifier, onClick: () -> Unit) {
+    FilledTonalButton(onClick = onClick, modifier = modifier) {
+        Text(label, maxLines = 1)
+    }
+}
+
+@Composable
+private fun LinkRow(label: String, value: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, modifier = Modifier.weight(1f))
+            Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}

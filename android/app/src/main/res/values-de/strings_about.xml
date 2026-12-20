@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_support_title">tikr unterstützen</string>
+    <string name="about_support_text">tikr ist kostenlos und ohne Werbung. Über Ko-fi oder GitHub Sponsors kannst du die Entwicklung unterstützen.</string>
+    <string name="about_license">Lizenz</string>
+    <string name="about_source_code">Quellcode</string>
+    <string name="support_hint_title">Gefällt dir tikr?</string>
+    <string name="support_hint_text">tikr ist kostenlos und ohne Werbung. Wenn dir die App hilft, kannst du die Entwicklung unterstützen.</string>
+    <string name="support_hint_support">Unterstützen</string>
+    <string name="support_hint_later">Später erinnern</string>
+    <string name="support_hint_never">Nicht mehr anzeigen</string>
+</resources>

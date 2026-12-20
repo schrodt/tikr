@@ -12,6 +12,7 @@
 [![Version](https://img.shields.io/github/v/release/schrodt/tikr?include_prereleases&label=Version&color=5FFF00&labelColor=141414)](https://github.com/schrodt/tikr/releases/latest)
 [![Lizenz: Apache 2.0](https://img.shields.io/badge/Lizenz-Apache%202.0-5FFF00?labelColor=141414)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-5FFF00?logo=githubsponsors&logoColor=white&labelColor=141414)](https://github.com/sponsors/schrodt)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-%E2%98%95-5FFF00?logo=kofi&logoColor=white&labelColor=141414)](https://ko-fi.com/schrodt)
 
 tikr erfasst Arbeitszeiten mit einem Tipp, funktioniert komplett offline und gibt die Zeiten an andere Dienste
 weiter: an deine Nextcloud, an TMetric, per Webhook an beliebige Tools oder an einen eigenen kleinen Server mit
@@ -90,7 +91,7 @@ Muttersprachlern sind besonders willkommen.
 ## Unterstützen
 
 tikr ist kostenlos und ohne Werbung. Wenn dir die App gefällt, kannst du die Entwicklung über
-[GitHub Sponsors](https://github.com/sponsors/schrodt) unterstützen.
+[Ko-fi](https://ko-fi.com/schrodt) oder [GitHub Sponsors](https://github.com/sponsors/schrodt) unterstützen.
 
 ## Lizenz
 
