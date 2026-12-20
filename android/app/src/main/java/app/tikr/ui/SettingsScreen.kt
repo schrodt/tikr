@@ -514,7 +514,8 @@ fun SettingsSectionScreen(
                                 Text(stringResource(R.string.settings_retry_failed), Modifier.padding(start = 4.dp))
                             }
                         }
-                    HorizontalDivider(Modifier.padding(top = 8.dp))
+                    // Die Liste endet schon mit einer Trennlinie.
+                    if (others.isEmpty() && stats.none { it.failed > 0 }) HorizontalDivider(Modifier.padding(top = 8.dp))
                     SettingsRow(
                         Icons.Default.SettingsRemote, stringResource(R.string.settings_adv_control),
                         stringResource(if (settings.commandToken.isNotEmpty()) R.string.settings_adv_token else R.string.settings_control_no_token),

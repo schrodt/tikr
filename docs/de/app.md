@@ -110,6 +110,8 @@ Unter **Verbindungen** stehen alle Anbindungen an andere Dienste:
 
 Nextcloud und TMetric haben jeweils einen eingeklappten Bereich **Erweitert** für selten gebrauchte Einstellungen.
 
+<img src="../images/de/connections.png" width="240" alt="Seite Verbindungen">
+
 **Hinweise:** Funktioniert eine Verbindung nicht, steht oben in den Optionen eine Karte mit allen offenen
 Problemen, und am Reiter „Optionen“ zeigt eine rote Zahl, wie viele es sind. Ein Tipp auf eine Zeile öffnet direkt
 die betroffene Verbindung. Als Problem zählen:
@@ -122,6 +124,8 @@ die betroffene Verbindung. Als Problem zählen:
 
 Kurze Netzaussetzer und Übertragungen, die gerade noch wiederholt werden, zählen nicht. Ist ein Problem behoben,
 verschwindet es von selbst.
+
+<img src="../images/de/options-issues.png" width="240" alt="Optionen mit Hinweis-Karte und Zahl am Reiter">
 
 **Benachrichtigung bei anhaltenden Problemen** (unter *Verbindungen*, standardmäßig aus): tikr prüft alle drei
 Stunden und meldet sich per Android-Benachrichtigung, wenn ein Verbindungsproblem länger als einen Tag besteht. Für

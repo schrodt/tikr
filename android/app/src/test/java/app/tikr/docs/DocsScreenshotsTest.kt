@@ -1,5 +1,16 @@
 package app.tikr.docs
 
+import app.tikr.i18n.trPlural
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import app.tikr.nextcloud.NextcloudAccount
+import app.tikr.integration.WebhookConfig
+import app.tikr.integration.PayloadJson
+import app.tikr.integration.ConnectorType
+import app.tikr.data.db.OutboxEventEntity
+import app.tikr.data.db.DeliveryStatus
+import app.tikr.data.db.DeliveryEntity
+import app.tikr.data.db.ConnectorEntity
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
@@ -84,8 +95,8 @@ abstract class DocsScreenshotsBase {
         "Rework navigation",
     )
 
-    private fun waitForText(text: String) =
-        compose.waitUntil(10_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitForText(text: String, substring: Boolean = false) =
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
 
     private fun tab(id: Int) = compose.onAllNodesWithText(tr(id)).onLast().performClick()
 
@@ -138,6 +149,27 @@ abstract class DocsScreenshotsBase {
         val today = LocalDate.now(zone)
         repo.saveEntry(EntryDraft(projectId = "p2", startEpochMs = at(today, 8, 30), endEpochMs = at(today, 12, 0), note = d.notes[1]))
         repo.startTimer(projectId = "p1", note = d.running, startAtMs = at(today, 12, 45))
+        // Verbindungen: verbundene Nextcloud und ein eigener Server mit zugestellten Ereignissen
+        app.container.nextcloudStore.update {
+            it.copy(account = NextcloudAccount("https://cloud.example.com", "alex", "demo"), calendarName = d.web)
+        }
+        repo.saveConnector(
+            ConnectorEntity(
+                "w1", if (lang == "de") "Eigener Server" else "Own server", ConnectorType.WEBHOOK.name,
+                configJson = PayloadJson.encodeToString(WebhookConfig.serializer(), WebhookConfig(url = "https://tikr.example.com/api/v1/events")),
+                createdAt = System.currentTimeMillis(),
+            ),
+        )
+        repeat(24) { delivery(DeliveryStatus.DONE, null) }
+    }
+
+    /** Ein Ereignis für den eigenen Server mit festem Zustellstand. */
+    private suspend fun delivery(status: String, error: String?) {
+        val dao = app.container.database.integrationDao()
+        val id = java.util.UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        dao.insertEvent(OutboxEventEntity(id, "entry.updated", null, "{}", now))
+        dao.insertDeliveries(listOf(DeliveryEntity(id, "w1", status, attempts = 1, nextAttemptAt = now, lastError = error, updatedAt = now)))
     }
 
     @Test
@@ -150,7 +182,15 @@ abstract class DocsScreenshotsBase {
         tab(R.string.nav_entries); compose.waitForIdle(); shot("entries")
         tab(R.string.nav_reports); compose.waitForIdle(); shot("reports")
         tab(R.string.nav_projects); waitForText(demo.internal); shot("projects")
-        tab(R.string.nav_settings); compose.waitForIdle(); shot("options")
+        tab(R.string.nav_settings); waitForText("Nextcloud", substring = true); shot("options")
+        compose.onNodeWithText(tr(R.string.settings_section_connections)).performClick()
+        waitForText(if (lang == "de") "Eigener Server" else "Own server")
+        shot("connections")
+        // Ein endgültig fehlgeschlagenes Ereignis: Hinweis-Karte und Zahl am Reiter
+        runBlocking { delivery(DeliveryStatus.FAILED, "HTTP 503") }
+        compose.onNodeWithContentDescription(tr(R.string.common_back)).performClick()
+        waitForText(trPlural(R.plurals.problems_title, 1))
+        shot("options-issues")
         widget("widget-large", WidgetStage.LARGE)
         widget("widget-small", WidgetStage.SMALL)
         app.container.settings.update { it.copy(themeMode = ThemeMode.DARK) }

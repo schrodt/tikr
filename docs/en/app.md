@@ -110,6 +110,8 @@ The overview shows one line per section with its current state.
 
 Nextcloud and TMetric each have a collapsed **Advanced** section for rarely used settings.
 
+<img src="../images/en/connections.png" width="240" alt="Connections page">
+
 **Issues:** When a connection isn't working, a card at the top of Options lists all open problems, and a red
 number on the “Options” tab shows how many there are. Tapping a line opens the affected connection directly.
 These count as problems:
@@ -122,6 +124,8 @@ These count as problems:
 
 Short network outages and transfers that are still being retried don't count. Once a problem is fixed, it
 disappears on its own.
+
+<img src="../images/en/options-issues.png" width="240" alt="Options with issues card and number on the tab">
 
 **Notify about lasting problems** (under *Connections*, off by default): tikr checks every three hours and shows
 an Android notification when a connection problem has lasted more than a day. You get only one notification per
