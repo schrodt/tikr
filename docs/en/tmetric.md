@@ -13,7 +13,7 @@ tikr can send times to [TMetric](https://tmetric.com) and import them from there
 
 1. In TMetric, create a token under *My profile → Get new API token*. It is valid for one year; a new one
    invalidates the old one.
-2. In tikr, open *Options → TMetric*, enter the token and tap **Connect**. tikr loads your account, time zone and
+2. In tikr, open *Options → Connections → TMetric*, enter the token and tap **Connect**. tikr loads your account, time zone and
    projects.
 3. Tap **Save**.
 

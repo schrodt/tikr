@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="problems_title">
+        <item quantity="one">%d ostrzeżenie</item>
+        <item quantity="few">%d ostrzeżenia</item>
+        <item quantity="many">%d ostrzeżeń</item>
+        <item quantity="other">%d ostrzeżenia</item>
+    </plurals>
+    <plurals name="problem_stuck">
+        <item quantity="one">%d przesyłka niedostarczona od ponad doby</item>
+        <item quantity="few">%d przesyłki niedostarczone od ponad doby</item>
+        <item quantity="many">%d przesyłek niedostarczonych od ponad doby</item>
+        <item quantity="other">%d przesyłki niedostarczone od ponad doby</item>
+    </plurals>
+    <plurals name="notif_problems_title">
+        <item quantity="one">tikr: %d problem z połączeniami</item>
+        <item quantity="few">tikr: %d problemy z połączeniami</item>
+        <item quantity="many">tikr: %d problemów z połączeniami</item>
+        <item quantity="other">tikr: %d problemu z połączeniami</item>
+    </plurals>
+    <string name="problem_tm_auth">Token nieprawidłowy lub wygasł</string>
+    <string name="problem_nc_auth">Logowanie wygasło lub zostało cofnięte</string>
+    <string name="problem_nc_sync">Synchronizacja nie działa od ponad doby</string>
+    <string name="problem_nc_import">Pobieranie kalendarza nie działa od ponad doby</string>
+    <string name="settings_section_connections">Połączenia</string>
+    <string name="settings_conn_none">Brak połączeń</string>
+    <string name="conn_add">Dodaj połączenie</string>
+    <string name="conn_add_title">Dodaj połączenie</string>
+    <string name="conn_section_other">Webhooki i broadcasty</string>
+    <string name="settings_control_no_token">Polecenia bez tokenu</string>
+    <string name="settings_notify_problems">Powiadamiaj o trwałych problemach</string>
+    <string name="settings_notify_problems_hint">Pokazuje powiadomienie, gdy połączenie nie działa od ponad doby.</string>
+    <string name="notif_problems_channel">Problemy z połączeniami</string>
+    <string name="notif_problems_channel_description">Problemy z połączeniami trwające dłużej niż dobę</string>
+    <string name="problems_section">Ostrzeżenia</string>
+    <string name="conn_add_nextcloud">Kalendarz, pliki i kopia zapasowa we własnym Nextcloud</string>
+</resources>

@@ -77,6 +77,7 @@ fun TMetricSection(
             try {
                 val client = TMetricClient(ConnectorFactory.sharedHttpClient, cfg.token)
                 val user = client.user()
+                container.healthFlags.clear(app.tikr.health.HealthFlags.TMETRIC_AUTH)
                 accounts = user.accounts
                 val account = user.accounts.firstOrNull { it.id == cfg.accountId }
                     ?: user.accounts.firstOrNull { it.id == user.activeAccountId }

@@ -29,6 +29,8 @@ data class AppSettings(
     val dynamicColors: Boolean = false,
     /** Timer-Einträge, die netto kürzer sind, werden beim Stoppen oder Wechseln verworfen. 0 = nie verwerfen. */
     val minEntryMinutes: Int = 1,
+    /** Benachrichtigen, wenn ein Problem mit einer Verbindung länger als einen Tag besteht. */
+    val notifyProblems: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
@@ -56,6 +58,7 @@ class SettingsStore(context: Context) {
             themeMode = prefs.getString("theme_mode", null)?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
             dynamicColors = prefs.getBoolean("dynamic_colors", false),
             minEntryMinutes = prefs.getInt("min_entry_minutes", defaults.minEntryMinutes),
+            notifyProblems = prefs.getBoolean("notify_problems", false),
         )
     }
 
@@ -71,6 +74,7 @@ class SettingsStore(context: Context) {
             .putString("theme_mode", next.themeMode.name)
             .putBoolean("dynamic_colors", next.dynamicColors)
             .putInt("min_entry_minutes", next.minEntryMinutes)
+            .putBoolean("notify_problems", next.notifyProblems)
             .apply()
         state.value = next
     }

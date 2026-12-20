@@ -12,7 +12,7 @@ Die App hat drei Wege nach außen und einen Weg nach innen:
 | raus | **Export** | CSV, JSON oder iCal über das Teilen-Menü oder als Datei |
 | rein | **Befehls-Intents** | Andere Apps starten oder stoppen den Timer oder legen Einträge an |
 
-Webhooks und Broadcasts legst du unter *Optionen → Erweitert* an. Es können beliebig viele parallel aktiv sein,
+Webhooks und Broadcasts legst du unter *Optionen → Verbindungen → Verbindung hinzufügen* an. Es können beliebig viele parallel aktiv sein,
 jede mit eigenem Ereignisfilter. Für den [tikr-Server](server.md) gibt es die Vorlage „Eigener Server“.
 
 ## Zuverlässigkeit
@@ -179,7 +179,7 @@ adb shell am broadcast -a app.tikr.action.ADD_ENTRY -p app.tikr \
   --es start 09:00 --es end 12:30 --es break_minutes 15 --es project "Website"
 ```
 
-Das Token für Befehle legst du unter *Optionen → Erweitert → Steuerung durch andere Apps* fest („Token erzeugen“).
+Das Token für Befehle legst du unter *Optionen → Verbindungen → Steuerung durch andere Apps* fest („Token erzeugen“).
 Ist es leer, nimmt tikr Befehle von jeder App an.
 
 ## Export

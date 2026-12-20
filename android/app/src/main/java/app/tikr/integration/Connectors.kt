@@ -29,6 +29,7 @@ object ConnectorFactory {
                 config = PayloadJson.decodeFromString(app.tikr.tmetric.TMetricConfig.serializer(), entity.configJson),
                 http = sharedHttpClient,
                 links = (context.applicationContext as app.tikr.TikrApp).container.database.integrationDao(),
+                health = (context.applicationContext as? app.tikr.TikrApp)?.container?.healthFlags,
             )
             ConnectorType.NEXTCLOUD_CALENDAR -> app.tikr.nextcloud.CalendarConnector(
                 PayloadJson.decodeFromString(app.tikr.nextcloud.CalendarConfig.serializer(), entity.configJson),

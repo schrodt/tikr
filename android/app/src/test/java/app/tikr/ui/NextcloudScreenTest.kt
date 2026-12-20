@@ -72,6 +72,7 @@ class NextcloudScreenTest {
 
         waitForText("Kommen")
         compose.onAllNodesWithText("Optionen").onFirst().performClick()
+        compose.onNodeWithText("Verbindungen").performClick()
         waitForText("Nicht verbunden")
         shot("20_optionen_nextcloud")
         compose.onNodeWithText("Nicht verbunden").performClick()

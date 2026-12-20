@@ -13,7 +13,7 @@ tikr nutzt deine Nextcloud für vier Dinge, die du einzeln einschaltest:
 
 ## Verbinden
 
-1. *Optionen → Nextcloud* öffnen und die **Server-Adresse** eintragen, z. B. `https://cloud.example.de`.
+1. *Optionen → Verbindungen → Nextcloud* öffnen und die **Server-Adresse** eintragen, z. B. `https://cloud.example.de`.
 2. **Im Browser anmelden** und den Zugriff in der Nextcloud bestätigen.
    Alternativ **Stattdessen App-Passwort eingeben**: Benutzername und ein App-Passwort aus
    *Nextcloud → Persönliche Einstellungen → Sicherheit → Neues App-Passwort*.

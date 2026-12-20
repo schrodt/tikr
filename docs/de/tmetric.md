@@ -13,7 +13,7 @@ tikr kann Zeiten an [TMetric](https://tmetric.com) senden und von dort übernehm
 
 1. In TMetric unter *Mein Profil → Get new API token* ein Token erzeugen. Es gilt ein Jahr; ein neues macht das alte
    ungültig.
-2. In tikr *Optionen → TMetric* öffnen, das Token eintragen und **Verbinden** tippen. tikr lädt Konto, Zeitzone und
+2. In tikr *Optionen → Verbindungen → TMetric* öffnen, das Token eintragen und **Verbinden** tippen. tikr lädt Konto, Zeitzone und
    Projekte.
 3. **Speichern**.
 

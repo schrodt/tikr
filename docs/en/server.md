@@ -80,7 +80,7 @@ ZE_API_TOKEN=secret uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 ## Connect the app
 
-1. In the app, open *Options → Advanced → Webhook / REST* and choose the template **Own server**.
+1. In the app, open *Options → Connections → Add connection → Webhook / REST* and choose the template **Own server**.
 2. **URL:** `http://<server>:8000/api/v1/events` (or `https://…` behind a reverse proxy).
 3. **Token:** the token from `ZE_API_TOKEN`, optionally the HMAC secret.
 4. Tap **Send test** and save.

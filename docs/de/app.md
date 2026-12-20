@@ -93,14 +93,39 @@ Die Übersicht zeigt zu jedem Bereich eine Zeile mit dem aktuellen Stand.
 | Bereich | Inhalt |
 |---|---|
 | **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen ergänzen (ArbZG § 4), Mindestdauer für Timer-Einträge |
-| **Nextcloud** | Verbindung, Kalender, Monatsberichte, Backup, Termine als Arbeitszeit → [Nextcloud](nextcloud.md) |
-| **TMetric** | Verbindung, Projektzuordnung, Timer und Einträge übernehmen → [TMetric](tmetric.md) |
+| **Verbindungen** | Nextcloud, TMetric, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
 | **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung für den laufenden Timer |
 | **Daten & Export** | alle Daten exportieren (CSV, JSON, iCal, PDF), Name auf Berichten |
-| **Erweitert** | Webhooks und Broadcasts, fehlgeschlagene Übertragungen erneut senden, Steuerung durch andere Apps mit Token → [Schnittstellen](interfaces.md) |
 | **Info** | Version und Geräte-ID |
 
+Unter **Verbindungen** stehen alle Anbindungen an andere Dienste:
+
+| Eintrag | Inhalt |
+|---|---|
+| **Nextcloud** | Verbindung, Kalender, Monatsberichte, Backup, Termine als Arbeitszeit → [Nextcloud](nextcloud.md) |
+| **TMetric** | Verbindung, Projektzuordnung, Timer und Einträge übernehmen → [TMetric](tmetric.md) |
+| **Webhooks und Broadcasts** | jede Schnittstelle mit Schalter und Stand, fehlgeschlagene Übertragungen erneut senden → [Schnittstellen](interfaces.md) |
+| **Steuerung durch andere Apps** | Befehlsliste und Token für Tasker & Co. → [Schnittstellen](interfaces.md#befehls-intents-rein) |
+| **Verbindung hinzufügen** | Auswahl: Nextcloud, Webhook / REST, Android-Broadcast, TMetric |
+
 Nextcloud und TMetric haben jeweils einen eingeklappten Bereich **Erweitert** für selten gebrauchte Einstellungen.
+
+**Hinweise:** Funktioniert eine Verbindung nicht, steht oben in den Optionen eine Karte mit allen offenen
+Problemen, und am Reiter „Optionen“ zeigt eine rote Zahl, wie viele es sind. Ein Tipp auf eine Zeile öffnet direkt
+die betroffene Verbindung. Als Problem zählen:
+
+- Übertragungen, die endgültig fehlgeschlagen sind oder seit über 24 Stunden nicht zugestellt werden konnten
+- eine ungültige Anmeldung, z. B. ein abgelaufenes TMetric-Token oder ein widerrufenes Nextcloud-App-Passwort
+- Abgleich oder Kalenderabruf mit Nextcloud, der seit über einem Tag fehlschlägt
+- TMetric-Projekte ohne Gegenstück
+- ein Absturz der App (siehe unten)
+
+Kurze Netzaussetzer und Übertragungen, die gerade noch wiederholt werden, zählen nicht. Ist ein Problem behoben,
+verschwindet es von selbst.
+
+**Benachrichtigung bei anhaltenden Problemen** (unter *Verbindungen*, standardmäßig aus): tikr prüft alle drei
+Stunden und meldet sich per Android-Benachrichtigung, wenn ein Verbindungsproblem länger als einen Tag besteht. Für
+dasselbe Problem kommt nur eine Benachrichtigung; ein Tipp darauf öffnet die Optionen.
 
 **Sprache:** tikr gibt es auf Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch,
 Portugiesisch, Türkisch, Ukrainisch und Chinesisch (vereinfacht und traditionell). „Wie das Gerät“ folgt der
@@ -112,11 +137,11 @@ Farben aus dem Hintergrundbild statt der tikr-Farben.
 
 <img src="../images/de/today-dark.png" width="240" alt="Dunkles Design">
 
-**Fehlerbericht:** Ist die App abgestürzt, steht oben in den Optionen eine Karte mit dem Bericht. Über
+**Fehlerbericht:** Ist die App abgestürzt, steht der Bericht in der Hinweis-Karte oben in den Optionen. Über
 „Bericht teilen“ kannst du ihn verschicken, z. B. an die Entwickler.
 
 ## Offline zuerst
 
 tikr speichert alles in einer Datenbank auf dem Handy und braucht kein Konto. Jede Änderung wird für die
 angebundenen Dienste in eine Warteschlange gelegt und zugestellt, sobald Netz da ist. Fehlgeschlagene Übertragungen
-zeigt die App an; unter *Optionen → Erweitert* kannst du sie erneut senden.
+zeigt die App an; unter *Optionen → Verbindungen* kannst du sie erneut senden.

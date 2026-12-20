@@ -158,7 +158,10 @@ interface IntegrationDao {
              SUM(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END) AS failed,
              SUM(CASE WHEN status = 'DONE' THEN 1 ELSE 0 END) AS done,
              (SELECT lastError FROM deliveries d2 WHERE d2.connectorId = deliveries.connectorId
-                AND lastError IS NOT NULL ORDER BY updatedAt DESC LIMIT 1) AS lastError
+                AND lastError IS NOT NULL ORDER BY updatedAt DESC LIMIT 1) AS lastError,
+             MIN(CASE WHEN status = 'FAILED' THEN updatedAt END) AS firstFailedAt,
+             (SELECT MIN(o.createdAt) FROM deliveries d3 JOIN outbox_events o ON o.eventId = d3.eventId
+                WHERE d3.connectorId = deliveries.connectorId AND d3.status = 'PENDING') AS oldestPendingAt
            FROM deliveries GROUP BY connectorId""",
     )
     fun observeStats(): Flow<List<DeliveryStats>>

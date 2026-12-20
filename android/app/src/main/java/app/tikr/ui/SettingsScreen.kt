@@ -2,6 +2,13 @@
 
 package app.tikr.ui
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.SettingsRemote
+import androidx.compose.material.icons.filled.Hub
+import app.tikr.health.Problems
+import app.tikr.health.ProblemTarget
+import app.tikr.health.Problem
 import app.tikr.data.ThemeMode
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SegmentedButton
@@ -86,14 +93,16 @@ import java.time.format.TextStyle
 /** Bereiche der Optionen; jeder öffnet eine eigene Seite. */
 enum class SettingsSection(val route: String, @StringRes val title: Int) {
     WORK("arbeitszeit", R.string.settings_section_work),
+    CONNECTIONS("verbindungen", R.string.settings_section_connections),
+    CONTROL("steuerung", R.string.settings_adv_control),
     LOOK("darstellung", R.string.settings_section_look),
     DATA("daten", R.string.settings_section_data),
-    ADVANCED("erweitert", R.string.common_advanced),
     INFO("info", R.string.settings_section_info),
     ;
 
     companion object {
-        fun of(route: String?) = entries.firstOrNull { it.route == route }
+        /** „erweitert“ war bis 0.6 die Seite mit Webhooks und Steuerung. */
+        fun of(route: String?) = if (route == "erweitert") CONNECTIONS else entries.firstOrNull { it.route == route }
     }
 }
 
@@ -115,6 +124,7 @@ fun SettingsScreen(
     val connectors by repo.observeConnectors().collectAsStateWithLifecycle(emptyList())
     val stats by repo.observeDeliveryStats().collectAsStateWithLifecycle(emptyList())
     val nc by container.nextcloudStore.settings.collectAsStateWithLifecycle()
+    val problems by remember { Problems.observe(context, container) }.collectAsStateWithLifecycle(emptyList())
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }) { padding ->
         Column(
@@ -124,37 +134,16 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState()),
         ) {
             Column(Modifier.padding(horizontal = 16.dp)) {
-                // ---------------------------------------------------------- Letzter Absturz
-                var crash by remember { mutableStateOf(app.tikr.CrashLog.read(context)) }
-                crash?.let { report ->
-                    Card(
-                        Modifier.fillMaxWidth().padding(top = 8.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.settings_crash_title), style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                stringResource(R.string.settings_crash_text),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = {
-                                    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
-                                        .setType("text/plain")
-                                        .putExtra(android.content.Intent.EXTRA_SUBJECT, tr(R.string.settings_crash_subject))
-                                        .putExtra(android.content.Intent.EXTRA_TEXT, report)
-                                    context.startActivity(android.content.Intent.createChooser(send, tr(R.string.settings_crash_share_chooser)))
-                                }) { Text(stringResource(R.string.settings_crash_share)) }
-                                TextButton(onClick = {
-                                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(report))
-                                    scope.launch { snackbar.showSnackbar(tr(R.string.settings_crash_copied)) }
-                                }) { Text(stringResource(R.string.settings_copy)) }
-                                TextButton(onClick = { app.tikr.CrashLog.clear(context); crash = null }) { Text(stringResource(R.string.settings_crash_dismiss)) }
-                            }
+                ProblemsCard(
+                    problems = problems,
+                    onOpen = { p ->
+                        when (p.target) {
+                            ProblemTarget.NEXTCLOUD -> onOpenNextcloud()
+                            ProblemTarget.TMETRIC, ProblemTarget.CONNECTOR -> p.connectorId?.let(onEditConnector)
+                            ProblemTarget.CRASH -> Unit
                         }
-                    }
-                }
-
+                    },
+                )
             }
             Spacer(Modifier.height(8.dp))
 
@@ -176,38 +165,19 @@ fun SettingsScreen(
                 ).joinToString(" · "),
             ) { onOpenSection(SettingsSection.WORK) }
 
-            // Nextcloud
+            // Verbindungen
+            val connectionProblems = problems.filter { it.target != ProblemTarget.CRASH }
+            val others = connectors.filter { it.type != ConnectorType.TMETRIC.name && it.type != ConnectorType.NEXTCLOUD_CALENDAR.name }
             SettingsRow(
-                Icons.Default.Cloud, "Nextcloud",
-                nc.account?.let { stringResource(R.string.settings_nc_connected, it.server.removePrefix("https://")) }
-                    ?: stringResource(R.string.settings_nc_not_connected),
-                error = nc.account != null && nc.lastFailed,
-                onClick = onOpenNextcloud,
-            )
-
-            // TMetric
-            val tmetric = connectors.firstOrNull { it.type == ConnectorType.TMETRIC.name }
-            val tmStats = tmetric?.let { c -> stats.firstOrNull { it.connectorId == c.id } }
-            val tmActive = rememberTMetricConfig()
-            val tmConfig = tmetric?.let { runCatching { app.tikr.integration.PayloadJson.decodeFromString(app.tikr.tmetric.TMetricConfig.serializer(), it.configJson) }.getOrNull() }
-            SettingsRow(
-                Icons.Default.Timer, "TMetric",
-                when {
-                    tmetric == null -> stringResource(R.string.settings_tm_not_set_up)
-                    !tmetric.enabled -> stringResource(R.string.settings_tm_off)
-                    tmStats != null && tmStats.failed > 0 ->
-                        pluralStringResource(R.plurals.settings_tm_failed, tmStats.failed, tmStats.failed)
-                    else -> listOfNotNull(
-                        stringResource(R.string.settings_connected),
-                        if (tmConfig?.pullTimer == true) stringResource(R.string.settings_tm_pull_timer) else null,
-                        when (val n = tmActive?.unmatched?.size ?: 0) {
-                            0 -> null
-                            else -> pluralStringResource(R.plurals.settings_tm_unmatched, n, n)
-                        },
-                    ).joinToString(" · ")
-                },
-                error = tmStats != null && tmStats.failed > 0,
-            ) { onEditConnector(tmetric?.id ?: "new-${ConnectorType.TMETRIC.name}") }
+                Icons.Default.Hub, stringResource(R.string.settings_section_connections),
+                listOfNotNull(
+                    if (connectionProblems.isNotEmpty()) pluralStringResource(R.plurals.problems_title, connectionProblems.size, connectionProblems.size) else null,
+                    if (nc.connected) "Nextcloud" else null,
+                    if (connectors.any { it.type == ConnectorType.TMETRIC.name && it.enabled }) "TMetric" else null,
+                    if (others.isNotEmpty()) pluralStringResource(R.plurals.settings_adv_integrations, others.size, others.size) else null,
+                ).ifEmpty { listOf(stringResource(R.string.settings_conn_none)) }.joinToString(" · "),
+                error = connectionProblems.isNotEmpty(),
+            ) { onOpenSection(SettingsSection.CONNECTIONS) }
 
             // Darstellung
             SettingsRow(
@@ -228,22 +198,6 @@ fun SettingsScreen(
             ) {
                 onOpenSection(SettingsSection.DATA)
             }
-
-            // Erweitert
-            val others = connectors.filter { it.type != ConnectorType.TMETRIC.name }
-            val failed = stats.filter { st -> others.any { it.id == st.connectorId } }.sumOf { it.failed }
-            SettingsRow(
-                Icons.Default.Tune, stringResource(R.string.common_advanced),
-                listOfNotNull(
-                    when (others.size) {
-                        0 -> stringResource(R.string.settings_adv_no_webhooks)
-                        else -> pluralStringResource(R.plurals.settings_adv_integrations, others.size, others.size)
-                    },
-                    stringResource(if (settings.commandToken.isNotEmpty()) R.string.settings_adv_token else R.string.settings_adv_control),
-                    if (failed > 0) stringResource(R.string.settings_failed_count, failed) else null,
-                ).joinToString(" · "),
-                error = failed > 0,
-            ) { onOpenSection(SettingsSection.ADVANCED) }
 
             SettingsRow(
                 Icons.Default.Info, stringResource(R.string.settings_section_info),
@@ -269,10 +223,11 @@ private fun SettingsRow(
     title: String,
     summary: String,
     error: Boolean = false,
+    inset: androidx.compose.ui.unit.Dp = 16.dp,
     onClick: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = inset, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -295,6 +250,8 @@ fun SettingsSectionScreen(
     section: SettingsSection,
     onBack: () -> Unit,
     onEditConnector: (String) -> Unit = {},
+    onOpenNextcloud: () -> Unit = {},
+    onOpenSection: (SettingsSection) -> Unit = {},
 ) {
     val container = LocalContainer.current
     val repo = container.repository
@@ -306,6 +263,9 @@ fun SettingsSectionScreen(
     val settings by store.settings.collectAsStateWithLifecycle()
     val connectors by repo.observeConnectors().collectAsStateWithLifecycle(emptyList())
     val stats by repo.observeDeliveryStats().collectAsStateWithLifecycle(emptyList())
+    val nc by container.nextcloudStore.settings.collectAsStateWithLifecycle()
+    val problems by remember { Problems.observe(context, container) }.collectAsStateWithLifecycle(emptyList())
+    var showAdd by remember { mutableStateOf(false) }
 
     var weeklyHours by remember { mutableStateOf(Fmt.decimal(settings.weeklyTargetMinutes / 60.0)) }
     var minEntry by remember { mutableStateOf(settings.minEntryMinutes.toString()) }
@@ -471,15 +431,57 @@ fun SettingsSectionScreen(
                         )
                 }
 
-                SettingsSection.ADVANCED -> {
-                    SectionHeader(stringResource(R.string.settings_webhooks))
+                SettingsSection.CONNECTIONS -> {
+                    val others = connectors.filter {
+                        it.type != ConnectorType.TMETRIC.name && it.type != ConnectorType.NEXTCLOUD_CALENDAR.name
+                    }
+                    // Nextcloud
+                    SettingsRow(
+                        Icons.Default.Cloud, "Nextcloud",
+                        problems.filter { it.target == ProblemTarget.NEXTCLOUD }.takeIf { it.isNotEmpty() }?.joinToString(" · ") { it.text }
+                            ?: nc.account?.let { stringResource(R.string.settings_nc_connected, it.server.removePrefix("https://")) }
+                            ?: stringResource(R.string.settings_nc_not_connected),
+                        error = nc.account != null && (nc.lastFailed || problems.any { it.target == ProblemTarget.NEXTCLOUD }),
+                        inset = 0.dp,
+                        onClick = onOpenNextcloud,
+                    )
+
+                    // TMetric
+                    val tmetric = connectors.firstOrNull { it.type == ConnectorType.TMETRIC.name }
+                    val tmStats = tmetric?.let { c -> stats.firstOrNull { it.connectorId == c.id } }
+                    val tmActive = rememberTMetricConfig()
+                    val tmConfig = tmetric?.let { runCatching { app.tikr.integration.PayloadJson.decodeFromString(app.tikr.tmetric.TMetricConfig.serializer(), it.configJson) }.getOrNull() }
+                    val tmProblems = problems.filter { it.target == ProblemTarget.TMETRIC && it.notify }
+                    SettingsRow(
+                        Icons.Default.Timer, "TMetric",
+                        when {
+                            tmetric == null -> stringResource(R.string.settings_tm_not_set_up)
+                            !tmetric.enabled -> stringResource(R.string.settings_tm_off)
+                            tmProblems.isNotEmpty() -> tmProblems.joinToString(" · ") { it.text }
+                            tmStats != null && tmStats.failed > 0 ->
+                                pluralStringResource(R.plurals.settings_tm_failed, tmStats.failed, tmStats.failed)
+                            else -> listOfNotNull(
+                                stringResource(R.string.settings_connected),
+                                if (tmConfig?.pullTimer == true) stringResource(R.string.settings_tm_pull_timer) else null,
+                                when (val n = tmActive?.unmatched?.size ?: 0) {
+                                    0 -> null
+                                    else -> pluralStringResource(R.plurals.settings_tm_unmatched, n, n)
+                                },
+                            ).joinToString(" · ")
+                        },
+                        error = problems.any { it.target == ProblemTarget.TMETRIC },
+                        inset = 0.dp,
+                    ) { onEditConnector(tmetric?.id ?: "new-${ConnectorType.TMETRIC.name}") }
+                    HorizontalDivider()
+
+                    SectionHeader(stringResource(R.string.conn_section_other))
                         Text(
                             stringResource(R.string.settings_webhooks_text),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.outline,
                         )
                         Spacer(Modifier.height(8.dp))
-                        connectors.filter { it.type != ConnectorType.TMETRIC.name }.forEach { c ->
+                        others.forEach { c ->
                             val s = stats.firstOrNull { it.connectorId == c.id }
                             val type = runCatching { ConnectorType.valueOf(c.type) }.getOrNull()
                             Row(
@@ -506,22 +508,54 @@ fun SettingsSectionScreen(
                             }
                             HorizontalDivider()
                         }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ConnectorType.entries.filter { it.userCreatable && it != ConnectorType.TMETRIC }.forEach { t ->
-                                OutlinedButton(onClick = { onEditConnector("new-${t.name}") }) {
-                                    Icon(Icons.Default.Add, null)
-                                    Text(t.label, Modifier.padding(start = 4.dp))
-                                }
-                            }
-                        }
                         if (stats.any { it.failed > 0 }) {
                             TextButton(onClick = { scope.launch { repo.retryFailedDeliveries() } }) {
                                 Icon(Icons.Default.Refresh, null)
                                 Text(stringResource(R.string.settings_retry_failed), Modifier.padding(start = 4.dp))
                             }
                         }
+                    HorizontalDivider(Modifier.padding(top = 8.dp))
+                    SettingsRow(
+                        Icons.Default.SettingsRemote, stringResource(R.string.settings_adv_control),
+                        stringResource(if (settings.commandToken.isNotEmpty()) R.string.settings_adv_token else R.string.settings_control_no_token),
+                        inset = 0.dp,
+                    ) { onOpenSection(SettingsSection.CONTROL) }
+                    HorizontalDivider()
+                    Spacer(Modifier.height(12.dp))
+                    Button(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Add, null)
+                        Text(stringResource(R.string.conn_add), Modifier.padding(start = 4.dp))
+                    }
 
-                    SectionHeader(stringResource(R.string.settings_adv_control))
+                    SectionHeader(stringResource(R.string.problems_section))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.settings_notify_problems), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                stringResource(R.string.settings_notify_problems_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.outline,
+                            )
+                        }
+                        Switch(settings.notifyProblems, { on -> store.update { it.copy(notifyProblems = on) } })
+                    }
+
+                    if (showAdd) {
+                        val tmSetUp = connectors.any { it.type == ConnectorType.TMETRIC.name }
+                        AddConnectionDialog(
+                            nextcloudConnected = nc.connected,
+                            tmetricSetUp = tmSetUp,
+                            onDismiss = { showAdd = false },
+                            onPick = { choice ->
+                                showAdd = false
+                                if (choice == null) onOpenNextcloud() else onEditConnector("new-${choice.name}")
+                            },
+                        )
+                    }
+                }
+
+                SettingsSection.CONTROL -> {
+                    Spacer(Modifier.height(8.dp))
                         Text(
                             stringResource(R.string.settings_control_text, context.packageName),
                             style = MaterialTheme.typography.bodySmall,
@@ -634,4 +668,94 @@ private fun LanguageSetting() {
         },
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
     )
+}
+
+
+/** Auswahl beim Hinzufügen einer Verbindung. `null` steht für Nextcloud (eigene Seite). */
+@Composable
+private fun AddConnectionDialog(
+    nextcloudConnected: Boolean,
+    tmetricSetUp: Boolean,
+    onDismiss: () -> Unit,
+    onPick: (ConnectorType?) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.conn_add_title)) },
+        text = {
+            Column {
+                @Composable
+                fun option(title: String, text: String, pick: () -> Unit) {
+                    Column(Modifier.fillMaxWidth().clickable(onClick = pick).padding(vertical = 10.dp)) {
+                        Text(title, style = MaterialTheme.typography.bodyLarge)
+                        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                    }
+                }
+                if (!nextcloudConnected) option("Nextcloud", stringResource(R.string.conn_add_nextcloud)) { onPick(null) }
+                ConnectorType.entries
+                    .filter { it.userCreatable && (it != ConnectorType.TMETRIC || !tmetricSetUp) }
+                    .forEach { t -> option(t.label, t.description) { onPick(t) } }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
+    )
+}
+
+/**
+ * Gesammelte Hinweise oben in den Optionen. Ein Tipp auf eine Zeile springt zur passenden Seite;
+ * der Absturzbericht behält seine Knöpfe zum Teilen, Kopieren und Verwerfen.
+ */
+@Composable
+private fun ProblemsCard(problems: List<Problem>, onOpen: (Problem) -> Unit) {
+    if (problems.isEmpty()) return
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val snackbar = LocalSnackbar.current
+    val scope = rememberCoroutineScope()
+    Card(
+        Modifier.fillMaxWidth().padding(top = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+    ) {
+        Column(Modifier.padding(vertical = 12.dp)) {
+            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                Text(
+                    pluralStringResource(R.plurals.problems_title, problems.size, problems.size),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            problems.forEach { p ->
+                if (p.target == ProblemTarget.CRASH) {
+                    val report = app.tikr.CrashLog.read(context) ?: return@forEach
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        Text(p.line, style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.settings_crash_text), style = MaterialTheme.typography.bodySmall)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                                    .setType("text/plain")
+                                    .putExtra(android.content.Intent.EXTRA_SUBJECT, tr(R.string.settings_crash_subject))
+                                    .putExtra(android.content.Intent.EXTRA_TEXT, report)
+                                context.startActivity(android.content.Intent.createChooser(send, tr(R.string.settings_crash_share_chooser)))
+                            }) { Text(stringResource(R.string.settings_crash_share)) }
+                            TextButton(onClick = {
+                                clipboard.setText(AnnotatedString(report))
+                                scope.launch { snackbar.showSnackbar(tr(R.string.settings_crash_copied)) }
+                            }) { Text(stringResource(R.string.settings_copy)) }
+                            TextButton(onClick = { app.tikr.CrashLog.clear(context) }) { Text(stringResource(R.string.settings_crash_dismiss)) }
+                        }
+                    }
+                } else {
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onOpen(p) }.padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(p.line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                    }
+                }
+            }
+        }
+    }
 }

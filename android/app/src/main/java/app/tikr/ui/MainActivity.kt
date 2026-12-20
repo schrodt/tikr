@@ -1,5 +1,9 @@
 package app.tikr.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Badge
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -68,8 +72,22 @@ class MainActivity : ComponentActivity() {
             if (granted) (application as TikrApp).container.refreshNotification()
         }
 
+    private val openRequests = kotlinx.coroutines.flow.MutableSharedFlow<String>(replay = 1, extraBufferCapacity = 1)
+
+    private fun handleOpen(intent: android.content.Intent?) {
+        val target = intent?.getStringExtra(app.tikr.health.ProblemNotifier.EXTRA_OPEN) ?: return
+        intent.removeExtra(app.tikr.health.ProblemNotifier.EXTRA_OPEN)
+        openRequests.tryEmit(target)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        handleOpen(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) handleOpen(intent)
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         val container = (application as TikrApp).container
@@ -101,7 +119,7 @@ class MainActivity : ComponentActivity() {
                         )
                         onDispose {}
                     }
-                    AppRoot()
+                    AppRoot(openRequests)
                 }
             }
         }
@@ -119,8 +137,23 @@ private val tabs = listOf(
 )
 
 @Composable
-private fun AppRoot() {
+private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx.coroutines.flow.emptyFlow()) {
     val nav = rememberNavController()
+    val container = LocalContainer.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val problems by remember { app.tikr.health.Problems.observe(context, container) }.collectAsStateWithLifecycle(emptyList())
+    val problemCount = problems.size
+    // Tipp auf die Benachrichtigung „Probleme mit Verbindungen“ öffnet die Optionen.
+    LaunchedEffect(nav) {
+        openRequests.collect { target ->
+            if (target == app.tikr.health.ProblemNotifier.OPEN_SETTINGS) {
+                nav.navigate("settings") {
+                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
+            }
+        }
+    }
     val snackbar = remember { SnackbarHostState() }
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
@@ -154,7 +187,13 @@ private fun AppRoot() {
                                         restoreState = true
                                     }
                                 },
-                                icon = { Icon(tab.icon, null) },
+                                icon = {
+                                    if (tab.route == "settings" && problemCount > 0) {
+                                        BadgedBox(badge = { Badge { Text(problemCount.toString()) } }) { Icon(tab.icon, null) }
+                                    } else {
+                                        Icon(tab.icon, null)
+                                    }
+                                },
                                 label = { Text(stringResource(tab.label), maxLines = 1) },
                             )
                         }
@@ -182,6 +221,8 @@ private fun AppRoot() {
                         section = section,
                         onBack = back,
                         onEditConnector = { nav.navigate(if (it == CalendarConnector.ID) "nextcloud" else "connector/$it") },
+                        onOpenNextcloud = { nav.navigate("nextcloud") },
+                        onOpenSection = { nav.navigate("settings/${it.route}") },
                     )
                 }
                 composable("nextcloud") {

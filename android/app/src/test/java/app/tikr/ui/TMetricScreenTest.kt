@@ -63,6 +63,7 @@ class TMetricScreenTest {
 
         waitForText("Kommen")
         compose.onAllNodesWithText("Optionen").onFirst().performClick()
+        compose.onNodeWithText("Verbindungen").performClick()
         compose.onNodeWithText("TMetric").performScrollTo().performClick()
         waitForText("API-Token")
         compose.onNode(hasSetTextAction() and hasText("API-Token")).performTextInput(token)
@@ -83,7 +84,7 @@ class TMetricScreenTest {
         shot("30_tmetric")
         compose.onNodeWithText("Speichern").performScrollTo().performClick()
         compose.waitUntil(30_000) { runBlocking { app.container.repository.getConnector("x") } == null }
-        waitForText("Einstellungen")
+        waitForText("Verbindungen")
         val saved = runBlocking { app.container.database.integrationDao().getEnabledConnectors() }.single()
         assertEquals(ConnectorType.TMETRIC.name, saved.type)
         val internal = runBlocking { app.container.repository.findProject("Interne Besprechungen") }!!
@@ -100,6 +101,7 @@ class TMetricScreenTest {
 
         waitForText("Kommen")
         compose.onAllNodesWithText("Optionen").onFirst().performClick()
+        compose.onNodeWithText("Verbindungen").performClick()
         compose.onNodeWithText("TMetric").performScrollTo().performClick()
         waitForText("API-Token")
         compose.onNode(hasSetTextAction() and hasText("API-Token")).performTextInput(token)
@@ -150,6 +152,7 @@ class TMetricScreenTest {
         }
         waitForText("Kommen")
         compose.onAllNodesWithText("Optionen").onFirst().performClick()
+        compose.onNodeWithText("Verbindungen").performClick()
         compose.onNodeWithText("TMetric").performScrollTo().performClick()
         waitForText("Einträge aus TMetric übernehmen")
         compose.onNodeWithText("Einträge aus TMetric übernehmen").performScrollTo().performClick()

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="problems_title">
+        <item quantity="one">%d попередження</item>
+        <item quantity="few">%d попередження</item>
+        <item quantity="many">%d попереджень</item>
+        <item quantity="other">%d попередження</item>
+    </plurals>
+    <plurals name="problem_stuck">
+        <item quantity="one">%d передача не доставлена понад добу</item>
+        <item quantity="few">%d передачі не доставлені понад добу</item>
+        <item quantity="many">%d передач не доставлено понад добу</item>
+        <item quantity="other">%d передачі не доставлено понад добу</item>
+    </plurals>
+    <plurals name="notif_problems_title">
+        <item quantity="one">tikr: %d проблема з підключеннями</item>
+        <item quantity="few">tikr: %d проблеми з підключеннями</item>
+        <item quantity="many">tikr: %d проблем з підключеннями</item>
+        <item quantity="other">tikr: %d проблеми з підключеннями</item>
+    </plurals>
+    <string name="problem_tm_auth">Токен недійсний або прострочений</string>
+    <string name="problem_nc_auth">Вхід прострочено або відкликано</string>
+    <string name="problem_nc_sync">Синхронізація не працює понад добу</string>
+    <string name="problem_nc_import">Отримання календаря не працює понад добу</string>
+    <string name="settings_section_connections">Підключення</string>
+    <string name="settings_conn_none">Немає підключень</string>
+    <string name="conn_add">Додати підключення</string>
+    <string name="conn_add_title">Додати підключення</string>
+    <string name="conn_section_other">Вебхуки й трансляції</string>
+    <string name="settings_control_no_token">Команди без токена</string>
+    <string name="settings_notify_problems">Сповіщати про тривалі проблеми</string>
+    <string name="settings_notify_problems_hint">Показує сповіщення, якщо підключення не працює понад добу.</string>
+    <string name="notif_problems_channel">Проблеми з підключеннями</string>
+    <string name="notif_problems_channel_description">Проблеми з підключеннями, що тривають понад добу</string>
+    <string name="problems_section">Попередження</string>
+    <string name="conn_add_nextcloud">Календар, файли й резервна копія у власному Nextcloud</string>
+</resources>

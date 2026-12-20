@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="problems_title">
+        <item quantity="one">%d uyarı</item>
+        <item quantity="other">%d uyarı</item>
+    </plurals>
+    <plurals name="problem_stuck">
+        <item quantity="one">%d aktarım bir günden uzun süredir teslim edilmedi</item>
+        <item quantity="other">%d aktarım bir günden uzun süredir teslim edilmedi</item>
+    </plurals>
+    <plurals name="notif_problems_title">
+        <item quantity="one">tikr: bağlantılarda %d sorun</item>
+        <item quantity="other">tikr: bağlantılarda %d sorun</item>
+    </plurals>
+    <string name="problem_tm_auth">Belirteç geçersiz veya süresi dolmuş</string>
+    <string name="problem_nc_auth">Oturumun süresi doldu veya iptal edildi</string>
+    <string name="problem_nc_sync">Eşitleme bir günden uzun süredir başarısız</string>
+    <string name="problem_nc_import">Takvim alma bir günden uzun süredir başarısız</string>
+    <string name="settings_section_connections">Bağlantılar</string>
+    <string name="settings_conn_none">Bağlantı yok</string>
+    <string name="conn_add">Bağlantı ekle</string>
+    <string name="conn_add_title">Bağlantı ekle</string>
+    <string name="conn_section_other">Webhook ve yayınlar</string>
+    <string name="settings_control_no_token">Belirteçsiz komutlar</string>
+    <string name="settings_notify_problems">Süren sorunlarda bildir</string>
+    <string name="settings_notify_problems_hint">Bir bağlantı bir günden uzun süredir çalışmıyorsa bildirim gösterir.</string>
+    <string name="notif_problems_channel">Bağlantı sorunları</string>
+    <string name="notif_problems_channel_description">Bir günden uzun süren bağlantı sorunları</string>
+    <string name="problems_section">Uyarılar</string>
+    <string name="conn_add_nextcloud">Kendi Nextcloud sunucunda takvim, dosyalar ve yedekleme</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="problems_title">
+        <item quantity="one">%d avviso</item>
+        <item quantity="many">%d avvisi</item>
+        <item quantity="other">%d avvisi</item>
+    </plurals>
+    <plurals name="problem_stuck">
+        <item quantity="one">%d invio non consegnato da più di un giorno</item>
+        <item quantity="many">%d invii non consegnati da più di un giorno</item>
+        <item quantity="other">%d invii non consegnati da più di un giorno</item>
+    </plurals>
+    <plurals name="notif_problems_title">
+        <item quantity="one">tikr: %d problema con le connessioni</item>
+        <item quantity="many">tikr: %d problemi con le connessioni</item>
+        <item quantity="other">tikr: %d problemi con le connessioni</item>
+    </plurals>
+    <string name="problem_tm_auth">Token non valido o scaduto</string>
+    <string name="problem_nc_auth">Accesso scaduto o revocato</string>
+    <string name="problem_nc_sync">La sincronizzazione non riesce da più di un giorno</string>
+    <string name="problem_nc_import">Il recupero del calendario non riesce da più di un giorno</string>
+    <string name="settings_section_connections">Connessioni</string>
+    <string name="settings_conn_none">Nessuna connessione</string>
+    <string name="conn_add">Aggiungi connessione</string>
+    <string name="conn_add_title">Aggiungi connessione</string>
+    <string name="conn_section_other">Webhook e broadcast</string>
+    <string name="settings_control_no_token">Comandi senza token</string>
+    <string name="settings_notify_problems">Notifica in caso di problemi persistenti</string>
+    <string name="settings_notify_problems_hint">Mostra una notifica quando una connessione non funziona da più di un giorno.</string>
+    <string name="notif_problems_channel">Problemi di connessione</string>
+    <string name="notif_problems_channel_description">Problemi con le connessioni che durano più di un giorno</string>
+    <string name="problems_section">Avvisi</string>
+    <string name="conn_add_nextcloud">Calendario, file e backup nella tua Nextcloud</string>
+</resources>

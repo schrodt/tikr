@@ -13,7 +13,7 @@ tikr uses your Nextcloud for four things, which you turn on individually:
 
 ## Connect
 
-1. Open *Options → Nextcloud* and enter the **Server address**, e.g. `https://cloud.example.de`.
+1. Open *Options → Connections → Nextcloud* and enter the **Server address**, e.g. `https://cloud.example.de`.
 2. Tap **Sign in with browser** and confirm the access in Nextcloud.
    Alternatively, tap **Enter app password instead**: username and an app password from
    *Nextcloud → Personal settings → Security → Create new app password*.

@@ -337,6 +337,7 @@ class TMetricConnector(
     private val links: IntegrationDao,
     baseUrl: String = TMetricClient.BASE_URL,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val health: app.tikr.health.HealthFlags? = null,
 ) : Connector {
     private val client = TMetricClient(http, config.token, baseUrl)
     private var projects: List<TMetricProject>? = null
@@ -358,8 +359,10 @@ class TMetricConnector(
                 entry.running || entry.end == null -> running(entry, event.occurredAt)
                 else -> upsert(entry)
             }
+            health?.clear(app.tikr.health.HealthFlags.TMETRIC_AUTH)
             DeliveryResult.Success
         } catch (e: TMetricException) {
+            if (e.code == 401) health?.mark(app.tikr.health.HealthFlags.TMETRIC_AUTH)
             if (e.temporary) DeliveryResult.Retry(e.message ?: tr(R.string.common_error)) else DeliveryResult.Fatal(e.message ?: tr(R.string.common_error))
         }
     }

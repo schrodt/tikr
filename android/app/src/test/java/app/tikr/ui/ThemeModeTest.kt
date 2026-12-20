@@ -54,7 +54,7 @@ class ThemeModeTest {
         compose.onNodeWithText("Dunkel").performScrollTo().performClick()
         compose.waitUntil(5_000) { app.container.settings.current.themeMode == ThemeMode.DARK }
         compose.onNodeWithContentDescription("Zurück").performClick()
-        waitForText("Erweitert")
+        waitForText("Verbindungen")
         shot("51_dunkel_optionen")
         compose.onAllNodesWithText("Heute").onFirst().performClick()
         waitForText("Gehen")
@@ -70,7 +70,7 @@ class ThemeModeTest {
         compose.onNodeWithText("Systemfarben").performScrollTo().performClick()
         compose.waitUntil(5_000) { app.container.settings.current.dynamicColors }
         compose.onNodeWithContentDescription("Zurück").performClick()
-        waitForText("Erweitert")
+        waitForText("Verbindungen")
         compose.onAllNodesWithText("Heute").onFirst().performClick()
         waitForText("Gehen")
         shot("53_systemfarben_heute")

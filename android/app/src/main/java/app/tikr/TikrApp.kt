@@ -1,5 +1,7 @@
 package app.tikr
 
+import app.tikr.health.HealthFlags
+import app.tikr.health.ProblemCheckScheduler
 import app.tikr.tmetric.TMetricEntryImport
 import app.tikr.tmetric.TMetricPullScheduler
 import app.tikr.tmetric.TMetricTimerPull
@@ -50,6 +52,7 @@ class AppContainer(
 ) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val settings = SettingsStore(app)
+    val healthFlags = HealthFlags(app)
     val timerNotifier = TimerNotifier(app)
 
     val repository = TimeRepository(
@@ -62,12 +65,12 @@ class AppContainer(
     val exporter = ExportService(repository, settings)
 
     val nextcloudStore = NextcloudStore(app)
-    val calendarImport = CalendarImporter(nextcloudStore, database, repository, ConnectorFactory.sharedHttpClient)
+    val calendarImport = CalendarImporter(nextcloudStore, database, repository, ConnectorFactory.sharedHttpClient, health = healthFlags)
     val nextcloud = NextcloudService(
-        nextcloudStore, repository, exporter, ConnectorFactory.sharedHttpClient, importer = calendarImport,
+        nextcloudStore, repository, exporter, ConnectorFactory.sharedHttpClient, importer = calendarImport, health = healthFlags,
     )
 
-    val tmetricPull = TMetricTimerPull(database.integrationDao(), repository, ConnectorFactory.sharedHttpClient)
+    val tmetricPull = TMetricTimerPull(database.integrationDao(), repository, ConnectorFactory.sharedHttpClient, health = healthFlags)
     val tmetricEntryImport = TMetricEntryImport(database.integrationDao(), repository, ConnectorFactory.sharedHttpClient)
 
     val deliveryEngine = DeliveryEngine(
@@ -86,6 +89,10 @@ class AppContainer(
                 .map { (it.connected && it.importCalendars.isNotEmpty()) to it.importIntervalMinutes }
                 .distinctUntilChanged()
                 .collect { (enabled, minutes) -> CalendarImportScheduler.update(app, enabled, minutes) }
+        }
+        appScope.launch {
+            settings.settings.map { it.notifyProblems }.distinctUntilChanged()
+                .collect { ProblemCheckScheduler.update(app, it) }
         }
         appScope.launch {
             repository.observeConnectors()

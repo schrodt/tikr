@@ -44,6 +44,7 @@ class TMetricTimerPull(
     private val http: OkHttpClient,
     private val baseUrl: String = TMetricClient.BASE_URL,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val health: app.tikr.health.HealthFlags? = null,
 ) {
     enum class Action { NONE, STARTED, STOPPED, UPDATED, WAITING }
 
@@ -51,7 +52,14 @@ class TMetricTimerPull(
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Ein Abgleich. Tut nichts, solange keine TMetric-Schnittstelle mit eingeschaltetem Schalter existiert. */
-    suspend fun runOnce(): Action = mutex.withLock {
+    suspend fun runOnce(): Action = try {
+        runLocked()
+    } catch (e: TMetricException) {
+        if (e.code == 401) health?.mark(app.tikr.health.HealthFlags.TMETRIC_AUTH)
+        throw e
+    }
+
+    private suspend fun runLocked(): Action = mutex.withLock {
         val connector = dao.getEnabledConnectors().firstOrNull { it.type == ConnectorType.TMETRIC.name && config(it).pullTimer }
             ?: return Action.NONE
         // Solange eigene Änderungen noch unterwegs sind, wäre der Stand in TMetric veraltet.

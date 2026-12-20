@@ -93,14 +93,39 @@ The overview shows one line per section with its current state.
 | Section | Contents |
 |---|---|
 | **Working time** | Target hours per week, workdays, add statutory breaks (German Working Hours Act (ArbZG § 4)), minimum duration for timer entries |
-| **Nextcloud** | Connection, calendar, monthly reports, backup, events as work time → [Nextcloud](nextcloud.md) |
-| **TMetric** | Connection, project mapping, import timers and entries → [TMetric](tmetric.md) |
+| **Connections** | Nextcloud, TMetric, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer |
 | **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports |
-| **Advanced** | Webhooks and broadcasts, resend failed transfers, control by other apps with a token → [Integrations](interfaces.md) |
 | **About** | Version and device ID |
 
+**Connections** lists every link to another service:
+
+| Item | Contents |
+|---|---|
+| **Nextcloud** | Connection, calendar, monthly reports, backup, events as work time → [Nextcloud](nextcloud.md) |
+| **TMetric** | Connection, project mapping, import timers and entries → [TMetric](tmetric.md) |
+| **Webhooks and broadcasts** | Each integration with its switch and status, resend failed transfers → [Integrations](interfaces.md) |
+| **Control by other apps** | Command list and token for Tasker and similar apps → [Integrations](interfaces.md#command-intents-in) |
+| **Add connection** | Choice of Nextcloud, Webhook / REST, Android broadcast, TMetric |
+
 Nextcloud and TMetric each have a collapsed **Advanced** section for rarely used settings.
+
+**Issues:** When a connection isn't working, a card at the top of Options lists all open problems, and a red
+number on the “Options” tab shows how many there are. Tapping a line opens the affected connection directly.
+These count as problems:
+
+- transfers that failed permanently or could not be delivered for more than 24 hours
+- an invalid sign-in, e.g. an expired TMetric token or a revoked Nextcloud app password
+- Nextcloud sync or calendar fetch failing for more than a day
+- TMetric projects without a counterpart
+- an app crash (see below)
+
+Short network outages and transfers that are still being retried don't count. Once a problem is fixed, it
+disappears on its own.
+
+**Notify about lasting problems** (under *Connections*, off by default): tikr checks every three hours and shows
+an Android notification when a connection problem has lasted more than a day. You get only one notification per
+problem; tapping it opens Options.
 
 **Language:** tikr is available in German, English, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish,
 Ukrainian and Chinese (Simplified and Traditional). “System default” follows the system language. On Android 13
@@ -112,11 +137,11 @@ colors from your wallpaper instead of the tikr colors.
 
 <img src="../images/en/today-dark.png" width="240" alt="Dark theme">
 
-**Crash report:** If the app has crashed, a card with the report appears at the top of Options. With
+**Crash report:** If the app has crashed, the report appears in the issues card at the top of Options. With
 “Share report” you can send it, e.g. to the developers.
 
 ## Offline first
 
 tikr stores everything in a database on your phone and needs no account. Every change is put in a queue for the
 connected services and delivered as soon as there is a network connection. The app shows failed transfers; you can
-resend them under *Options → Advanced*.
+resend them under *Options → Connections*.

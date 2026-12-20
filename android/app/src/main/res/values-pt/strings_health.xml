@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <plurals name="problems_title" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%d aviso</item>
+        <item quantity="many">%d avisos</item>
+        <item quantity="other">%d avisos</item>
+    </plurals>
+    <plurals name="problem_stuck" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%d envio não entregue há mais de um dia</item>
+        <item quantity="many">%d envios não entregues há mais de um dia</item>
+        <item quantity="other">%d envios não entregues há mais de um dia</item>
+    </plurals>
+    <plurals name="notif_problems_title" tools:ignore="ImpliedQuantity">
+        <item quantity="one">tikr: %d problema com conexões</item>
+        <item quantity="many">tikr: %d problemas com conexões</item>
+        <item quantity="other">tikr: %d problemas com conexões</item>
+    </plurals>
+    <string name="problem_tm_auth">Token inválido ou expirado</string>
+    <string name="problem_nc_auth">Sessão expirada ou revogada</string>
+    <string name="problem_nc_sync">A sincronização falha há mais de um dia</string>
+    <string name="problem_nc_import">A consulta do calendário falha há mais de um dia</string>
+    <string name="settings_section_connections">Conexões</string>
+    <string name="settings_conn_none">Nenhuma conexão</string>
+    <string name="conn_add">Adicionar conexão</string>
+    <string name="conn_add_title">Adicionar conexão</string>
+    <string name="conn_section_other">Webhooks e broadcasts</string>
+    <string name="settings_control_no_token">Comandos sem token</string>
+    <string name="settings_notify_problems">Avisar sobre problemas persistentes</string>
+    <string name="settings_notify_problems_hint">Mostra uma notificação quando uma conexão não funciona há mais de um dia.</string>
+    <string name="notif_problems_channel">Problemas de conexão</string>
+    <string name="notif_problems_channel_description">Problemas com conexões que duram mais de um dia</string>
+    <string name="problems_section">Avisos</string>
+    <string name="conn_add_nextcloud">Calendário, arquivos e backup no seu próprio Nextcloud</string>
+</resources>

@@ -213,6 +213,10 @@ data class DeliveryStats(
     val failed: Int,
     val done: Int,
     val lastError: String?,
+    /** Seit wann die älteste fehlgeschlagene Zustellung fehlschlägt. */
+    val firstFailedAt: Long? = null,
+    /** Entstehungszeit des ältesten noch nicht zugestellten Ereignisses. */
+    val oldestPendingAt: Long? = null,
 )
 
 /**

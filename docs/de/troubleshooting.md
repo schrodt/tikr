@@ -72,5 +72,5 @@ Sichtbarkeit auf „Public“ stellen oder Zugangsdaten für `ghcr.io` hinterleg
 - `401`: Token in der App und `ZE_API_TOKEN` stimmen nicht überein.
 - Keine Verbindung: Ist der Server vom Handy aus erreichbar (gleiches Netz, VPN)? Im Browser des Handys
   `http://<server>:8000/health` öffnen.
-- Unter *Optionen → Erweitert* stehen zu jeder Schnittstelle der letzte Fehler und die Zahl offener oder
+- Unter *Optionen → Verbindungen* stehen zu jeder Schnittstelle der letzte Fehler und die Zahl offener oder
   fehlgeschlagener Übertragungen.

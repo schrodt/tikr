@@ -72,5 +72,5 @@ The package on ghcr.io is private. In the GitHub repository, set the visibility 
 - `401`: The token in the app and `ZE_API_TOKEN` do not match.
 - No connection: Can the phone reach the server (same network, VPN)? Open `http://<server>:8000/health` in the
   phone's browser.
-- Under *Options → Advanced*, each integration shows the last error and the number of pending or
+- Under *Options → Connections*, each integration shows the last error and the number of pending or
   failed transfers.

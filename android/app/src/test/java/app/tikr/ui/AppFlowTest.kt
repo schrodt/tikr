@@ -122,8 +122,9 @@ class AppFlowTest {
         // Webhook einrichten, testen und speichern
         tab("Optionen")
         shot("05a_optionen")
-        compose.onNodeWithText("Erweitert").performClick()
-        compose.onNodeWithText("Webhook / REST").performScrollTo().performClick()
+        compose.onNodeWithText("Verbindungen").performClick()
+        compose.onNodeWithText("Verbindung hinzufügen").performScrollTo().performClick()
+        compose.onNodeWithText("Webhook / REST").performClick()
         compose.onNode(hasSetTextAction() and hasText("URL")).performTextInput(server.url("/api/v1/events").toString())
         compose.onNode(hasSetTextAction() and hasText("Bearer-Token (optional)")).performTextInput("geheim")
         server.enqueue(MockResponse().setResponseCode(200))

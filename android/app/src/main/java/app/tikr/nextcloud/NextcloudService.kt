@@ -36,6 +36,7 @@ class NextcloudService(
     private val http: OkHttpClient,
     private val clock: () -> Long = System::currentTimeMillis,
     private val importer: CalendarImporter? = null,
+    private val health: app.tikr.health.HealthFlags? = null,
 ) {
     fun client(): NextcloudClient =
         NextcloudClient(http, store.current.account ?: throw NextcloudException(401, tr(R.string.nc_err_not_connected)))
@@ -44,11 +45,13 @@ class NextcloudService(
     suspend fun connect(account: NextcloudAccount): NextcloudAccount {
         val full = NextcloudClient(http, account).fetchUser()
         store.update { it.copy(account = full, lastMessage = "", lastFailed = false) }
+        health?.clear(app.tikr.health.HealthFlags.NEXTCLOUD_AUTH, app.tikr.health.HealthFlags.NEXTCLOUD_SYNC, app.tikr.health.HealthFlags.NEXTCLOUD_IMPORT)
         return full
     }
 
     suspend fun disconnect() {
         store.update { NextcloudSettings(folder = it.folder) }
+        health?.clear(app.tikr.health.HealthFlags.NEXTCLOUD_AUTH, app.tikr.health.HealthFlags.NEXTCLOUD_SYNC, app.tikr.health.HealthFlags.NEXTCLOUD_IMPORT)
         importer?.clearOpen()
         repo.getConnector(CalendarConnector.ID)?.let { repo.deleteConnector(it) }
     }
@@ -182,6 +185,12 @@ class NextcloudService(
                 lastMessage = result.getOrElse { e -> e.message ?: e.javaClass.simpleName },
                 lastFailed = result.isFailure,
             )
+        }
+        health?.let { h ->
+            h.record(app.tikr.health.HealthFlags.NEXTCLOUD_SYNC, result.isFailure, clock())
+            val e = result.exceptionOrNull()
+            if (e is NextcloudException && e.code == 401) h.mark(app.tikr.health.HealthFlags.NEXTCLOUD_AUTH, clock())
+            else if (result.isSuccess) h.clear(app.tikr.health.HealthFlags.NEXTCLOUD_AUTH)
         }
         return result
     }

@@ -66,6 +66,7 @@ class CalendarImporter(
     private val repo: TimeRepository,
     private val http: OkHttpClient,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val health: app.tikr.health.HealthFlags? = null,
 ) {
     private val dao = db.importDao()
 
@@ -148,6 +149,12 @@ class CalendarImporter(
                 importMessage = r.fold({ res -> describe(res) }, { e -> e.message ?: e.javaClass.simpleName }),
                 importFailed = r.isFailure,
             )
+        }
+        if (store.current.connected) health?.let { h ->
+            h.record(app.tikr.health.HealthFlags.NEXTCLOUD_IMPORT, r.isFailure, clock())
+            val e = r.exceptionOrNull()
+            if (e is NextcloudException && e.code == 401) h.mark(app.tikr.health.HealthFlags.NEXTCLOUD_AUTH, clock())
+            else if (r.isSuccess) h.clear(app.tikr.health.HealthFlags.NEXTCLOUD_AUTH)
         }
         return r
     }

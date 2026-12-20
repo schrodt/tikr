@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="problems_title">
+        <item quantity="other">%d 条提醒</item>
+    </plurals>
+    <plurals name="problem_stuck">
+        <item quantity="other">%d 项传输超过一天未送达</item>
+    </plurals>
+    <plurals name="notif_problems_title">
+        <item quantity="other">tikr：连接有 %d 个问题</item>
+    </plurals>
+    <string name="problem_tm_auth">令牌无效或已过期</string>
+    <string name="problem_nc_auth">登录已过期或已撤销</string>
+    <string name="problem_nc_sync">同步已失败超过一天</string>
+    <string name="problem_nc_import">日历获取已失败超过一天</string>
+    <string name="settings_section_connections">连接</string>
+    <string name="settings_conn_none">没有连接</string>
+    <string name="conn_add">添加连接</string>
+    <string name="conn_add_title">添加连接</string>
+    <string name="conn_section_other">Webhook 和广播</string>
+    <string name="settings_control_no_token">无令牌的命令</string>
+    <string name="settings_notify_problems">问题持续时发送通知</string>
+    <string name="settings_notify_problems_hint">当某个连接超过一天无法正常工作时显示通知。</string>
+    <string name="notif_problems_channel">连接问题</string>
+    <string name="notif_problems_channel_description">持续超过一天的连接问题</string>
+    <string name="problems_section">提醒</string>
+    <string name="conn_add_nextcloud">在你自己的 Nextcloud 中使用日历、文件和备份</string>
+</resources>

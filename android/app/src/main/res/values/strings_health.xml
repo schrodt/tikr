@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hinweise auf Probleme mit Verbindungen -->
+    <plurals name="problems_title">
+        <item quantity="one">%d issue</item>
+        <item quantity="other">%d issues</item>
+    </plurals>
+    <plurals name="problem_stuck">
+        <item quantity="one">%d transfer not delivered for over a day</item>
+        <item quantity="other">%d transfers not delivered for over a day</item>
+    </plurals>
+    <string name="problem_tm_auth">Token invalid or expired</string>
+    <string name="problem_nc_auth">Sign-in expired or revoked</string>
+    <string name="problem_nc_sync">Sync has been failing for over a day</string>
+    <string name="problem_nc_import">Calendar fetch has been failing for over a day</string>
+
+    <!-- Optionen: Verbindungen -->
+    <string name="settings_section_connections">Connections</string>
+    <string name="settings_conn_none">No connections</string>
+    <string name="conn_add">Add connection</string>
+    <string name="conn_add_title">Add connection</string>
+    <string name="conn_section_other">Webhooks and broadcasts</string>
+    <string name="settings_control_no_token">Commands without token</string>
+    <string name="settings_notify_problems">Notify about lasting problems</string>
+    <string name="settings_notify_problems_hint">Shows a notification when a connection has not been working for more than a day.</string>
+
+    <!-- Benachrichtigung -->
+    <string name="notif_problems_channel">Connection problems</string>
+    <string name="notif_problems_channel_description">Problems with connections that last longer than a day</string>
+    <plurals name="notif_problems_title">
+        <item quantity="one">tikr: %d problem with connections</item>
+        <item quantity="other">tikr: %d problems with connections</item>
+    </plurals>
+    <string name="problems_section">Problems</string>
+    <string name="conn_add_nextcloud">Calendar, files and backup in your own Nextcloud</string>
+</resources>

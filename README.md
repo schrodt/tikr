@@ -56,7 +56,7 @@ services:
 ```
 
 Run `docker compose up -d`, then open `http://<server>:8000/` and sign in with the token. In the app, choose the
-template “Own server” under *Options → Advanced → Webhook / REST*.
+template “Own server” under *Options → Connections → Add connection → Webhook / REST*.
 
 More, including TrueNAS: [Server](docs/en/server.md)
 

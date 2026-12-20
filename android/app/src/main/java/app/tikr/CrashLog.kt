@@ -8,6 +8,8 @@ import java.io.PrintWriter
 import java.io.StringWriter
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Hält den Fehlerbericht des letzten Absturzes fest, damit er beim nächsten Start unter „Optionen“
@@ -15,6 +17,10 @@ import java.time.format.DateTimeFormatter
  */
 object CrashLog {
     private const val FILE = "letzter_absturz.txt"
+    private val _version = MutableStateFlow(0)
+
+    /** Ändert sich, wenn der Bericht verworfen wird, damit Anzeigen neu lesen. */
+    val version: StateFlow<Int> = _version
 
     fun install(context: Context) {
         val app = context.applicationContext
@@ -29,6 +35,7 @@ object CrashLog {
 
     fun clear(context: Context) {
         file(context).delete()
+        _version.value++
     }
 
     fun format(thread: Thread, error: Throwable): String {

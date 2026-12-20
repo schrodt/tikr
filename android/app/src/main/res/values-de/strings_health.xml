@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hinweise auf Probleme mit Verbindungen -->
+    <plurals name="problems_title">
+        <item quantity="one">%d Hinweis</item>
+        <item quantity="other">%d Hinweise</item>
+    </plurals>
+    <plurals name="problem_stuck">
+        <item quantity="one">%d Übertragung seit über einem Tag nicht zugestellt</item>
+        <item quantity="other">%d Übertragungen seit über einem Tag nicht zugestellt</item>
+    </plurals>
+    <string name="problem_tm_auth">Token ungültig oder abgelaufen</string>
+    <string name="problem_nc_auth">Anmeldung abgelaufen oder widerrufen</string>
+    <string name="problem_nc_sync">Abgleich schlägt seit über einem Tag fehl</string>
+    <string name="problem_nc_import">Kalenderabruf schlägt seit über einem Tag fehl</string>
+
+    <!-- Optionen: Verbindungen -->
+    <string name="settings_section_connections">Verbindungen</string>
+    <string name="settings_conn_none">Keine Verbindungen</string>
+    <string name="conn_add">Verbindung hinzufügen</string>
+    <string name="conn_add_title">Verbindung hinzufügen</string>
+    <string name="conn_section_other">Webhooks und Broadcasts</string>
+    <string name="settings_control_no_token">Befehle ohne Token</string>
+    <string name="settings_notify_problems">Bei anhaltenden Problemen benachrichtigen</string>
+    <string name="settings_notify_problems_hint">Zeigt eine Benachrichtigung, wenn eine Verbindung seit über einem Tag nicht funktioniert.</string>
+
+    <!-- Benachrichtigung -->
+    <string name="notif_problems_channel">Probleme mit Verbindungen</string>
+    <string name="notif_problems_channel_description">Probleme mit Verbindungen, die länger als einen Tag bestehen</string>
+    <plurals name="notif_problems_title">
+        <item quantity="one">tikr: %d Problem mit Verbindungen</item>
+        <item quantity="other">tikr: %d Probleme mit Verbindungen</item>
+    </plurals>
+    <string name="problems_section">Hinweise</string>
+    <string name="conn_add_nextcloud">Kalender, Dateien und Backup in deiner eigenen Nextcloud</string>
+</resources>

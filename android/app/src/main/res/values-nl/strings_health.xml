@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="problems_title">
+        <item quantity="one">%d melding</item>
+        <item quantity="other">%d meldingen</item>
+    </plurals>
+    <plurals name="problem_stuck">
+        <item quantity="one">%d overdracht al meer dan een dag niet afgeleverd</item>
+        <item quantity="other">%d overdrachten al meer dan een dag niet afgeleverd</item>
+    </plurals>
+    <plurals name="notif_problems_title">
+        <item quantity="one">tikr: %d probleem met verbindingen</item>
+        <item quantity="other">tikr: %d problemen met verbindingen</item>
+    </plurals>
+    <string name="problem_tm_auth">Token ongeldig of verlopen</string>
+    <string name="problem_nc_auth">Aanmelding verlopen of ingetrokken</string>
+    <string name="problem_nc_sync">Synchronisatie mislukt al meer dan een dag</string>
+    <string name="problem_nc_import">Ophalen van de agenda mislukt al meer dan een dag</string>
+    <string name="settings_section_connections">Verbindingen</string>
+    <string name="settings_conn_none">Geen verbindingen</string>
+    <string name="conn_add">Verbinding toevoegen</string>
+    <string name="conn_add_title">Verbinding toevoegen</string>
+    <string name="conn_section_other">Webhooks en broadcasts</string>
+    <string name="settings_control_no_token">Opdrachten zonder token</string>
+    <string name="settings_notify_problems">Melden bij aanhoudende problemen</string>
+    <string name="settings_notify_problems_hint">Toont een melding als een verbinding al meer dan een dag niet werkt.</string>
+    <string name="notif_problems_channel">Verbindingsproblemen</string>
+    <string name="notif_problems_channel_description">Problemen met verbindingen die langer dan een dag duren</string>
+    <string name="problems_section">Meldingen</string>
+    <string name="conn_add_nextcloud">Agenda, bestanden en back-up in je eigen Nextcloud</string>
+</resources>

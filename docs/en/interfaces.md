@@ -12,7 +12,7 @@ The app has three ways out and one way in:
 | out | **Export** | CSV, JSON or iCal via the share menu or as a file |
 | in | **Command intents** | Other apps start or stop the timer or create entries |
 
-You set up webhooks and broadcasts under *Options → Advanced*. Any number of them can be active at the same time,
+You set up webhooks and broadcasts under *Options → Connections → Add connection*. Any number of them can be active at the same time,
 each with its own event filter. For the [tikr server](server.md) there is the template “Own server”.
 
 ## Reliability
@@ -179,7 +179,7 @@ adb shell am broadcast -a app.tikr.action.ADD_ENTRY -p app.tikr \
   --es start 09:00 --es end 12:30 --es break_minutes 15 --es project "Website"
 ```
 
-You set the token for commands under *Options → Advanced → Control by other apps* (“Generate token”).
+You set the token for commands under *Options → Connections → Control by other apps* (“Generate token”).
 If it is empty, tikr accepts commands from any app.
 
 ## Export
