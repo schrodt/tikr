@@ -1,0 +1,122 @@
+**English** · [Deutsch](../de/app.md)
+
+# Using the app
+
+The app has five sections at the bottom: **Today**, **Entries**, **Reports**, **Projects** and **Options**.
+
+<p>
+  <img src="../images/en/today.png" width="240" alt="Today">
+  <img src="../images/en/entries.png" width="240" alt="Entries">
+  <img src="../images/en/reports.png" width="240" alt="Reports">
+</p>
+
+## Today
+
+The home screen for your working day.
+
+- **Ring and time:** the day's working time compared with the daily target. Once you reach the target, the ring
+  turns green. On days without a target, it says “Day off”.
+- **Status:** e.g. “Since 12:45 · 2:25 h” shows the start and duration of the current segment; during a break it
+  shows “Break since …”.
+- **Clock in, Break/Resume, Clock out:** clock you in and out. Before clocking in, you can set both via “Add project
+  or note”. To edit the running entry, tap the pencil next to the project.
+- **Quick start / Switch project:** your most recently used projects. One tap starts the timer with that project
+  or switches the project: the current segment ends and a new entry starts from now.
+  - **Other project** opens a search across all projects.
+  - **New project** creates a project and starts or switches right away.
+- **This week:** time worked per day and the balance for the week.
+- **Projects today:** total time per project you used today; the running one counts live.
+- **Suggestions from the calendar:** If you have set up [events as work time](nextcloud.md#events-as-work-time),
+  past events appear here for you to accept.
+
+**Short entries:** Timer entries shorter than the configured minimum duration (default 1 minute, net without
+breaks) are discarded when you stop or switch projects. You set the minimum duration under *Options →
+Working time*; 0 turns this off. Entries you create by hand are never affected.
+
+## Entries
+
+All tracked times as a list, by **Day**, **Week** or **Month**. Use the arrows to page through.
+
+- **+** adds an entry afterwards: date, start, end, break, project, note, tags and “billable”.
+  Entries across midnight are possible.
+- **Tap** an entry to edit or delete it.
+- A cloud icon marks entries that are not sent to TMetric (see [TMetric](tmetric.md#what-gets-sent)).
+
+## Reports
+
+Analysis by **Week**, **Month** or **Year**:
+
+- **Actual, Target, Balance to date** and the **billable amount** (hours × the projects' hourly rates).
+- **Breakdown** by projects, clients or tags.
+- **Per day** as bars.
+- **Export this period** as CSV (for Excel), JSON, iCal or PDF timesheet. “Share” sends the file to another app,
+  “Save” stores it in a folder.
+
+The **PDF timesheet** contains clock-in, clock-out, break and working time with projects for each day, plus a
+summary with target, actual and balance, and signature lines. You set the name on it under
+*Options → Data & export*.
+
+## Projects
+
+<img src="../images/en/projects.png" width="240" align="right" alt="Projects">
+
+Three tabs:
+
+- **Projects:** name, color, client, hourly rate, billable yes/no and an optional **external ID**
+  (e.g. ticket number or cost center, sent along to integrations). You can **archive** projects you no longer
+  use; they disappear from the selection, their entries stay. When you **delete** a project, its entries are kept
+  but lose the project. If TMetric is connected, there is also the field **TMetric project**.
+- **Clients:** are assigned to projects and summarized in reports.
+- **Tags:** are created automatically when you enter them on entries (comma-separated).
+
+<br clear="right">
+
+## Widget, quick settings tile and notification
+
+<img src="../images/en/widget-large.png" width="300" alt="Widget">
+
+- **Widget:** Place the tikr widget on your home screen. It adapts to its size:
+  - **small** (1 row high): time, project and a button for clock in/clock out
+  - **medium** (2 rows): plus daily target and break
+  - **large** (3 rows or 4×2): plus your most recently used projects to switch directly
+
+  It follows the theme chosen in the app and the system colors.
+- **Quick settings tile “Clock in/out”:** Add it in the Android quick settings via “Edit”. One tap clocks you in
+  or out.
+- **Notification:** shows the running time with the buttons “Break” and “Clock out”. You can turn it off under
+  *Options → Appearance*.
+
+## Options
+
+The overview shows one line per section with its current state.
+
+| Section | Contents |
+|---|---|
+| **Working time** | Target hours per week, workdays, add statutory breaks (German Working Hours Act (ArbZG § 4)), minimum duration for timer entries |
+| **Nextcloud** | Connection, calendar, monthly reports, backup, events as work time → [Nextcloud](nextcloud.md) |
+| **TMetric** | Connection, project mapping, import timers and entries → [TMetric](tmetric.md) |
+| **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer |
+| **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports |
+| **Advanced** | Webhooks and broadcasts, resend failed transfers, control by other apps with a token → [Integrations](interfaces.md) |
+| **About** | Version and device ID |
+
+Nextcloud and TMetric each have a collapsed **Advanced** section for rarely used settings.
+
+**Language:** tikr is available in German, English, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish,
+Ukrainian and Chinese (Simplified and Traditional). “System default” follows the system language. On Android 13
+and later, you can also choose the language in the app's Android settings. Date and number formats, PDF and
+exports follow the selected language.
+
+**Theme:** “System” follows the device's light or dark mode. On Android 12 and later, “System colors” uses the
+colors from your wallpaper instead of the tikr colors.
+
+<img src="../images/en/today-dark.png" width="240" alt="Dark theme">
+
+**Crash report:** If the app has crashed, a card with the report appears at the top of Options. With
+“Share report” you can send it, e.g. to the developers.
+
+## Offline first
+
+tikr stores everything in a database on your phone and needs no account. Every change is put in a queue for the
+connected services and delivered as soon as there is a network connection. The app shows failed transfers; you can
+resend them under *Options → Advanced*.

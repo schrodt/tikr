@@ -1,0 +1,175 @@
+package app.tikr.docs
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import android.widget.FrameLayout
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
+import app.tikr.R
+import app.tikr.data.db.ClientEntity
+import app.tikr.data.EntryDraft
+import app.tikr.data.db.ProjectEntity
+import app.tikr.data.ThemeMode
+import app.tikr.i18n.tr
+import app.tikr.timer.QuickState
+import app.tikr.timer.TimerWidget
+import app.tikr.timer.WidgetStage
+import app.tikr.ui.MainActivity
+import app.tikr.ui.TestApp
+import app.tikr.ui.TestAppEnglish
+import kotlinx.coroutines.runBlocking
+import org.junit.AfterClass
+import org.junit.BeforeClass
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.TimeZone
+
+/**
+ * Erzeugt die Screenshots für README und Dokumentation (build/docs-screenshots/<sprache>/) mit Beispieldaten.
+ * Übernehmen mit: docs/tools/update-screenshots.sh
+ */
+abstract class DocsScreenshotsBase {
+    companion object {
+        private var originalZone: TimeZone? = null
+
+        /** Zeitzone so wählen, dass es vor Ort etwa 15 Uhr ist – dann sehen die Beispielzeiten echt aus. */
+        @JvmStatic @BeforeClass
+        fun afternoon() {
+            val utc = java.time.LocalTime.now(ZoneOffset.UTC)
+            var h = Math.round(15.5 - (utc.hour + utc.minute / 60.0)).toInt()
+            if (h > 14) h -= 24
+            if (h < -12) h += 24
+            originalZone = TimeZone.getDefault()
+            TimeZone.setDefault(TimeZone.getTimeZone(ZoneOffset.ofHours(h)))
+        }
+
+        /** Andere Testklassen laufen im selben Prozess und sollen die normale Zeitzone sehen. */
+        @JvmStatic @AfterClass
+        fun restoreZone() {
+            originalZone?.let { TimeZone.setDefault(it) }
+        }
+    }
+
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    abstract val lang: String
+    private val app get() = ApplicationProvider.getApplicationContext<TestApp>()
+    private val dir get() = File("build/docs-screenshots/$lang").apply { mkdirs() }
+
+    private class Demo(
+        val client: String, val web: String, val support: String, val internal: String,
+        val notes: List<String>, val running: String,
+    )
+
+    private val demo get() = if (lang == "de") Demo(
+        "Muster GmbH", "Website-Relaunch", "Support", "Interne Meetings",
+        listOf("Startseite umbauen", "Tickets bearbeiten", "Teamrunde", "Formulare testen", "Release vorbereiten"),
+        "Navigation überarbeiten",
+    ) else Demo(
+        "Acme Ltd", "Website relaunch", "Support", "Internal meetings",
+        listOf("Rebuild home page", "Work through tickets", "Team meeting", "Test forms", "Prepare release"),
+        "Rework navigation",
+    )
+
+    private fun waitForText(text: String) =
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun tab(id: Int) = compose.onAllNodesWithText(tr(id)).onLast().performClick()
+
+    private fun shot(name: String) {
+        compose.waitForIdle()
+        val view = compose.activity.window.decorView
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bmp))
+        dir.resolve("$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun widget(name: String, stage: WidgetStage) {
+        val state = runBlocking { QuickState.load(app) }
+        val view = TimerWidget.views(app, state, stage).apply(app, FrameLayout(app))
+        val d = app.resources.displayMetrics.density
+        val (w, h) = when (stage) {
+            WidgetStage.SMALL -> (250 * d).toInt() to (80 * d).toInt()
+            WidgetStage.MEDIUM -> (250 * d).toInt() to (150 * d).toInt()
+            WidgetStage.LARGE -> (320 * d).toInt() to (200 * d).toInt()
+        }
+        view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        view.layout(0, 0, w, h)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bmp))
+        dir.resolve("$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun seed() = runBlocking {
+        val repo = app.container.repository
+        val d = demo
+        repo.saveClient(ClientEntity("c1", d.client))
+        repo.saveProject(ProjectEntity("p1", d.web, clientId = "c1", color = 0xFF1F5F8B, hourlyRate = 95.0))
+        repo.saveProject(ProjectEntity("p2", d.support, clientId = "c1", color = 0xFF2E8A00, hourlyRate = 80.0))
+        repo.saveProject(ProjectEntity("p3", d.internal, color = 0xFF8E44AD, billable = false))
+        val zone = ZoneId.systemDefault()
+        fun at(day: LocalDate, h: Int, m: Int) = day.atTime(LocalTime.of(h, m)).atZone(zone).toInstant().toEpochMilli()
+        // Die letzten fünf Werktage vor heute.
+        val days = generateSequence(LocalDate.now(zone).minusDays(1)) { it.minusDays(1) }
+            .filter { it.dayOfWeek != DayOfWeek.SATURDAY && it.dayOfWeek != DayOfWeek.SUNDAY }
+            .take(5).toList()
+        days.forEachIndexed { i, day ->
+            repo.saveEntry(EntryDraft(projectId = "p1", startEpochMs = at(day, 8, 30), endEpochMs = at(day, 12, 15), note = d.notes[i]))
+            if (i % 2 == 0) {
+                repo.saveEntry(EntryDraft(projectId = "p3", startEpochMs = at(day, 13, 0), endEpochMs = at(day, 13, 45), note = d.notes[2]))
+                repo.saveEntry(EntryDraft(projectId = "p2", startEpochMs = at(day, 13, 45), endEpochMs = at(day, 17, 0), breakSeconds = 15 * 60, note = d.notes[1]))
+            } else {
+                repo.saveEntry(EntryDraft(projectId = "p2", startEpochMs = at(day, 13, 0), endEpochMs = at(day, 16, 30), note = d.notes[1]))
+            }
+        }
+        val today = LocalDate.now(zone)
+        repo.saveEntry(EntryDraft(projectId = "p2", startEpochMs = at(today, 8, 30), endEpochMs = at(today, 12, 0), note = d.notes[1]))
+        repo.startTimer(projectId = "p1", note = d.running, startAtMs = at(today, 12, 45))
+    }
+
+    @Test
+    fun screenshots() {
+        app.container.settings.update { it.copy(reportName = if (lang == "de") "Alex Beispiel" else "Alex Example") }
+        seed()
+        waitForText(tr(R.string.nav_today))
+        waitForText(demo.running)
+        shot("today")
+        tab(R.string.nav_entries); compose.waitForIdle(); shot("entries")
+        tab(R.string.nav_reports); compose.waitForIdle(); shot("reports")
+        tab(R.string.nav_projects); waitForText(demo.internal); shot("projects")
+        tab(R.string.nav_settings); compose.waitForIdle(); shot("options")
+        widget("widget-large", WidgetStage.LARGE)
+        widget("widget-small", WidgetStage.SMALL)
+        app.container.settings.update { it.copy(themeMode = ThemeMode.DARK) }
+        tab(R.string.nav_today)
+        waitForText(demo.running)
+        shot("today-dark")
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestApp::class, sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class DocsScreenshotsGermanTest : DocsScreenshotsBase() {
+    override val lang = "de"
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestAppEnglish::class, sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class DocsScreenshotsEnglishTest : DocsScreenshotsBase() {
+    override val lang = "en"
+}

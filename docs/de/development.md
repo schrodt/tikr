@@ -1,0 +1,137 @@
+[English](../en/development.md) · **Deutsch**
+
+# Entwicklung
+
+## Aufbau des Repositorys
+
+```
+android/   Android-App (Kotlin, Jetpack Compose, Room, WorkManager)
+server/    Server (Python, FastAPI, SQLite, Docker)
+docs/      Dokumentation (de, en), Bilder, Markenzeichen
+.github/   Workflows für Tests, Releases und das Server-Image
+```
+
+## App bauen
+
+Voraussetzungen: Android Studio (Ladybug oder neuer) oder JDK 17+ mit Android SDK (Plattform 35).
+
+```bash
+cd android
+./gradlew assembleDebug        # APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest    # Unit-, Datenbank- und UI-Tests (Robolectric)
+```
+
+Die Nextcloud-Tests laufen gegen eine echte Nextcloud und werden übersprungen, wenn keine erreichbar ist:
+
+```bash
+docker run -d --name nc -p 80:80 -e SQLITE_DATABASE=nc -e NEXTCLOUD_ADMIN_USER=admin \
+  -e NEXTCLOUD_ADMIN_PASSWORD=admin-pass-123 -e NEXTCLOUD_TRUSTED_DOMAINS=localhost nextcloud:30-apache
+NC_URL=http://localhost NC_USER=admin NC_PASSWORD=admin-pass-123 ./gradlew testDebugUnitTest
+```
+
+Die TMetric-Tests laufen nur mit `TMETRIC_TOKEN` (Token eines **Testkontos**, nie eines echten Kontos). Sie legen
+abgeschlossene Einträge in einer festen Woche im November 2025 an und räumen danach auf. `TIKR_SKIP_LIVE_TIMERS=1`
+überspringt die Tests, die in TMetric echte laufende Timer starten.
+
+Installation aufs Handy: `adb install app/build/outputs/apk/debug/app-debug.apk` oder die APK aufs Gerät
+kopieren und öffnen (Installation aus unbekannten Quellen erlauben).
+
+Mindestversion: Android 8.0 (API 26).
+
+## Server entwickeln
+
+```bash
+cd server
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest
+ZE_API_TOKEN=geheim uvicorn app.main:app --reload --port 8000
+```
+
+Die Weboberfläche liegt in `server/app/web/` (HTML, CSS, JavaScript ohne Build-Schritt).
+
+## Aufbau der App
+
+```
+ui/           Compose-Bildschirme (Heute, Einträge, Berichte, Projekte, Optionen, Nextcloud)
+data/         Room-Datenbank, TimeRepository (alle Änderungen + Outbox in einer Transaktion)
+integration/  Ereignisformat, Vorlagen, Webhook-/Broadcast-Konnektoren, Zustellung, Befehlsempfänger
+export/       CSV, JSON, iCal, PDF-Stundenzettel
+domain/       Auswertungen, gesetzliche Pausen, Stundenzettel
+timer/        Benachrichtigung, Homescreen-Widget, Schnellkachel
+nextcloud/    Login-Flow, CalDAV-/WebDAV-Client, Kalender-Schnittstelle, Terminvorschläge, Backup & Abgleich
+tmetric/      TMetric-Client, Übertragung, Timer- und Einträge-Übernahme
+sync/         Datenstand (Snapshot) und Zusammenführen mehrerer Geräte
+i18n/         Sprachwahl und Übersetzungshilfen
+```
+
+Neue Schnittstellen-Typen (z. B. eine direkte Anbindung an ein bestimmtes Tool) implementieren das Interface
+`Connector` (`integration/ConnectorApi.kt`) und werden in `ConnectorFactory` registriert.
+
+## Übersetzungen
+
+- **App:** `android/app/src/main/res/values/` ist Englisch und dient als Rückfall, `values-de/` Deutsch, dazu
+  `values-es`, `-fr`, `-it`, `-nl`, `-pl`, `-pt`, `-tr`, `-uk`, `-b+zh+Hans` und `-b+zh+Hant`. Eine neue Sprache:
+  Ordner `values-xx/` mit allen `strings*.xml` anlegen und die Sprache in `Lang.SUPPORTED`
+  (`app/tikr/i18n/Lang.kt`), `res/xml/locales_config.xml` und der Namensliste in `SettingsScreen.kt` eintragen.
+  `LanguagesTest` prüft, dass jede Sprache eigene Texte hat.
+- **Server-Weboberfläche:** Wörterbuch `I18N` in `server/app/web/app.js` und die Auswahlliste in `index.html`.
+- **Dokumentation:** je Sprache ein Ordner unter `docs/` mit denselben Dateinamen, dazu `README.<sprache>.md` im
+  Hauptordner. Oben auf jeder Seite stehen Links zu den anderen Sprachen.
+
+## Screenshots für die Doku
+
+Die Bilder in `docs/images/<sprache>/` entstehen aus Tests mit Beispieldaten:
+
+```bash
+cd android
+./gradlew testDebugUnitTest -PappVersion=0.6.0 --tests 'app.tikr.docs.*'
+cd .. && python3 docs/tools/update-screenshots.py   # braucht Pillow
+```
+
+Die Bilder der Weboberfläche (`web.png`, `web-report.png`, 1200 px breit) werden von Hand aufgenommen und vor dem
+Skript nach `android/app/build/docs-screenshots/<sprache>/` gelegt.
+
+## Neue Version veröffentlichen
+
+Eine neue Version entsteht automatisch, sobald es auf GitHub einen Tag mit Versionsnummer gibt (`0.2.0` oder
+`v0.2.0`). Am einfachsten: *Releases → Draft a new release*, Tag `0.2.0` eintippen, „Publish release“. Der
+Workflow `.github/workflows/release.yml` führt die Tests aus, baut die APK mit dieser Versionsnummer und hängt
+`tikr-0.2.0.apk` samt Prüfsumme an das Release. Tags mit Bindestrich (`0.2.0-beta.1`, `v0.5.0-rc1`) werden
+als Vorabversion markiert. Ein vorhandener Tag lässt sich unter *Actions → Release → Run workflow* nachbauen.
+
+Damit Updates sich über die vorige Version installieren lassen, muss jede APK mit demselben Schlüssel signiert
+sein. Einmalig einen Schlüssel erzeugen und unter *Settings → Secrets and variables → Actions* hinterlegen:
+
+```bash
+keytool -genkeypair -keystore tikr.jks -alias tikr -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 tikr.jks   # Ausgabe als Secret TIKR_KEYSTORE_BASE64
+```
+
+Weitere Secrets: `TIKR_KEYSTORE_PASSWORD`, `TIKR_KEY_ALIAS` (hier `tikr`), optional `TIKR_KEY_PASSWORD`. Die Datei
+`tikr.jks` und das Passwort sicher aufbewahren: Geht der Schlüssel verloren, lassen sich keine Updates mehr
+installieren. Ohne Secrets wird mit einem Wegwerf-Schlüssel signiert; das Release weist dann darauf hin.
+
+Lokal funktioniert dasselbe über Umgebungsvariablen (`TIKR_KEYSTORE_FILE` usw.) und `-PappVersion=0.2.0`.
+
+## Gitea
+
+Die Workflows unter `.github/workflows` laufen auch mit Gitea Actions (Gitea liest diesen Ordner, solange es
+kein `.gitea/workflows` gibt). Server-Adresse und Token kommen aus dem Kontext des Laufs; fehlt dem Runner das
+Android SDK, wird es installiert. Releases legt `.github/scripts/publish-release.sh` über die Gitea-API an.
+
+**Spiegeln (GitHub bleibt Haupt-Repository):** In Gitea *Neue Migration → Git* bzw. *GitHub*, Adresse
+`https://github.com/schrodt/tikr.git`, GitHub-Token mit Leserecht, „Dieses Repository wird ein Mirror“ anhaken.
+Das Repository nutzt SHA-256; Gitea übernimmt das beim Spiegeln selbst. Gitea führt in gespiegelten Repositories
+**keine Actions** aus – gebaut und veröffentlicht wird in dieser Phase weiter auf GitHub.
+
+**Umstellen auf Gitea als Haupt-Repository:**
+1. Spiegel in ein normales Repository umwandeln (*Einstellungen → Mirror-Einstellungen → In normales Repository
+   umwandeln*) oder ein leeres Repository mit Objektformat **sha256** anlegen und `git push --mirror` ausführen.
+2. Actions für das Repository einschalten (*Einstellungen → Einheiten → Actions*).
+3. Secrets anlegen: `TIKR_KEYSTORE_BASE64`, `TIKR_KEYSTORE_PASSWORD`, `TIKR_KEY_ALIAS` (wie auf GitHub, derselbe
+   Schlüssel, sonst lassen sich Updates nicht installieren). Darf das Token des Laufs keine Releases anlegen,
+   zusätzlich `RELEASE_TOKEN` (persönliches Token mit Schreibrecht auf das Repository).
+4. Der Runner braucht Docker (für den Nextcloud-Testdienst), etwa 4 GB RAM und Zugriff auf github.com (Actions),
+   dl.google.com (Android SDK) und die Maven-/Gradle-Server.
+5. Release anlegen wie gewohnt: Tag `v0.5.0` o. ä. → APK und Prüfsumme hängen nach dem Lauf am Release.

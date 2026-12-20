@@ -30,7 +30,7 @@
         </activity>
 
         <!-- Steuerung von außen (Tasker, Automate, andere Apps). Absender muss das Paket
-             app.tikr explizit setzen, siehe docs/SCHNITTSTELLEN.md. -->
+             app.tikr explizit setzen, siehe docs/de/interfaces.md. -->
         <receiver
             android:name=".integration.CommandReceiver"
             android:exported="true">
