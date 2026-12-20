@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_support_title">支持 tikr</string>
-    <string name="about_support_text">tikr 免費且無廣告。你可以透過 GitHub Sponsors 支持它的開發。</string>
+    <string name="about_support_text">tikr 免費且無廣告。你可以透過 Ko-fi 或 GitHub Sponsors 支持它的開發。</string>
     <string name="about_license">授權條款</string>
     <string name="about_source_code">原始碼</string>
 </resources>

@@ -96,7 +96,7 @@ Die Übersicht zeigt zu jedem Bereich eine Zeile mit dem aktuellen Stand.
 | **Verbindungen** | Nextcloud, TMetric, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
 | **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung für den laufenden Timer |
 | **Daten & Export** | alle Daten exportieren (CSV, JSON, iCal, PDF), Name auf Berichten, [lokales Backup](#lokales-backup) |
-| **Über tikr** | „tikr unterstützen“ (GitHub Sponsors), Lizenz, Quellcode, Version und Geräte-ID |
+| **Über tikr** | „tikr unterstützen“ (Ko-fi, GitHub Sponsors), Lizenz, Quellcode, Version und Geräte-ID |
 
 Unter **Verbindungen** stehen alle Anbindungen an andere Dienste:
 

@@ -57,7 +57,9 @@ class AboutSectionTest {
     @Test
     fun linksOpenTheRightPages() {
         openAbout()
-        compose.onNodeWithText("tikr unterstützen").performClick()
+        compose.onNodeWithText("Ko-fi").performClick()
+        assertEquals(KOFI_URL, openedUrl())
+        compose.onNodeWithText("GitHub Sponsors").performClick()
         assertEquals(SPONSOR_URL, openedUrl())
         compose.onNodeWithText("Lizenz").performClick()
         assertEquals(LICENSE_URL, openedUrl())
