@@ -26,6 +26,8 @@ Weboberfläche.
   als Arbeitszeit vorschlagen
 - **TMetric:** Einträge und laufende Timer übertragen, Projekte, Einträge und Timer übernehmen
 - **Schnittstellen:** Webhooks mit eigenen Vorlagen und Signatur, Android-Broadcasts, Steuerung per Tasker
+- **Hinweise an einer Stelle:** Probleme mit Verbindungen oben in den Optionen und als Zahl am Reiter, auf Wunsch
+  als Benachrichtigung
 - **Server (optional):** Weboberfläche mit Filtern, Bericht zum Drucken, REST-API, Docker-Image
 - **12 Sprachen**, helles und dunkles Design, Systemfarben
 - **Offline zuerst:** keine Anmeldung, alle Daten auf dem Handy, Übertragungen werden nachgeholt

@@ -25,6 +25,8 @@ to your Nextcloud, to TMetric, via webhook to any tool, or to a small server of 
   suggested as work time
 - **TMetric:** send entries and running timers, import projects, entries and timers
 - **Integrations:** webhooks with custom templates and signatures, Android broadcasts, control via Tasker
+- **Issues in one place:** connection problems at the top of Options and as a number on the tab, optionally as a
+  notification
 - **Server (optional):** web interface with filters, printable report, REST API, Docker image
 - **12 languages**, light and dark theme, system colors
 - **Offline first:** no sign-up, all data on your phone, transfers are caught up later

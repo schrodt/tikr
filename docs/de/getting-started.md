@@ -34,6 +34,7 @@ Unter **Optionen** (unten rechts) lohnt sich am Anfang ein Blick auf:
 | Bereich | Was du einstellst |
 |---|---|
 | **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen, Mindestdauer für Timer-Einträge |
+| **Verbindungen** | Nextcloud, TMetric und weitere Dienste anbinden (optional) |
 | **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung |
 | **Daten & Export** | Name auf Berichten (steht im PDF-Stundenzettel) |
 

@@ -34,6 +34,7 @@ At the start, it is worth taking a look at these sections under **Options** (bot
 | Section | What you set |
 |---|---|
 | **Working time** | Target hours per week, workdays, statutory breaks, minimum duration for timer entries |
+| **Connections** | Link Nextcloud, TMetric and other services (optional) |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification |
 | **Data & export** | Name on reports (shown on the PDF timesheet) |
 
