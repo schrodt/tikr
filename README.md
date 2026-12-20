@@ -86,6 +86,11 @@ repository; merged pull requests appear here with the next version. How to build
 [Development](docs/en/development.md). The app's translations were machine-generated; improvements from native
 speakers are especially welcome.
 
+## Support
+
+tikr is free and has no ads. If you like the app, you can support its development through
+[GitHub Sponsors](https://github.com/sponsors/schrodt).
+
 ## License
 
 tikr is licensed under the [Apache License 2.0](LICENSE). Attribution notices are in [NOTICE](NOTICE).

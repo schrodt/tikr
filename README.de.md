@@ -87,6 +87,11 @@ Repository; angenommene Pull Requests erscheinen hier mit der nächsten Version.
 [Entwicklung](docs/de/development.md). Übersetzungen der App wurden maschinell erstellt; Verbesserungen von
 Muttersprachlern sind besonders willkommen.
 
+## Unterstützen
+
+tikr ist kostenlos und ohne Werbung. Wenn dir die App gefällt, kannst du die Entwicklung über
+[GitHub Sponsors](https://github.com/sponsors/schrodt) unterstützen.
+
 ## Lizenz
 
 tikr steht unter der [Apache License 2.0](LICENSE). Hinweise zum Urheber stehen in [NOTICE](NOTICE).
