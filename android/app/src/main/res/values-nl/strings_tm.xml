@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TMetric: Einstellungen -->
+    <string name="tm_error_no_account">Geen TMetric-account gevonden</string>
+    <string name="tm_api_token">API-token</string>
+    <string name="tm_api_token_hint">TMetric → My profile → “Get new API token”. Eén jaar geldig.</string>
+    <string name="tm_connect">Verbinden</string>
+    <string name="tm_reload">Opnieuw laden</string>
+    <plurals name="tm_account_summary">
+        <item quantity="one">Account: %1$s · %2$d project</item>
+        <item quantity="other">Account: %1$s · %2$d projecten</item>
+    </plurals>
+    <plurals name="tm_projects_imported">
+        <item quantity="one">%d project geïmporteerd</item>
+        <item quantity="other">%d projecten geïmporteerd</item>
+    </plurals>
+    <string name="tm_projects_imported_save_hint">. Tik op “Opslaan” om de koppeling te bewaren.</string>
+    <plurals name="tm_unmatched_title">
+        <item quantity="one">%d project zonder TMetric-project</item>
+        <item quantity="other">%d projecten zonder TMetric-project</item>
+    </plurals>
+    <string name="tm_unmatched_send">Hun registraties worden zonder project naar TMetric verzonden, met de projectnaam in de notitie. Koppel ze hieronder of kies “Niet verzenden”.</string>
+    <string name="tm_unmatched_hold">Hun registraties worden pas verzonden als je ze hieronder koppelt.</string>
+    <string name="tm_project_mapping">Projectkoppeling</string>
+    <string name="tm_project_mapping_hint">Zonder koppeling wordt het TMetric-project met dezelfde naam gebruikt. Bestaat dat niet, dan komt de projectnaam in de notitie. Met “Niet verzenden” blijven de registraties van een project alleen in de app; afzonderlijke registraties kun je bij het bewerken in- of uitsluiten.</string>
+    <string name="tm_map_auto">Automatisch: %1$s</string>
+    <string name="tm_map_none_send">Geen TMetric-project · zonder project verzenden</string>
+    <string name="tm_map_none_skip">Geen TMetric-project · niet verzonden</string>
+    <string name="tm_do_not_send">Niet verzenden</string>
+    <string name="tm_pull_timer">Timers van TMetric volgen</string>
+    <string name="tm_pull_timer_hint">Als je in TMetric een timer start of stopt, doet tikr hetzelfde. Na ongeveer een minuut als de app open is, anders na ongeveer 15 minuten. De starttijd komt van TMetric.</string>
+    <string name="tm_timeline_note">Let op: TMetric houdt een tijdlijn zonder gaten bij. Een verzonden registratie overschrijft wat daar in dezelfde periode staat. Pauzes worden van het einde afgetrokken, registraties over middernacht worden gesplitst.</string>
+    <string name="tm_send_unmatched">Projecten zonder TMetric-tegenhanger verzenden</string>
+    <string name="tm_send_unmatched_on">Zonder project, de projectnaam staat in de notitie</string>
+    <string name="tm_send_unmatched_off">Uit: registraties blijven alleen in tikr tot het project gekoppeld is</string>
+    <string name="tm_account">Account</string>
+    <string name="tm_send_without_project">Registraties zonder project verzenden</string>
+    <string name="tm_send_without_project_hint">Geldt tenzij anders ingesteld bij de registratie</string>
+    <string name="tm_send_tags">Tags verzenden</string>
+    <string name="tm_send_tags_hint">TMetric maakt ontbrekende tags zelf aan</string>
+    <plurals name="tm_resend_started">
+        <item quantity="one">%d registratie wordt verzonden</item>
+        <item quantity="other">%d registraties worden verzonden</item>
+    </plurals>
+    <string name="tm_resend_30_days">Registraties van de afgelopen 30 dagen verzenden</string>
+    <plurals name="tm_resync_entries">
+        <item quantity="one">%d registratie wordt in TMetric bijgewerkt</item>
+        <item quantity="other">%d registraties worden in TMetric bijgewerkt</item>
+    </plurals>
+
+    <!-- TMetric: Projekte übernehmen -->
+    <string name="tm_import_all_present">Alle TMetric-projecten zijn aanwezig</string>
+    <string name="tm_import_projects_button">Projecten uit TMetric importeren (%1$d nieuw)</string>
+    <string name="tm_import_projects">Projecten uit TMetric importeren</string>
+    <string name="tm_import_projects_hint">De gekozen projecten worden in tikr met hun klant aangemaakt en aan het TMetric-project gekoppeld. De app maakt ontbrekende klanten aan.</string>
+    <string name="tm_billable">declarabel</string>
+    <string name="tm_not_billable">niet declarabel</string>
+    <string name="tm_already_present">al aanwezig</string>
+    <string name="tm_import_count">%1$d importeren</string>
+
+    <!-- TMetric: Einträge übernehmen -->
+    <string name="tm_range_this_week">Deze week</string>
+    <string name="tm_range_last_week">Vorige week</string>
+    <string name="tm_range_this_month">Deze maand</string>
+    <string name="tm_range_last_month">Vorige maand</string>
+    <string name="tm_range_last_30">Afgelopen 30 dagen</string>
+    <string name="tm_import_entries">Registraties uit TMetric importeren</string>
+    <string name="tm_import_entries_hint">Afgeronde registraties uit TMetric worden in tikr aangemaakt en blijven aan TMetric gekoppeld. tikr maakt ontbrekende projecten aan. Registraties die tikr al kent, worden niet aangeboden.</string>
+    <string name="tm_error_load_failed">Laden mislukt</string>
+    <string name="tm_no_new_entries">Geen nieuwe registraties</string>
+    <string name="tm_new_count">%1$d nieuw</string>
+    <string name="tm_known_count">%1$d al in tikr</string>
+    <string name="tm_overlaps">overlapt met een tikr-registratie</string>
+    <string name="tm_load">Laden</string>
+    <plurals name="tm_entries_imported">
+        <item quantity="one">%d registratie geïmporteerd</item>
+        <item quantity="other">%d registraties geïmporteerd</item>
+    </plurals>
+    <string name="tm_error_import_failed">Importeren mislukt</string>
+
+    <!-- TMetric: Fehler -->
+    <string name="tm_error_unreachable">TMetric niet bereikbaar: %1$s</string>
+    <string name="tm_error_401">TMetric weigert de token (ongeldig of verlopen)</string>
+    <string name="tm_error_403">Geen rechten in TMetric</string>
+    <string name="tm_error_404">Niet gevonden in TMetric</string>
+    <string name="tm_error_429">Te veel verzoeken aan TMetric</string>
+    <string name="tm_error_http">TMetric: HTTP %1$d</string>
+    <string name="tm_error_not_configured">TMetric is niet ingesteld</string>
+    <string name="tm_error_connector_missing">TMetric-verbinding niet gevonden</string>
+
+    <!-- Schnittstellen: Typen -->
+    <string name="conn_type_webhook">Webhook / REST</string>
+    <string name="conn_type_webhook_desc">Verstuurt elke gebeurtenis via HTTP naar een URL, bijv. je eigen server, n8n, Make of een API van een tool.</string>
+    <string name="conn_type_broadcast">Android-broadcast</string>
+    <string name="conn_type_broadcast_desc">Verstuurt een intent naar andere apps op het apparaat, bijv. Tasker of Automate.</string>
+    <string name="conn_type_tmetric">TMetric</string>
+    <string name="conn_type_tmetric_desc">Verstuurt afgeronde registraties naar je TMetric-account; wijzigingen en verwijderingen worden ook doorgevoerd.</string>
+    <string name="conn_type_nextcloud">Nextcloud-agenda</string>
+    <string name="conn_type_nextcloud_desc">Schrijft elke afgeronde registratie als afspraak naar een Nextcloud-agenda (CalDAV).</string>
+
+    <!-- Schnittstellen: Ereignisse -->
+    <string name="conn_event_timer_started">Timer gestart</string>
+    <string name="conn_event_timer_stopped">Timer gestopt</string>
+    <string name="conn_event_pause_started">Pauze gestart</string>
+    <string name="conn_event_pause_ended">Pauze beëindigd</string>
+    <string name="conn_event_entry_created">Registratie aangemaakt</string>
+    <string name="conn_event_entry_updated">Registratie gewijzigd</string>
+    <string name="conn_event_entry_deleted">Registratie verwijderd</string>
+    <string name="conn_event_test">Testgebeurtenis</string>
+
+    <!-- Schnittstellen: Bearbeiten -->
+    <string name="conn_preset_own_server">Eigen server</string>
+    <string name="conn_preset_full_event">Volledige gebeurtenis (JSON)</string>
+    <string name="conn_preset_compact_json">Compacte JSON</string>
+    <string name="conn_preset_chat">Chatbericht (Slack, Mattermost, Rocket.Chat)</string>
+    <string name="conn_preset_form">Formulier (x-www-form-urlencoded)</string>
+    <string name="conn_active">Actief</string>
+    <string name="conn_events_hint">Gebeurtenissen (niets gekozen = alle)</string>
+    <string name="conn_apply_preset">Sjabloon gebruiken</string>
+    <string name="conn_url_placeholder_hint">Placeholders toegestaan, bijv. …/entries/{{entry.id}}</string>
+    <string name="conn_method">Methode</string>
+    <string name="conn_bearer">Bearer-token (optioneel)</string>
+    <string name="conn_hmac">HMAC-geheim (optioneel)</string>
+    <string name="conn_hmac_hint">Ondertekent de body: X-ZE-Signature = sha256(timestamp.body)</string>
+    <string name="conn_show_secrets">Geheimen tonen</string>
+    <string name="conn_headers">Extra headers (één per regel, Naam: Waarde)</string>
+    <string name="conn_headers_hint">bijv. X-Api-Key: abc123</string>
+    <string name="conn_body">Body-sjabloon (leeg = volledige gebeurtenis)</string>
+    <string name="conn_body_hint">Placeholders: {{event}}, {{entry.id}}, {{entry.start}}, {{entry.end}}, {{entry.duration_minutes}}, {{entry.project_name}}, {{entry.note}}, {{json:…}}, {{payload}}</string>
+    <string name="conn_intent_action">Intent-actie</string>
+    <string name="conn_target_package">Doelpakket (optioneel)</string>
+    <string name="conn_target_package_hint">Leeg = alle apps die de actie ontvangen (bijv. Tasker-profiel \"Intent Received\")</string>
+    <string name="conn_broadcast_extras">Extra\'s: event, event_id, entry_id, start, end, running, duration_seconds, duration_minutes, project, project_id, client, note, tags, payload (JSON)</string>
+    <string name="conn_test_ok">OK: testgebeurtenis afgeleverd</string>
+    <string name="conn_test_retry">Fout (tijdelijk): %1$s</string>
+    <string name="conn_test_fatal">Fout: %1$s</string>
+    <string name="conn_test_unknown">Onbekend type</string>
+    <string name="conn_sending">Verzenden …</string>
+    <string name="conn_send_test">Test verzenden</string>
+    <string name="conn_delete_title">Verbinding verwijderen?</string>
+    <string name="conn_delete_text">Nog niet afgeleverde gebeurtenissen voor deze verbinding worden verwijderd.</string>
+
+    <!-- Schnittstellen: Zustellung und Hinweise -->
+    <string name="conn_error_unreadable">Gebeurtenis niet leesbaar</string>
+    <string name="conn_error_invalid_config">Ongeldige configuratie: %1$s</string>
+    <string name="conn_cleartext_unknown">Onversleuteld (http). Token en tijden zijn door anderen te lezen.</string>
+    <string name="conn_cleartext_local">Onversleuteld (http) – alleen gebruiken in je eigen netwerk of via VPN.</string>
+    <string name="conn_cleartext_internet">Onversleuteld (http) via internet: token en tijden zijn door anderen te lezen. Gebruik liever https://.</string>
+</resources>

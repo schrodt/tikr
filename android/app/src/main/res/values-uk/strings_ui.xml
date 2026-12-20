@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte der Hauptbildschirme (Optionen, Projekte, Einträge, Auswertung, Navigation). -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_today">Сьогодні</string>
+    <string name="nav_entries">Записи</string>
+    <string name="nav_reports">Звіти</string>
+    <string name="nav_projects">Проєкти</string>
+    <string name="nav_settings">Опції</string>
+
+    <!-- Allgemeine Bausteine -->
+    <string name="ui_next">Далі</string>
+    <string name="ui_expand">Розгорнути</string>
+    <string name="ui_collapse">Згорнути</string>
+
+    <!-- Absturzbericht -->
+    <string name="crash_time">Час</string>
+
+    <!-- Export -->
+    <string name="export_share_title">Поділитися експортом</string>
+    <string name="export_share">Поділитися</string>
+
+    <!-- Einträge -->
+    <string name="entries_title">Записи</string>
+    <string name="entries_add">Додати запис</string>
+    <plurals name="entries_total">
+        <item quantity="one">Разом: %1$s · %2$d запис</item>
+        <item quantity="few">Разом: %1$s · %2$d записи</item>
+        <item quantity="many">Разом: %1$s · %2$d записів</item>
+        <item quantity="other">Разом: %1$s · %2$d запису</item>
+    </plurals>
+    <string name="entries_empty">За цей період записів немає. Натисни +, щоб додати час заднім числом.</string>
+    <string name="entries_week_label">Тиждень %1$d · %2$s – %3$s</string>
+
+    <!-- Eintrag bearbeiten -->
+    <string name="entry_title_new">Новий запис</string>
+    <string name="entry_title_edit">Редагувати запис</string>
+    <string name="entry_date">Дата: %1$s</string>
+    <string name="entry_start_button">Початок %1$s</string>
+    <string name="entry_end_button">Кінець %1$s</string>
+    <string name="entry_end_running">Кінець: триває</string>
+    <string name="entry_running">Таймер ще працює</string>
+    <string name="entry_break_minutes">Перерва (хвилини)</string>
+    <string name="entry_working_time">Робочий час: %1$s</string>
+    <string name="entry_tags_hint">Теги (через кому)</string>
+    <string name="entry_send_tmetric">Надсилати в TMetric</string>
+    <string name="entry_tmetric_project_default">Як у проєкті</string>
+    <string name="entry_tmetric_override">Відрізняється від налаштування проєкту</string>
+    <string name="entry_error_break_too_long">Перерва довша за робочий час.</string>
+    <string name="entry_start">Початок</string>
+    <string name="entry_end">Кінець</string>
+    <string name="entry_delete_title">Видалити запис?</string>
+    <string name="entry_delete_text">Запис буде видалено. Підключені інтеграції отримають подію видалення.</string>
+
+    <!-- Projekte, Kunden, Tags -->
+    <string name="manage_title">Проєкти</string>
+    <string name="manage_tab_clients">Клієнти</string>
+    <string name="manage_projects_empty">Створюй проєкти, щоб розподіляти й аналізувати свій час.</string>
+    <string name="manage_clients_empty">Клієнтів можна призначати проєктам.</string>
+    <string name="manage_tags_empty">Теги створюються автоматично, коли ти вводиш їх у записах.</string>
+    <string name="manage_archived_suffix">%1$s (в архіві)</string>
+    <string name="manage_billable_lower">оплачуваний</string>
+    <string name="manage_ref">Реф.: %1$s</string>
+    <plurals name="manage_client_projects">
+        <item quantity="one">%d проєкт</item>
+        <item quantity="few">%d проєкти</item>
+        <item quantity="many">%d проєктів</item>
+        <item quantity="other">%d проєкту</item>
+    </plurals>
+    <string name="manage_client_new">Новий клієнт</string>
+    <string name="manage_client_edit">Редагувати клієнта</string>
+    <string name="manage_tag_new">Новий тег</string>
+    <string name="manage_tag_edit">Редагувати тег</string>
+    <string name="manage_project_new">Новий проєкт</string>
+    <string name="manage_project_edit">Редагувати проєкт</string>
+    <string name="manage_no_client">Без клієнта</string>
+    <string name="manage_hourly_rate">Погодинна ставка (€)</string>
+    <string name="manage_external_ref">Зовнішній ID (необов’язково)</string>
+    <string name="manage_external_ref_hint">Передається в інтеграції, напр. тікет або центр витрат</string>
+    <string name="manage_tmetric_project">Проєкт TMetric</string>
+    <string name="manage_tmetric_auto">Автоматично: %1$s</string>
+    <string name="manage_tmetric_no_match_send">Немає збігу · надсилати без проєкту</string>
+    <string name="manage_tmetric_no_match_skip">Немає збігу · не надсилати</string>
+    <string name="manage_tmetric_skip">Не надсилати</string>
+    <string name="manage_archived">В архіві</string>
+    <string name="manage_project_delete">Видалити проєкт</string>
+    <string name="manage_project_delete_title">Видалити проєкт?</string>
+    <string name="manage_project_delete_text">Наявні записи збережуться, але втратять проєкт. Натомість проєкт можна архівувати.</string>
+
+    <!-- Auswertung -->
+    <string name="reports_title">Звіти</string>
+    <string name="reports_actual">Факт</string>
+    <string name="reports_target">Норма</string>
+    <string name="reports_balance">Баланс на сьогодні</string>
+    <string name="reports_distribution">Розподіл</string>
+    <string name="reports_group_projects">Проєкти</string>
+    <string name="reports_group_clients">Клієнти</string>
+    <string name="reports_empty">Час не записано.</string>
+    <string name="reports_per_day">За день</string>
+    <string name="reports_export">Експортувати цей період</string>
+
+    <!-- Optionen -->
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_section_work">Робочий час</string>
+    <string name="settings_section_look">Вигляд</string>
+    <string name="settings_section_data">Дані й експорт</string>
+    <string name="settings_section_info">Про застосунок</string>
+    <string name="settings_crash_title">Застосунок аварійно завершився</string>
+    <string name="settings_crash_text">Є звіт про останній збій. Він містить версію застосунку, пристрій і технічне повідомлення про помилку, але жодних записів. Можеш додати його, коли повідомлятимеш про помилку.</string>
+    <string name="settings_crash_subject">Звіт про збій tikr</string>
+    <string name="settings_crash_share_chooser">Поділитися звітом про збій</string>
+    <string name="settings_crash_share">Поділитися звітом</string>
+    <string name="settings_crash_copied">Звіт про збій скопійовано</string>
+    <string name="settings_crash_dismiss">Закрити</string>
+    <string name="settings_copy">Копіювати</string>
+    <string name="settings_work_hours_per_week">%1$s год на тиждень</string>
+    <string name="settings_work_legal_breaks">законні перерви</string>
+    <string name="settings_work_keep_short">зберігати короткі записи</string>
+    <string name="settings_work_min_entry">мін. %1$d хв</string>
+    <string name="settings_no_workdays">без робочих днів</string>
+    <string name="settings_nc_connected">Підключено · %1$s</string>
+    <string name="settings_nc_not_connected">Не підключено</string>
+    <string name="settings_tm_not_set_up">Не налаштовано</string>
+    <string name="settings_tm_off">Вимкнено</string>
+    <plurals name="settings_tm_failed">
+        <item quantity="one">%d невдала передача</item>
+        <item quantity="few">%d невдалі передачі</item>
+        <item quantity="many">%d невдалих передач</item>
+        <item quantity="other">%d невдалої передачі</item>
+    </plurals>
+    <string name="settings_connected">Підключено</string>
+    <string name="settings_tm_pull_timer">Таймери підтягуються з TMetric</string>
+    <plurals name="settings_tm_unmatched">
+        <item quantity="one">%d проєкт не зіставлено</item>
+        <item quantity="few">%d проєкти не зіставлено</item>
+        <item quantity="many">%d проєктів не зіставлено</item>
+        <item quantity="other">%d проєкту не зіставлено</item>
+    </plurals>
+    <string name="settings_theme_system">Системна</string>
+    <string name="settings_theme_light">Світла</string>
+    <string name="settings_theme_dark">Темна</string>
+    <string name="settings_dynamic_colors">Системні кольори</string>
+    <string name="settings_tikr_colors">Кольори tikr</string>
+    <string name="settings_data_summary">CSV, JSON, iCal · Ім’я у звітах</string>
+    <string name="settings_adv_no_webhooks">Немає Webhook</string>
+    <plurals name="settings_adv_integrations">
+        <item quantity="one">%d інтеграція</item>
+        <item quantity="few">%d інтеграції</item>
+        <item quantity="many">%d інтеграцій</item>
+        <item quantity="other">%d інтеграції</item>
+    </plurals>
+    <string name="settings_adv_token">Команди з токеном</string>
+    <string name="settings_adv_control">Керування з інших застосунків</string>
+    <string name="settings_failed_count">Помилок: %1$d</string>
+    <string name="settings_sent_count">Надіслано: %1$d</string>
+    <string name="settings_pending_count">Очікує: %1$d</string>
+    <string name="settings_info_version">Версія %1$s</string>
+    <string name="settings_weekly_target">Норма годин на тиждень</string>
+    <string name="settings_workdays">Робочі дні</string>
+    <string name="settings_legal_breaks">Додавати законні перерви</string>
+    <string name="settings_legal_breaks_hint">Під час завершення: 30 хв після 6 год, 45 хв після 9 год роботи (німецький ArbZG § 4)</string>
+    <string name="settings_min_entry">Мінімальна тривалість записів таймера</string>
+    <string name="settings_min_unit">хв</string>
+    <string name="settings_enter_number">Введи число</string>
+    <string name="settings_min_entry_max">Максимум хвилин: %1$d</string>
+    <string name="settings_min_entry_zero">Короткі записи ніколи не відкидаються.</string>
+    <string name="settings_min_entry_hint">Коротші записи таймера відкидаються під час зупинки або перемикання (робочий час без перерв). Записів, створених вручну, це не стосується. 0 = вимкнено.</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_hint">«Системна» відповідає світлому чи темному режиму пристрою.</string>
+    <string name="settings_dynamic_colors_hint">Використовувати кольори шпалер замість кольорів tikr.</string>
+    <string name="settings_timer_notification">Показувати активний таймер у сповіщенні</string>
+    <string name="settings_language">Мова</string>
+    <string name="settings_language_system">Як у системі</string>
+    <string name="settings_export_all">Експортувати всі дані</string>
+    <string name="settings_report_name">Ім’я у звітах</string>
+    <string name="settings_webhooks">Webhook і broadcast</string>
+    <string name="settings_webhooks_text">Webhook і broadcast отримують кожну зміну запису як подію, напр. для власного сервера, n8n або Tasker. Без з’єднання події зберігаються й автоматично доставляються пізніше.</string>
+    <string name="settings_retry_failed">Повторити невдалі</string>
+    <string name="settings_control_text">Tasker, Automate тощо можуть запускати чи зупиняти таймер або створювати записи через broadcast intent. Пакет: %1$s</string>
+    <string name="settings_token">Токен команд (порожньо = без перевірки)</string>
+    <string name="settings_token_generate">Згенерувати токен</string>
+    <string name="settings_token_copied">Токен скопійовано</string>
+    <string name="settings_device_id">ID пристрою: %1$s</string>
+</resources>

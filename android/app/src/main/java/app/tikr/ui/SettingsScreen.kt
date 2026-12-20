@@ -595,6 +595,16 @@ private fun themeLabel(mode: ThemeMode): Int = when (mode) {
 private val LanguageNames = mapOf(
     "de" to R.string.settings_language_name_de,
     "en" to R.string.settings_language_name_en,
+    "es" to R.string.settings_language_name_es,
+    "fr" to R.string.settings_language_name_fr,
+    "it" to R.string.settings_language_name_it,
+    "nl" to R.string.settings_language_name_nl,
+    "pl" to R.string.settings_language_name_pl,
+    "pt" to R.string.settings_language_name_pt,
+    "tr" to R.string.settings_language_name_tr,
+    "uk" to R.string.settings_language_name_uk,
+    "zh-Hans" to R.string.settings_language_name_zh_hans,
+    "zh-Hant" to R.string.settings_language_name_zh_hant,
 )
 
 private fun languageName(tag: String): String {
@@ -613,9 +623,7 @@ private fun LanguageSetting() {
         label = stringResource(R.string.settings_language),
         options = options,
         // Aus den Android-Einstellungen kann auch z. B. "de-DE" kommen.
-        selected = current.takeIf { it in options }
-            ?: options.firstOrNull { it.isNotEmpty() && it == java.util.Locale.forLanguageTag(current).language }
-            ?: "",
+        selected = Lang.supportedTag(current),
         optionLabel = { tag -> if (tag.isEmpty()) system else languageName(tag) },
         onSelect = { tag ->
             if (tag != current) {

@@ -173,7 +173,7 @@ def _csv_lines(client, qs=""):
 def test_csv_default_is_german(client):
     client.post("/api/v1/events", json=event(), headers=AUTH)
     client.post("/api/v1/events", json=event(project=None, billable=False, duration_seconds=900), headers=AUTH)
-    for qs in ["", "?lang=de", "?lang=fr", "?lang="]:
+    for qs in ["", "?lang=de", "?lang=de-AT", "?lang="]:
         r, lines = _csv_lines(client, qs)
         assert lines[0] == "id;datum;start_utc;ende_utc;pause_min;dauer_h;projekt;kunde;tags;notiz;abrechenbar"
         assert ";1,83;" in r.text and ";0,25;" in r.text
@@ -185,7 +185,7 @@ def test_csv_default_is_german(client):
 def test_csv_english(client):
     client.post("/api/v1/events", json=event(), headers=AUTH)
     client.post("/api/v1/events", json=event(project=None, billable=False, duration_seconds=900), headers=AUTH)
-    for qs in ["?lang=en", "?lang=EN&billable=false"]:
+    for qs in ["?lang=en", "?lang=EN&billable=false", "?lang=fr", "?lang=zh-Hant"]:
         r, lines = _csv_lines(client, qs)
         assert lines[0] == "id;date;start_utc;end_utc;break_min;duration_h;project;client;tags;note;billable"
         assert 'filename="tikr.csv"' in r.headers["content-disposition"]

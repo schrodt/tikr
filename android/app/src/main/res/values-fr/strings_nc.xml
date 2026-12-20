@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Nextcloud: services and errors -->
+    <string name="nc_err_not_connected">Nextcloud n\'est pas connecté</string>
+    <string name="nc_err_no_calendar">Aucun calendrier sélectionné</string>
+    <string name="nc_err_keyword_missing">Mot-clé manquant</string>
+    <string name="nc_err_no_free_calendar_name">Aucun nom de calendrier disponible</string>
+    <string name="nc_err_concurrent_changes">Le fichier a été modifié plusieurs fois en même temps, veuillez réessayer</string>
+    <string name="nc_err_server_unreachable_detail">Serveur injoignable : %1$s</string>
+    <string name="nc_http_401">Connexion refusée – mot de passe d\'application invalide ou révoqué</string>
+    <string name="nc_http_403">Accès refusé</string>
+    <string name="nc_http_404">Introuvable – l\'adresse du serveur est-elle correcte ?</string>
+    <string name="nc_http_405">Méthode non autorisée</string>
+    <string name="nc_http_412">Le fichier a été modifié entre-temps</string>
+    <string name="nc_http_507">L\'espace de stockage Nextcloud est plein</string>
+
+    <!-- Texts tikr writes into Nextcloud -->
+    <string name="nc_default_calendar_name">Heures de travail</string>
+    <string name="nc_connector_name">Calendrier Nextcloud « %1$s »</string>
+    <string name="nc_reports_folder">Rapports</string>
+    <string name="nc_report_file_name">Feuille de temps %1$s</string>
+
+    <!-- Status messages -->
+    <string name="nc_data_synced">Données synchronisées</string>
+    <plurals name="nc_data_synced_changes">
+        <item quantity="one">Données synchronisées, %d modification appliquée</item>
+        <item quantity="many">Données synchronisées, %d modifications appliquées</item>
+        <item quantity="other">Données synchronisées, %d modifications appliquées</item>
+    </plurals>
+    <plurals name="nc_reports_uploaded">
+        <item quantity="one">%d rapport enregistré</item>
+        <item quantity="many">%d rapports enregistrés</item>
+        <item quantity="other">%d rapports enregistrés</item>
+    </plurals>
+    <plurals name="nc_import_new_suggestions">
+        <item quantity="one">%d nouvelle suggestion</item>
+        <item quantity="many">%d nouvelles suggestions</item>
+        <item quantity="other">%d nouvelles suggestions</item>
+    </plurals>
+    <string name="nc_import_updated">%d mis à jour</string>
+    <plurals name="nc_import_skipped">
+        <item quantity="one">%d événement ignoré</item>
+        <item quantity="many">%d événements ignorés</item>
+        <item quantity="other">%d événements ignorés</item>
+    </plurals>
+
+    <!-- Background fetch interval -->
+    <plurals name="nc_interval_minutes" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Toutes les minutes</item>
+        <item quantity="many">Toutes les %d minutes</item>
+        <item quantity="other">Toutes les %d minutes</item>
+    </plurals>
+    <string name="nc_interval_hourly">Toutes les heures</string>
+    <string name="nc_interval_daily">Une fois par jour</string>
+    <plurals name="nc_interval_hours" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Toutes les heures</item>
+        <item quantity="many">Toutes les %d heures</item>
+        <item quantity="other">Toutes les %d heures</item>
+    </plurals>
+
+    <!-- Nextcloud screen -->
+    <string name="nc_quoted">« %1$s »</string>
+    <string name="nc_checking_login">Vérification de la connexion…</string>
+    <string name="nc_connected_as">Connecté en tant que %1$s</string>
+    <string name="nc_disconnecting">Déconnexion…</string>
+    <string name="nc_disconnected">Nextcloud déconnecté</string>
+    <string name="nc_calendar_write_title">Écrire les saisies dans le calendrier</string>
+    <string name="nc_calendar_write_on">Vos saisies apparaissent comme événements dans « %1$s »</string>
+    <string name="nc_off">Désactivé</string>
+    <string name="nc_calendar_setting_up">Configuration du calendrier…</string>
+    <string name="nc_calendar_write_off">Synchro du calendrier désactivée</string>
+    <string name="nc_calendar_new_entries_to">Les nouvelles saisies vont dans « %1$s »</string>
+    <string name="nc_calendar_creating">Création du calendrier…</string>
+    <string name="nc_calendar_created">Calendrier « %1$s » créé</string>
+    <string name="nc_stats_done">%d envoyé(s)</string>
+    <string name="nc_stats_pending">%d en attente</string>
+    <string name="nc_stats_failed">%d en échec</string>
+    <string name="nc_import_title">Événements comme temps de travail</string>
+    <string name="nc_import_suggestions_from">Suggestions de %1$s</string>
+    <string name="nc_import_explain">Les événements passés des calendriers sélectionnés apparaissent comme suggestions sur l\'écran Aujourd\'hui. Acceptez-les d\'un geste ; le projet est déterminé par vos règles.</string>
+    <string name="nc_import_background">Récupérer en arrière-plan</string>
+    <string name="nc_import_also_on_open">Également à chaque ouverture de l\'application. Android peut retarder la récupération en arrière-plan, p. ex. en mode économie d\'énergie.</string>
+    <string name="nc_import_skipped_explain">Les événements sur toute la journée, annulés, refusés ou « disponibles » sont ignorés, de même que ceux contenant un mot-clé d\'exclusion (sous « Avancé »).</string>
+    <string name="nc_last_run">Dernière exécution %1$s : %2$s</string>
+    <string name="nc_suggestions">Suggestions</string>
+    <string name="nc_assignment_rules">Règles d\'attribution</string>
+    <string name="nc_files_title">Fichiers, sauvegarde &amp; synchro</string>
+    <string name="nc_files_folder">Dossier « %1$s » dans vos fichiers Nextcloud</string>
+    <string name="nc_reports_switch">Enregistrer les rapports mensuels</string>
+    <string name="nc_reports_switch_desc">Feuilles de temps en PDF et CSV pour le mois en cours et le mois précédent, mises à jour toutes les 6 heures</string>
+    <string name="nc_sync_switch">Sauvegarde &amp; synchro entre appareils</string>
+    <string name="nc_sync_switch_desc">Tous les projets et saisies sont enregistrés dans %1$s/zeiterfassung-daten.json. Un second appareil avec le même compte les récupère ; les modifications sont fusionnées (la plus récente l\'emporte).</string>
+    <string name="nc_syncing">Synchronisation…</string>
+    <string name="nc_sync_now">Synchroniser</string>
+    <string name="nc_folder">Dossier</string>
+    <string name="nc_folder_explain">Les rapports mensuels et le fichier de sauvegarde sont enregistrés ici.</string>
+    <string name="nc_exclude_label">Mots-clés d\'exclusion</string>
+    <string name="nc_exclude_hint">Séparés par des virgules ; les événements qui en contiennent un dans le titre ou comme catégorie sont ignorés</string>
+    <string name="nc_time_range">Période</string>
+    <plurals name="nc_last_days">
+        <item quantity="one">Dernier %d jour</item>
+        <item quantity="many">%d derniers jours</item>
+        <item quantity="other">%d derniers jours</item>
+    </plurals>
+    <string name="nc_pushing">Transfert des saisies…</string>
+    <string name="nc_pushing_progress">Transfert %1$d sur %2$d…</string>
+    <plurals name="nc_entries_in_calendar">
+        <item quantity="one">%d saisie dans le calendrier</item>
+        <item quantity="many">%d saisies dans le calendrier</item>
+        <item quantity="other">%d saisies dans le calendrier</item>
+    </plurals>
+    <string name="nc_push_all">Transférer les saisies existantes</string>
+    <string name="nc_push_all_explain">Écrit toutes les saisies existantes dans le calendrier « %1$s ».</string>
+    <string name="nc_app_password_note">L\'application se connecte avec son propre mot de passe d\'application. Vous pouvez le révoquer à tout moment dans Nextcloud sous Paramètres personnels → Sécurité.</string>
+    <string name="nc_login_timeout">Délai de connexion dépassé</string>
+    <string name="nc_connect_title">Connexion à Nextcloud</string>
+    <string name="nc_connect_explain">Saisies comme événements de calendrier, rapports mensuels comme fichiers et une sauvegarde restaurable sur un second appareil.</string>
+    <string name="nc_server_address">Adresse du serveur</string>
+    <string name="nc_confirm_in_browser">Veuillez confirmer dans le navigateur…</string>
+    <string name="nc_no_browser">Aucun navigateur trouvé</string>
+    <string name="nc_server_unreachable">Serveur injoignable</string>
+    <string name="nc_sign_in_browser">Se connecter via le navigateur</string>
+    <string name="nc_enter_app_password">Saisir plutôt un mot de passe d\'application</string>
+    <string name="nc_username">Nom d\'utilisateur</string>
+    <string name="nc_app_password">Mot de passe d\'application</string>
+    <string name="nc_app_password_hint">Nextcloud → Paramètres personnels → Sécurité → Créer un nouveau mot de passe d\'application</string>
+    <string name="nc_invalid_server">Adresse de serveur invalide</string>
+    <string name="nc_connect">Connecter</string>
+    <string name="nc_disconnect">Déconnecter</string>
+    <string name="nc_calendars_unavailable">Impossible de charger les calendriers</string>
+    <string name="nc_calendars_loading">Chargement des calendriers…</string>
+    <string name="nc_calendar_none">Ne pas transférer</string>
+    <string name="nc_calendar_create">Créer un calendrier dédié « %1$s »</string>
+
+    <!-- Suggestions screen -->
+    <string name="nc_suggestions_title">Suggestions d\'événements</string>
+    <string name="nc_fetch">Récupérer</string>
+    <string name="nc_fetching">Récupération des calendriers…</string>
+    <string name="nc_no_calendar_title">Aucun calendrier sélectionné</string>
+    <string name="nc_no_calendar_explain">Sous Nextcloud, choisissez les calendriers dont les événements doivent être suggérés comme temps de travail.</string>
+    <string name="nc_open_settings">Ouvrir les paramètres Nextcloud</string>
+    <string name="nc_no_suggestions">Aucune suggestion en attente. Les événements passés des %1$d derniers jours de %2$s apparaissent ici.</string>
+    <plurals name="nc_suggestions_accepted">
+        <item quantity="one">%d événement accepté</item>
+        <item quantity="many">%d événements acceptés</item>
+        <item quantity="other">%d événements acceptés</item>
+    </plurals>
+    <string name="nc_accept_all">Accepter les %1$d avec projet</string>
+    <string name="nc_event_fallback">Événement</string>
+    <string name="nc_suggestion_accepted">« %1$s » accepté</string>
+    <string name="nc_no_title">(sans titre)</string>
+    <string name="nc_assigned_by">Attribué par %1$s</string>
+    <string name="nc_assigned_learned">Attribué par une règle apprise</string>
+    <string name="nc_assigned_rule">Attribué par la règle « %1$s »</string>
+    <string name="nc_running">en cours</string>
+    <string name="nc_overlaps">Chevauche une saisie existante (%1$s–%2$s)</string>
+    <string name="nc_accept">Accepter</string>
+    <string name="nc_dismiss">Ignorer</string>
+
+    <!-- Assignment rules screen -->
+    <string name="nc_rules_explain">Si un événement contient le mot-clé dans son titre, son lieu, sa description ou sa catégorie, le projet est suggéré. En cas de plusieurs correspondances, le mot-clé le plus long l\'emporte. Les règles apprises sont créées lorsque vous acceptez un événement avec un projet ; elles s\'appliquent aux événements portant exactement ce titre et sont prioritaires.</string>
+    <string name="nc_rule_new">Nouvelle règle</string>
+    <string name="nc_rule_keyword">Mot-clé</string>
+    <string name="nc_rule_keyword_example">p. ex. Dupont SARL</string>
+    <string name="nc_rule_add">Ajouter la règle</string>
+    <string name="nc_rule_not_saved">Règle non enregistrée : %1$s</string>
+    <string name="nc_rules_empty">Aucune règle pour l\'instant.</string>
+    <string name="nc_rule_title_equals">Titre = « %1$s »</string>
+    <string name="nc_rule_contains">contient « %1$s »</string>
+    <string name="nc_rule_target">→ %1$s</string>
+    <string name="nc_rule_target_learned">→ %1$s · apprise</string>
+    <string name="nc_rule_delete">Supprimer la règle</string>
+</resources>

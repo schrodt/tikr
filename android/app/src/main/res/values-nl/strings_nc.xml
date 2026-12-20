@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nextcloud: services and errors -->
+    <string name="nc_err_not_connected">Nextcloud is niet verbonden</string>
+    <string name="nc_err_no_calendar">Geen agenda gekozen</string>
+    <string name="nc_err_keyword_missing">Trefwoord ontbreekt</string>
+    <string name="nc_err_no_free_calendar_name">Geen vrije agendanaam gevonden</string>
+    <string name="nc_err_concurrent_changes">Het bestand is meerdere keren tegelijk gewijzigd, probeer het opnieuw</string>
+    <string name="nc_err_server_unreachable_detail">Server niet bereikbaar: %1$s</string>
+    <string name="nc_http_401">Inloggen geweigerd – app-wachtwoord ongeldig of ingetrokken</string>
+    <string name="nc_http_403">Geen toegang</string>
+    <string name="nc_http_404">Niet gevonden – klopt het serveradres?</string>
+    <string name="nc_http_405">Methode niet toegestaan</string>
+    <string name="nc_http_412">Bestand is intussen gewijzigd</string>
+    <string name="nc_http_507">Nextcloud-opslag is vol</string>
+
+    <!-- Texts tikr writes into Nextcloud -->
+    <string name="nc_default_calendar_name">Werktijden</string>
+    <string name="nc_connector_name">Nextcloud-agenda “%1$s”</string>
+    <string name="nc_reports_folder">Rapporten</string>
+    <string name="nc_report_file_name">Urenstaat %1$s</string>
+
+    <!-- Status messages -->
+    <string name="nc_data_synced">Gegevens gesynchroniseerd</string>
+    <plurals name="nc_data_synced_changes">
+        <item quantity="one">Gegevens gesynchroniseerd, %d wijziging verwerkt</item>
+        <item quantity="other">Gegevens gesynchroniseerd, %d wijzigingen verwerkt</item>
+    </plurals>
+    <plurals name="nc_reports_uploaded">
+        <item quantity="one">%d rapport opgeslagen</item>
+        <item quantity="other">%d rapporten opgeslagen</item>
+    </plurals>
+    <plurals name="nc_import_new_suggestions">
+        <item quantity="one">%d nieuwe suggestie</item>
+        <item quantity="other">%d nieuwe suggesties</item>
+    </plurals>
+    <string name="nc_import_updated">%d bijgewerkt</string>
+    <plurals name="nc_import_skipped">
+        <item quantity="one">%d afspraak overgeslagen</item>
+        <item quantity="other">%d afspraken overgeslagen</item>
+    </plurals>
+
+    <!-- Background fetch interval -->
+    <plurals name="nc_interval_minutes">
+        <item quantity="one">Elke minuut</item>
+        <item quantity="other">Elke %d minuten</item>
+    </plurals>
+    <string name="nc_interval_hourly">Elk uur</string>
+    <string name="nc_interval_daily">Eén keer per dag</string>
+    <plurals name="nc_interval_hours">
+        <item quantity="one">Elk uur</item>
+        <item quantity="other">Elke %d uur</item>
+    </plurals>
+
+    <!-- Nextcloud screen -->
+    <string name="nc_quoted">“%1$s”</string>
+    <string name="nc_checking_login">Inloggegevens controleren…</string>
+    <string name="nc_connected_as">Verbonden als %1$s</string>
+    <string name="nc_disconnecting">Verbinding verbreken…</string>
+    <string name="nc_disconnected">Nextcloud ontkoppeld</string>
+    <string name="nc_calendar_write_title">Registraties naar agenda schrijven</string>
+    <string name="nc_calendar_write_on">Je registraties verschijnen als afspraken in “%1$s”</string>
+    <string name="nc_off">Uit</string>
+    <string name="nc_calendar_setting_up">Agenda instellen…</string>
+    <string name="nc_calendar_write_off">Agendasynchronisatie uit</string>
+    <string name="nc_calendar_new_entries_to">Nieuwe registraties gaan naar “%1$s”</string>
+    <string name="nc_calendar_creating">Agenda aanmaken…</string>
+    <string name="nc_calendar_created">Agenda “%1$s” aangemaakt</string>
+    <string name="nc_stats_done">%d verzonden</string>
+    <string name="nc_stats_pending">%d in de wachtrij</string>
+    <string name="nc_stats_failed">%d mislukt</string>
+    <string name="nc_import_title">Afspraken als werktijd</string>
+    <string name="nc_import_suggestions_from">Suggesties uit %1$s</string>
+    <string name="nc_import_explain">Afgelopen afspraken uit de gekozen agenda\'s verschijnen als suggesties op het scherm Vandaag. Accepteer ze met één tik; het project volgt uit je regels.</string>
+    <string name="nc_import_background">Op de achtergrond ophalen</string>
+    <string name="nc_import_also_on_open">Ook elke keer dat de app opent. Android kan ophalen op de achtergrond uitstellen, bijv. in de batterijbesparingsmodus.</string>
+    <string name="nc_import_skipped_explain">Hele-dag-, geannuleerde, afgewezen en “vrije” afspraken worden overgeslagen, net als afspraken met een uitsluitingstrefwoord (onder “Geavanceerd”).</string>
+    <string name="nc_last_run">Laatst uitgevoerd %1$s: %2$s</string>
+    <string name="nc_suggestions">Suggesties</string>
+    <string name="nc_assignment_rules">Toewijzingsregels</string>
+    <string name="nc_files_title">Bestanden, back-up &amp; synchronisatie</string>
+    <string name="nc_files_folder">Map “%1$s” in je Nextcloud-bestanden</string>
+    <string name="nc_reports_switch">Maandrapporten opslaan</string>
+    <string name="nc_reports_switch_desc">Urenstaten als PDF en CSV voor de huidige en vorige maand, elke 6 uur bijgewerkt</string>
+    <string name="nc_sync_switch">Back-up &amp; synchronisatie tussen apparaten</string>
+    <string name="nc_sync_switch_desc">Alle projecten en registraties worden opgeslagen in %1$s/zeiterfassung-daten.json. Een tweede apparaat met hetzelfde account neemt ze over; wijzigingen worden samengevoegd (nieuwste wint).</string>
+    <string name="nc_syncing">Synchroniseren…</string>
+    <string name="nc_sync_now">Nu synchroniseren</string>
+    <string name="nc_folder">Map</string>
+    <string name="nc_folder_explain">Maandrapporten en het back-upbestand worden hier opgeslagen.</string>
+    <string name="nc_exclude_label">Uitsluitingstrefwoorden</string>
+    <string name="nc_exclude_hint">Kommagescheiden; afspraken met een daarvan in de titel of als categorie worden overgeslagen</string>
+    <string name="nc_time_range">Periode</string>
+    <plurals name="nc_last_days">
+        <item quantity="one">Afgelopen %d dag</item>
+        <item quantity="other">Afgelopen %d dagen</item>
+    </plurals>
+    <string name="nc_pushing">Registraties overzetten…</string>
+    <string name="nc_pushing_progress">%1$d van %2$d overzetten…</string>
+    <plurals name="nc_entries_in_calendar">
+        <item quantity="one">%d registratie in agenda</item>
+        <item quantity="other">%d registraties in agenda</item>
+    </plurals>
+    <string name="nc_push_all">Bestaande registraties overzetten</string>
+    <string name="nc_push_all_explain">Schrijft alle bestaande registraties naar de agenda “%1$s”.</string>
+    <string name="nc_app_password_note">De app logt in met een eigen app-wachtwoord. Je kunt het altijd intrekken in Nextcloud onder Persoonlijke instellingen → Beveiliging.</string>
+    <string name="nc_login_timeout">Time-out bij inloggen</string>
+    <string name="nc_connect_title">Verbinden met Nextcloud</string>
+    <string name="nc_connect_explain">Registraties als agenda-afspraken, maandrapporten als bestanden en een back-up die je op een tweede apparaat kunt terugzetten.</string>
+    <string name="nc_server_address">Serveradres</string>
+    <string name="nc_confirm_in_browser">Bevestig in de browser…</string>
+    <string name="nc_no_browser">Geen browser gevonden</string>
+    <string name="nc_server_unreachable">Server niet bereikbaar</string>
+    <string name="nc_sign_in_browser">Inloggen via browser</string>
+    <string name="nc_enter_app_password">App-wachtwoord invoeren</string>
+    <string name="nc_username">Gebruikersnaam</string>
+    <string name="nc_app_password">App-wachtwoord</string>
+    <string name="nc_app_password_hint">Nextcloud → Persoonlijke instellingen → Beveiliging → Nieuw app-wachtwoord aanmaken</string>
+    <string name="nc_invalid_server">Ongeldig serveradres</string>
+    <string name="nc_connect">Verbinden</string>
+    <string name="nc_disconnect">Ontkoppelen</string>
+    <string name="nc_calendars_unavailable">Agenda\'s konden niet worden geladen</string>
+    <string name="nc_calendars_loading">Agenda\'s laden…</string>
+    <string name="nc_calendar_none">Niet overzetten</string>
+    <string name="nc_calendar_create">Eigen agenda “%1$s” aanmaken</string>
+
+    <!-- Suggestions screen -->
+    <string name="nc_suggestions_title">Afspraaksuggesties</string>
+    <string name="nc_fetch">Ophalen</string>
+    <string name="nc_fetching">Agenda\'s ophalen…</string>
+    <string name="nc_no_calendar_title">Nog geen agenda gekozen</string>
+    <string name="nc_no_calendar_explain">Kies onder Nextcloud de agenda\'s waarvan de afspraken als werktijd worden voorgesteld.</string>
+    <string name="nc_open_settings">Naar Nextcloud-instellingen</string>
+    <string name="nc_no_suggestions">Geen openstaande suggesties. Afgelopen afspraken van de laatste %1$d dagen in %2$s verschijnen hier.</string>
+    <plurals name="nc_suggestions_accepted">
+        <item quantity="one">%d afspraak geaccepteerd</item>
+        <item quantity="other">%d afspraken geaccepteerd</item>
+    </plurals>
+    <string name="nc_accept_all">Alle %1$d met project accepteren</string>
+    <string name="nc_event_fallback">Afspraak</string>
+    <string name="nc_suggestion_accepted">“%1$s” geaccepteerd</string>
+    <string name="nc_no_title">(geen titel)</string>
+    <string name="nc_assigned_by">Toegewezen door %1$s</string>
+    <string name="nc_assigned_learned">Toegewezen door geleerde regel</string>
+    <string name="nc_assigned_rule">Toegewezen door regel “%1$s”</string>
+    <string name="nc_running">loopt</string>
+    <string name="nc_overlaps">Overlapt met een bestaande registratie (%1$s–%2$s)</string>
+    <string name="nc_accept">Accepteren</string>
+    <string name="nc_dismiss">Negeren</string>
+
+    <!-- Assignment rules screen -->
+    <string name="nc_rules_explain">Als een afspraak het trefwoord in de titel, locatie, beschrijving of categorie bevat, wordt het project voorgesteld. Bij meerdere treffers wint het langste trefwoord. Geleerde regels ontstaan wanneer je een afspraak met een project accepteert; ze gelden voor afspraken met precies die titel en gaan voor.</string>
+    <string name="nc_rule_new">Nieuwe regel</string>
+    <string name="nc_rule_keyword">Trefwoord</string>
+    <string name="nc_rule_keyword_example">bijv. Jansen B.V.</string>
+    <string name="nc_rule_add">Regel toevoegen</string>
+    <string name="nc_rule_not_saved">Regel niet opgeslagen: %1$s</string>
+    <string name="nc_rules_empty">Nog geen regels.</string>
+    <string name="nc_rule_title_equals">Titel = “%1$s”</string>
+    <string name="nc_rule_contains">bevat “%1$s”</string>
+    <string name="nc_rule_target">→ %1$s</string>
+    <string name="nc_rule_target_learned">→ %1$s · geleerd</string>
+    <string name="nc_rule_delete">Regel verwijderen</string>
+</resources>

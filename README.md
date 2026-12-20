@@ -23,6 +23,10 @@ docs/      Schnittstellen-Referenz
   ein Homescreen-Widget und eine Kachel in den Schnelleinstellungen. Das Widget passt sich der Größe an:
   klein (Zeit und Kommen/Gehen), mittel (dazu Tagessoll und Pause), groß (dazu die zuletzt genutzten Projekte
   zum direkten Wechseln). Es folgt dem in der App gewählten Design (System/Hell/Dunkel, Systemfarben).
+- **Sprachen**: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch,
+  Türkisch, Ukrainisch sowie Chinesisch (vereinfacht und traditionell). Auswahl unter Optionen → Darstellung,
+  ab Android 13 auch in den Android-Einstellungen; Datums- und Zahlenformate, PDF und Exporte folgen der Sprache.
+  Neue Sprachen: Ordner `values-xx/` ergänzen und in `Lang.SUPPORTED` sowie `res/xml/locales_config.xml` eintragen.
 - **Manuelle Einträge**: nachtragen und bearbeiten, Pausen, über Mitternacht
 - **Projekte, Kunden, Tags**: Farben, Stundensätze, abrechenbar ja/nein, externe Kennung, Archivieren
 - **Auswertungen**: Woche/Monat/Jahr, Ist/Soll/Überstundensaldo, Verteilung nach Projekt, Kunde oder Tag,

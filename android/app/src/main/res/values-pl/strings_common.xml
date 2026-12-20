@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_save">Zapisz</string>
+    <string name="common_cancel">Anuluj</string>
+    <string name="common_delete">Usuń</string>
+    <string name="common_back">Wstecz</string>
+    <string name="common_ok">OK</string>
+    <string name="common_close">Zamknij</string>
+    <string name="common_edit">Edytuj</string>
+    <string name="common_add">Dodaj</string>
+    <string name="common_apply">Zastosuj</string>
+    <string name="common_remove">Usuń</string>
+    <string name="common_retry">Spróbuj ponownie</string>
+    <string name="common_none">Brak</string>
+    <string name="common_all">Wszystkie</string>
+    <string name="common_yes">Tak</string>
+    <string name="common_no">Nie</string>
+    <string name="common_name">Nazwa</string>
+    <string name="common_project">Projekt</string>
+    <string name="common_client">Klient</string>
+    <string name="common_no_project">Bez projektu</string>
+    <string name="common_note">Notatka</string>
+    <string name="common_tags">Tagi</string>
+    <string name="common_billable">Rozliczalny</string>
+    <string name="common_advanced">Zaawansowane</string>
+    <string name="common_loading">Wczytywanie …</string>
+    <string name="common_error">Błąd</string>
+</resources>

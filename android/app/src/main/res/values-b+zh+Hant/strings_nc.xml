@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nextcloud: services and errors -->
+    <string name="nc_err_not_connected">尚未連線 Nextcloud</string>
+    <string name="nc_err_no_calendar">未選擇行事曆</string>
+    <string name="nc_err_keyword_missing">缺少關鍵字</string>
+    <string name="nc_err_no_free_calendar_name">找不到可用的行事曆名稱</string>
+    <string name="nc_err_concurrent_changes">檔案同時被多次修改，請再試一次</string>
+    <string name="nc_err_server_unreachable_detail">無法連線至伺服器：%1$s</string>
+    <string name="nc_http_401">登入遭拒：應用程式密碼無效或已撤銷</string>
+    <string name="nc_http_403">權限不足</string>
+    <string name="nc_http_404">找不到：伺服器位址是否正確？</string>
+    <string name="nc_http_405">不允許的方法</string>
+    <string name="nc_http_412">檔案已在此期間被修改</string>
+    <string name="nc_http_507">Nextcloud 儲存空間已滿</string>
+
+    <!-- Texts tikr writes into Nextcloud -->
+    <string name="nc_default_calendar_name">工作時間</string>
+    <string name="nc_connector_name">Nextcloud 行事曆「%1$s」</string>
+    <string name="nc_reports_folder">報表</string>
+    <string name="nc_report_file_name">工時表 %1$s</string>
+
+    <!-- Status messages -->
+    <string name="nc_data_synced">資料已同步</string>
+    <plurals name="nc_data_synced_changes">
+        <item quantity="other">資料已同步，已套用 %d 項變更</item>
+    </plurals>
+    <plurals name="nc_reports_uploaded">
+        <item quantity="other">已儲存 %d 份報表</item>
+    </plurals>
+    <plurals name="nc_import_new_suggestions">
+        <item quantity="other">%d 則新建議</item>
+    </plurals>
+    <string name="nc_import_updated">已更新 %d 則</string>
+    <plurals name="nc_import_skipped">
+        <item quantity="other">已略過 %d 個活動</item>
+    </plurals>
+
+    <!-- Background fetch interval -->
+    <plurals name="nc_interval_minutes">
+        <item quantity="other">每 %d 分鐘</item>
+    </plurals>
+    <string name="nc_interval_hourly">每小時</string>
+    <string name="nc_interval_daily">每天一次</string>
+    <plurals name="nc_interval_hours">
+        <item quantity="other">每 %d 小時</item>
+    </plurals>
+
+    <!-- Nextcloud screen -->
+    <string name="nc_quoted">「%1$s」</string>
+    <string name="nc_checking_login">正在檢查登入…</string>
+    <string name="nc_connected_as">已連線為 %1$s</string>
+    <string name="nc_disconnecting">正在中斷連線…</string>
+    <string name="nc_disconnected">已中斷 Nextcloud 連線</string>
+    <string name="nc_calendar_write_title">將紀錄寫入行事曆</string>
+    <string name="nc_calendar_write_on">你的紀錄會以活動形式顯示在「%1$s」中</string>
+    <string name="nc_off">關閉</string>
+    <string name="nc_calendar_setting_up">正在設定行事曆…</string>
+    <string name="nc_calendar_write_off">行事曆同步已關閉</string>
+    <string name="nc_calendar_new_entries_to">新紀錄會寫入「%1$s」</string>
+    <string name="nc_calendar_creating">正在建立行事曆…</string>
+    <string name="nc_calendar_created">已建立行事曆「%1$s」</string>
+    <string name="nc_stats_done">已傳送 %d 則</string>
+    <string name="nc_stats_pending">%d 則待處理</string>
+    <string name="nc_stats_failed">%d 則失敗</string>
+    <string name="nc_import_title">將活動作為工作時間</string>
+    <string name="nc_import_suggestions_from">來自 %1$s 的建議</string>
+    <string name="nc_import_explain">所選行事曆中的過去活動會以建議的形式顯示在「今天」畫面上。輕觸一下即可接受；專案依你的規則指定。</string>
+    <string name="nc_import_background">在背景擷取</string>
+    <string name="nc_import_also_on_open">每次開啟應用程式時也會擷取。Android 可能會延後背景擷取，例如在省電模式下。</string>
+    <string name="nc_import_skipped_explain">全天、已取消、已拒絕及標示為「空閒」的活動會被略過，含有排除關鍵字（位於「進階」）的活動也會略過。</string>
+    <string name="nc_last_run">上次執行 %1$s：%2$s</string>
+    <string name="nc_suggestions">建議</string>
+    <string name="nc_assignment_rules">指定規則</string>
+    <string name="nc_files_title">檔案、備份與同步</string>
+    <string name="nc_files_folder">你 Nextcloud 檔案中的資料夾「%1$s」</string>
+    <string name="nc_reports_switch">儲存每月報表</string>
+    <string name="nc_reports_switch_desc">本月及上月的 PDF 和 CSV 工時表，每 6 小時更新一次</string>
+    <string name="nc_sync_switch">備份與跨裝置同步</string>
+    <string name="nc_sync_switch_desc">所有專案和紀錄都儲存在 %1$s/zeiterfassung-daten.json。使用相同帳號的第二台裝置會自動取得；變更會合併（以最新者為準）。</string>
+    <string name="nc_syncing">正在同步…</string>
+    <string name="nc_sync_now">立即同步</string>
+    <string name="nc_folder">資料夾</string>
+    <string name="nc_folder_explain">每月報表和備份檔案會儲存在這裡。</string>
+    <string name="nc_exclude_label">排除關鍵字</string>
+    <string name="nc_exclude_hint">以逗號分隔；標題或類別中含有其中任一關鍵字的活動會被略過</string>
+    <string name="nc_time_range">時間範圍</string>
+    <plurals name="nc_last_days">
+        <item quantity="other">過去 %d 天</item>
+    </plurals>
+    <string name="nc_pushing">正在傳送紀錄…</string>
+    <string name="nc_pushing_progress">正在傳送第 %1$d 則，共 %2$d 則…</string>
+    <plurals name="nc_entries_in_calendar">
+        <item quantity="other">行事曆中有 %d 則紀錄</item>
+    </plurals>
+    <string name="nc_push_all">傳送現有紀錄</string>
+    <string name="nc_push_all_explain">將所有現有紀錄寫入行事曆「%1$s」。</string>
+    <string name="nc_app_password_note">本應用程式使用專屬的應用程式密碼登入。你可以隨時在 Nextcloud 的「個人設定 → 安全性」中撤銷。</string>
+    <string name="nc_login_timeout">登入逾時</string>
+    <string name="nc_connect_title">連線至 Nextcloud</string>
+    <string name="nc_connect_explain">紀錄成為行事曆活動、每月報表存為檔案，還有可在第二台裝置上還原的備份。</string>
+    <string name="nc_server_address">伺服器位址</string>
+    <string name="nc_confirm_in_browser">請在瀏覽器中確認…</string>
+    <string name="nc_no_browser">找不到瀏覽器</string>
+    <string name="nc_server_unreachable">無法連線至伺服器</string>
+    <string name="nc_sign_in_browser">使用瀏覽器登入</string>
+    <string name="nc_enter_app_password">改為輸入應用程式密碼</string>
+    <string name="nc_username">使用者名稱</string>
+    <string name="nc_app_password">應用程式密碼</string>
+    <string name="nc_app_password_hint">Nextcloud → 個人設定 → 安全性 → 建立新的應用程式密碼</string>
+    <string name="nc_invalid_server">伺服器位址無效</string>
+    <string name="nc_connect">連線</string>
+    <string name="nc_disconnect">中斷連線</string>
+    <string name="nc_calendars_unavailable">無法載入行事曆</string>
+    <string name="nc_calendars_loading">正在載入行事曆…</string>
+    <string name="nc_calendar_none">不傳送</string>
+    <string name="nc_calendar_create">建立專屬行事曆「%1$s」</string>
+
+    <!-- Suggestions screen -->
+    <string name="nc_suggestions_title">活動建議</string>
+    <string name="nc_fetch">擷取</string>
+    <string name="nc_fetching">正在擷取行事曆…</string>
+    <string name="nc_no_calendar_title">尚未選擇行事曆</string>
+    <string name="nc_no_calendar_explain">請在 Nextcloud 下選擇要將其中活動建議為工作時間的行事曆。</string>
+    <string name="nc_open_settings">前往 Nextcloud 設定</string>
+    <string name="nc_no_suggestions">沒有待處理的建議。%2$s 中過去 %1$d 天內的活動會顯示在這裡。</string>
+    <plurals name="nc_suggestions_accepted">
+        <item quantity="other">已接受 %d 個活動</item>
+    </plurals>
+    <string name="nc_accept_all">接受全部 %1$d 個有專案的活動</string>
+    <string name="nc_event_fallback">活動</string>
+    <string name="nc_suggestion_accepted">已接受「%1$s」</string>
+    <string name="nc_no_title">（無標題）</string>
+    <string name="nc_assigned_by">由 %1$s 指定</string>
+    <string name="nc_assigned_learned">由學習規則指定</string>
+    <string name="nc_assigned_rule">由規則「%1$s」指定</string>
+    <string name="nc_running">進行中</string>
+    <string name="nc_overlaps">與現有紀錄重疊（%1$s–%2$s）</string>
+    <string name="nc_accept">接受</string>
+    <string name="nc_dismiss">略過</string>
+
+    <!-- Assignment rules screen -->
+    <string name="nc_rules_explain">若活動的標題、地點、說明或類別中含有關鍵字，就會建議對應的專案。有多個相符時，以最長的關鍵字為準。當你接受附有專案的活動時，會建立學習規則；學習規則適用於標題完全相同的活動，且優先套用。</string>
+    <string name="nc_rule_new">新規則</string>
+    <string name="nc_rule_keyword">關鍵字</string>
+    <string name="nc_rule_keyword_example">例如：王氏有限公司</string>
+    <string name="nc_rule_add">新增規則</string>
+    <string name="nc_rule_not_saved">規則未儲存：%1$s</string>
+    <string name="nc_rules_empty">尚無規則。</string>
+    <string name="nc_rule_title_equals">標題 =「%1$s」</string>
+    <string name="nc_rule_contains">包含「%1$s」</string>
+    <string name="nc_rule_target">→ %1$s</string>
+    <string name="nc_rule_target_learned">→ %1$s · 已學習</string>
+    <string name="nc_rule_delete">刪除規則</string>
+</resources>

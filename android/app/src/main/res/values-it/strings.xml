@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Timbra entrata e uscita, fai pause e cambia progetto. Ingrandiscilo per vedere di più.</string>
+    <string name="tile_label">Entrata/uscita</string>
+</resources>

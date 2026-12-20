@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mots fréquents pour tous les écrans. -->
+<resources>
+    <string name="common_save">Enregistrer</string>
+    <string name="common_cancel">Annuler</string>
+    <string name="common_delete">Supprimer</string>
+    <string name="common_back">Retour</string>
+    <string name="common_ok">OK</string>
+    <string name="common_close">Fermer</string>
+    <string name="common_edit">Modifier</string>
+    <string name="common_add">Ajouter</string>
+    <string name="common_apply">Appliquer</string>
+    <string name="common_remove">Retirer</string>
+    <string name="common_retry">Réessayer</string>
+    <string name="common_none">Aucun</string>
+    <string name="common_all">Tous</string>
+    <string name="common_yes">Oui</string>
+    <string name="common_no">Non</string>
+    <string name="common_name">Nom</string>
+    <string name="common_project">Projet</string>
+    <string name="common_client">Client</string>
+    <string name="common_no_project">Sans projet</string>
+    <string name="common_note">Note</string>
+    <string name="common_tags">Tags</string>
+    <string name="common_billable">Facturable</string>
+    <string name="common_advanced">Avancé</string>
+    <string name="common_loading">Chargement…</string>
+    <string name="common_error">Erreur</string>
+</resources>

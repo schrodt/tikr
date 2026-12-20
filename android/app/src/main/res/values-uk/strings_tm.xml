@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TMetric und andere Schnittstellen (Webhook, Broadcast). Englisch ist die Standard- und Rückfallsprache. -->
+<resources>
+    <!-- TMetric: Einstellungen -->
+    <string name="tm_error_no_account">Обліковий запис TMetric не знайдено</string>
+    <string name="tm_api_token">API-токен</string>
+    <string name="tm_api_token_hint">TMetric → My profile → «Get new API token». Діє один рік.</string>
+    <string name="tm_connect">Підключити</string>
+    <string name="tm_reload">Оновити</string>
+    <plurals name="tm_account_summary">
+        <item quantity="one">Обліковий запис: %1$s · %2$d проєкт</item>
+        <item quantity="few">Обліковий запис: %1$s · %2$d проєкти</item>
+        <item quantity="many">Обліковий запис: %1$s · %2$d проєктів</item>
+        <item quantity="other">Обліковий запис: %1$s · %2$d проєкту</item>
+    </plurals>
+    <plurals name="tm_projects_imported">
+        <item quantity="one">Імпортовано %d проєкт</item>
+        <item quantity="few">Імпортовано %d проєкти</item>
+        <item quantity="many">Імпортовано %d проєктів</item>
+        <item quantity="other">Імпортовано %d проєкту</item>
+    </plurals>
+    <string name="tm_projects_imported_save_hint">. Натисни «Зберегти», щоб зберегти зіставлення.</string>
+    <plurals name="tm_unmatched_title">
+        <item quantity="one">%d проєкт без проєкту TMetric</item>
+        <item quantity="few">%d проєкти без проєкту TMetric</item>
+        <item quantity="many">%d проєктів без проєкту TMetric</item>
+        <item quantity="other">%d проєкту без проєкту TMetric</item>
+    </plurals>
+    <string name="tm_unmatched_send">Їхні записи надсилаються в TMetric без проєкту, а назва проєкту йде в нотатку. Зістав їх нижче або вибери «Не надсилати».</string>
+    <string name="tm_unmatched_hold">Їхні записи не надсилатимуться, доки ти не зіставиш їх нижче.</string>
+    <string name="tm_project_mapping">Зіставлення проєктів</string>
+    <string name="tm_project_mapping_hint">Без зіставлення використовується проєкт TMetric із такою самою назвою. Якщо такого немає, назва проєкту потрапляє в нотатку. З «Не надсилати» записи проєкту залишаються лише в застосунку; окремі записи можна включити чи виключити під час редагування.</string>
+    <string name="tm_map_auto">Автоматично: %1$s</string>
+    <string name="tm_map_none_send">Немає проєкту TMetric · надсилати без проєкту</string>
+    <string name="tm_map_none_skip">Немає проєкту TMetric · не надсилається</string>
+    <string name="tm_do_not_send">Не надсилати</string>
+    <string name="tm_pull_timer">Стежити за таймерами TMetric</string>
+    <string name="tm_pull_timer_hint">Коли ти запускаєш або зупиняєш таймер у TMetric, tikr робить те саме. Приблизно за хвилину, якщо застосунок відкритий, інакше приблизно за 15 хвилин. Час початку береться з TMetric.</string>
+    <string name="tm_timeline_note">Примітка: TMetric веде безперервну шкалу часу. Надісланий запис перезаписує все, що там є за той самий проміжок. Перерви віднімаються з кінця, записи через північ розділяються.</string>
+    <string name="tm_send_unmatched">Надсилати проєкти без відповідника в TMetric</string>
+    <string name="tm_send_unmatched_on">Без проєкту, назва проєкту в нотатці</string>
+    <string name="tm_send_unmatched_off">Вимкнено: записи лишаються тільки в tikr, доки проєкт не зіставлено</string>
+    <string name="tm_account">Обліковий запис</string>
+    <string name="tm_send_without_project">Надсилати записи без проєкту</string>
+    <string name="tm_send_without_project_hint">Діє, якщо в записі не задано інакше</string>
+    <string name="tm_send_tags">Надсилати теги</string>
+    <string name="tm_send_tags_hint">TMetric сам створює відсутні теги</string>
+    <plurals name="tm_resend_started">
+        <item quantity="one">Надсилається %d запис</item>
+        <item quantity="few">Надсилаються %d записи</item>
+        <item quantity="many">Надсилається %d записів</item>
+        <item quantity="other">Надсилається %d запису</item>
+    </plurals>
+    <string name="tm_resend_30_days">Надіслати записи за останні 30 днів</string>
+    <plurals name="tm_resync_entries">
+        <item quantity="one">%d запис оновлюється в TMetric</item>
+        <item quantity="few">%d записи оновлюються в TMetric</item>
+        <item quantity="many">%d записів оновлюється в TMetric</item>
+        <item quantity="other">%d запису оновлюється в TMetric</item>
+    </plurals>
+
+    <!-- TMetric: Projekte übernehmen -->
+    <string name="tm_import_all_present">Усі проєкти TMetric уже є</string>
+    <string name="tm_import_projects_button">Імпортувати проєкти з TMetric (нових: %1$d)</string>
+    <string name="tm_import_projects">Імпортувати проєкти з TMetric</string>
+    <string name="tm_import_projects_hint">Вибрані проєкти створюються в tikr разом із клієнтом і зіставляються з проєктом TMetric. Відсутніх клієнтів застосунок створює сам.</string>
+    <string name="tm_billable">оплачуваний</string>
+    <string name="tm_not_billable">неоплачуваний</string>
+    <string name="tm_already_present">уже є</string>
+    <string name="tm_import_count">Імпортувати (%1$d)</string>
+
+    <!-- TMetric: Einträge übernehmen -->
+    <string name="tm_range_this_week">Цей тиждень</string>
+    <string name="tm_range_last_week">Минулий тиждень</string>
+    <string name="tm_range_this_month">Цей місяць</string>
+    <string name="tm_range_last_month">Минулий місяць</string>
+    <string name="tm_range_last_30">Останні 30 днів</string>
+    <string name="tm_import_entries">Імпортувати записи з TMetric</string>
+    <string name="tm_import_entries_hint">Завершені записи з TMetric створюються в tikr і залишаються пов’язаними з TMetric. Відсутні проєкти tikr створює сам. Записи, які tikr уже знає, не пропонуються.</string>
+    <string name="tm_error_load_failed">Не вдалося завантажити</string>
+    <string name="tm_no_new_entries">Немає нових записів</string>
+    <string name="tm_new_count">Нових: %1$d</string>
+    <string name="tm_known_count">Уже в tikr: %1$d</string>
+    <string name="tm_overlaps">перетинається із записом tikr</string>
+    <string name="tm_load">Завантажити</string>
+    <plurals name="tm_entries_imported">
+        <item quantity="one">Імпортовано %d запис</item>
+        <item quantity="few">Імпортовано %d записи</item>
+        <item quantity="many">Імпортовано %d записів</item>
+        <item quantity="other">Імпортовано %d запису</item>
+    </plurals>
+    <string name="tm_error_import_failed">Помилка імпорту</string>
+
+    <!-- TMetric: Fehler -->
+    <string name="tm_error_unreachable">TMetric недоступний: %1$s</string>
+    <string name="tm_error_401">TMetric відхиляє токен (недійсний або прострочений)</string>
+    <string name="tm_error_403">Немає дозволу в TMetric</string>
+    <string name="tm_error_404">Не знайдено в TMetric</string>
+    <string name="tm_error_429">Забагато запитів до TMetric</string>
+    <string name="tm_error_http">TMetric: HTTP %1$d</string>
+    <string name="tm_error_not_configured">TMetric не налаштовано</string>
+    <string name="tm_error_connector_missing">Підключення TMetric не знайдено</string>
+
+    <!-- Schnittstellen: Typen -->
+    <string name="conn_type_webhook">Webhook / REST</string>
+    <string name="conn_type_webhook_desc">Надсилає кожну подію через HTTP на URL, напр. на власний сервер, n8n, Make або API сервісу.</string>
+    <string name="conn_type_broadcast">Android broadcast</string>
+    <string name="conn_type_broadcast_desc">Надсилає intent іншим застосункам на пристрої, напр. Tasker або Automate.</string>
+    <string name="conn_type_tmetric">TMetric</string>
+    <string name="conn_type_tmetric_desc">Надсилає завершені записи у твій обліковий запис TMetric; зміни й видалення теж переносяться.</string>
+    <string name="conn_type_nextcloud">Календар Nextcloud</string>
+    <string name="conn_type_nextcloud_desc">Записує кожен завершений запис як подію в календар Nextcloud (CalDAV).</string>
+
+    <!-- Schnittstellen: Ereignisse -->
+    <string name="conn_event_timer_started">Таймер запущено</string>
+    <string name="conn_event_timer_stopped">Таймер зупинено</string>
+    <string name="conn_event_pause_started">Перерву розпочато</string>
+    <string name="conn_event_pause_ended">Перерву завершено</string>
+    <string name="conn_event_entry_created">Запис створено</string>
+    <string name="conn_event_entry_updated">Запис змінено</string>
+    <string name="conn_event_entry_deleted">Запис видалено</string>
+    <string name="conn_event_test">Тестова подія</string>
+
+    <!-- Schnittstellen: Bearbeiten -->
+    <string name="conn_preset_own_server">Власний сервер</string>
+    <string name="conn_preset_full_event">Повна подія (JSON)</string>
+    <string name="conn_preset_compact_json">Компактний JSON</string>
+    <string name="conn_preset_chat">Повідомлення в чат (Slack, Mattermost, Rocket.Chat)</string>
+    <string name="conn_preset_form">Форма (x-www-form-urlencoded)</string>
+    <string name="conn_active">Активне</string>
+    <string name="conn_events_hint">Події (нічого не вибрано = усі)</string>
+    <string name="conn_apply_preset">Застосувати шаблон</string>
+    <string name="conn_url_placeholder_hint">Можна використовувати заповнювачі, напр. …/entries/{{entry.id}}</string>
+    <string name="conn_method">Метод</string>
+    <string name="conn_bearer">Bearer-токен (необов’язково)</string>
+    <string name="conn_hmac">Секрет HMAC (необов’язково)</string>
+    <string name="conn_hmac_hint">Підписує тіло: X-ZE-Signature = sha256(timestamp.body)</string>
+    <string name="conn_show_secrets">Показати секрети</string>
+    <string name="conn_headers">Додаткові заголовки (по одному в рядку, Name: Value)</string>
+    <string name="conn_headers_hint">напр. X-Api-Key: abc123</string>
+    <string name="conn_body">Шаблон тіла (порожньо = повна подія)</string>
+    <string name="conn_body_hint">Заповнювачі: {{event}}, {{entry.id}}, {{entry.start}}, {{entry.end}}, {{entry.duration_minutes}}, {{entry.project_name}}, {{entry.note}}, {{json:…}}, {{payload}}</string>
+    <string name="conn_intent_action">Дія intent</string>
+    <string name="conn_target_package">Цільовий пакет (необов’язково)</string>
+    <string name="conn_target_package_hint">Порожньо = усі застосунки, що приймають цю дію (напр. профіль Tasker «Intent Received»)</string>
+    <string name="conn_broadcast_extras">Extras: event, event_id, entry_id, start, end, running, duration_seconds, duration_minutes, project, project_id, client, note, tags, payload (JSON)</string>
+    <string name="conn_test_ok">OK: тестову подію доставлено</string>
+    <string name="conn_test_retry">Помилка (тимчасова): %1$s</string>
+    <string name="conn_test_fatal">Помилка: %1$s</string>
+    <string name="conn_test_unknown">Невідомий тип</string>
+    <string name="conn_sending">Надсилання …</string>
+    <string name="conn_send_test">Надіслати тест</string>
+    <string name="conn_delete_title">Видалити підключення?</string>
+    <string name="conn_delete_text">Ще не доставлені події цього підключення буде відкинуто.</string>
+
+    <!-- Schnittstellen: Zustellung und Hinweise -->
+    <string name="conn_error_unreadable">Не вдається прочитати подію</string>
+    <string name="conn_error_invalid_config">Неправильна конфігурація: %1$s</string>
+    <string name="conn_cleartext_unknown">Без шифрування (http). Токен і час можуть прочитати інші.</string>
+    <string name="conn_cleartext_local">Без шифрування (http) – використовуй лише у власній мережі або через VPN.</string>
+    <string name="conn_cleartext_internet">Без шифрування (http) через інтернет: токен і час можуть прочитати інші. Краще використовуй https://.</string>
+</resources>

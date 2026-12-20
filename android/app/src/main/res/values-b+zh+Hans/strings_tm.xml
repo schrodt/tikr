@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TMetric und andere Schnittstellen (Webhook, Broadcast). Englisch ist die Standard- und Rückfallsprache. -->
+<resources>
+    <!-- TMetric: Einstellungen -->
+    <string name="tm_error_no_account">未找到 TMetric 账户</string>
+    <string name="tm_api_token">API 令牌</string>
+    <string name="tm_api_token_hint">TMetric → 我的个人资料 →“Get new API token”。有效期一年。</string>
+    <string name="tm_connect">连接</string>
+    <string name="tm_reload">重新加载</string>
+    <plurals name="tm_account_summary">
+        <item quantity="other">账户：%1$s · %2$d 个项目</item>
+    </plurals>
+    <plurals name="tm_projects_imported">
+        <item quantity="other">已导入 %d 个项目</item>
+    </plurals>
+    <string name="tm_projects_imported_save_hint">。点按“保存”以保留映射。</string>
+    <plurals name="tm_unmatched_title">
+        <item quantity="other">%d 个项目没有对应的 TMetric 项目</item>
+    </plurals>
+    <string name="tm_unmatched_send">这些项目的记录会以无项目方式发送到 TMetric，项目名称写入备注。请在下方映射，或选择“不发送”。</string>
+    <string name="tm_unmatched_hold">在下方映射之前，这些项目的记录不会被发送。</string>
+    <string name="tm_project_mapping">项目映射</string>
+    <string name="tm_project_mapping_hint">未设置映射时，将使用同名的 TMetric 项目；如果没有同名项目，项目名称会写入备注。选择“不发送”时，该项目的记录只保留在应用中；编辑单条记录时可单独包含或排除。</string>
+    <string name="tm_map_auto">自动：%1$s</string>
+    <string name="tm_map_none_send">无 TMetric 项目 · 以无项目方式发送</string>
+    <string name="tm_map_none_skip">无 TMetric 项目 · 不发送</string>
+    <string name="tm_do_not_send">不发送</string>
+    <string name="tm_pull_timer">跟随 TMetric 的计时器</string>
+    <string name="tm_pull_timer_hint">当你在 TMetric 中启动或停止计时器时，tikr 会同步执行。应用打开时约一分钟后生效，否则约 15 分钟后生效。开始时间以 TMetric 为准。</string>
+    <string name="tm_timeline_note">注意：TMetric 维护一条无间隙的时间线。发送的记录会覆盖该时间段内已有的内容。休息时间从结束时间中扣除，跨越午夜的记录会被拆分。</string>
+    <string name="tm_send_unmatched">发送没有对应 TMetric 项目的项目</string>
+    <string name="tm_send_unmatched_on">以无项目方式发送，项目名称写入备注</string>
+    <string name="tm_send_unmatched_off">关闭：在项目完成映射前，记录仅保留在 tikr 中</string>
+    <string name="tm_account">账户</string>
+    <string name="tm_send_without_project">发送无项目的记录</string>
+    <string name="tm_send_without_project_hint">除非在记录中另行设置，否则均适用</string>
+    <string name="tm_send_tags">发送标签</string>
+    <string name="tm_send_tags_hint">TMetric 会自动创建缺少的标签</string>
+    <plurals name="tm_resend_started">
+        <item quantity="other">正在发送 %d 条记录</item>
+    </plurals>
+    <string name="tm_resend_30_days">发送最近 30 天的记录</string>
+    <plurals name="tm_resync_entries">
+        <item quantity="other">正在 TMetric 中更新 %d 条记录</item>
+    </plurals>
+
+    <!-- TMetric: Projekte übernehmen -->
+    <string name="tm_import_all_present">所有 TMetric 项目均已存在</string>
+    <string name="tm_import_projects_button">从 TMetric 导入项目（%1$d 个新项目）</string>
+    <string name="tm_import_projects">从 TMetric 导入项目</string>
+    <string name="tm_import_projects_hint">所选项目会连同其客户一起在 tikr 中创建，并映射到对应的 TMetric 项目。应用会自动创建缺少的客户。</string>
+    <string name="tm_billable">可计费</string>
+    <string name="tm_not_billable">不可计费</string>
+    <string name="tm_already_present">已存在</string>
+    <string name="tm_import_count">导入 %1$d 个</string>
+
+    <!-- TMetric: Einträge übernehmen -->
+    <string name="tm_range_this_week">本周</string>
+    <string name="tm_range_last_week">上周</string>
+    <string name="tm_range_this_month">本月</string>
+    <string name="tm_range_last_month">上月</string>
+    <string name="tm_range_last_30">最近 30 天</string>
+    <string name="tm_import_entries">从 TMetric 导入记录</string>
+    <string name="tm_import_entries_hint">TMetric 中已完成的记录会在 tikr 中创建，并与 TMetric 保持关联。tikr 会自动创建缺少的项目。tikr 中已有的记录不会再列出。</string>
+    <string name="tm_error_load_failed">加载失败</string>
+    <string name="tm_no_new_entries">没有新记录</string>
+    <string name="tm_new_count">%1$d 条新记录</string>
+    <string name="tm_known_count">%1$d 条已在 tikr 中</string>
+    <string name="tm_overlaps">与 tikr 记录重叠</string>
+    <string name="tm_load">加载</string>
+    <plurals name="tm_entries_imported">
+        <item quantity="other">已导入 %d 条记录</item>
+    </plurals>
+    <string name="tm_error_import_failed">导入失败</string>
+
+    <!-- TMetric: Fehler -->
+    <string name="tm_error_unreachable">无法连接 TMetric：%1$s</string>
+    <string name="tm_error_401">TMetric 拒绝了该令牌（无效或已过期）</string>
+    <string name="tm_error_403">在 TMetric 中没有权限</string>
+    <string name="tm_error_404">在 TMetric 中未找到</string>
+    <string name="tm_error_429">对 TMetric 的请求过多</string>
+    <string name="tm_error_http">TMetric：HTTP %1$d</string>
+    <string name="tm_error_not_configured">尚未设置 TMetric</string>
+    <string name="tm_error_connector_missing">未找到 TMetric 连接</string>
+
+    <!-- Schnittstellen: Typen -->
+    <string name="conn_type_webhook">Webhook / REST</string>
+    <string name="conn_type_webhook_desc">通过 HTTP 将每个事件发送到一个 URL，例如你自己的服务器、n8n、Make 或某个工具的 API。</string>
+    <string name="conn_type_broadcast">Android 广播</string>
+    <string name="conn_type_broadcast_desc">向设备上的其他应用发送 Intent，例如 Tasker 或 Automate。</string>
+    <string name="conn_type_tmetric">TMetric</string>
+    <string name="conn_type_tmetric_desc">将已完成的记录发送到你的 TMetric 账户；修改和删除也会同步。</string>
+    <string name="conn_type_nextcloud">Nextcloud 日历</string>
+    <string name="conn_type_nextcloud_desc">将每条已完成的记录作为日程写入 Nextcloud 日历（CalDAV）。</string>
+
+    <!-- Schnittstellen: Ereignisse -->
+    <string name="conn_event_timer_started">计时器已启动</string>
+    <string name="conn_event_timer_stopped">计时器已停止</string>
+    <string name="conn_event_pause_started">休息开始</string>
+    <string name="conn_event_pause_ended">休息结束</string>
+    <string name="conn_event_entry_created">记录已创建</string>
+    <string name="conn_event_entry_updated">记录已修改</string>
+    <string name="conn_event_entry_deleted">记录已删除</string>
+    <string name="conn_event_test">测试事件</string>
+
+    <!-- Schnittstellen: Bearbeiten -->
+    <string name="conn_preset_own_server">自有服务器</string>
+    <string name="conn_preset_full_event">完整事件（JSON）</string>
+    <string name="conn_preset_compact_json">精简 JSON</string>
+    <string name="conn_preset_chat">聊天消息（Slack、Mattermost、Rocket.Chat）</string>
+    <string name="conn_preset_form">表单（x-www-form-urlencoded）</string>
+    <string name="conn_active">启用</string>
+    <string name="conn_events_hint">事件（未选择 = 全部）</string>
+    <string name="conn_apply_preset">使用模板</string>
+    <string name="conn_url_placeholder_hint">可使用占位符，例如 …/entries/{{entry.id}}</string>
+    <string name="conn_method">方法</string>
+    <string name="conn_bearer">Bearer 令牌（可选）</string>
+    <string name="conn_hmac">HMAC 密钥（可选）</string>
+    <string name="conn_hmac_hint">对请求体签名：X-ZE-Signature = sha256(timestamp.body)</string>
+    <string name="conn_show_secrets">显示密钥</string>
+    <string name="conn_headers">附加请求头（每行一个，格式为 Name: Value）</string>
+    <string name="conn_headers_hint">例如 X-Api-Key: abc123</string>
+    <string name="conn_body">请求体模板（留空 = 完整事件）</string>
+    <string name="conn_body_hint">占位符：{{event}}、{{entry.id}}、{{entry.start}}、{{entry.end}}、{{entry.duration_minutes}}、{{entry.project_name}}、{{entry.note}}、{{json:…}}、{{payload}}</string>
+    <string name="conn_intent_action">Intent action</string>
+    <string name="conn_target_package">目标软件包（可选）</string>
+    <string name="conn_target_package_hint">留空 = 所有接收该 action 的应用（例如 Tasker 配置文件 \"Intent Received\"）</string>
+    <string name="conn_broadcast_extras">Extras：event, event_id, entry_id, start, end, running, duration_seconds, duration_minutes, project, project_id, client, note, tags, payload (JSON)</string>
+    <string name="conn_test_ok">成功：测试事件已送达</string>
+    <string name="conn_test_retry">错误（暂时性）：%1$s</string>
+    <string name="conn_test_fatal">错误：%1$s</string>
+    <string name="conn_test_unknown">未知类型</string>
+    <string name="conn_sending">正在发送…</string>
+    <string name="conn_send_test">发送测试</string>
+    <string name="conn_delete_title">删除连接？</string>
+    <string name="conn_delete_text">此连接中尚未送达的事件将被丢弃。</string>
+
+    <!-- Schnittstellen: Zustellung und Hinweise -->
+    <string name="conn_error_unreadable">无法读取事件</string>
+    <string name="conn_error_invalid_config">配置无效：%1$s</string>
+    <string name="conn_cleartext_unknown">未加密（http）。令牌和时间可能被他人读取。</string>
+    <string name="conn_cleartext_local">未加密（http）– 仅在你自己的网络中或通过 VPN 使用。</string>
+    <string name="conn_cleartext_internet">通过互联网未加密传输（http）：令牌和时间可能被他人读取。建议使用 https://。</string>
+</resources>

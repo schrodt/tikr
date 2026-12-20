@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">上班打卡、下班打卡、休息及切換專案。放大小工具可顯示更多內容。</string>
+    <string name="tile_label">上下班打卡</string>
+</resources>

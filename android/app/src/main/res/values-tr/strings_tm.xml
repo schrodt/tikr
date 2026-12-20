@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TMetric und andere Schnittstellen (Webhook, Broadcast). Englisch ist die Standard- und Rückfallsprache. -->
+<resources>
+    <!-- TMetric: Einstellungen -->
+    <string name="tm_error_no_account">TMetric hesabı bulunamadı</string>
+    <string name="tm_api_token">API token</string>
+    <string name="tm_api_token_hint">TMetric → My profile → “Get new API token”. Bir yıl geçerlidir.</string>
+    <string name="tm_connect">Bağlan</string>
+    <string name="tm_reload">Yeniden yükle</string>
+    <plurals name="tm_account_summary">
+        <item quantity="one">Hesap: %1$s · %2$d proje</item>
+        <item quantity="other">Hesap: %1$s · %2$d proje</item>
+    </plurals>
+    <plurals name="tm_projects_imported">
+        <item quantity="one">%d proje içe aktarıldı</item>
+        <item quantity="other">%d proje içe aktarıldı</item>
+    </plurals>
+    <string name="tm_projects_imported_save_hint">. Eşleştirmeyi korumak için “Kaydet”e dokun.</string>
+    <plurals name="tm_unmatched_title">
+        <item quantity="one">TMetric projesi olmayan %d proje</item>
+        <item quantity="other">TMetric projesi olmayan %d proje</item>
+    </plurals>
+    <string name="tm_unmatched_send">Bunların kayıtları TMetric\'e projesiz gönderilir, proje adı nota yazılır. Aşağıda eşleştir veya “Gönderme”yi seç.</string>
+    <string name="tm_unmatched_hold">Aşağıda eşleştirene kadar bunların kayıtları gönderilmez.</string>
+    <string name="tm_project_mapping">Proje eşleştirme</string>
+    <string name="tm_project_mapping_hint">Eşleştirme yoksa aynı adlı TMetric projesi kullanılır. O da yoksa proje adı nota yazılır. “Gönderme” seçilirse projenin kayıtları yalnızca uygulamada kalır; tek tek kayıtlar düzenlenirken dahil edilebilir veya hariç tutulabilir.</string>
+    <string name="tm_map_auto">Otomatik: %1$s</string>
+    <string name="tm_map_none_send">TMetric projesi yok · projesiz gönder</string>
+    <string name="tm_map_none_skip">TMetric projesi yok · gönderilmez</string>
+    <string name="tm_do_not_send">Gönderme</string>
+    <string name="tm_pull_timer">TMetric zamanlayıcılarını takip et</string>
+    <string name="tm_pull_timer_hint">TMetric\'te bir zamanlayıcı başlatır veya durdurursan tikr da aynısını yapar. Uygulama açıkken yaklaşık bir dakika, aksi halde yaklaşık 15 dakika sonra. Başlangıç saati TMetric\'ten alınır.</string>
+    <string name="tm_timeline_note">Not: TMetric kesintisiz bir zaman çizgisi tutar. Gönderilen bir kayıt orada aynı zaman dilimindeki her şeyin üzerine yazar. Molalar sondan düşülür, gece yarısını aşan kayıtlar bölünür.</string>
+    <string name="tm_send_unmatched">TMetric karşılığı olmayan projeleri gönder</string>
+    <string name="tm_send_unmatched_on">Projesiz; proje adı notta yer alır</string>
+    <string name="tm_send_unmatched_off">Kapalı: proje eşleştirilene kadar kayıtlar yalnızca tikr içinde kalır</string>
+    <string name="tm_account">Hesap</string>
+    <string name="tm_send_without_project">Projesiz kayıtları gönder</string>
+    <string name="tm_send_without_project_hint">Kayıtta farklı ayarlanmadıkça geçerlidir</string>
+    <string name="tm_send_tags">Etiketleri gönder</string>
+    <string name="tm_send_tags_hint">TMetric eksik etiketleri kendisi oluşturur</string>
+    <plurals name="tm_resend_started">
+        <item quantity="one">%d kayıt gönderiliyor</item>
+        <item quantity="other">%d kayıt gönderiliyor</item>
+    </plurals>
+    <string name="tm_resend_30_days">Son 30 günün kayıtlarını gönder</string>
+    <plurals name="tm_resync_entries">
+        <item quantity="one">TMetric\'te %d kayıt güncelleniyor</item>
+        <item quantity="other">TMetric\'te %d kayıt güncelleniyor</item>
+    </plurals>
+
+    <!-- TMetric: Projekte übernehmen -->
+    <string name="tm_import_all_present">Tüm TMetric projeleri mevcut</string>
+    <string name="tm_import_projects_button">TMetric\'ten projeleri içe aktar (%1$d yeni)</string>
+    <string name="tm_import_projects">TMetric\'ten projeleri içe aktar</string>
+    <string name="tm_import_projects_hint">Seçilen projeler müşterileriyle birlikte tikr içinde oluşturulur ve TMetric projesiyle eşleştirilir. Uygulama eksik müşterileri oluşturur.</string>
+    <string name="tm_billable">faturalandırılabilir</string>
+    <string name="tm_not_billable">faturalandırılamaz</string>
+    <string name="tm_already_present">zaten mevcut</string>
+    <string name="tm_import_count">%1$d içe aktar</string>
+
+    <!-- TMetric: Einträge übernehmen -->
+    <string name="tm_range_this_week">Bu hafta</string>
+    <string name="tm_range_last_week">Geçen hafta</string>
+    <string name="tm_range_this_month">Bu ay</string>
+    <string name="tm_range_last_month">Geçen ay</string>
+    <string name="tm_range_last_30">Son 30 gün</string>
+    <string name="tm_import_entries">TMetric\'ten kayıtları içe aktar</string>
+    <string name="tm_import_entries_hint">TMetric\'teki tamamlanmış kayıtlar tikr içinde oluşturulur ve TMetric ile bağlantılı kalır. tikr eksik projeleri oluşturur. tikr\'ın zaten bildiği kayıtlar sunulmaz.</string>
+    <string name="tm_error_load_failed">Yükleme başarısız</string>
+    <string name="tm_no_new_entries">Yeni kayıt yok</string>
+    <string name="tm_new_count">%1$d yeni</string>
+    <string name="tm_known_count">%1$d zaten tikr içinde</string>
+    <string name="tm_overlaps">bir tikr kaydıyla çakışıyor</string>
+    <string name="tm_load">Yükle</string>
+    <plurals name="tm_entries_imported">
+        <item quantity="one">%d kayıt içe aktarıldı</item>
+        <item quantity="other">%d kayıt içe aktarıldı</item>
+    </plurals>
+    <string name="tm_error_import_failed">İçe aktarma başarısız</string>
+
+    <!-- TMetric: Fehler -->
+    <string name="tm_error_unreachable">TMetric\'e ulaşılamıyor: %1$s</string>
+    <string name="tm_error_401">TMetric token\'ı reddediyor (geçersiz veya süresi dolmuş)</string>
+    <string name="tm_error_403">TMetric\'te yetki yok</string>
+    <string name="tm_error_404">TMetric\'te bulunamadı</string>
+    <string name="tm_error_429">TMetric\'e çok fazla istek</string>
+    <string name="tm_error_http">TMetric: HTTP %1$d</string>
+    <string name="tm_error_not_configured">TMetric ayarlanmamış</string>
+    <string name="tm_error_connector_missing">TMetric bağlantısı bulunamadı</string>
+
+    <!-- Schnittstellen: Typen -->
+    <string name="conn_type_webhook">Webhook / REST</string>
+    <string name="conn_type_webhook_desc">Her olayı HTTP ile bir URL\'ye gönderir, örn. kendi sunucuna, n8n, Make veya bir araç API\'sine.</string>
+    <string name="conn_type_broadcast">Android broadcast</string>
+    <string name="conn_type_broadcast_desc">Cihazdaki diğer uygulamalara bir intent gönderir, örn. Tasker veya Automate.</string>
+    <string name="conn_type_tmetric">TMetric</string>
+    <string name="conn_type_tmetric_desc">Tamamlanmış kayıtları TMetric hesabına gönderir; değişiklikler ve silmeler de uygulanır.</string>
+    <string name="conn_type_nextcloud">Nextcloud takvimi</string>
+    <string name="conn_type_nextcloud_desc">Tamamlanan her kaydı bir Nextcloud takvimine (CalDAV) etkinlik olarak yazar.</string>
+
+    <!-- Schnittstellen: Ereignisse -->
+    <string name="conn_event_timer_started">Zamanlayıcı başlatıldı</string>
+    <string name="conn_event_timer_stopped">Zamanlayıcı durduruldu</string>
+    <string name="conn_event_pause_started">Mola başladı</string>
+    <string name="conn_event_pause_ended">Mola bitti</string>
+    <string name="conn_event_entry_created">Kayıt oluşturuldu</string>
+    <string name="conn_event_entry_updated">Kayıt değiştirildi</string>
+    <string name="conn_event_entry_deleted">Kayıt silindi</string>
+    <string name="conn_event_test">Test olayı</string>
+
+    <!-- Schnittstellen: Bearbeiten -->
+    <string name="conn_preset_own_server">Kendi sunucun</string>
+    <string name="conn_preset_full_event">Tam olay (JSON)</string>
+    <string name="conn_preset_compact_json">Kompakt JSON</string>
+    <string name="conn_preset_chat">Sohbet mesajı (Slack, Mattermost, Rocket.Chat)</string>
+    <string name="conn_preset_form">Form (x-www-form-urlencoded)</string>
+    <string name="conn_active">Etkin</string>
+    <string name="conn_events_hint">Olaylar (hiçbiri seçilmezse = tümü)</string>
+    <string name="conn_apply_preset">Şablonu kullan</string>
+    <string name="conn_url_placeholder_hint">Yer tutucular kullanılabilir, örn. …/entries/{{entry.id}}</string>
+    <string name="conn_method">Yöntem</string>
+    <string name="conn_bearer">Bearer token (isteğe bağlı)</string>
+    <string name="conn_hmac">HMAC gizli anahtarı (isteğe bağlı)</string>
+    <string name="conn_hmac_hint">Gövdeyi imzalar: X-ZE-Signature = sha256(timestamp.body)</string>
+    <string name="conn_show_secrets">Gizli bilgileri göster</string>
+    <string name="conn_headers">Ek başlıklar (satır başına bir tane, Ad: Değer)</string>
+    <string name="conn_headers_hint">örn. X-Api-Key: abc123</string>
+    <string name="conn_body">Gövde şablonu (boş = tam olay)</string>
+    <string name="conn_body_hint">Yer tutucular: {{event}}, {{entry.id}}, {{entry.start}}, {{entry.end}}, {{entry.duration_minutes}}, {{entry.project_name}}, {{entry.note}}, {{json:…}}, {{payload}}</string>
+    <string name="conn_intent_action">Intent eylemi</string>
+    <string name="conn_target_package">Hedef paket (isteğe bağlı)</string>
+    <string name="conn_target_package_hint">Boş = eylemi alan tüm uygulamalar (örn. Tasker profili “Intent Received”)</string>
+    <string name="conn_broadcast_extras">Extra\'lar: event, event_id, entry_id, start, end, running, duration_seconds, duration_minutes, project, project_id, client, note, tags, payload (JSON)</string>
+    <string name="conn_test_ok">Tamam: test olayı iletildi</string>
+    <string name="conn_test_retry">Hata (geçici): %1$s</string>
+    <string name="conn_test_fatal">Hata: %1$s</string>
+    <string name="conn_test_unknown">Bilinmeyen tür</string>
+    <string name="conn_sending">Gönderiliyor …</string>
+    <string name="conn_send_test">Test gönder</string>
+    <string name="conn_delete_title">Bağlantı silinsin mi?</string>
+    <string name="conn_delete_text">Bu bağlantı için henüz iletilmemiş olaylar silinir.</string>
+
+    <!-- Schnittstellen: Zustellung und Hinweise -->
+    <string name="conn_error_unreadable">Olay okunamıyor</string>
+    <string name="conn_error_invalid_config">Geçersiz yapılandırma: %1$s</string>
+    <string name="conn_cleartext_unknown">Şifrelenmemiş (http). Token ve saatler başkaları tarafından okunabilir.</string>
+    <string name="conn_cleartext_local">Şifrelenmemiş (http) – yalnızca kendi ağında veya VPN üzerinden kullan.</string>
+    <string name="conn_cleartext_internet">İnternet üzerinden şifrelenmemiş (http): token ve saatler başkaları tarafından okunabilir. https:// kullanman daha iyi olur.</string>
+</resources>

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte der Hauptbildschirme (Optionen, Projekte, Einträge, Auswertung, Navigation). -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_today">Bugün</string>
+    <string name="nav_entries">Kayıtlar</string>
+    <string name="nav_reports">Raporlar</string>
+    <string name="nav_projects">Projeler</string>
+    <string name="nav_settings">Seçenekler</string>
+
+    <!-- Allgemeine Bausteine -->
+    <string name="ui_next">İleri</string>
+    <string name="ui_expand">Genişlet</string>
+    <string name="ui_collapse">Daralt</string>
+
+    <!-- Absturzbericht -->
+    <string name="crash_time">Zaman</string>
+
+    <!-- Export -->
+    <string name="export_share_title">Dışa aktarımı paylaş</string>
+    <string name="export_share">Paylaş</string>
+
+    <!-- Einträge -->
+    <string name="entries_title">Kayıtlar</string>
+    <string name="entries_add">Kayıt ekle</string>
+    <plurals name="entries_total">
+        <item quantity="one">Toplam: %1$s · %2$d kayıt</item>
+        <item quantity="other">Toplam: %1$s · %2$d kayıt</item>
+    </plurals>
+    <string name="entries_empty">Bu dönemde kayıt yok. Sonradan süre eklemek için + kullan.</string>
+    <string name="entries_week_label">%1$d. hafta · %2$s – %3$s</string>
+
+    <!-- Eintrag bearbeiten -->
+    <string name="entry_title_new">Yeni kayıt</string>
+    <string name="entry_title_edit">Kaydı düzenle</string>
+    <string name="entry_date">Tarih: %1$s</string>
+    <string name="entry_start_button">Başlangıç %1$s</string>
+    <string name="entry_end_button">Bitiş %1$s</string>
+    <string name="entry_end_running">Bitiş: devam ediyor</string>
+    <string name="entry_running">Zamanlayıcı hâlâ çalışıyor</string>
+    <string name="entry_break_minutes">Mola (dakika)</string>
+    <string name="entry_working_time">Çalışma süresi: %1$s</string>
+    <string name="entry_tags_hint">Etiketler (virgülle ayrılmış)</string>
+    <string name="entry_send_tmetric">TMetric\'e gönder</string>
+    <string name="entry_tmetric_project_default">Proje varsayılanı</string>
+    <string name="entry_tmetric_override">Proje varsayılanından farklı</string>
+    <string name="entry_error_break_too_long">Mola, çalışma süresinden uzun.</string>
+    <string name="entry_start">Başlangıç</string>
+    <string name="entry_end">Bitiş</string>
+    <string name="entry_delete_title">Kayıt silinsin mi?</string>
+    <string name="entry_delete_text">Kayıt kaldırılacak. Bağlı entegrasyonlar bir silme olayı alır.</string>
+
+    <!-- Projekte, Kunden, Tags -->
+    <string name="manage_title">Projeler</string>
+    <string name="manage_tab_clients">Müşteriler</string>
+    <string name="manage_projects_empty">Sürelerini atamak ve analiz etmek için proje oluştur.</string>
+    <string name="manage_clients_empty">Müşteriler projelere atanabilir.</string>
+    <string name="manage_tags_empty">Etiketler, kayıtlara girdiğinde otomatik olarak oluşturulur.</string>
+    <string name="manage_archived_suffix">%1$s (arşivlendi)</string>
+    <string name="manage_billable_lower">faturalandırılabilir</string>
+    <string name="manage_ref">Ref: %1$s</string>
+    <plurals name="manage_client_projects">
+        <item quantity="one">%d proje</item>
+        <item quantity="other">%d proje</item>
+    </plurals>
+    <string name="manage_client_new">Yeni müşteri</string>
+    <string name="manage_client_edit">Müşteriyi düzenle</string>
+    <string name="manage_tag_new">Yeni etiket</string>
+    <string name="manage_tag_edit">Etiketi düzenle</string>
+    <string name="manage_project_new">Yeni proje</string>
+    <string name="manage_project_edit">Projeyi düzenle</string>
+    <string name="manage_no_client">Müşteri yok</string>
+    <string name="manage_hourly_rate">Saatlik ücret (€)</string>
+    <string name="manage_external_ref">Harici kimlik (isteğe bağlı)</string>
+    <string name="manage_external_ref_hint">Entegrasyonlara birlikte gönderilir, örn. bilet veya masraf merkezi</string>
+    <string name="manage_tmetric_project">TMetric projesi</string>
+    <string name="manage_tmetric_auto">Otomatik: %1$s</string>
+    <string name="manage_tmetric_no_match_send">Eşleşme yok · projesiz gönder</string>
+    <string name="manage_tmetric_no_match_skip">Eşleşme yok · gönderme</string>
+    <string name="manage_tmetric_skip">Gönderme</string>
+    <string name="manage_archived">Arşivlendi</string>
+    <string name="manage_project_delete">Projeyi sil</string>
+    <string name="manage_project_delete_title">Proje silinsin mi?</string>
+    <string name="manage_project_delete_text">Mevcut kayıtlar korunur ancak projelerini kaybeder. Alternatif olarak projeyi arşivleyebilirsin.</string>
+
+    <!-- Auswertung -->
+    <string name="reports_title">Raporlar</string>
+    <string name="reports_actual">Gerçekleşen</string>
+    <string name="reports_target">Hedef</string>
+    <string name="reports_balance">Bugüne kadarki bakiye</string>
+    <string name="reports_distribution">Dağılım</string>
+    <string name="reports_group_projects">Projeler</string>
+    <string name="reports_group_clients">Müşteriler</string>
+    <string name="reports_empty">Kaydedilmiş süre yok.</string>
+    <string name="reports_per_day">Günlük</string>
+    <string name="reports_export">Bu dönemi dışa aktar</string>
+
+    <!-- Optionen -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_work">Çalışma süresi</string>
+    <string name="settings_section_look">Görünüm</string>
+    <string name="settings_section_data">Veriler ve dışa aktarma</string>
+    <string name="settings_section_info">Hakkında</string>
+    <string name="settings_crash_title">Uygulama çöktü</string>
+    <string name="settings_crash_text">Son çökmeye ait bir rapor var. Uygulama sürümünü, cihazı ve teknik hata mesajını içerir, ancak hiçbir kayıt içermez. Hatayı bildirirken eklemekten çekinme.</string>
+    <string name="settings_crash_subject">tikr çökme raporu</string>
+    <string name="settings_crash_share_chooser">Çökme raporunu paylaş</string>
+    <string name="settings_crash_share">Raporu paylaş</string>
+    <string name="settings_crash_copied">Çökme raporu kopyalandı</string>
+    <string name="settings_crash_dismiss">Yok say</string>
+    <string name="settings_copy">Kopyala</string>
+    <string name="settings_work_hours_per_week">Haftada %1$s sa</string>
+    <string name="settings_work_legal_breaks">yasal molalar</string>
+    <string name="settings_work_keep_short">kısa kayıtları koru</string>
+    <string name="settings_work_min_entry">en az %1$d dk</string>
+    <string name="settings_no_workdays">iş günü yok</string>
+    <string name="settings_nc_connected">Bağlı · %1$s</string>
+    <string name="settings_nc_not_connected">Bağlı değil</string>
+    <string name="settings_tm_not_set_up">Ayarlanmadı</string>
+    <string name="settings_tm_off">Kapalı</string>
+    <plurals name="settings_tm_failed">
+        <item quantity="one">%d aktarım başarısız</item>
+        <item quantity="other">%d aktarım başarısız</item>
+    </plurals>
+    <string name="settings_connected">Bağlı</string>
+    <string name="settings_tm_pull_timer">Zamanlayıcılar TMetric\'ten alınıyor</string>
+    <plurals name="settings_tm_unmatched">
+        <item quantity="one">%d proje eşleştirilmedi</item>
+        <item quantity="other">%d proje eşleştirilmedi</item>
+    </plurals>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_theme_light">Açık</string>
+    <string name="settings_theme_dark">Koyu</string>
+    <string name="settings_dynamic_colors">Sistem renkleri</string>
+    <string name="settings_tikr_colors">tikr renkleri</string>
+    <string name="settings_data_summary">CSV, JSON, iCal · Raporlardaki ad</string>
+    <string name="settings_adv_no_webhooks">Webhook yok</string>
+    <plurals name="settings_adv_integrations">
+        <item quantity="one">%d entegrasyon</item>
+        <item quantity="other">%d entegrasyon</item>
+    </plurals>
+    <string name="settings_adv_token">Token ile komutlar</string>
+    <string name="settings_adv_control">Diğer uygulamalarla kontrol</string>
+    <string name="settings_failed_count">%1$d başarısız</string>
+    <string name="settings_sent_count">%1$d gönderildi</string>
+    <string name="settings_pending_count">%1$d bekliyor</string>
+    <string name="settings_info_version">Sürüm %1$s</string>
+    <string name="settings_weekly_target">Haftalık hedef saat</string>
+    <string name="settings_workdays">İş günleri</string>
+    <string name="settings_legal_breaks">Yasal molaları ekle</string>
+    <string name="settings_legal_breaks_hint">Çıkış yaparken: 6 saat çalışmadan sonra 30 dk, 9 saatten sonra 45 dk (Alman ArbZG § 4)</string>
+    <string name="settings_min_entry">Zamanlayıcı kayıtları için en kısa süre</string>
+    <string name="settings_min_unit">dk</string>
+    <string name="settings_enter_number">Lütfen bir sayı gir</string>
+    <string name="settings_min_entry_max">En fazla %1$d dakika</string>
+    <string name="settings_min_entry_zero">Kısa kayıtlar hiçbir zaman silinmez.</string>
+    <string name="settings_min_entry_hint">Daha kısa zamanlayıcı kayıtları durdurulurken veya proje değiştirilirken silinir (molasız çalışma süresi). Elle oluşturulan kayıtlar etkilenmez. 0 = kapalı.</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_hint">“Sistem”, cihazın açık veya koyu mod ayarını izler.</string>
+    <string name="settings_dynamic_colors_hint">tikr renkleri yerine duvar kâğıdındaki renkleri kullan.</string>
+    <string name="settings_timer_notification">Çalışan zamanlayıcıyı bildirim olarak göster</string>
+    <string name="settings_language">Dil</string>
+    <string name="settings_language_system">Sistem varsayılanı</string>
+    <string name="settings_export_all">Tüm verileri dışa aktar</string>
+    <string name="settings_report_name">Raporlardaki ad</string>
+    <string name="settings_webhooks">Webhook\'lar ve broadcast\'ler</string>
+    <string name="settings_webhooks_text">Webhook\'lar ve broadcast\'ler bir kayıttaki her değişikliği olay olarak alır, örn. kendi sunucun, n8n veya Tasker için. Bağlantı yoksa olaylar saklanır ve daha sonra otomatik olarak iletilir.</string>
+    <string name="settings_retry_failed">Başarısızları yeniden gönder</string>
+    <string name="settings_control_text">Tasker, Automate vb. broadcast intent ile zamanlayıcıyı başlatabilir, durdurabilir veya kayıt oluşturabilir. Paket: %1$s</string>
+    <string name="settings_token">Komut token\'ı (boş = kontrol yok)</string>
+    <string name="settings_token_generate">Token oluştur</string>
+    <string name="settings_token_copied">Token kopyalandı</string>
+    <string name="settings_device_id">Cihaz kimliği: %1$s</string>
+</resources>

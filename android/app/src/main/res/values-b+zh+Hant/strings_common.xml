@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Häufige Wörter für alle Bildschirme. Englisch ist die Standard- und Rückfallsprache. -->
+<resources>
+    <string name="common_save">儲存</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_delete">刪除</string>
+    <string name="common_back">返回</string>
+    <string name="common_ok">確定</string>
+    <string name="common_close">關閉</string>
+    <string name="common_edit">編輯</string>
+    <string name="common_add">新增</string>
+    <string name="common_apply">套用</string>
+    <string name="common_remove">移除</string>
+    <string name="common_retry">重試</string>
+    <string name="common_none">無</string>
+    <string name="common_all">全部</string>
+    <string name="common_yes">是</string>
+    <string name="common_no">否</string>
+    <string name="common_name">名稱</string>
+    <string name="common_project">專案</string>
+    <string name="common_client">客戶</string>
+    <string name="common_no_project">無專案</string>
+    <string name="common_note">備註</string>
+    <string name="common_tags">標籤</string>
+    <string name="common_billable">可計費</string>
+    <string name="common_advanced">進階</string>
+    <string name="common_loading">載入中…</string>
+    <string name="common_error">錯誤</string>
+</resources>

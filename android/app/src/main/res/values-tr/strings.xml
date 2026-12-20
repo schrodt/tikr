@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Giriş yap, çıkış yap, mola ver ve proje değiştir. Daha fazlasını görmek için büyüt.</string>
+    <string name="tile_label">Giriş/Çıkış</string>
+</resources>

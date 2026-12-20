@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de las pantallas principales (opciones, proyectos, registros, informes, navegación). -->
+<resources>
+    <!-- Navegación -->
+    <string name="nav_today">Hoy</string>
+    <string name="nav_entries">Registros</string>
+    <string name="nav_reports">Informes</string>
+    <string name="nav_projects">Proyectos</string>
+    <string name="nav_settings">Opciones</string>
+
+    <!-- Elementos generales -->
+    <string name="ui_next">Siguiente</string>
+    <string name="ui_expand">Expandir</string>
+    <string name="ui_collapse">Contraer</string>
+
+    <!-- Informe de fallos -->
+    <string name="crash_time">Hora</string>
+
+    <!-- Exportar -->
+    <string name="export_share_title">Compartir exportación</string>
+    <string name="export_share">Compartir</string>
+
+    <!-- Registros -->
+    <string name="entries_title">Registros</string>
+    <string name="entries_add">Añadir registro</string>
+    <plurals name="entries_total">
+        <item quantity="one">Total: %1$s · %2$d registro</item>
+        <item quantity="many">Total: %1$s · %2$d registros</item>
+        <item quantity="other">Total: %1$s · %2$d registros</item>
+    </plurals>
+    <string name="entries_empty">No hay registros en este periodo. Usa + para añadir tiempo a posteriori.</string>
+    <string name="entries_week_label">Semana %1$d · %2$s – %3$s</string>
+
+    <!-- Editar registro -->
+    <string name="entry_title_new">Nuevo registro</string>
+    <string name="entry_title_edit">Editar registro</string>
+    <string name="entry_date">Fecha: %1$s</string>
+    <string name="entry_start_button">Inicio %1$s</string>
+    <string name="entry_end_button">Fin %1$s</string>
+    <string name="entry_end_running">Fin: en curso</string>
+    <string name="entry_running">El temporizador sigue en curso</string>
+    <string name="entry_break_minutes">Pausa (minutos)</string>
+    <string name="entry_working_time">Horas trabajadas: %1$s</string>
+    <string name="entry_tags_hint">Etiquetas (separadas por comas)</string>
+    <string name="entry_send_tmetric">Enviar a TMetric</string>
+    <string name="entry_tmetric_project_default">Valor del proyecto</string>
+    <string name="entry_tmetric_override">Distinto del valor del proyecto</string>
+    <string name="entry_error_break_too_long">La pausa es más larga que el tiempo trabajado.</string>
+    <string name="entry_start">Inicio</string>
+    <string name="entry_end">Fin</string>
+    <string name="entry_delete_title">¿Eliminar registro?</string>
+    <string name="entry_delete_text">Se eliminará el registro. Las integraciones conectadas reciben un evento de eliminación.</string>
+
+    <!-- Proyectos, clientes, etiquetas -->
+    <string name="manage_title">Proyectos</string>
+    <string name="manage_tab_clients">Clientes</string>
+    <string name="manage_projects_empty">Crea proyectos para asignar y analizar tu tiempo.</string>
+    <string name="manage_clients_empty">Los clientes se pueden asignar a proyectos.</string>
+    <string name="manage_tags_empty">Las etiquetas se crean automáticamente al introducirlas en los registros.</string>
+    <string name="manage_archived_suffix">%1$s (archivado)</string>
+    <string name="manage_billable_lower">facturable</string>
+    <string name="manage_ref">Ref.: %1$s</string>
+    <plurals name="manage_client_projects">
+        <item quantity="one">%d proyecto</item>
+        <item quantity="many">%d proyectos</item>
+        <item quantity="other">%d proyectos</item>
+    </plurals>
+    <string name="manage_client_new">Nuevo cliente</string>
+    <string name="manage_client_edit">Editar cliente</string>
+    <string name="manage_tag_new">Nueva etiqueta</string>
+    <string name="manage_tag_edit">Editar etiqueta</string>
+    <string name="manage_project_new">Nuevo proyecto</string>
+    <string name="manage_project_edit">Editar proyecto</string>
+    <string name="manage_no_client">Sin cliente</string>
+    <string name="manage_hourly_rate">Tarifa por hora (€)</string>
+    <string name="manage_external_ref">ID externo (opcional)</string>
+    <string name="manage_external_ref_hint">Se envía a las integraciones, p. ej. ticket o centro de coste</string>
+    <string name="manage_tmetric_project">Proyecto de TMetric</string>
+    <string name="manage_tmetric_auto">Automático: %1$s</string>
+    <string name="manage_tmetric_no_match_send">Sin coincidencia · enviar sin proyecto</string>
+    <string name="manage_tmetric_no_match_skip">Sin coincidencia · no enviar</string>
+    <string name="manage_tmetric_skip">No enviar</string>
+    <string name="manage_archived">Archivado</string>
+    <string name="manage_project_delete">Eliminar proyecto</string>
+    <string name="manage_project_delete_title">¿Eliminar proyecto?</string>
+    <string name="manage_project_delete_text">Los registros existentes se conservan, pero pierden su proyecto. También puedes archivar el proyecto.</string>
+
+    <!-- Informes -->
+    <string name="reports_title">Informes</string>
+    <string name="reports_actual">Real</string>
+    <string name="reports_target">Previsto</string>
+    <string name="reports_balance">Saldo hasta hoy</string>
+    <string name="reports_distribution">Desglose</string>
+    <string name="reports_group_projects">Proyectos</string>
+    <string name="reports_group_clients">Clientes</string>
+    <string name="reports_empty">No hay tiempo registrado.</string>
+    <string name="reports_per_day">Por día</string>
+    <string name="reports_export">Exportar este periodo</string>
+
+    <!-- Opciones -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_section_work">Jornada laboral</string>
+    <string name="settings_section_look">Apariencia</string>
+    <string name="settings_section_data">Datos y exportación</string>
+    <string name="settings_section_info">Información</string>
+    <string name="settings_crash_title">La app se cerró inesperadamente</string>
+    <string name="settings_crash_text">Hay un informe del último fallo. Contiene la versión de la app, el dispositivo y el mensaje de error técnico, pero ningún registro. Puedes adjuntarlo cuando informes del error.</string>
+    <string name="settings_crash_subject">Informe de fallo de tikr</string>
+    <string name="settings_crash_share_chooser">Compartir informe de fallo</string>
+    <string name="settings_crash_share">Compartir informe</string>
+    <string name="settings_crash_copied">Informe de fallo copiado</string>
+    <string name="settings_crash_dismiss">Descartar</string>
+    <string name="settings_copy">Copiar</string>
+    <string name="settings_work_hours_per_week">%1$s h por semana</string>
+    <string name="settings_work_legal_breaks">pausas legales</string>
+    <string name="settings_work_keep_short">conservar registros cortos</string>
+    <string name="settings_work_min_entry">mín. %1$d min</string>
+    <string name="settings_no_workdays">sin días laborables</string>
+    <string name="settings_nc_connected">Conectado · %1$s</string>
+    <string name="settings_nc_not_connected">No conectado</string>
+    <string name="settings_tm_not_set_up">No configurado</string>
+    <string name="settings_tm_off">Desactivado</string>
+    <plurals name="settings_tm_failed">
+        <item quantity="one">%d envío fallido</item>
+        <item quantity="many">%d envíos fallidos</item>
+        <item quantity="other">%d envíos fallidos</item>
+    </plurals>
+    <string name="settings_connected">Conectado</string>
+    <string name="settings_tm_pull_timer">Los temporizadores se toman de TMetric</string>
+    <plurals name="settings_tm_unmatched">
+        <item quantity="one">%d proyecto sin vincular</item>
+        <item quantity="many">%d proyectos sin vincular</item>
+        <item quantity="other">%d proyectos sin vincular</item>
+    </plurals>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_dynamic_colors">Colores del sistema</string>
+    <string name="settings_tikr_colors">Colores de tikr</string>
+    <string name="settings_data_summary">CSV, JSON, iCal · Nombre en informes</string>
+    <string name="settings_adv_no_webhooks">Sin webhooks</string>
+    <plurals name="settings_adv_integrations">
+        <item quantity="one">%d integración</item>
+        <item quantity="many">%d integraciones</item>
+        <item quantity="other">%d integraciones</item>
+    </plurals>
+    <string name="settings_adv_token">Comandos con token</string>
+    <string name="settings_adv_control">Control desde otras apps</string>
+    <string name="settings_failed_count">%1$d fallidos</string>
+    <string name="settings_sent_count">%1$d enviados</string>
+    <string name="settings_pending_count">%1$d pendientes</string>
+    <string name="settings_info_version">Versión %1$s</string>
+    <string name="settings_weekly_target">Horas previstas por semana</string>
+    <string name="settings_workdays">Días laborables</string>
+    <string name="settings_legal_breaks">Añadir pausas legales</string>
+    <string name="settings_legal_breaks_hint">Al fichar la salida: 30 min tras 6 h y 45 min tras 9 h de trabajo (ley alemana ArbZG § 4)</string>
+    <string name="settings_min_entry">Duración mínima de los registros del temporizador</string>
+    <string name="settings_min_unit">min</string>
+    <string name="settings_enter_number">Introduce un número</string>
+    <string name="settings_min_entry_max">Como máximo %1$d minutos</string>
+    <string name="settings_min_entry_zero">Los registros cortos nunca se descartan.</string>
+    <string name="settings_min_entry_hint">Los registros del temporizador más cortos se descartan al detener o cambiar de proyecto (tiempo trabajado sin pausas). Los registros creados a mano no se ven afectados. 0 = desactivado.</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_hint">“Sistema” sigue el modo claro u oscuro del dispositivo.</string>
+    <string name="settings_dynamic_colors_hint">Usa los colores del fondo de pantalla en lugar de los colores de tikr.</string>
+    <string name="settings_timer_notification">Mostrar el temporizador en curso como notificación</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Predeterminado del sistema</string>
+    <string name="settings_export_all">Exportar todos los datos</string>
+    <string name="settings_report_name">Nombre en informes</string>
+    <string name="settings_webhooks">Webhooks y broadcasts</string>
+    <string name="settings_webhooks_text">Los webhooks y broadcasts reciben cada cambio de un registro como evento, p. ej. para tu propio servidor, n8n o Tasker. Sin conexión, los eventos se guardan y se entregan automáticamente más tarde.</string>
+    <string name="settings_retry_failed">Reenviar fallidos</string>
+    <string name="settings_control_text">Tasker, Automate y similares pueden iniciar o detener el temporizador o crear registros mediante un broadcast intent. Paquete: %1$s</string>
+    <string name="settings_token">Token de comandos (vacío = sin comprobación)</string>
+    <string name="settings_token_generate">Generar token</string>
+    <string name="settings_token_copied">Token copiado</string>
+    <string name="settings_device_id">ID del dispositivo: %1$s</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Ficha entrada y salida, haz pausas y cambia de proyecto. Amplíalo para ver más.</string>
+    <string name="tile_label">Fichar</string>
+</resources>

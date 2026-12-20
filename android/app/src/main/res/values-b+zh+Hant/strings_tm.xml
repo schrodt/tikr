@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TMetric und andere Schnittstellen (Webhook, Broadcast). Englisch ist die Standard- und Rückfallsprache. -->
+<resources>
+    <!-- TMetric: Einstellungen -->
+    <string name="tm_error_no_account">找不到 TMetric 帳號</string>
+    <string name="tm_api_token">API 權杖</string>
+    <string name="tm_api_token_hint">TMetric → My profile →「Get new API token」。有效期限一年。</string>
+    <string name="tm_connect">連線</string>
+    <string name="tm_reload">重新載入</string>
+    <plurals name="tm_account_summary">
+        <item quantity="other">帳號：%1$s · %2$d 個專案</item>
+    </plurals>
+    <plurals name="tm_projects_imported">
+        <item quantity="other">已匯入 %d 個專案</item>
+    </plurals>
+    <string name="tm_projects_imported_save_hint">。輕觸「儲存」以保留對應設定。</string>
+    <plurals name="tm_unmatched_title">
+        <item quantity="other">%d 個專案沒有對應的 TMetric 專案</item>
+    </plurals>
+    <string name="tm_unmatched_send">這些專案的紀錄會以無專案方式傳送至 TMetric，並將專案名稱寫入備註。請在下方設定對應，或選擇「不傳送」。</string>
+    <string name="tm_unmatched_hold">在下方設定對應之前，這些專案的紀錄不會傳送。</string>
+    <string name="tm_project_mapping">專案對應</string>
+    <string name="tm_project_mapping_hint">未設定對應時，會使用同名的 TMetric 專案；若沒有同名專案，專案名稱會寫入備註。選擇「不傳送」時，該專案的紀錄只會保留在應用程式中；編輯時可針對個別紀錄納入或排除。</string>
+    <string name="tm_map_auto">自動：%1$s</string>
+    <string name="tm_map_none_send">無 TMetric 專案 · 以無專案方式傳送</string>
+    <string name="tm_map_none_skip">無 TMetric 專案 · 不傳送</string>
+    <string name="tm_do_not_send">不傳送</string>
+    <string name="tm_pull_timer">跟隨 TMetric 的計時器</string>
+    <string name="tm_pull_timer_hint">當你在 TMetric 中開始或停止計時器時，tikr 也會跟著執行。應用程式開啟時約一分鐘後同步，否則約 15 分鐘後。開始時間以 TMetric 為準。</string>
+    <string name="tm_timeline_note">注意：TMetric 使用無間斷的時間軸。傳送的紀錄會覆寫該處同一時段的所有內容。休息時間會從結束時間扣除，跨越午夜的紀錄會被拆分。</string>
+    <string name="tm_send_unmatched">傳送沒有對應 TMetric 專案的專案</string>
+    <string name="tm_send_unmatched_on">以無專案方式傳送，專案名稱寫入備註</string>
+    <string name="tm_send_unmatched_off">關閉：在專案設定對應前，紀錄只保留在 tikr 中</string>
+    <string name="tm_account">帳號</string>
+    <string name="tm_send_without_project">傳送無專案的紀錄</string>
+    <string name="tm_send_without_project_hint">除非紀錄本身另有設定，否則一律適用</string>
+    <string name="tm_send_tags">傳送標籤</string>
+    <string name="tm_send_tags_hint">TMetric 會自動建立缺少的標籤</string>
+    <plurals name="tm_resend_started">
+        <item quantity="other">正在傳送 %d 則紀錄</item>
+    </plurals>
+    <string name="tm_resend_30_days">傳送過去 30 天的紀錄</string>
+    <plurals name="tm_resync_entries">
+        <item quantity="other">正在 TMetric 中更新 %d 則紀錄</item>
+    </plurals>
+
+    <!-- TMetric: Projekte übernehmen -->
+    <string name="tm_import_all_present">所有 TMetric 專案皆已存在</string>
+    <string name="tm_import_projects_button">從 TMetric 匯入專案（%1$d 個新專案）</string>
+    <string name="tm_import_projects">從 TMetric 匯入專案</string>
+    <string name="tm_import_projects_hint">所選專案會連同其客戶在 tikr 中建立，並對應至 TMetric 專案。缺少的客戶會由應用程式自動建立。</string>
+    <string name="tm_billable">可計費</string>
+    <string name="tm_not_billable">不可計費</string>
+    <string name="tm_already_present">已存在</string>
+    <string name="tm_import_count">匯入 %1$d 個</string>
+
+    <!-- TMetric: Einträge übernehmen -->
+    <string name="tm_range_this_week">本週</string>
+    <string name="tm_range_last_week">上週</string>
+    <string name="tm_range_this_month">本月</string>
+    <string name="tm_range_last_month">上月</string>
+    <string name="tm_range_last_30">過去 30 天</string>
+    <string name="tm_import_entries">從 TMetric 匯入紀錄</string>
+    <string name="tm_import_entries_hint">TMetric 中已完成的紀錄會在 tikr 中建立，並與 TMetric 保持連結。缺少的專案會由 tikr 自動建立。tikr 已有的紀錄不會再列出。</string>
+    <string name="tm_error_load_failed">載入失敗</string>
+    <string name="tm_no_new_entries">沒有新紀錄</string>
+    <string name="tm_new_count">%1$d 則新紀錄</string>
+    <string name="tm_known_count">%1$d 則已在 tikr 中</string>
+    <string name="tm_overlaps">與 tikr 紀錄重疊</string>
+    <string name="tm_load">載入</string>
+    <plurals name="tm_entries_imported">
+        <item quantity="other">已匯入 %d 則紀錄</item>
+    </plurals>
+    <string name="tm_error_import_failed">匯入失敗</string>
+
+    <!-- TMetric: Fehler -->
+    <string name="tm_error_unreachable">無法連線至 TMetric：%1$s</string>
+    <string name="tm_error_401">TMetric 拒絕此權杖（無效或已過期）</string>
+    <string name="tm_error_403">在 TMetric 中沒有權限</string>
+    <string name="tm_error_404">在 TMetric 中找不到</string>
+    <string name="tm_error_429">對 TMetric 的請求過多</string>
+    <string name="tm_error_http">TMetric：HTTP %1$d</string>
+    <string name="tm_error_not_configured">尚未設定 TMetric</string>
+    <string name="tm_error_connector_missing">找不到 TMetric 連線</string>
+
+    <!-- Schnittstellen: Typen -->
+    <string name="conn_type_webhook">Webhook / REST</string>
+    <string name="conn_type_webhook_desc">透過 HTTP 將每個事件傳送至一個網址，例如你自己的伺服器、n8n、Make 或其他工具的 API。</string>
+    <string name="conn_type_broadcast">Android 廣播</string>
+    <string name="conn_type_broadcast_desc">向裝置上的其他應用程式傳送 Intent，例如 Tasker 或 Automate。</string>
+    <string name="conn_type_tmetric">TMetric</string>
+    <string name="conn_type_tmetric_desc">將已完成的紀錄傳送至你的 TMetric 帳號；修改和刪除也會一併同步。</string>
+    <string name="conn_type_nextcloud">Nextcloud 行事曆</string>
+    <string name="conn_type_nextcloud_desc">將每則已完成的紀錄以活動形式寫入 Nextcloud 行事曆（CalDAV）。</string>
+
+    <!-- Schnittstellen: Ereignisse -->
+    <string name="conn_event_timer_started">計時器已開始</string>
+    <string name="conn_event_timer_stopped">計時器已停止</string>
+    <string name="conn_event_pause_started">休息開始</string>
+    <string name="conn_event_pause_ended">休息結束</string>
+    <string name="conn_event_entry_created">紀錄已建立</string>
+    <string name="conn_event_entry_updated">紀錄已修改</string>
+    <string name="conn_event_entry_deleted">紀錄已刪除</string>
+    <string name="conn_event_test">測試事件</string>
+
+    <!-- Schnittstellen: Bearbeiten -->
+    <string name="conn_preset_own_server">自有伺服器</string>
+    <string name="conn_preset_full_event">完整事件（JSON）</string>
+    <string name="conn_preset_compact_json">精簡 JSON</string>
+    <string name="conn_preset_chat">聊天訊息（Slack、Mattermost、Rocket.Chat）</string>
+    <string name="conn_preset_form">表單（x-www-form-urlencoded）</string>
+    <string name="conn_active">啟用</string>
+    <string name="conn_events_hint">事件（未選擇 = 全部）</string>
+    <string name="conn_apply_preset">使用範本</string>
+    <string name="conn_url_placeholder_hint">可使用預留位置，例如 …/entries/{{entry.id}}</string>
+    <string name="conn_method">方法</string>
+    <string name="conn_bearer">Bearer 權杖（選填）</string>
+    <string name="conn_hmac">HMAC 密鑰（選填）</string>
+    <string name="conn_hmac_hint">為內文簽章：X-ZE-Signature = sha256(timestamp.body)</string>
+    <string name="conn_show_secrets">顯示密鑰</string>
+    <string name="conn_headers">額外標頭（每行一個，Name: Value）</string>
+    <string name="conn_headers_hint">例如 X-Api-Key: abc123</string>
+    <string name="conn_body">內文範本（空白 = 完整事件）</string>
+    <string name="conn_body_hint">預留位置：{{event}}、{{entry.id}}、{{entry.start}}、{{entry.end}}、{{entry.duration_minutes}}、{{entry.project_name}}、{{entry.note}}、{{json:…}}、{{payload}}</string>
+    <string name="conn_intent_action">Intent 動作</string>
+    <string name="conn_target_package">目標套件（選填）</string>
+    <string name="conn_target_package_hint">空白 = 所有接收此動作的應用程式（例如 Tasker 設定檔「Intent Received」）</string>
+    <string name="conn_broadcast_extras">Extras：event, event_id, entry_id, start, end, running, duration_seconds, duration_minutes, project, project_id, client, note, tags, payload (JSON)</string>
+    <string name="conn_test_ok">成功：測試事件已送達</string>
+    <string name="conn_test_retry">錯誤（暫時性）：%1$s</string>
+    <string name="conn_test_fatal">錯誤：%1$s</string>
+    <string name="conn_test_unknown">未知的類型</string>
+    <string name="conn_sending">傳送中…</string>
+    <string name="conn_send_test">傳送測試</string>
+    <string name="conn_delete_title">要刪除連線嗎？</string>
+    <string name="conn_delete_text">此連線尚未送達的事件將會被捨棄。</string>
+
+    <!-- Schnittstellen: Zustellung und Hinweise -->
+    <string name="conn_error_unreadable">無法讀取事件</string>
+    <string name="conn_error_invalid_config">設定無效：%1$s</string>
+    <string name="conn_cleartext_unknown">未加密（http）。權杖和時間可能被他人讀取。</string>
+    <string name="conn_cleartext_local">未加密（http）：請僅在自己的網路中或透過 VPN 使用。</string>
+    <string name="conn_cleartext_internet">透過網際網路未加密傳輸（http）：權杖和時間可能被他人讀取。建議改用 https://。</string>
+</resources>

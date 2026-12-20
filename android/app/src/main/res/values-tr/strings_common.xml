@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Häufige Wörter für alle Bildschirme. Englisch ist die Standard- und Rückfallsprache. -->
+<resources>
+    <string name="common_save">Kaydet</string>
+    <string name="common_cancel">İptal</string>
+    <string name="common_delete">Sil</string>
+    <string name="common_back">Geri</string>
+    <string name="common_ok">Tamam</string>
+    <string name="common_close">Kapat</string>
+    <string name="common_edit">Düzenle</string>
+    <string name="common_add">Ekle</string>
+    <string name="common_apply">Uygula</string>
+    <string name="common_remove">Kaldır</string>
+    <string name="common_retry">Tekrar dene</string>
+    <string name="common_none">Yok</string>
+    <string name="common_all">Tümü</string>
+    <string name="common_yes">Evet</string>
+    <string name="common_no">Hayır</string>
+    <string name="common_name">Ad</string>
+    <string name="common_project">Proje</string>
+    <string name="common_client">Müşteri</string>
+    <string name="common_no_project">Proje yok</string>
+    <string name="common_note">Not</string>
+    <string name="common_tags">Etiketler</string>
+    <string name="common_billable">Faturalandırılabilir</string>
+    <string name="common_advanced">Gelişmiş</string>
+    <string name="common_loading">Yükleniyor …</string>
+    <string name="common_error">Hata</string>
+</resources>

@@ -436,9 +436,10 @@ def export_csv(
     project: Optional[str] = None,
     client: Optional[str] = None,
     billable: Optional[bool] = None,
-    lang: str = Query(default="de", description="Sprache der Spaltenköpfe und Werte: de (Standard) oder en"),
+    lang: str = Query(default="de", description="Sprache der Spaltenköpfe und Werte: de (Standard); jede andere Sprache liefert die englische Fassung"),
 ) -> Response:
-    text = CSV_TEXT.get((lang or "").lower(), CSV_TEXT["de"])
+    code = (lang or "").strip().lower().split("-")[0] or "de"
+    text = CSV_TEXT["de"] if code == "de" else CSV_TEXT["en"]
     with db() as conn:
         rows = _query_entries(conn, date_from, date_to, project, client=client, billable=billable)
     buf = io.StringIO()

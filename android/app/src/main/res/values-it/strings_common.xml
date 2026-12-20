@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Häufige Wörter für alle Bildschirme. Englisch ist die Standard- und Rückfallsprache. -->
+<resources>
+    <string name="common_save">Salva</string>
+    <string name="common_cancel">Annulla</string>
+    <string name="common_delete">Elimina</string>
+    <string name="common_back">Indietro</string>
+    <string name="common_ok">OK</string>
+    <string name="common_close">Chiudi</string>
+    <string name="common_edit">Modifica</string>
+    <string name="common_add">Aggiungi</string>
+    <string name="common_apply">Applica</string>
+    <string name="common_remove">Rimuovi</string>
+    <string name="common_retry">Riprova</string>
+    <string name="common_none">Nessuno</string>
+    <string name="common_all">Tutti</string>
+    <string name="common_yes">Sì</string>
+    <string name="common_no">No</string>
+    <string name="common_name">Nome</string>
+    <string name="common_project">Progetto</string>
+    <string name="common_client">Cliente</string>
+    <string name="common_no_project">Nessun progetto</string>
+    <string name="common_note">Nota</string>
+    <string name="common_tags">Tag</string>
+    <string name="common_billable">Fatturabile</string>
+    <string name="common_advanced">Avanzate</string>
+    <string name="common_loading">Caricamento …</string>
+    <string name="common_error">Errore</string>
+</resources>

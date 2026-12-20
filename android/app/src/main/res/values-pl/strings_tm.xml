@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TMetric: settings -->
+    <string name="tm_error_no_account">Nie znaleziono konta TMetric</string>
+    <string name="tm_api_token">Token API</string>
+    <string name="tm_api_token_hint">TMetric → Mój profil → „Get new API token”. Ważny przez rok.</string>
+    <string name="tm_connect">Połącz</string>
+    <string name="tm_reload">Odśwież</string>
+    <plurals name="tm_account_summary">
+        <item quantity="one">Konto: %1$s · %2$d projekt</item>
+        <item quantity="few">Konto: %1$s · %2$d projekty</item>
+        <item quantity="many">Konto: %1$s · %2$d projektów</item>
+        <item quantity="other">Konto: %1$s · %2$d projektu</item>
+    </plurals>
+    <plurals name="tm_projects_imported">
+        <item quantity="one">Zaimportowano %d projekt</item>
+        <item quantity="few">Zaimportowano %d projekty</item>
+        <item quantity="many">Zaimportowano %d projektów</item>
+        <item quantity="other">Zaimportowano %d projektu</item>
+    </plurals>
+    <string name="tm_projects_imported_save_hint">. Dotknij „Zapisz”, aby zachować przypisanie.</string>
+    <plurals name="tm_unmatched_title">
+        <item quantity="one">%d projekt bez projektu TMetric</item>
+        <item quantity="few">%d projekty bez projektu TMetric</item>
+        <item quantity="many">%d projektów bez projektu TMetric</item>
+        <item quantity="other">%d projektu bez projektu TMetric</item>
+    </plurals>
+    <string name="tm_unmatched_send">Ich wpisy są wysyłane do TMetric bez projektu, z nazwą projektu w notatce. Przypisz je poniżej lub wybierz „Nie wysyłaj”.</string>
+    <string name="tm_unmatched_hold">Ich wpisy nie zostaną wysłane, dopóki nie przypiszesz ich poniżej.</string>
+    <string name="tm_project_mapping">Przypisanie projektów</string>
+    <string name="tm_project_mapping_hint">Bez przypisania używany jest projekt TMetric o tej samej nazwie. Jeśli go nie ma, nazwa projektu trafia do notatki. Przy „Nie wysyłaj” wpisy projektu zostają tylko w aplikacji; pojedyncze wpisy można dołączyć lub wykluczyć podczas edycji.</string>
+    <string name="tm_map_auto">Automatycznie: %1$s</string>
+    <string name="tm_map_none_send">Brak projektu TMetric · wysyłaj bez projektu</string>
+    <string name="tm_map_none_skip">Brak projektu TMetric · nie wysyłaj</string>
+    <string name="tm_do_not_send">Nie wysyłaj</string>
+    <string name="tm_pull_timer">Śledź timery z TMetric</string>
+    <string name="tm_pull_timer_hint">Gdy uruchomisz lub zatrzymasz timer w TMetric, tikr zrobi to samo. Po około minucie, gdy aplikacja jest otwarta, w przeciwnym razie po około 15 minutach. Godzina rozpoczęcia pochodzi z TMetric.</string>
+    <string name="tm_timeline_note">Uwaga: TMetric prowadzi ciągłą oś czasu bez luk. Wysłany wpis nadpisuje wszystko, co jest tam w tym samym okresie. Przerwy są odejmowane od końca, wpisy przechodzące przez północ są dzielone.</string>
+    <string name="tm_send_unmatched">Wysyłaj projekty bez odpowiednika w TMetric</string>
+    <string name="tm_send_unmatched_on">Bez projektu, nazwa projektu w notatce</string>
+    <string name="tm_send_unmatched_off">Wył.: wpisy zostają tylko w tikr, dopóki projekt nie zostanie przypisany</string>
+    <string name="tm_account">Konto</string>
+    <string name="tm_send_without_project">Wysyłaj wpisy bez projektu</string>
+    <string name="tm_send_without_project_hint">Obowiązuje, chyba że we wpisie ustawiono inaczej</string>
+    <string name="tm_send_tags">Wysyłaj tagi</string>
+    <string name="tm_send_tags_hint">TMetric sam tworzy brakujące tagi</string>
+    <plurals name="tm_resend_started">
+        <item quantity="one">Wysyłanie %d wpisu</item>
+        <item quantity="few">Wysyłanie %d wpisów</item>
+        <item quantity="many">Wysyłanie %d wpisów</item>
+        <item quantity="other">Wysyłanie %d wpisu</item>
+    </plurals>
+    <string name="tm_resend_30_days">Wyślij wpisy z ostatnich 30 dni</string>
+    <plurals name="tm_resync_entries">
+        <item quantity="one">Aktualizowanie %d wpisu w TMetric</item>
+        <item quantity="few">Aktualizowanie %d wpisów w TMetric</item>
+        <item quantity="many">Aktualizowanie %d wpisów w TMetric</item>
+        <item quantity="other">Aktualizowanie %d wpisu w TMetric</item>
+    </plurals>
+
+    <!-- TMetric: import projects -->
+    <string name="tm_import_all_present">Wszystkie projekty TMetric już są</string>
+    <string name="tm_import_projects_button">Importuj projekty z TMetric (nowe: %1$d)</string>
+    <string name="tm_import_projects">Importuj projekty z TMetric</string>
+    <string name="tm_import_projects_hint">Wybrane projekty zostaną utworzone w tikr wraz z klientem i przypisane do projektu TMetric. Aplikacja tworzy brakujących klientów.</string>
+    <string name="tm_billable">rozliczalny</string>
+    <string name="tm_not_billable">nierozliczalny</string>
+    <string name="tm_already_present">już istnieje</string>
+    <string name="tm_import_count">Importuj (%1$d)</string>
+
+    <!-- TMetric: import entries -->
+    <string name="tm_range_this_week">Ten tydzień</string>
+    <string name="tm_range_last_week">Poprzedni tydzień</string>
+    <string name="tm_range_this_month">Ten miesiąc</string>
+    <string name="tm_range_last_month">Poprzedni miesiąc</string>
+    <string name="tm_range_last_30">Ostatnie 30 dni</string>
+    <string name="tm_import_entries">Importuj wpisy z TMetric</string>
+    <string name="tm_import_entries_hint">Zakończone wpisy z TMetric są tworzone w tikr i pozostają powiązane z TMetric. tikr tworzy brakujące projekty. Wpisy, które tikr już zna, nie są proponowane.</string>
+    <string name="tm_error_load_failed">Wczytywanie nie powiodło się</string>
+    <string name="tm_no_new_entries">Brak nowych wpisów</string>
+    <string name="tm_new_count">Nowe: %1$d</string>
+    <string name="tm_known_count">Już w tikr: %1$d</string>
+    <string name="tm_overlaps">nakłada się na wpis w tikr</string>
+    <string name="tm_load">Wczytaj</string>
+    <plurals name="tm_entries_imported">
+        <item quantity="one">Zaimportowano %d wpis</item>
+        <item quantity="few">Zaimportowano %d wpisy</item>
+        <item quantity="many">Zaimportowano %d wpisów</item>
+        <item quantity="other">Zaimportowano %d wpisu</item>
+    </plurals>
+    <string name="tm_error_import_failed">Import nie powiódł się</string>
+
+    <!-- TMetric: errors -->
+    <string name="tm_error_unreachable">TMetric nieosiągalny: %1$s</string>
+    <string name="tm_error_401">TMetric odrzuca token (nieprawidłowy lub wygasły)</string>
+    <string name="tm_error_403">Brak uprawnień w TMetric</string>
+    <string name="tm_error_404">Nie znaleziono w TMetric</string>
+    <string name="tm_error_429">Zbyt wiele żądań do TMetric</string>
+    <string name="tm_error_http">TMetric: HTTP %1$d</string>
+    <string name="tm_error_not_configured">TMetric nie jest skonfigurowany</string>
+    <string name="tm_error_connector_missing">Nie znaleziono połączenia z TMetric</string>
+
+    <!-- Integrations: types -->
+    <string name="conn_type_webhook">Webhook / REST</string>
+    <string name="conn_type_webhook_desc">Wysyła każde zdarzenie przez HTTP pod adres URL, np. na własny serwer, do n8n, Make lub API narzędzia.</string>
+    <string name="conn_type_broadcast">Broadcast Androida</string>
+    <string name="conn_type_broadcast_desc">Wysyła intent do innych aplikacji na urządzeniu, np. Tasker lub Automate.</string>
+    <string name="conn_type_tmetric">TMetric</string>
+    <string name="conn_type_tmetric_desc">Wysyła zakończone wpisy na twoje konto TMetric; zmiany i usunięcia też są przenoszone.</string>
+    <string name="conn_type_nextcloud">Kalendarz Nextcloud</string>
+    <string name="conn_type_nextcloud_desc">Zapisuje każdy zakończony wpis jako wydarzenie w kalendarzu Nextcloud (CalDAV).</string>
+
+    <!-- Integrations: events -->
+    <string name="conn_event_timer_started">Timer uruchomiony</string>
+    <string name="conn_event_timer_stopped">Timer zatrzymany</string>
+    <string name="conn_event_pause_started">Przerwa rozpoczęta</string>
+    <string name="conn_event_pause_ended">Przerwa zakończona</string>
+    <string name="conn_event_entry_created">Wpis utworzony</string>
+    <string name="conn_event_entry_updated">Wpis zmieniony</string>
+    <string name="conn_event_entry_deleted">Wpis usunięty</string>
+    <string name="conn_event_test">Zdarzenie testowe</string>
+
+    <!-- Integrations: editing -->
+    <string name="conn_preset_own_server">Własny serwer</string>
+    <string name="conn_preset_full_event">Pełne zdarzenie (JSON)</string>
+    <string name="conn_preset_compact_json">Kompaktowy JSON</string>
+    <string name="conn_preset_chat">Wiadomość czatu (Slack, Mattermost, Rocket.Chat)</string>
+    <string name="conn_preset_form">Formularz (x-www-form-urlencoded)</string>
+    <string name="conn_active">Aktywne</string>
+    <string name="conn_events_hint">Zdarzenia (nic nie wybrano = wszystkie)</string>
+    <string name="conn_apply_preset">Użyj szablonu</string>
+    <string name="conn_url_placeholder_hint">Dozwolone symbole zastępcze, np. …/entries/{{entry.id}}</string>
+    <string name="conn_method">Metoda</string>
+    <string name="conn_bearer">Token Bearer (opcjonalnie)</string>
+    <string name="conn_hmac">Sekret HMAC (opcjonalnie)</string>
+    <string name="conn_hmac_hint">Podpisuje treść: X-ZE-Signature = sha256(timestamp.body)</string>
+    <string name="conn_show_secrets">Pokaż sekrety</string>
+    <string name="conn_headers">Dodatkowe nagłówki (jeden na wiersz, Nazwa: Wartość)</string>
+    <string name="conn_headers_hint">np. X-Api-Key: abc123</string>
+    <string name="conn_body">Szablon treści (puste = pełne zdarzenie)</string>
+    <string name="conn_body_hint">Symbole zastępcze: {{event}}, {{entry.id}}, {{entry.start}}, {{entry.end}}, {{entry.duration_minutes}}, {{entry.project_name}}, {{entry.note}}, {{json:…}}, {{payload}}</string>
+    <string name="conn_intent_action">Akcja intentu</string>
+    <string name="conn_target_package">Pakiet docelowy (opcjonalnie)</string>
+    <string name="conn_target_package_hint">Puste = wszystkie aplikacje odbierające akcję (np. profil Taskera „Intent Received”)</string>
+    <string name="conn_broadcast_extras">Dodatki (extras): event, event_id, entry_id, start, end, running, duration_seconds, duration_minutes, project, project_id, client, note, tags, payload (JSON)</string>
+    <string name="conn_test_ok">OK: zdarzenie testowe dostarczone</string>
+    <string name="conn_test_retry">Błąd (tymczasowy): %1$s</string>
+    <string name="conn_test_fatal">Błąd: %1$s</string>
+    <string name="conn_test_unknown">Nieznany typ</string>
+    <string name="conn_sending">Wysyłanie …</string>
+    <string name="conn_send_test">Wyślij test</string>
+    <string name="conn_delete_title">Usunąć połączenie?</string>
+    <string name="conn_delete_text">Niedostarczone jeszcze zdarzenia tego połączenia zostaną odrzucone.</string>
+
+    <!-- Integrations: delivery and notices -->
+    <string name="conn_error_unreadable">Nie można odczytać zdarzenia</string>
+    <string name="conn_error_invalid_config">Nieprawidłowa konfiguracja: %1$s</string>
+    <string name="conn_cleartext_unknown">Bez szyfrowania (http). Token i godziny mogą odczytać inni.</string>
+    <string name="conn_cleartext_local">Bez szyfrowania (http) – używaj tylko we własnej sieci lub przez VPN.</string>
+    <string name="conn_cleartext_internet">Bez szyfrowania (http) przez internet: token i godziny mogą odczytać inni. Lepiej użyj https://.</string>
+</resources>

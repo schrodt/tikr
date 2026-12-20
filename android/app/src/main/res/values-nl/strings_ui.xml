@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_today">Vandaag</string>
+    <string name="nav_entries">Registraties</string>
+    <string name="nav_reports">Rapporten</string>
+    <string name="nav_projects">Projecten</string>
+    <string name="nav_settings">Opties</string>
+
+    <!-- Allgemeine Bausteine -->
+    <string name="ui_next">Volgende</string>
+    <string name="ui_expand">Uitvouwen</string>
+    <string name="ui_collapse">Samenvouwen</string>
+
+    <!-- Absturzbericht -->
+    <string name="crash_time">Tijd</string>
+
+    <!-- Export -->
+    <string name="export_share_title">Export delen</string>
+    <string name="export_share">Delen</string>
+
+    <!-- Einträge -->
+    <string name="entries_title">Registraties</string>
+    <string name="entries_add">Registratie toevoegen</string>
+    <plurals name="entries_total">
+        <item quantity="one">Totaal: %1$s · %2$d registratie</item>
+        <item quantity="other">Totaal: %1$s · %2$d registraties</item>
+    </plurals>
+    <string name="entries_empty">Geen registraties in deze periode. Gebruik + om achteraf tijd toe te voegen.</string>
+    <string name="entries_week_label">Week %1$d · %2$s – %3$s</string>
+
+    <!-- Eintrag bearbeiten -->
+    <string name="entry_title_new">Nieuwe registratie</string>
+    <string name="entry_title_edit">Registratie bewerken</string>
+    <string name="entry_date">Datum: %1$s</string>
+    <string name="entry_start_button">Start %1$s</string>
+    <string name="entry_end_button">Einde %1$s</string>
+    <string name="entry_end_running">Einde: loopt</string>
+    <string name="entry_running">Timer loopt nog</string>
+    <string name="entry_break_minutes">Pauze (minuten)</string>
+    <string name="entry_working_time">Werktijd: %1$s</string>
+    <string name="entry_tags_hint">Tags (kommagescheiden)</string>
+    <string name="entry_send_tmetric">Naar TMetric verzenden</string>
+    <string name="entry_tmetric_project_default">Projectstandaard</string>
+    <string name="entry_tmetric_override">Wijkt af van de projectstandaard</string>
+    <string name="entry_error_break_too_long">De pauze is langer dan de werktijd.</string>
+    <string name="entry_start">Start</string>
+    <string name="entry_end">Einde</string>
+    <string name="entry_delete_title">Registratie verwijderen?</string>
+    <string name="entry_delete_text">De registratie wordt verwijderd. Gekoppelde integraties ontvangen een verwijdergebeurtenis.</string>
+
+    <!-- Projekte, Kunden, Tags -->
+    <string name="manage_title">Projecten</string>
+    <string name="manage_tab_clients">Klanten</string>
+    <string name="manage_projects_empty">Maak projecten aan om je tijd toe te wijzen en te analyseren.</string>
+    <string name="manage_clients_empty">Klanten kunnen aan projecten worden toegewezen.</string>
+    <string name="manage_tags_empty">Tags worden automatisch aangemaakt als je ze bij registraties invoert.</string>
+    <string name="manage_archived_suffix">%1$s (gearchiveerd)</string>
+    <string name="manage_billable_lower">declarabel</string>
+    <string name="manage_ref">Ref: %1$s</string>
+    <plurals name="manage_client_projects">
+        <item quantity="one">%d project</item>
+        <item quantity="other">%d projecten</item>
+    </plurals>
+    <string name="manage_client_new">Nieuwe klant</string>
+    <string name="manage_client_edit">Klant bewerken</string>
+    <string name="manage_tag_new">Nieuwe tag</string>
+    <string name="manage_tag_edit">Tag bewerken</string>
+    <string name="manage_project_new">Nieuw project</string>
+    <string name="manage_project_edit">Project bewerken</string>
+    <string name="manage_no_client">Geen klant</string>
+    <string name="manage_hourly_rate">Uurtarief (€)</string>
+    <string name="manage_external_ref">Externe ID (optioneel)</string>
+    <string name="manage_external_ref_hint">Wordt meegestuurd naar integraties, bijv. ticket of kostenplaats</string>
+    <string name="manage_tmetric_project">TMetric-project</string>
+    <string name="manage_tmetric_auto">Automatisch: %1$s</string>
+    <string name="manage_tmetric_no_match_send">Geen match · zonder project verzenden</string>
+    <string name="manage_tmetric_no_match_skip">Geen match · niet verzenden</string>
+    <string name="manage_tmetric_skip">Niet verzenden</string>
+    <string name="manage_archived">Gearchiveerd</string>
+    <string name="manage_project_delete">Project verwijderen</string>
+    <string name="manage_project_delete_title">Project verwijderen?</string>
+    <string name="manage_project_delete_text">Bestaande registraties blijven bewaard, maar verliezen hun project. Je kunt het project ook archiveren.</string>
+
+    <!-- Auswertung -->
+    <string name="reports_title">Rapporten</string>
+    <string name="reports_actual">Werkelijk</string>
+    <string name="reports_target">Doel</string>
+    <string name="reports_balance">Saldo tot nu toe</string>
+    <string name="reports_distribution">Verdeling</string>
+    <string name="reports_group_projects">Projecten</string>
+    <string name="reports_group_clients">Klanten</string>
+    <string name="reports_empty">Geen tijd geregistreerd.</string>
+    <string name="reports_per_day">Per dag</string>
+    <string name="reports_export">Deze periode exporteren</string>
+
+    <!-- Optionen -->
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_section_work">Werktijd</string>
+    <string name="settings_section_look">Weergave</string>
+    <string name="settings_section_data">Gegevens &amp; export</string>
+    <string name="settings_section_info">Over</string>
+    <string name="settings_crash_title">De app is gecrasht</string>
+    <string name="settings_crash_text">Er is een rapport van de laatste crash. Het bevat de appversie, het apparaat en de technische foutmelding, maar geen registraties. Voeg het gerust toe als je de fout meldt.</string>
+    <string name="settings_crash_subject">tikr-crashrapport</string>
+    <string name="settings_crash_share_chooser">Crashrapport delen</string>
+    <string name="settings_crash_share">Rapport delen</string>
+    <string name="settings_crash_copied">Crashrapport gekopieerd</string>
+    <string name="settings_crash_dismiss">Negeren</string>
+    <string name="settings_copy">Kopiëren</string>
+    <string name="settings_work_hours_per_week">%1$s u per week</string>
+    <string name="settings_work_legal_breaks">wettelijke pauzes</string>
+    <string name="settings_work_keep_short">korte registraties bewaren</string>
+    <string name="settings_work_min_entry">min. %1$d min</string>
+    <string name="settings_no_workdays">geen werkdagen</string>
+    <string name="settings_nc_connected">Verbonden · %1$s</string>
+    <string name="settings_nc_not_connected">Niet verbonden</string>
+    <string name="settings_tm_not_set_up">Niet ingesteld</string>
+    <string name="settings_tm_off">Uitgeschakeld</string>
+    <plurals name="settings_tm_failed">
+        <item quantity="one">%d overdracht mislukt</item>
+        <item quantity="other">%d overdrachten mislukt</item>
+    </plurals>
+    <string name="settings_connected">Verbonden</string>
+    <string name="settings_tm_pull_timer">Timers worden uit TMetric overgenomen</string>
+    <plurals name="settings_tm_unmatched">
+        <item quantity="one">%d project niet gekoppeld</item>
+        <item quantity="other">%d projecten niet gekoppeld</item>
+    </plurals>
+    <string name="settings_theme_system">Systeem</string>
+    <string name="settings_theme_light">Licht</string>
+    <string name="settings_theme_dark">Donker</string>
+    <string name="settings_dynamic_colors">Systeemkleuren</string>
+    <string name="settings_tikr_colors">tikr-kleuren</string>
+    <string name="settings_data_summary">CSV, JSON, iCal · Naam op rapporten</string>
+    <string name="settings_adv_no_webhooks">Geen webhooks</string>
+    <plurals name="settings_adv_integrations">
+        <item quantity="one">%d integratie</item>
+        <item quantity="other">%d integraties</item>
+    </plurals>
+    <string name="settings_adv_token">Opdrachten met token</string>
+    <string name="settings_adv_control">Bediening door andere apps</string>
+    <string name="settings_failed_count">%1$d mislukt</string>
+    <string name="settings_sent_count">%1$d verzonden</string>
+    <string name="settings_pending_count">%1$d in de wachtrij</string>
+    <string name="settings_info_version">Versie %1$s</string>
+    <string name="settings_weekly_target">Doeluren per week</string>
+    <string name="settings_workdays">Werkdagen</string>
+    <string name="settings_legal_breaks">Wettelijke pauzes toevoegen</string>
+    <string name="settings_legal_breaks_hint">Bij uitklokken: 30 min na 6 u, 45 min na 9 u werk (Duitse ArbZG § 4)</string>
+    <string name="settings_min_entry">Minimale duur voor timerregistraties</string>
+    <string name="settings_min_unit">min</string>
+    <string name="settings_enter_number">Voer een getal in</string>
+    <string name="settings_min_entry_max">Maximaal %1$d minuten</string>
+    <string name="settings_min_entry_zero">Korte registraties worden nooit verwijderd.</string>
+    <string name="settings_min_entry_hint">Kortere timerregistraties worden bij stoppen of wisselen verwijderd (werktijd zonder pauzes). Handmatig aangemaakte registraties blijven onaangetast. 0 = uit.</string>
+    <string name="settings_theme">Thema</string>
+    <string name="settings_theme_hint">“Systeem” volgt de lichte of donkere modus van het apparaat.</string>
+    <string name="settings_dynamic_colors_hint">Kleuren van de achtergrond gebruiken in plaats van de tikr-kleuren.</string>
+    <string name="settings_timer_notification">Lopende timer als melding tonen</string>
+    <string name="settings_language">Taal</string>
+    <string name="settings_language_system">Systeemstandaard</string>
+    <string name="settings_export_all">Alle gegevens exporteren</string>
+    <string name="settings_report_name">Naam op rapporten</string>
+    <string name="settings_webhooks">Webhooks en broadcasts</string>
+    <string name="settings_webhooks_text">Webhooks en broadcasts ontvangen elke wijziging aan een registratie als gebeurtenis, bijv. voor je eigen server, n8n of Tasker. Zonder verbinding worden gebeurtenissen bewaard en later automatisch afgeleverd.</string>
+    <string name="settings_retry_failed">Mislukte opnieuw verzenden</string>
+    <string name="settings_control_text">Tasker, Automate &amp; co. kunnen via broadcast-intent de timer starten of stoppen of registraties aanmaken. Pakket: %1$s</string>
+    <string name="settings_token">Opdrachttoken (leeg = geen controle)</string>
+    <string name="settings_token_generate">Token genereren</string>
+    <string name="settings_token_copied">Token gekopieerd</string>
+    <string name="settings_device_id">Apparaat-ID: %1$s</string>
+</resources>

@@ -20,9 +20,7 @@ code { font-size: .9em; }
 .sub { color: var(--muted); font-size: 14px; margin-left: 2px; }
 .top-actions { display: flex; gap: 10px; align-items: center; }
 .top-right { display: flex; gap: 14px; align-items: center; }
-.lang { display: flex; gap: 2px; }
-.lang button { padding: 4px 8px; font-size: 12px; background: transparent; color: var(--muted); border-color: transparent; }
-.lang button.active { color: var(--text); border-color: var(--line); }
+.lang { width: auto; padding: 4px 6px; font-size: 12px; background: transparent; color: var(--muted); }
 main { max-width: 1100px; margin: 0 auto; padding: 0 16px 24px; }
 footer { text-align: center; padding: 16px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; }

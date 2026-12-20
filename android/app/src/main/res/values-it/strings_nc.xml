@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nextcloud: services and errors -->
+    <string name="nc_err_not_connected">Nextcloud non è collegato</string>
+    <string name="nc_err_no_calendar">Nessun calendario selezionato</string>
+    <string name="nc_err_keyword_missing">Parola chiave mancante</string>
+    <string name="nc_err_no_free_calendar_name">Nessun nome di calendario libero trovato</string>
+    <string name="nc_err_concurrent_changes">Il file è stato modificato più volte contemporaneamente, riprova</string>
+    <string name="nc_err_server_unreachable_detail">Server non raggiungibile: %1$s</string>
+    <string name="nc_http_401">Accesso rifiutato – password per app non valida o revocata</string>
+    <string name="nc_http_403">Accesso negato</string>
+    <string name="nc_http_404">Non trovato – l\'indirizzo del server è corretto?</string>
+    <string name="nc_http_405">Metodo non consentito</string>
+    <string name="nc_http_412">Il file è stato modificato nel frattempo</string>
+    <string name="nc_http_507">Lo spazio di Nextcloud è pieno</string>
+
+    <!-- Texts tikr writes into Nextcloud -->
+    <string name="nc_default_calendar_name">Orario di lavoro</string>
+    <string name="nc_connector_name">Calendario Nextcloud «%1$s»</string>
+    <string name="nc_reports_folder">Report</string>
+    <string name="nc_report_file_name">Foglio ore %1$s</string>
+
+    <!-- Status messages -->
+    <string name="nc_data_synced">Dati sincronizzati</string>
+    <plurals name="nc_data_synced_changes">
+        <item quantity="one">Dati sincronizzati, %d modifica applicata</item>
+        <item quantity="many">Dati sincronizzati, %d modifiche applicate</item>
+        <item quantity="other">Dati sincronizzati, %d modifiche applicate</item>
+    </plurals>
+    <plurals name="nc_reports_uploaded">
+        <item quantity="one">%d report salvato</item>
+        <item quantity="many">%d report salvati</item>
+        <item quantity="other">%d report salvati</item>
+    </plurals>
+    <plurals name="nc_import_new_suggestions">
+        <item quantity="one">%d nuovo suggerimento</item>
+        <item quantity="many">%d nuovi suggerimenti</item>
+        <item quantity="other">%d nuovi suggerimenti</item>
+    </plurals>
+    <string name="nc_import_updated">%d aggiornati</string>
+    <plurals name="nc_import_skipped">
+        <item quantity="one">%d evento saltato</item>
+        <item quantity="many">%d eventi saltati</item>
+        <item quantity="other">%d eventi saltati</item>
+    </plurals>
+
+    <!-- Background fetch interval -->
+    <plurals name="nc_interval_minutes">
+        <item quantity="one">Ogni minuto</item>
+        <item quantity="many">Ogni %d minuti</item>
+        <item quantity="other">Ogni %d minuti</item>
+    </plurals>
+    <string name="nc_interval_hourly">Ogni ora</string>
+    <string name="nc_interval_daily">Una volta al giorno</string>
+    <plurals name="nc_interval_hours">
+        <item quantity="one">Ogni ora</item>
+        <item quantity="many">Ogni %d ore</item>
+        <item quantity="other">Ogni %d ore</item>
+    </plurals>
+
+    <!-- Nextcloud screen -->
+    <string name="nc_quoted">«%1$s»</string>
+    <string name="nc_checking_login">Verifica accesso…</string>
+    <string name="nc_connected_as">Collegato come %1$s</string>
+    <string name="nc_disconnecting">Scollegamento…</string>
+    <string name="nc_disconnected">Nextcloud scollegato</string>
+    <string name="nc_calendar_write_title">Scrivi le voci nel calendario</string>
+    <string name="nc_calendar_write_on">Le tue voci appaiono come eventi in «%1$s»</string>
+    <string name="nc_off">Off</string>
+    <string name="nc_calendar_setting_up">Configurazione calendario…</string>
+    <string name="nc_calendar_write_off">Sincronizzazione calendario disattivata</string>
+    <string name="nc_calendar_new_entries_to">Le nuove voci vanno in «%1$s»</string>
+    <string name="nc_calendar_creating">Creazione calendario…</string>
+    <string name="nc_calendar_created">Calendario «%1$s» creato</string>
+    <string name="nc_stats_done">%d inviati</string>
+    <string name="nc_stats_pending">%d in attesa</string>
+    <string name="nc_stats_failed">%d non riusciti</string>
+    <string name="nc_import_title">Eventi come orario di lavoro</string>
+    <string name="nc_import_suggestions_from">Suggerimenti da %1$s</string>
+    <string name="nc_import_explain">Gli eventi passati dei calendari selezionati appaiono come suggerimenti nella schermata Oggi. Accettali con un tocco; il progetto deriva dalle tue regole.</string>
+    <string name="nc_import_background">Recupera in background</string>
+    <string name="nc_import_also_on_open">Anche a ogni apertura dell\'app. Android può ritardare il recupero in background, ad es. in modalità risparmio energetico.</string>
+    <string name="nc_import_skipped_explain">Vengono saltati gli eventi di un giorno intero, annullati, rifiutati e «liberi», così come quelli con una parola chiave di esclusione (in «Avanzate»).</string>
+    <string name="nc_last_run">Ultima esecuzione %1$s: %2$s</string>
+    <string name="nc_suggestions">Suggerimenti</string>
+    <string name="nc_assignment_rules">Regole di assegnazione</string>
+    <string name="nc_files_title">File, backup e sincronizzazione</string>
+    <string name="nc_files_folder">Cartella «%1$s» nei tuoi file Nextcloud</string>
+    <string name="nc_reports_switch">Salva report mensili</string>
+    <string name="nc_reports_switch_desc">Fogli ore in PDF e CSV per il mese corrente e quello precedente, aggiornati ogni 6 ore</string>
+    <string name="nc_sync_switch">Backup e sincronizzazione tra dispositivi</string>
+    <string name="nc_sync_switch_desc">Tutti i progetti e le voci sono salvati in %1$s/zeiterfassung-daten.json. Un secondo dispositivo con lo stesso account li riprende; le modifiche vengono unite (vince la più recente).</string>
+    <string name="nc_syncing">Sincronizzazione…</string>
+    <string name="nc_sync_now">Sincronizza ora</string>
+    <string name="nc_folder">Cartella</string>
+    <string name="nc_folder_explain">Qui vengono salvati i report mensili e il file di backup.</string>
+    <string name="nc_exclude_label">Parole chiave di esclusione</string>
+    <string name="nc_exclude_hint">Separate da virgola; gli eventi che ne contengono una nel titolo o come categoria vengono saltati</string>
+    <string name="nc_time_range">Intervallo di tempo</string>
+    <plurals name="nc_last_days">
+        <item quantity="one">Ultimo giorno</item>
+        <item quantity="many">Ultimi %d giorni</item>
+        <item quantity="other">Ultimi %d giorni</item>
+    </plurals>
+    <string name="nc_pushing">Trasferimento voci…</string>
+    <string name="nc_pushing_progress">Trasferimento %1$d di %2$d…</string>
+    <plurals name="nc_entries_in_calendar">
+        <item quantity="one">%d voce nel calendario</item>
+        <item quantity="many">%d voci nel calendario</item>
+        <item quantity="other">%d voci nel calendario</item>
+    </plurals>
+    <string name="nc_push_all">Trasferisci voci esistenti</string>
+    <string name="nc_push_all_explain">Scrive tutte le voci esistenti nel calendario «%1$s».</string>
+    <string name="nc_app_password_note">L\'app accede con una propria password per app. Puoi revocarla in qualsiasi momento in Nextcloud, in Impostazioni personali → Sicurezza.</string>
+    <string name="nc_login_timeout">Tempo di accesso scaduto</string>
+    <string name="nc_connect_title">Collegati a Nextcloud</string>
+    <string name="nc_connect_explain">Voci come eventi del calendario, report mensili come file e un backup da ripristinare su un secondo dispositivo.</string>
+    <string name="nc_server_address">Indirizzo del server</string>
+    <string name="nc_confirm_in_browser">Conferma nel browser…</string>
+    <string name="nc_no_browser">Nessun browser trovato</string>
+    <string name="nc_server_unreachable">Server non raggiungibile</string>
+    <string name="nc_sign_in_browser">Accedi con il browser</string>
+    <string name="nc_enter_app_password">Inserisci invece la password per app</string>
+    <string name="nc_username">Nome utente</string>
+    <string name="nc_app_password">Password per app</string>
+    <string name="nc_app_password_hint">Nextcloud → Impostazioni personali → Sicurezza → Crea nuova password per app</string>
+    <string name="nc_invalid_server">Indirizzo del server non valido</string>
+    <string name="nc_connect">Collega</string>
+    <string name="nc_disconnect">Scollega</string>
+    <string name="nc_calendars_unavailable">Impossibile caricare i calendari</string>
+    <string name="nc_calendars_loading">Caricamento calendari…</string>
+    <string name="nc_calendar_none">Non trasferire</string>
+    <string name="nc_calendar_create">Crea calendario dedicato «%1$s»</string>
+
+    <!-- Suggestions screen -->
+    <string name="nc_suggestions_title">Suggerimenti da eventi</string>
+    <string name="nc_fetch">Recupera</string>
+    <string name="nc_fetching">Recupero calendari…</string>
+    <string name="nc_no_calendar_title">Ancora nessun calendario selezionato</string>
+    <string name="nc_no_calendar_explain">In Nextcloud, scegli i calendari i cui eventi vuoi vedere suggeriti come orario di lavoro.</string>
+    <string name="nc_open_settings">Vai alle impostazioni Nextcloud</string>
+    <string name="nc_no_suggestions">Nessun suggerimento aperto. Qui appaiono gli eventi passati degli ultimi %1$d giorni in %2$s.</string>
+    <plurals name="nc_suggestions_accepted">
+        <item quantity="one">%d evento accettato</item>
+        <item quantity="many">%d eventi accettati</item>
+        <item quantity="other">%d eventi accettati</item>
+    </plurals>
+    <string name="nc_accept_all">Accetta tutti i %1$d con progetto</string>
+    <string name="nc_event_fallback">Evento</string>
+    <string name="nc_suggestion_accepted">«%1$s» accettato</string>
+    <string name="nc_no_title">(senza titolo)</string>
+    <string name="nc_assigned_by">Assegnato da %1$s</string>
+    <string name="nc_assigned_learned">Assegnato da regola appresa</string>
+    <string name="nc_assigned_rule">Assegnato dalla regola «%1$s»</string>
+    <string name="nc_running">in corso</string>
+    <string name="nc_overlaps">Si sovrappone a una voce esistente (%1$s–%2$s)</string>
+    <string name="nc_accept">Accetta</string>
+    <string name="nc_dismiss">Ignora</string>
+
+    <!-- Assignment rules screen -->
+    <string name="nc_rules_explain">Se un evento contiene la parola chiave nel titolo, nel luogo, nella descrizione o nella categoria, viene suggerito il progetto. Con più corrispondenze vince la parola chiave più lunga. Le regole apprese nascono quando accetti un evento con un progetto; valgono per gli eventi con esattamente quel titolo e hanno la precedenza.</string>
+    <string name="nc_rule_new">Nuova regola</string>
+    <string name="nc_rule_keyword">Parola chiave</string>
+    <string name="nc_rule_keyword_example">es. Rossi Srl</string>
+    <string name="nc_rule_add">Aggiungi regola</string>
+    <string name="nc_rule_not_saved">Regola non salvata: %1$s</string>
+    <string name="nc_rules_empty">Ancora nessuna regola.</string>
+    <string name="nc_rule_title_equals">Titolo = «%1$s»</string>
+    <string name="nc_rule_contains">contiene «%1$s»</string>
+    <string name="nc_rule_target">→ %1$s</string>
+    <string name="nc_rule_target_learned">→ %1$s · appresa</string>
+    <string name="nc_rule_delete">Elimina regola</string>
+</resources>

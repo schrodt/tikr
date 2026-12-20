@@ -21,7 +21,22 @@ import java.util.Locale
  */
 object Lang {
     /** Sprachen mit eigener Übersetzung. Englisch ist auch die Rückfallsprache für alle anderen. */
-    val SUPPORTED = listOf("de", "en")
+    val SUPPORTED = listOf("de", "en", "es", "fr", "it", "nl", "pl", "pt", "tr", "uk", "zh-Hans", "zh-Hant")
+
+    /**
+     * Ordnet eine beliebige Sprachangabe ("de-DE", "zh-TW", "zh-Hans-CN") einer unterstützten Sprache zu,
+     * "" wenn keine passt. Chinesisch wird nach Schrift unterschieden.
+     */
+    fun supportedTag(tag: String): String {
+        if (tag.isEmpty()) return ""
+        if (tag in SUPPORTED) return tag
+        val l = Locale.forLanguageTag(tag)
+        if (l.language == "zh") {
+            val traditional = l.script == "Hant" || (l.script.isEmpty() && l.country in setOf("TW", "HK", "MO"))
+            return if (traditional) "zh-Hant" else "zh-Hans"
+        }
+        return SUPPORTED.firstOrNull { it == l.language }.orEmpty()
+    }
 
     private const val PREFS = "settings"
     private const val KEY = "app_language"
@@ -73,7 +88,8 @@ object Lang {
         if (tag.isEmpty()) return base
         val locale = Locale.forLanguageTag(tag)
         // Ab Android 13 hat das System die Sprache meist schon gesetzt; dann nichts tun.
-        if (base.resources.configuration.locales[0].language == locale.language) return base
+        val current = base.resources.configuration.locales[0]
+        if (current.language == locale.language && supportedTag(current.toLanguageTag()) == supportedTag(tag)) return base
         val config = Configuration(base.resources.configuration)
         config.setLocales(LocaleList(locale))
         return base.createConfigurationContext(config)

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Pointer l\'arrivée, le départ, faire une pause et changer de projet. Agrandissez-le pour en voir plus.</string>
+    <string name="tile_label">Pointage</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Rozpoczynaj i kończ pracę, rób przerwy i zmieniaj projekty. Powiększ widżet, aby zobaczyć więcej.</string>
+    <string name="tile_label">Start/koniec pracy</string>
+</resources>

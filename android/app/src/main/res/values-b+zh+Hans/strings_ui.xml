@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte der Hauptbildschirme (Optionen, Projekte, Einträge, Auswertung, Navigation). -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_today">今天</string>
+    <string name="nav_entries">记录</string>
+    <string name="nav_reports">报表</string>
+    <string name="nav_projects">项目</string>
+    <string name="nav_settings">选项</string>
+
+    <!-- Allgemeine Bausteine -->
+    <string name="ui_next">下一步</string>
+    <string name="ui_expand">展开</string>
+    <string name="ui_collapse">收起</string>
+
+    <!-- Absturzbericht -->
+    <string name="crash_time">时间</string>
+
+    <!-- Export -->
+    <string name="export_share_title">分享导出文件</string>
+    <string name="export_share">分享</string>
+
+    <!-- Einträge -->
+    <string name="entries_title">记录</string>
+    <string name="entries_add">添加记录</string>
+    <plurals name="entries_total">
+        <item quantity="other">合计：%1$s · %2$d 条记录</item>
+    </plurals>
+    <string name="entries_empty">此期间没有记录。点按 + 可补录时间。</string>
+    <string name="entries_week_label">第 %1$d 周 · %2$s – %3$s</string>
+
+    <!-- Eintrag bearbeiten -->
+    <string name="entry_title_new">新建记录</string>
+    <string name="entry_title_edit">编辑记录</string>
+    <string name="entry_date">日期：%1$s</string>
+    <string name="entry_start_button">开始 %1$s</string>
+    <string name="entry_end_button">结束 %1$s</string>
+    <string name="entry_end_running">结束：进行中</string>
+    <string name="entry_running">计时器仍在运行</string>
+    <string name="entry_break_minutes">休息（分钟）</string>
+    <string name="entry_working_time">工作时间：%1$s</string>
+    <string name="entry_tags_hint">标签（以逗号分隔）</string>
+    <string name="entry_send_tmetric">发送到 TMetric</string>
+    <string name="entry_tmetric_project_default">项目默认设置</string>
+    <string name="entry_tmetric_override">与项目默认设置不同</string>
+    <string name="entry_error_break_too_long">休息时间超过了工作时间。</string>
+    <string name="entry_start">开始</string>
+    <string name="entry_end">结束</string>
+    <string name="entry_delete_title">删除记录？</string>
+    <string name="entry_delete_text">该记录将被移除。已连接的集成会收到删除事件。</string>
+
+    <!-- Projekte, Kunden, Tags -->
+    <string name="manage_title">项目</string>
+    <string name="manage_tab_clients">客户</string>
+    <string name="manage_projects_empty">创建项目，以便分配和分析你的时间。</string>
+    <string name="manage_clients_empty">客户可以分配给项目。</string>
+    <string name="manage_tags_empty">在记录中输入标签时会自动创建。</string>
+    <string name="manage_archived_suffix">%1$s（已归档）</string>
+    <string name="manage_billable_lower">可计费</string>
+    <string name="manage_ref">编号：%1$s</string>
+    <plurals name="manage_client_projects">
+        <item quantity="other">%d 个项目</item>
+    </plurals>
+    <string name="manage_client_new">新建客户</string>
+    <string name="manage_client_edit">编辑客户</string>
+    <string name="manage_tag_new">新建标签</string>
+    <string name="manage_tag_edit">编辑标签</string>
+    <string name="manage_project_new">新建项目</string>
+    <string name="manage_project_edit">编辑项目</string>
+    <string name="manage_no_client">无客户</string>
+    <string name="manage_hourly_rate">时薪（€）</string>
+    <string name="manage_external_ref">外部编号（可选）</string>
+    <string name="manage_external_ref_hint">会一并发送给集成，例如工单号或成本中心</string>
+    <string name="manage_tmetric_project">TMetric 项目</string>
+    <string name="manage_tmetric_auto">自动：%1$s</string>
+    <string name="manage_tmetric_no_match_send">无匹配 · 以无项目方式发送</string>
+    <string name="manage_tmetric_no_match_skip">无匹配 · 不发送</string>
+    <string name="manage_tmetric_skip">不发送</string>
+    <string name="manage_archived">已归档</string>
+    <string name="manage_project_delete">删除项目</string>
+    <string name="manage_project_delete_title">删除项目？</string>
+    <string name="manage_project_delete_text">现有记录会保留，但将不再关联项目。你也可以选择归档该项目。</string>
+
+    <!-- Auswertung -->
+    <string name="reports_title">报表</string>
+    <string name="reports_actual">实际</string>
+    <string name="reports_target">目标</string>
+    <string name="reports_balance">截至今日结余</string>
+    <string name="reports_distribution">分布</string>
+    <string name="reports_group_projects">项目</string>
+    <string name="reports_group_clients">客户</string>
+    <string name="reports_empty">没有记录的时间。</string>
+    <string name="reports_per_day">每日</string>
+    <string name="reports_export">导出此期间</string>
+
+    <!-- Optionen -->
+    <string name="settings_title">设置</string>
+    <string name="settings_section_work">工作时间</string>
+    <string name="settings_section_look">外观</string>
+    <string name="settings_section_data">数据与导出</string>
+    <string name="settings_section_info">关于</string>
+    <string name="settings_crash_title">应用崩溃了</string>
+    <string name="settings_crash_text">存在上次崩溃的报告。其中包含应用版本、设备和技术错误信息，但不包含任何记录。报告问题时欢迎一并附上。</string>
+    <string name="settings_crash_subject">tikr 崩溃报告</string>
+    <string name="settings_crash_share_chooser">分享崩溃报告</string>
+    <string name="settings_crash_share">分享报告</string>
+    <string name="settings_crash_copied">已复制崩溃报告</string>
+    <string name="settings_crash_dismiss">忽略</string>
+    <string name="settings_copy">复制</string>
+    <string name="settings_work_hours_per_week">每周 %1$s h</string>
+    <string name="settings_work_legal_breaks">法定休息</string>
+    <string name="settings_work_keep_short">保留短记录</string>
+    <string name="settings_work_min_entry">至少 %1$d 分钟</string>
+    <string name="settings_no_workdays">无工作日</string>
+    <string name="settings_nc_connected">已连接 · %1$s</string>
+    <string name="settings_nc_not_connected">未连接</string>
+    <string name="settings_tm_not_set_up">未设置</string>
+    <string name="settings_tm_off">已关闭</string>
+    <plurals name="settings_tm_failed">
+        <item quantity="other">%d 次传输失败</item>
+    </plurals>
+    <string name="settings_connected">已连接</string>
+    <string name="settings_tm_pull_timer">从 TMetric 同步计时器</string>
+    <plurals name="settings_tm_unmatched">
+        <item quantity="other">%d 个项目未映射</item>
+    </plurals>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_dynamic_colors">系统颜色</string>
+    <string name="settings_tikr_colors">tikr 颜色</string>
+    <string name="settings_data_summary">CSV、JSON、iCal · 报表上的姓名</string>
+    <string name="settings_adv_no_webhooks">无 Webhook</string>
+    <plurals name="settings_adv_integrations">
+        <item quantity="other">%d 个集成</item>
+    </plurals>
+    <string name="settings_adv_token">带令牌的命令</string>
+    <string name="settings_adv_control">由其他应用控制</string>
+    <string name="settings_failed_count">失败 %1$d 条</string>
+    <string name="settings_sent_count">已发送 %1$d 条</string>
+    <string name="settings_pending_count">待发送 %1$d 条</string>
+    <string name="settings_info_version">版本 %1$s</string>
+    <string name="settings_weekly_target">每周目标工时</string>
+    <string name="settings_workdays">工作日</string>
+    <string name="settings_legal_breaks">添加法定休息</string>
+    <string name="settings_legal_breaks_hint">下班打卡时：工作满 6 h 计 30 分钟休息，满 9 h 计 45 分钟（德国《工作时间法》第 4 条）</string>
+    <string name="settings_min_entry">计时器记录的最短时长</string>
+    <string name="settings_min_unit">分钟</string>
+    <string name="settings_enter_number">请输入数字</string>
+    <string name="settings_min_entry_max">最多 %1$d 分钟</string>
+    <string name="settings_min_entry_zero">短记录永远不会被丢弃。</string>
+    <string name="settings_min_entry_hint">停止或切换时，较短的计时器记录会被丢弃（按不含休息的工作时间计算）。手动创建的记录不受影响。0 = 关闭。</string>
+    <string name="settings_theme">主题</string>
+    <string name="settings_theme_hint">“跟随系统”会使用设备的浅色或深色模式设置。</string>
+    <string name="settings_dynamic_colors_hint">使用壁纸中的颜色，而非 tikr 颜色。</string>
+    <string name="settings_timer_notification">以通知形式显示正在运行的计时器</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_language_system">系统默认</string>
+    <string name="settings_export_all">导出全部数据</string>
+    <string name="settings_report_name">报表上的姓名</string>
+    <string name="settings_webhooks">Webhook 和广播</string>
+    <string name="settings_webhooks_text">Webhook 和广播会以事件形式接收记录的每次更改，例如用于你自己的服务器、n8n 或 Tasker。没有网络时，事件会先保存，稍后自动送达。</string>
+    <string name="settings_retry_failed">重新发送失败项</string>
+    <string name="settings_control_text">Tasker、Automate 等应用可以通过广播 Intent 启动或停止计时器，或创建记录。软件包：%1$s</string>
+    <string name="settings_token">命令令牌（留空 = 不校验）</string>
+    <string name="settings_token_generate">生成令牌</string>
+    <string name="settings_token_copied">已复制令牌</string>
+    <string name="settings_device_id">设备 ID：%1$s</string>
+</resources>

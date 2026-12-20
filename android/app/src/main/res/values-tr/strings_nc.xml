@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nextcloud: services and errors -->
+    <string name="nc_err_not_connected">Nextcloud bağlı değil</string>
+    <string name="nc_err_no_calendar">Takvim seçilmedi</string>
+    <string name="nc_err_keyword_missing">Anahtar kelime eksik</string>
+    <string name="nc_err_no_free_calendar_name">Boş bir takvim adı bulunamadı</string>
+    <string name="nc_err_concurrent_changes">Dosya aynı anda birkaç kez değiştirildi, lütfen tekrar dene</string>
+    <string name="nc_err_server_unreachable_detail">Sunucuya ulaşılamıyor: %1$s</string>
+    <string name="nc_http_401">Oturum açma reddedildi – uygulama parolası geçersiz veya iptal edilmiş</string>
+    <string name="nc_http_403">Erişim reddedildi</string>
+    <string name="nc_http_404">Bulunamadı – sunucu adresi doğru mu?</string>
+    <string name="nc_http_405">Yönteme izin verilmiyor</string>
+    <string name="nc_http_412">Dosya bu arada değiştirildi</string>
+    <string name="nc_http_507">Nextcloud depolama alanı dolu</string>
+
+    <!-- Texts tikr writes into Nextcloud -->
+    <string name="nc_default_calendar_name">Çalışma saatleri</string>
+    <string name="nc_connector_name">Nextcloud takvimi “%1$s”</string>
+    <string name="nc_reports_folder">Raporlar</string>
+    <string name="nc_report_file_name">Zaman çizelgesi %1$s</string>
+
+    <!-- Status messages -->
+    <string name="nc_data_synced">Veriler eşitlendi</string>
+    <plurals name="nc_data_synced_changes">
+        <item quantity="one">Veriler eşitlendi, %d değişiklik uygulandı</item>
+        <item quantity="other">Veriler eşitlendi, %d değişiklik uygulandı</item>
+    </plurals>
+    <plurals name="nc_reports_uploaded">
+        <item quantity="one">%d rapor kaydedildi</item>
+        <item quantity="other">%d rapor kaydedildi</item>
+    </plurals>
+    <plurals name="nc_import_new_suggestions">
+        <item quantity="one">%d yeni öneri</item>
+        <item quantity="other">%d yeni öneri</item>
+    </plurals>
+    <string name="nc_import_updated">%d güncellendi</string>
+    <plurals name="nc_import_skipped">
+        <item quantity="one">%d etkinlik atlandı</item>
+        <item quantity="other">%d etkinlik atlandı</item>
+    </plurals>
+
+    <!-- Background fetch interval -->
+    <plurals name="nc_interval_minutes">
+        <item quantity="one">Her dakika</item>
+        <item quantity="other">%d dakikada bir</item>
+    </plurals>
+    <string name="nc_interval_hourly">Saatte bir</string>
+    <string name="nc_interval_daily">Günde bir kez</string>
+    <plurals name="nc_interval_hours">
+        <item quantity="one">Saatte bir</item>
+        <item quantity="other">%d saatte bir</item>
+    </plurals>
+
+    <!-- Nextcloud screen -->
+    <string name="nc_quoted">“%1$s”</string>
+    <string name="nc_checking_login">Oturum kontrol ediliyor…</string>
+    <string name="nc_connected_as">Bağlı kullanıcı: %1$s</string>
+    <string name="nc_disconnecting">Bağlantı kesiliyor…</string>
+    <string name="nc_disconnected">Nextcloud bağlantısı kesildi</string>
+    <string name="nc_calendar_write_title">Kayıtları takvime yaz</string>
+    <string name="nc_calendar_write_on">Kayıtların etkinlik olarak şu takvimde görünür: “%1$s”</string>
+    <string name="nc_off">Kapalı</string>
+    <string name="nc_calendar_setting_up">Takvim ayarlanıyor…</string>
+    <string name="nc_calendar_write_off">Takvim eşitleme kapalı</string>
+    <string name="nc_calendar_new_entries_to">Yeni kayıtların gideceği takvim: “%1$s”</string>
+    <string name="nc_calendar_creating">Takvim oluşturuluyor…</string>
+    <string name="nc_calendar_created">“%1$s” takvimi oluşturuldu</string>
+    <string name="nc_stats_done">%d gönderildi</string>
+    <string name="nc_stats_pending">%d bekliyor</string>
+    <string name="nc_stats_failed">%d başarısız</string>
+    <string name="nc_import_title">Çalışma süresi olarak etkinlikler</string>
+    <string name="nc_import_suggestions_from">Öneri kaynağı: %1$s</string>
+    <string name="nc_import_explain">Seçili takvimlerdeki geçmiş etkinlikler Bugün ekranında öneri olarak görünür. Tek dokunuşla kabul et; proje kurallarına göre belirlenir.</string>
+    <string name="nc_import_background">Arka planda getir</string>
+    <string name="nc_import_also_on_open">Ayrıca uygulama her açıldığında. Android arka planda getirmeyi geciktirebilir, örneğin pil tasarrufu modunda.</string>
+    <string name="nc_import_skipped_explain">Tüm gün süren, iptal edilen, reddedilen ve “müsait” olarak işaretli etkinlikler atlanır; hariç tutma anahtar kelimesi içeren etkinlikler de (“Gelişmiş” altında).</string>
+    <string name="nc_last_run">Son çalışma %1$s: %2$s</string>
+    <string name="nc_suggestions">Öneriler</string>
+    <string name="nc_assignment_rules">Atama kuralları</string>
+    <string name="nc_files_title">Dosyalar, yedekleme ve eşitleme</string>
+    <string name="nc_files_folder">Nextcloud dosyalarındaki klasör: “%1$s”</string>
+    <string name="nc_reports_switch">Aylık raporları kaydet</string>
+    <string name="nc_reports_switch_desc">Bu ay ve önceki ay için PDF ve CSV zaman çizelgeleri, 6 saatte bir güncellenir</string>
+    <string name="nc_sync_switch">Yedekleme ve cihazlar arası eşitleme</string>
+    <string name="nc_sync_switch_desc">Tüm projeler ve kayıtlar %1$s/zeiterfassung-daten.json dosyasında saklanır. Aynı hesaba sahip ikinci bir cihaz bunları alır; değişiklikler birleştirilir (en yenisi geçerli olur).</string>
+    <string name="nc_syncing">Eşitleniyor…</string>
+    <string name="nc_sync_now">Şimdi eşitle</string>
+    <string name="nc_folder">Klasör</string>
+    <string name="nc_folder_explain">Aylık raporlar ve yedek dosyası burada saklanır.</string>
+    <string name="nc_exclude_label">Hariç tutma anahtar kelimeleri</string>
+    <string name="nc_exclude_hint">Virgülle ayrılmış; başlığında veya kategorisinde bunlardan biri geçen etkinlikler atlanır</string>
+    <string name="nc_time_range">Zaman aralığı</string>
+    <plurals name="nc_last_days">
+        <item quantity="one">Son %d gün</item>
+        <item quantity="other">Son %d gün</item>
+    </plurals>
+    <string name="nc_pushing">Kayıtlar aktarılıyor…</string>
+    <string name="nc_pushing_progress">%1$d / %2$d aktarılıyor…</string>
+    <plurals name="nc_entries_in_calendar">
+        <item quantity="one">Takvimde %d kayıt</item>
+        <item quantity="other">Takvimde %d kayıt</item>
+    </plurals>
+    <string name="nc_push_all">Mevcut kayıtları aktar</string>
+    <string name="nc_push_all_explain">Tüm mevcut kayıtları şu takvime yazar: “%1$s”.</string>
+    <string name="nc_app_password_note">Uygulama kendi uygulama parolasıyla oturum açar. Bunu istediğin zaman Nextcloud içinde Kişisel ayarlar → Güvenlik altından iptal edebilirsin.</string>
+    <string name="nc_login_timeout">Oturum açma zaman aşımına uğradı</string>
+    <string name="nc_connect_title">Nextcloud ile bağlan</string>
+    <string name="nc_connect_explain">Takvim etkinlikleri olarak kayıtlar, dosya olarak aylık raporlar ve ikinci bir cihazda geri yükleyebileceğin bir yedek.</string>
+    <string name="nc_server_address">Sunucu adresi</string>
+    <string name="nc_confirm_in_browser">Lütfen tarayıcıda onayla…</string>
+    <string name="nc_no_browser">Tarayıcı bulunamadı</string>
+    <string name="nc_server_unreachable">Sunucuya ulaşılamıyor</string>
+    <string name="nc_sign_in_browser">Tarayıcıyla oturum aç</string>
+    <string name="nc_enter_app_password">Bunun yerine uygulama parolası gir</string>
+    <string name="nc_username">Kullanıcı adı</string>
+    <string name="nc_app_password">Uygulama parolası</string>
+    <string name="nc_app_password_hint">Nextcloud → Kişisel ayarlar → Güvenlik → Yeni uygulama parolası oluştur</string>
+    <string name="nc_invalid_server">Geçersiz sunucu adresi</string>
+    <string name="nc_connect">Bağlan</string>
+    <string name="nc_disconnect">Bağlantıyı kes</string>
+    <string name="nc_calendars_unavailable">Takvimler yüklenemedi</string>
+    <string name="nc_calendars_loading">Takvimler yükleniyor…</string>
+    <string name="nc_calendar_none">Aktarma</string>
+    <string name="nc_calendar_create">Ayrı takvim oluştur: “%1$s”</string>
+
+    <!-- Suggestions screen -->
+    <string name="nc_suggestions_title">Etkinlik önerileri</string>
+    <string name="nc_fetch">Getir</string>
+    <string name="nc_fetching">Takvimler getiriliyor…</string>
+    <string name="nc_no_calendar_title">Henüz takvim seçilmedi</string>
+    <string name="nc_no_calendar_explain">Nextcloud altında, etkinlikleri çalışma süresi olarak önerilecek takvimleri seç.</string>
+    <string name="nc_open_settings">Nextcloud ayarlarına git</string>
+    <string name="nc_no_suggestions">Açık öneri yok. Son %1$d gün içindeki geçmiş etkinlikler burada görünür (takvimler: %2$s).</string>
+    <plurals name="nc_suggestions_accepted">
+        <item quantity="one">%d etkinlik kabul edildi</item>
+        <item quantity="other">%d etkinlik kabul edildi</item>
+    </plurals>
+    <string name="nc_accept_all">Projeli %1$d etkinliğin tümünü kabul et</string>
+    <string name="nc_event_fallback">Etkinlik</string>
+    <string name="nc_suggestion_accepted">“%1$s” kabul edildi</string>
+    <string name="nc_no_title">(başlık yok)</string>
+    <string name="nc_assigned_by">Atayan: %1$s</string>
+    <string name="nc_assigned_learned">Öğrenilmiş kuralla atandı</string>
+    <string name="nc_assigned_rule">“%1$s” kuralıyla atandı</string>
+    <string name="nc_running">devam ediyor</string>
+    <string name="nc_overlaps">Mevcut bir kayıtla çakışıyor (%1$s–%2$s)</string>
+    <string name="nc_accept">Kabul et</string>
+    <string name="nc_dismiss">Yok say</string>
+
+    <!-- Assignment rules screen -->
+    <string name="nc_rules_explain">Bir etkinliğin başlığında, konumunda, açıklamasında veya kategorisinde anahtar kelime geçiyorsa proje önerilir. Birden fazla eşleşmede en uzun anahtar kelime kazanır. Bir etkinliği projeyle kabul ettiğinde öğrenilmiş kurallar oluşturulur; bunlar tam olarak aynı başlığa sahip etkinliklere uygulanır ve önceliklidir.</string>
+    <string name="nc_rule_new">Yeni kural</string>
+    <string name="nc_rule_keyword">Anahtar kelime</string>
+    <string name="nc_rule_keyword_example">örn. Yılmaz Ltd.</string>
+    <string name="nc_rule_add">Kural ekle</string>
+    <string name="nc_rule_not_saved">Kural kaydedilmedi: %1$s</string>
+    <string name="nc_rules_empty">Henüz kural yok.</string>
+    <string name="nc_rule_title_equals">Başlık = “%1$s”</string>
+    <string name="nc_rule_contains">içerir: “%1$s”</string>
+    <string name="nc_rule_target">→ %1$s</string>
+    <string name="nc_rule_target_learned">→ %1$s · öğrenilmiş</string>
+    <string name="nc_rule_delete">Kuralı sil</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Palabras comunes para todas las pantallas. -->
+<resources>
+    <string name="common_save">Guardar</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_delete">Eliminar</string>
+    <string name="common_back">Atrás</string>
+    <string name="common_ok">Aceptar</string>
+    <string name="common_close">Cerrar</string>
+    <string name="common_edit">Editar</string>
+    <string name="common_add">Añadir</string>
+    <string name="common_apply">Aplicar</string>
+    <string name="common_remove">Quitar</string>
+    <string name="common_retry">Reintentar</string>
+    <string name="common_none">Ninguno</string>
+    <string name="common_all">Todos</string>
+    <string name="common_yes">Sí</string>
+    <string name="common_no">No</string>
+    <string name="common_name">Nombre</string>
+    <string name="common_project">Proyecto</string>
+    <string name="common_client">Cliente</string>
+    <string name="common_no_project">Sin proyecto</string>
+    <string name="common_note">Nota</string>
+    <string name="common_tags">Etiquetas</string>
+    <string name="common_billable">Facturable</string>
+    <string name="common_advanced">Avanzado</string>
+    <string name="common_loading">Cargando …</string>
+    <string name="common_error">Error</string>
+</resources>

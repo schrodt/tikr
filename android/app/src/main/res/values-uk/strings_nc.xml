@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nextcloud: services and errors -->
+    <string name="nc_err_not_connected">Nextcloud не підключено</string>
+    <string name="nc_err_no_calendar">Календар не вибрано</string>
+    <string name="nc_err_keyword_missing">Бракує ключового слова</string>
+    <string name="nc_err_no_free_calendar_name">Не знайдено вільної назви для календаря</string>
+    <string name="nc_err_concurrent_changes">Файл змінили кілька разів одночасно, спробуй ще раз</string>
+    <string name="nc_err_server_unreachable_detail">Сервер недоступний: %1$s</string>
+    <string name="nc_http_401">Вхід відхилено – пароль застосунку недійсний або відкликаний</string>
+    <string name="nc_http_403">Доступ заборонено</string>
+    <string name="nc_http_404">Не знайдено – чи правильна адреса сервера?</string>
+    <string name="nc_http_405">Метод не дозволено</string>
+    <string name="nc_http_412">Файл тим часом змінився</string>
+    <string name="nc_http_507">Сховище Nextcloud заповнене</string>
+
+    <!-- Texts tikr writes into Nextcloud -->
+    <string name="nc_default_calendar_name">Робочий час</string>
+    <string name="nc_connector_name">Календар Nextcloud «%1$s»</string>
+    <string name="nc_reports_folder">Звіти</string>
+    <string name="nc_report_file_name">Табель %1$s</string>
+
+    <!-- Status messages -->
+    <string name="nc_data_synced">Дані синхронізовано</string>
+    <plurals name="nc_data_synced_changes">
+        <item quantity="one">Дані синхронізовано, застосовано %d зміну</item>
+        <item quantity="few">Дані синхронізовано, застосовано %d зміни</item>
+        <item quantity="many">Дані синхронізовано, застосовано %d змін</item>
+        <item quantity="other">Дані синхронізовано, застосовано %d зміни</item>
+    </plurals>
+    <plurals name="nc_reports_uploaded">
+        <item quantity="one">Збережено %d звіт</item>
+        <item quantity="few">Збережено %d звіти</item>
+        <item quantity="many">Збережено %d звітів</item>
+        <item quantity="other">Збережено %d звіту</item>
+    </plurals>
+    <plurals name="nc_import_new_suggestions">
+        <item quantity="one">%d нова пропозиція</item>
+        <item quantity="few">%d нові пропозиції</item>
+        <item quantity="many">%d нових пропозицій</item>
+        <item quantity="other">%d нової пропозиції</item>
+    </plurals>
+    <string name="nc_import_updated">Оновлено: %d</string>
+    <plurals name="nc_import_skipped">
+        <item quantity="one">Пропущено %d подію</item>
+        <item quantity="few">Пропущено %d події</item>
+        <item quantity="many">Пропущено %d подій</item>
+        <item quantity="other">Пропущено %d події</item>
+    </plurals>
+
+    <!-- Background fetch interval -->
+    <plurals name="nc_interval_minutes">
+        <item quantity="one">Кожну %d хвилину</item>
+        <item quantity="few">Кожні %d хвилини</item>
+        <item quantity="many">Кожні %d хвилин</item>
+        <item quantity="other">Кожні %d хвилини</item>
+    </plurals>
+    <string name="nc_interval_hourly">Щогодини</string>
+    <string name="nc_interval_daily">Раз на день</string>
+    <plurals name="nc_interval_hours">
+        <item quantity="one">Кожну %d годину</item>
+        <item quantity="few">Кожні %d години</item>
+        <item quantity="many">Кожні %d годин</item>
+        <item quantity="other">Кожні %d години</item>
+    </plurals>
+
+    <!-- Nextcloud screen -->
+    <string name="nc_quoted">«%1$s»</string>
+    <string name="nc_checking_login">Перевірка входу…</string>
+    <string name="nc_connected_as">Підключено як %1$s</string>
+    <string name="nc_disconnecting">Відключення…</string>
+    <string name="nc_disconnected">Nextcloud відключено</string>
+    <string name="nc_calendar_write_title">Записувати в календар</string>
+    <string name="nc_calendar_write_on">Твої записи з’являються як події в «%1$s»</string>
+    <string name="nc_off">Вимкнено</string>
+    <string name="nc_calendar_setting_up">Налаштування календаря…</string>
+    <string name="nc_calendar_write_off">Синхронізацію календаря вимкнено</string>
+    <string name="nc_calendar_new_entries_to">Нові записи потрапляють у «%1$s»</string>
+    <string name="nc_calendar_creating">Створення календаря…</string>
+    <string name="nc_calendar_created">Календар «%1$s» створено</string>
+    <string name="nc_stats_done">Надіслано: %d</string>
+    <string name="nc_stats_pending">Очікує: %d</string>
+    <string name="nc_stats_failed">Помилок: %d</string>
+    <string name="nc_import_title">Події як робочий час</string>
+    <string name="nc_import_suggestions_from">Пропозиції з %1$s</string>
+    <string name="nc_import_explain">Минулі події з вибраних календарів з’являються як пропозиції на екрані «Сьогодні». Приймай їх одним дотиком; проєкт визначають твої правила.</string>
+    <string name="nc_import_background">Отримувати у фоні</string>
+    <string name="nc_import_also_on_open">А також щоразу під час відкриття застосунку. Android може затримувати фонове отримання, напр. в режимі енергозбереження.</string>
+    <string name="nc_import_skipped_explain">Цілоденні, скасовані, відхилені й «вільні» події пропускаються, як і події з ключовим словом-винятком (у розділі «Додатково»).</string>
+    <string name="nc_last_run">Останній запуск %1$s: %2$s</string>
+    <string name="nc_suggestions">Пропозиції</string>
+    <string name="nc_assignment_rules">Правила призначення</string>
+    <string name="nc_files_title">Файли, резервна копія й синхронізація</string>
+    <string name="nc_files_folder">Папка «%1$s» у твоїх файлах Nextcloud</string>
+    <string name="nc_reports_switch">Зберігати місячні звіти</string>
+    <string name="nc_reports_switch_desc">Табелі у PDF і CSV за поточний і попередній місяць, оновлюються кожні 6 годин</string>
+    <string name="nc_sync_switch">Резервна копія й синхронізація між пристроями</string>
+    <string name="nc_sync_switch_desc">Усі проєкти й записи зберігаються в %1$s/zeiterfassung-daten.json. Другий пристрій із тим самим обліковим записом підхоплює їх; зміни об’єднуються (перемагає новіша).</string>
+    <string name="nc_syncing">Синхронізація…</string>
+    <string name="nc_sync_now">Синхронізувати</string>
+    <string name="nc_folder">Папка</string>
+    <string name="nc_folder_explain">Тут зберігаються місячні звіти й файл резервної копії.</string>
+    <string name="nc_exclude_label">Ключові слова-винятки</string>
+    <string name="nc_exclude_hint">Через кому; події, що мають одне з них у назві або як категорію, пропускаються</string>
+    <string name="nc_time_range">Часовий проміжок</string>
+    <plurals name="nc_last_days">
+        <item quantity="one">Останній %d день</item>
+        <item quantity="few">Останні %d дні</item>
+        <item quantity="many">Останні %d днів</item>
+        <item quantity="other">Останні %d дня</item>
+    </plurals>
+    <string name="nc_pushing">Передавання записів…</string>
+    <string name="nc_pushing_progress">Передавання %1$d з %2$d…</string>
+    <plurals name="nc_entries_in_calendar">
+        <item quantity="one">%d запис у календарі</item>
+        <item quantity="few">%d записи в календарі</item>
+        <item quantity="many">%d записів у календарі</item>
+        <item quantity="other">%d запису в календарі</item>
+    </plurals>
+    <string name="nc_push_all">Передати наявні записи</string>
+    <string name="nc_push_all_explain">Переносить усі наявні записи в календар «%1$s».</string>
+    <string name="nc_app_password_note">Застосунок входить із власним паролем застосунку. Його можна будь-коли відкликати в Nextcloud у розділі Особисті налаштування → Безпека.</string>
+    <string name="nc_login_timeout">Час на вхід вичерпано</string>
+    <string name="nc_connect_title">Підключити Nextcloud</string>
+    <string name="nc_connect_explain">Записи як події календаря, місячні звіти як файли та резервна копія, яку можна відновити на іншому пристрої.</string>
+    <string name="nc_server_address">Адреса сервера</string>
+    <string name="nc_confirm_in_browser">Підтверди в браузері…</string>
+    <string name="nc_no_browser">Браузер не знайдено</string>
+    <string name="nc_server_unreachable">Сервер недоступний</string>
+    <string name="nc_sign_in_browser">Увійти через браузер</string>
+    <string name="nc_enter_app_password">Ввести пароль застосунку</string>
+    <string name="nc_username">Ім’я користувача</string>
+    <string name="nc_app_password">Пароль застосунку</string>
+    <string name="nc_app_password_hint">Nextcloud → Особисті налаштування → Безпека → Створити новий пароль застосунку</string>
+    <string name="nc_invalid_server">Неправильна адреса сервера</string>
+    <string name="nc_connect">Підключити</string>
+    <string name="nc_disconnect">Відключити</string>
+    <string name="nc_calendars_unavailable">Не вдалося завантажити календарі</string>
+    <string name="nc_calendars_loading">Завантаження календарів…</string>
+    <string name="nc_calendar_none">Не передавати</string>
+    <string name="nc_calendar_create">Створити власний календар «%1$s»</string>
+
+    <!-- Suggestions screen -->
+    <string name="nc_suggestions_title">Пропозиції з подій</string>
+    <string name="nc_fetch">Отримати</string>
+    <string name="nc_fetching">Отримання календарів…</string>
+    <string name="nc_no_calendar_title">Календар ще не вибрано</string>
+    <string name="nc_no_calendar_explain">У розділі Nextcloud вибери календарі, події з яких пропонуватимуться як робочий час.</string>
+    <string name="nc_open_settings">До налаштувань Nextcloud</string>
+    <string name="nc_no_suggestions">Немає відкритих пропозицій. Тут з’являються минулі події з %2$s (останні дні: %1$d).</string>
+    <plurals name="nc_suggestions_accepted">
+        <item quantity="one">Прийнято %d подію</item>
+        <item quantity="few">Прийнято %d події</item>
+        <item quantity="many">Прийнято %d подій</item>
+        <item quantity="other">Прийнято %d події</item>
+    </plurals>
+    <string name="nc_accept_all">Прийняти всі з проєктом (%1$d)</string>
+    <string name="nc_event_fallback">Подія</string>
+    <string name="nc_suggestion_accepted">«%1$s» прийнято</string>
+    <string name="nc_no_title">(без назви)</string>
+    <string name="nc_assigned_by">Призначено через %1$s</string>
+    <string name="nc_assigned_learned">Призначено за вивченим правилом</string>
+    <string name="nc_assigned_rule">Призначено за правилом «%1$s»</string>
+    <string name="nc_running">триває</string>
+    <string name="nc_overlaps">Перетинається з наявним записом (%1$s–%2$s)</string>
+    <string name="nc_accept">Прийняти</string>
+    <string name="nc_dismiss">Відхилити</string>
+
+    <!-- Assignment rules screen -->
+    <string name="nc_rules_explain">Якщо назва, місце, опис або категорія події містять ключове слово, пропонується відповідний проєкт. Якщо збігів кілька, перемагає найдовше ключове слово. Вивчені правила створюються, коли ти приймаєш подію з проєктом; вони діють для подій саме з такою назвою й мають пріоритет.</string>
+    <string name="nc_rule_new">Нове правило</string>
+    <string name="nc_rule_keyword">Ключове слово</string>
+    <string name="nc_rule_keyword_example">напр. ТОВ Коваленко</string>
+    <string name="nc_rule_add">Додати правило</string>
+    <string name="nc_rule_not_saved">Правило не збережено: %1$s</string>
+    <string name="nc_rules_empty">Правил ще немає.</string>
+    <string name="nc_rule_title_equals">Назва = «%1$s»</string>
+    <string name="nc_rule_contains">містить «%1$s»</string>
+    <string name="nc_rule_target">→ %1$s</string>
+    <string name="nc_rule_target_learned">→ %1$s · вивчене</string>
+    <string name="nc_rule_delete">Видалити правило</string>
+</resources>
