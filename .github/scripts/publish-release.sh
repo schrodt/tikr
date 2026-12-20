@@ -4,21 +4,36 @@
 #   publish-release.sh <tag> <beschreibung.md> <prerelease true|false> <datei>...
 #
 # Umgebung: SERVER_URL, REPOSITORY (owner/name), TOKEN; auf GitHub zusätzlich GH_TOKEN für die gh-CLI.
-# Die Beschreibung wird angehängt, wenn das Release schon existiert (z. B. im Web angelegt), aber nur einmal.
+# Die Beschreibung wird angehängt, wenn das Release schon existiert (z. B. im Web angelegt). Steht sie dort schon
+# (erneuter Lauf), wird sie ersetzt, damit z. B. die Prüfsumme zur neu angehängten Datei passt.
 set -euo pipefail
 
 tag="$1"; notes="$2"; prerelease="$3"; shift 3
 files=("$@")
-marker="$(basename "${files[0]}")"
+
+# Beschreibung des Releases mit den neuen Hinweisen zusammenführen: ab der ersten Zeile der Hinweise ersetzen,
+# sonst nach einem Trenner anhängen.
+merge_notes() {  # <alte-beschreibung-datei> <hinweise-datei> -> stdout
+  python3 - "$1" "$2" <<'EOF'
+import sys
+old, new = open(sys.argv[1]).read(), open(sys.argv[2]).read()
+first = new.strip().splitlines()[0] if new.strip() else ""
+i = old.find(first) if first else -1
+if i >= 0:
+    old = old[:i].rstrip()
+    if old.endswith("---"):
+        old = old[:-3].rstrip()
+old = old.rstrip("\n")
+print((old + "\n\n---\n" + new) if old.strip() else new, end="")
+EOF
+}
 
 if [[ "${SERVER_URL%/}" == "https://github.com" ]]; then
   if gh release view "$tag" >/dev/null 2>&1; then
     gh release upload "$tag" "${files[@]}" --clobber
-    body="$(gh release view "$tag" --json body -q .body)"
-    if ! grep -qF "$marker" <<<"$body"; then
-      printf '%s\n\n---\n%s\n' "$body" "$(cat "$notes")" > "$notes.full"
-      gh release edit "$tag" --notes-file "$notes.full"
-    fi
+    gh release view "$tag" --json body -q .body > "$notes.old"
+    merge_notes "$notes.old" "$notes" > "$notes.full"
+    gh release edit "$tag" --notes-file "$notes.full"
   else
     flags=()
     if [ "$prerelease" = "true" ]; then flags+=(--prerelease); fi
@@ -43,18 +58,11 @@ EOF
 )"
   release="$(curl -fsS "${auth[@]}" -H 'Content-Type: application/json' -X POST "$api/releases" -d "$payload")"
 else
-  body="$(json "d.get('body') or ''" <<<"$release")"
-  if ! grep -qF "$marker" <<<"$body"; then
-    id="$(json "d['id']" <<<"$release")"
-    printf '%s' "$body" > "$notes.old"
-    payload="$(python3 - "$notes.old" "$notes" <<'EOF'
-import json, sys
-old, new = open(sys.argv[1]).read(), open(sys.argv[2]).read()
-print(json.dumps({"body": (old.rstrip("\n") + "\n\n---\n" + new) if old.strip() else new}))
-EOF
-)"
-    release="$(curl -fsS "${auth[@]}" -H 'Content-Type: application/json' -X PATCH "$api/releases/$id" -d "$payload")"
-  fi
+  id="$(json "d['id']" <<<"$release")"
+  json "d.get('body') or ''" <<<"$release" > "$notes.old"
+  merge_notes "$notes.old" "$notes" > "$notes.full"
+  payload="$(python3 -c "import json,sys; print(json.dumps({'body': open(sys.argv[1]).read()}))" "$notes.full")"
+  release="$(curl -fsS "${auth[@]}" -H 'Content-Type: application/json' -X PATCH "$api/releases/$id" -d "$payload")"
 fi
 
 id="$(json "d['id']" <<<"$release")"
