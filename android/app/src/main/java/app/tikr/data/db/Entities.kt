@@ -236,6 +236,7 @@ data class RemoteLinkEntity(
  * Ein Termin aus einem Nextcloud-Kalender, der als Arbeitszeit vorgeschlagen wird.
  * Übernommene und verworfene Termine bleiben gespeichert, damit sie nicht erneut auftauchen.
  */
+@Serializable
 @Entity(tableName = "calendar_suggestions", indices = [Index("status"), Index("startEpochMs")])
 data class CalendarSuggestionEntity(
     /** Kalender, UID und Vorkommen (bei Serienterminen) zusammen. */
@@ -266,6 +267,7 @@ object SuggestionStatus {
  * Regel, nach der Termine einem Projekt zugeordnet werden. Eigene Regeln suchen ein Stichwort in Titel,
  * Ort, Beschreibung und Kategorien; gelernte Regeln merken sich den genauen Titel eines bestätigten Termins.
  */
+@Serializable
 @Entity(
     tableName = "assignment_rules",
     foreignKeys = [

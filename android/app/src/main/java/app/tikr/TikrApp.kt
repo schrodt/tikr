@@ -1,6 +1,10 @@
 package app.tikr
 
+import app.tikr.backup.BackupService
+import app.tikr.backup.PendingLinksStore
 import app.tikr.health.HealthFlags
+import app.tikr.i18n.Lang
+import java.io.File
 import app.tikr.health.ProblemCheckScheduler
 import app.tikr.tmetric.TMetricEntryImport
 import app.tikr.tmetric.TMetricPullScheduler
@@ -63,6 +67,16 @@ class AppContainer(
     )
 
     val exporter = ExportService(repository, settings)
+
+    val backup = BackupService(
+        db = database,
+        repo = repository,
+        settings = settings,
+        pending = PendingLinksStore(File(app.filesDir, "backup-pending-tmetric.json")),
+        appVersion = BuildConfig.VERSION_NAME,
+        getLanguage = { Lang.chosen(app) },
+        setLanguage = { Lang.set(app, it) },
+    ).also { b -> repository.connectorSaved = { b.attachPending(it) } }
 
     val nextcloudStore = NextcloudStore(app)
     val calendarImport = CalendarImporter(nextcloudStore, database, repository, ConnectorFactory.sharedHttpClient, health = healthFlags)
