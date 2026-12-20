@@ -121,6 +121,13 @@ permissions **Contents: Read and write** and **Workflows: Read and write** (need
 pushed along with the code). Save it in `schrodt/tikr-dev` under *Settings → Secrets and variables → Actions*
 as `PUBLIC_REPO_TOKEN`. When the token expires, “Veröffentlichen” fails with a message.
 
+## Branches and pull requests
+
+`main` in `tikr-dev` is what the next release publishes, so it should be releasable at any time.
+
+- **Larger features and refactorings** are built on their own branch, e.g. `feature/<topic>`, and reach `main` through a pull request. Tests run on every pull request; it is merged only once they pass and the change has been approved.
+- **Small fixes** (typos, docs, CI) may go straight to `main`.
+
 ## Publishing a new version
 
 1. In the development repository `schrodt/tikr-dev`: *Releases → Draft a new release*, type the tag (e.g.

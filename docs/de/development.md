@@ -121,6 +121,13 @@ Berechtigungen **Contents: Read and write** und **Workflows: Read and write** (n
 Workflow-Dateien übertragen werden). Das Token in `schrodt/tikr-dev` unter *Settings → Secrets and variables →
 Actions* als `PUBLIC_REPO_TOKEN` speichern. Läuft das Token ab, schlägt „Veröffentlichen“ mit einem Hinweis fehl.
 
+## Branches und Pull Requests
+
+`main` in `tikr-dev` ist das, was beim nächsten Release veröffentlicht wird, und soll deshalb jederzeit veröffentlichbar sein.
+
+- **Größere Funktionen und Umbauten** entstehen auf einem eigenen Branch, z. B. `feature/<thema>`, und kommen per Pull Request nach `main`. Die Tests laufen bei jedem Pull Request; zusammengeführt wird erst, wenn sie grün sind und die Änderung abgenommen ist.
+- **Kleine Korrekturen** (Tippfehler, Doku, CI) dürfen direkt auf `main`.
+
 ## Neue Version veröffentlichen
 
 1. Im Entwicklungs-Repository `schrodt/tikr-dev`: *Releases → Draft a new release*, Tag eintippen (z. B.
