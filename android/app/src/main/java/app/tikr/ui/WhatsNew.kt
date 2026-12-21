@@ -55,8 +55,11 @@ object WhatsNew {
 
     /** Wurde tikr auf diesem Gerät schon vor diesem Start benutzt? (Einstellungen, Unterstützen-Hinweis) */
     fun usedBefore(context: Context): Boolean =
-        context.getSharedPreferences("settings", Context.MODE_PRIVATE).all.isNotEmpty() ||
+        context.getSharedPreferences("settings", Context.MODE_PRIVATE).all.keys.any { it !in WRITTEN_AT_LAUNCH } ||
             context.getSharedPreferences("support_hint", Context.MODE_PRIVATE).contains("first_seen")
+
+    /** Werden schon beim ersten Start gespeichert, bevor geprüft wird – sagen also nichts über frühere Nutzung. */
+    private val WRITTEN_AT_LAUNCH = setOf("device_id", "app_language")
 }
 
 @Composable

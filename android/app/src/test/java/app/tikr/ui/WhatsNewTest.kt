@@ -47,8 +47,35 @@ class WhatsNewTest {
         app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().clear().commit()
         app.getSharedPreferences("support_hint", Context.MODE_PRIVATE).edit().clear().commit()
         assertFalse(WhatsNew.usedBefore(app))
+        // Geräte-ID und Sprache entstehen schon beim ersten Start: noch keine frühere Nutzung.
+        app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+            .putString("device_id", "x").putString("app_language", "de").commit()
+        assertFalse(WhatsNew.usedBefore(app))
+        app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putInt("weekly_target_minutes", 2400).commit()
+        assertTrue(WhatsNew.usedBefore(app))
+        app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().clear().commit()
         app.getSharedPreferences("support_hint", Context.MODE_PRIVATE).edit().putLong("first_seen", 1).commit()
         assertTrue(WhatsNew.usedBefore(app))
+    }
+
+    /** Wie beim echten Start einer Version mit Hinweisen (die Test-App selbst hat 0.1.0). */
+    @Test
+    fun startupWithRealVersion() {
+        val c = app.container
+        // Neuinstallation: nur Geräte-ID und Sprache gespeichert → kein Dialog.
+        app.getSharedPreferences("whats_new", Context.MODE_PRIVATE).edit().clear().commit()
+        app.getSharedPreferences("support_hint", Context.MODE_PRIVATE).edit().clear().commit()
+        c.whatsNew.value = false
+        c.checkWhatsNew("0.7.0")
+        assertFalse(c.whatsNew.value)
+        // Update von 0.6.2 mit eigenen Einstellungen → Dialog genau einmal.
+        app.getSharedPreferences("whats_new", Context.MODE_PRIVATE).edit().putString("last_seen", "0.6.2").commit()
+        app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putInt("weekly_target_minutes", 2400).commit()
+        c.checkWhatsNew("0.7.0")
+        assertTrue(c.whatsNew.value)
+        c.whatsNew.value = false
+        c.checkWhatsNew("0.7.0")
+        assertFalse(c.whatsNew.value)
     }
 
     @Test
