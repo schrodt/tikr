@@ -28,4 +28,6 @@
     <string name="a11y_tags">Etiketler: %1$s</string>
     <string name="a11y_plus">artı %1$s</string>
     <string name="a11y_minus">eksi %1$s</string>
+    <string name="a11y_vibrate">Titreşim</string>
+    <string name="a11y_vibrate_hint">Giriş, çıkış, mola başlangıcı ve bitişi ile proje değişikliğinde kısa titreşim – bakmadan ne olduğunu bilirsiniz. Android\'in dokunma titreşimi ayarına uyar.</string>
 </resources>

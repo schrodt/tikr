@@ -28,4 +28,6 @@
     <string name="a11y_tags">Etiquetas: %1$s</string>
     <string name="a11y_plus">mais %1$s</string>
     <string name="a11y_minus">menos %1$s</string>
+    <string name="a11y_vibrate">Vibração</string>
+    <string name="a11y_vibrate_hint">Vibração curta ao registar entrada ou saída, ao iniciar ou terminar uma pausa e ao trocar de projeto – para saber o que aconteceu sem olhar. Segue a definição de vibração ao toque do Android.</string>
 </resources>

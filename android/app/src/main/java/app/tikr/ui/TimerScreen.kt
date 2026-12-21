@@ -4,6 +4,7 @@ package app.tikr.ui
 
 import app.tikr.i18n.tr
 import app.tikr.R
+import app.tikr.timer.Haptics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -107,6 +108,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
     val repo = container.repository
     val settings by container.settings.settings.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val zone = remember { ZoneId.systemDefault() }
     val today = LocalDate.now(zone)
     val week = Period.of(PeriodKind.WEEK, today)
@@ -258,7 +260,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                             Button(
                                 onClick = {
                                     scope.launch {
-                                        repo.startTimer(projectId, note.trim())
+                                        Haptics.around(context) { repo.startTimer(projectId, note.trim()) }
                                         note = ""
                                     }
                                 },
@@ -272,7 +274,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                         } else {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 FilledTonalButton(
-                                    onClick = { scope.launch { repo.togglePause() } },
+                                    onClick = { scope.launch { Haptics.around(context) { repo.togglePause() } } },
                                     shape = RoundedCornerShape(20.dp),
                                     modifier = Modifier.weight(1f).height(64.dp),
                                 ) {
@@ -281,7 +283,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                                     Text(if (paused) stringResource(R.string.timer_resume) else stringResource(R.string.timer_break), fontSize = 18.sp)
                                 }
                                 Button(
-                                    onClick = { scope.launch { repo.stopTimer() } },
+                                    onClick = { scope.launch { Haptics.around(context) { repo.stopTimer() } } },
                                     shape = RoundedCornerShape(20.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.error,

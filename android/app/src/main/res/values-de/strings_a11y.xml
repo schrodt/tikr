@@ -28,4 +28,6 @@
     <string name="a11y_tags">Tags: %1$s</string>
     <string name="a11y_plus">plus %1$s</string>
     <string name="a11y_minus">minus %1$s</string>
+    <string name="a11y_vibrate">Vibration</string>
+    <string name="a11y_vibrate_hint">Kurze Vibration beim Kommen, Gehen, bei Pause und Projektwechsel – so weißt du ohne Hinsehen, was passiert ist. Richtet sich nach der Vibration bei Berührung in Android.</string>
 </resources>

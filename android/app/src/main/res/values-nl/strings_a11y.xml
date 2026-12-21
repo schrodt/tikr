@@ -28,4 +28,6 @@
     <string name="a11y_tags">Tags: %1$s</string>
     <string name="a11y_plus">plus %1$s</string>
     <string name="a11y_minus">min %1$s</string>
+    <string name="a11y_vibrate">Trillen</string>
+    <string name="a11y_vibrate_hint">Korte trilling bij in- en uitklokken, begin of einde van een pauze en wisselen van project – zo weet je zonder te kijken wat er gebeurd is. Volgt de Android-instelling voor trillen bij aanraking.</string>
 </resources>

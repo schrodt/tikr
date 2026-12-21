@@ -38,6 +38,8 @@ data class AppSettings(
     val colorVision: ColorVision = ColorVision.STANDARD,
     /** Barrierefreiheit: hoher Kontrast (reines Weiß/Schwarz, dunklere Schrift, Rahmen). */
     val highContrast: Boolean = false,
+    /** Barrierefreiheit: Vibration beim Kommen, Gehen, bei Pause und Projektwechsel. */
+    val vibrate: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
@@ -68,6 +70,7 @@ class SettingsStore(context: Context) {
             notifyProblems = prefs.getBoolean("notify_problems", false),
             colorVision = prefs.getString("color_vision", null)?.let { runCatching { ColorVision.valueOf(it) }.getOrNull() } ?: ColorVision.STANDARD,
             highContrast = prefs.getBoolean("high_contrast", false),
+            vibrate = prefs.getBoolean("vibrate", false),
         )
     }
 
@@ -86,6 +89,7 @@ class SettingsStore(context: Context) {
             .putBoolean("notify_problems", next.notifyProblems)
             .putString("color_vision", next.colorVision.name)
             .putBoolean("high_contrast", next.highContrast)
+            .putBoolean("vibrate", next.vibrate)
             .apply()
         state.value = next
     }

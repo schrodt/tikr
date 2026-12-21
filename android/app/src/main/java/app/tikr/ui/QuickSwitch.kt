@@ -1,6 +1,7 @@
 package app.tikr.ui
 
 import app.tikr.R
+import app.tikr.timer.Haptics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,6 +73,7 @@ fun QuickSwitch(
     val container = LocalContainer.current
     val repo = container.repository
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val clients by repo.observeClients().collectAsStateWithLifecycle(emptyList())
     val palette = projectColors()
     var pick by remember { mutableStateOf(false) }
@@ -79,7 +81,7 @@ fun QuickSwitch(
 
     fun start(projectId: String?) {
         if (running && projectId == runningProjectId) return
-        scope.launch { repo.startTimer(projectId) }
+        scope.launch { Haptics.around(context) { repo.startTimer(projectId) } }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,7 +145,7 @@ fun QuickSwitch(
             clients = clients,
             onDismiss = { create = null },
             onSave = { new ->
-                scope.launch { repo.createProjectAndStart(new) }
+                scope.launch { Haptics.around(context) { repo.createProjectAndStart(new) } }
             },
             onDelete = null,
             title = stringResource(R.string.quick_new_project),

@@ -111,14 +111,16 @@ class TimerActionReceiver : BroadcastReceiver() {
         val pending: PendingResult? = goAsync() // null, wenn direkt (z. B. im Test) aufgerufen
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                when (action) {
-                    TimerNotifier.ACTION_STOP -> repo.stopTimer()
-                    TimerNotifier.ACTION_PAUSE -> repo.togglePause()
-                    TimerNotifier.ACTION_START_PROJECT -> {
-                        val projectId = intent.getStringExtra(TimerNotifier.EXTRA_PROJECT)
-                        if (projectId != null && repo.getRunning()?.projectId != projectId) repo.startTimer(projectId)
+                Haptics.around(context) {
+                    when (action) {
+                        TimerNotifier.ACTION_STOP -> repo.stopTimer()
+                        TimerNotifier.ACTION_PAUSE -> repo.togglePause()
+                        TimerNotifier.ACTION_START_PROJECT -> {
+                            val projectId = intent.getStringExtra(TimerNotifier.EXTRA_PROJECT)
+                            if (projectId != null && repo.getRunning()?.projectId != projectId) repo.startTimer(projectId)
+                        }
+                        else -> if (!repo.stopTimer()) repo.startTimer(projectId = null)
                     }
-                    else -> if (!repo.stopTimer()) repo.startTimer(projectId = null)
                 }
             } finally {
                 pending?.finish()

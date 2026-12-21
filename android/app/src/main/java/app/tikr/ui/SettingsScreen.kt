@@ -198,7 +198,7 @@ fun SettingsScreen(
                         else R.string.settings_tikr_colors,
                     ),
                     stringResource(R.string.a11y_summary).takeIf {
-                        settings.colorVision != ColorVision.STANDARD || settings.highContrast
+                        settings.colorVision != ColorVision.STANDARD || settings.highContrast || settings.vibrate
                     },
                     // Sprache nur nennen, wenn sie vom Gerät abweicht.
                     app.tikr.i18n.Lang.chosen(context).takeIf { it.isNotEmpty() }?.let { languageName(it) },
@@ -412,9 +412,10 @@ fun SettingsSectionScreen(
 
                         LanguageSetting()
 
-                        AccessibilitySetting(settings.colorVision, settings.highContrast,
+                        AccessibilitySetting(settings.colorVision, settings.highContrast, settings.vibrate,
                             onVision = { v -> store.update { it.copy(colorVision = v) } },
-                            onContrast = { on -> store.update { it.copy(highContrast = on) } })
+                            onContrast = { on -> store.update { it.copy(highContrast = on) } },
+                            onVibrate = { on -> store.update { it.copy(vibrate = on) } })
 
                 }
 
@@ -824,8 +825,10 @@ private fun ProblemsCard(problems: List<Problem>, onOpen: (Problem) -> Unit) {
 private fun AccessibilitySetting(
     vision: ColorVision,
     highContrast: Boolean,
+    vibrate: Boolean,
     onVision: (ColorVision) -> Unit,
     onContrast: (Boolean) -> Unit,
+    onVibrate: (Boolean) -> Unit,
 ) {
     SectionHeader(stringResource(R.string.a11y_title))
     Text(stringResource(R.string.a11y_colors), style = MaterialTheme.typography.bodyMedium)
@@ -865,5 +868,19 @@ private fun AccessibilitySetting(
             )
         }
         Switch(highContrast, onCheckedChange = null)
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp)
+            .toggleable(value = vibrate, role = Role.Switch, onValueChange = onVibrate),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.a11y_vibrate))
+            Text(
+                stringResource(R.string.a11y_vibrate_hint),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+            )
+        }
+        Switch(vibrate, onCheckedChange = null)
     }
 }

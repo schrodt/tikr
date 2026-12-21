@@ -26,4 +26,6 @@
     <string name="a11y_tags">標籤：%1$s</string>
     <string name="a11y_plus">增加 %1$s</string>
     <string name="a11y_minus">減少 %1$s</string>
+    <string name="a11y_vibrate">震動</string>
+    <string name="a11y_vibrate_hint">上班、下班、開始或結束休息以及切換專案時短暫震動，不看螢幕也知道發生了什麼。遵循 Android 的觸控震動設定。</string>
 </resources>

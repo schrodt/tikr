@@ -153,6 +153,7 @@ colors from your wallpaper instead of the tikr colors.
   (e.g. blue instead of green, orange instead of red). This also applies to the stop button in the widget.
   New projects then get colors from a color-safe palette; existing projects keep their color.
 - **High contrast:** pure black and white, stronger text and outlines around cards and buttons; also in the widget.
+- **Vibration:** short vibration when you clock in (one short), clock out (two short), start a break (one long), end a break (long, then short) and switch projects (three very short) – in the app, the widget, the notification and the quick tile. Off by default. If touch vibration is turned off in Android, tikr does not vibrate either. Tasker commands and timers taken over from TMetric never vibrate.
 - **Symbols:** Regardless of these settings, tikr always shows the meaning as a symbol as well, e.g. ✓ in the
   ring when the daily target is reached and ▲/▼ for the balance.
 

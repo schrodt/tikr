@@ -115,7 +115,7 @@ class TimerTileService : TileService() {
     override fun onClick() {
         val repo = (applicationContext as TikrApp).container.repository
         scope.launch {
-            if (!repo.stopTimer()) repo.startTimer(projectId = null)
+            Haptics.around(this@TimerTileService) { if (!repo.stopTimer()) repo.startTimer(projectId = null) }
             onStartListening()
         }
     }

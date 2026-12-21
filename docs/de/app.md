@@ -153,6 +153,7 @@ Farben aus dem Hintergrundbild statt der tikr-Farben.
   unterscheidbar bleiben (z. B. Blau statt Grün, Orange statt Rot). Das gilt auch für den Stopp-Knopf im Widget.
   Neue Projekte bekommen dann Farben aus einer farbsicheren Palette; vorhandene Projekte behalten ihre Farbe.
 - **Hoher Kontrast:** reines Schwarz und Weiß, kräftigere Schrift und Rahmen um Karten und Knöpfe; auch im Widget.
+- **Vibration:** kurze Vibration beim Kommen (einmal kurz), Gehen (zweimal kurz), Pausenbeginn (einmal lang), Pausenende (lang, dann kurz) und Projektwechsel (dreimal sehr kurz) – in der App, im Widget, in der Benachrichtigung und in der Schnellkachel. Standardmäßig aus. Ist in Android die Vibration bei Berührung abgeschaltet, vibriert auch tikr nicht. Befehle von Tasker und übernommene TMetric-Timer lösen keine Vibration aus.
 - **Symbole:** Unabhängig von den Einstellungen zeigt tikr die Bedeutung immer zusätzlich als Symbol, z. B. ✓ im
   Ring bei erreichtem Tagesziel und ▲/▼ beim Saldo.
 
