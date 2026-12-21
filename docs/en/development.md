@@ -13,7 +13,7 @@ docs/      Documentation (de, en), images, brand assets
 
 ## Building the app
 
-Requirements: Android Studio (Ladybug or newer) or JDK 17+ with the Android SDK (platform 35).
+Requirements: Android Studio (Ladybug or newer) or JDK 17+ with the Android SDK (platform 37.2).
 
 ```bash
 cd android

@@ -81,7 +81,7 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
                 throw NextcloudException(0, e.message ?: e.javaClass.simpleName)
             }
             if (!ok(resp.code)) {
-                val body = resp.body?.string().orEmpty()
+                val body = resp.body.string().orEmpty()
                 resp.close()
                 throw NextcloudException(resp.code, describe(resp.code, body))
             }
@@ -91,7 +91,7 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
     /** Prüft die Anmeldung und liefert Benutzer-ID und Anzeigenamen. */
     suspend fun fetchUser(): NextcloudAccount {
         val resp = call(request("/ocs/v1.php/cloud/user?format=json").get().build())
-        val data = resp.use { Json.parseToJsonElement(it.body!!.string()) }
+        val data = resp.use { Json.parseToJsonElement(it.body.string()) }
             .jsonObject["ocs"]!!.jsonObject["data"]!!.jsonObject
         return account.copy(
             userId = data["id"]?.jsonPrimitive?.content ?: account.loginName,
@@ -111,7 +111,7 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
         val xml = call(
             request(calendarsHome).header("Depth", "1")
                 .method("PROPFIND", body.toRequestBody(XML)).build(),
-        ).use { it.body!!.string() }
+        ).use { it.body.string() }
         return parseCalendars(xml)
     }
 
@@ -129,7 +129,7 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
 </d:propfind>"""
         return call(
             request(url).header("Depth", depth.toString()).method("PROPFIND", body.toRequestBody(XML)).build(),
-        ).use { it.body!!.string() }
+        ).use { it.body.string() }
     }
 
     /** Legt einen Kalender an und gibt seinen Pfad zurück. */
@@ -178,7 +178,7 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
         val xml = call(
             request(calendarHref).header("Depth", "1")
                 .method("REPORT", body.toRequestBody(XML)).build(),
-        ).use { it.body!!.string() }
+        ).use { it.body.string() }
         return parseCalendarData(xml).flatMap { IcsParser.parse(it) }
     }
 
@@ -208,7 +208,7 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
         }
         return resp.use {
             if (it.code == 404) null
-            else RemoteFile(it.body!!.bytes(), (it.header("OC-ETag") ?: it.header("ETag"))?.replace("-gzip\"", "\""))
+            else RemoteFile(it.body.bytes(), (it.header("OC-ETag") ?: it.header("ETag"))?.replace("-gzip\"", "\""))
         }
     }
 
@@ -329,7 +329,7 @@ class NextcloudLoginFlow(private val http: OkHttpClient) {
         }
         resp.use {
             if (!it.isSuccessful) throw NextcloudException(it.code, NextcloudClient.describe(it.code, ""))
-            val o = Json.parseToJsonElement(it.body!!.string()).jsonObject
+            val o = Json.parseToJsonElement(it.body.string()).jsonObject
             val poll = o["poll"]!!.jsonObject
             Started(
                 loginUrl = o["login"]!!.jsonPrimitive.content,
@@ -349,7 +349,7 @@ class NextcloudLoginFlow(private val http: OkHttpClient) {
         resp.use {
             if (it.code == 404) return@withContext null
             if (!it.isSuccessful) throw NextcloudException(it.code, NextcloudClient.describe(it.code, ""))
-            val o = Json.parseToJsonElement(it.body!!.string()).jsonObject
+            val o = Json.parseToJsonElement(it.body.string()).jsonObject
             NextcloudAccount(
                 server = o["server"]!!.jsonPrimitive.content,
                 loginName = o["loginName"]!!.jsonPrimitive.content,

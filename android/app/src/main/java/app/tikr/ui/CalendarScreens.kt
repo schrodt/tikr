@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -107,6 +108,7 @@ fun calendarSummary(): Pair<String, Boolean> {
 fun CalendarSourcesSection(onOpenNextcloud: () -> Unit, onOpen: (String) -> Unit) {
     val container = LocalContainer.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val ncStore = container.nextcloudStore
     val nc by ncStore.settings.collectAsStateWithLifecycle()
@@ -135,7 +137,7 @@ fun CalendarSourcesSection(onOpenNextcloud: () -> Unit, onOpen: (String) -> Unit
         ncCalendars = null; ncError = null
         if (nc.connected) runCatching { container.nextcloud.client().listCalendars() }
             .onSuccess { ncCalendars = it }
-            .onFailure { ncError = context.getString(R.string.nc_calendars_unavailable) }
+            .onFailure { ncError = resources.getString(R.string.nc_calendars_unavailable) }
     }
     SectionHeader("Nextcloud")
     if (!nc.connected) {
@@ -297,6 +299,7 @@ fun CalDavAccountScreen(accountId: String?, onDone: () -> Unit) {
     val container = LocalContainer.current
     val store = container.calendarSources
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val existing = remember(accountId) { store.current.caldav.firstOrNull { it.id == accountId } }
     val defaultName = stringResource(R.string.cal_caldav_account)
@@ -317,11 +320,11 @@ fun CalDavAccountScreen(accountId: String?, onDone: () -> Unit) {
         loading = true; error = null
         scope.launch {
             runCatching { CalDav(ConnectorFactory.sharedHttpClient, server, user.trim(), password).calendars() }
-                .onSuccess { found = it; if (it.isEmpty()) error = context.getString(R.string.cal_caldav_found_none) }
+                .onSuccess { found = it; if (it.isEmpty()) error = resources.getString(R.string.cal_caldav_found_none) }
                 .onFailure {
                     error = when (it) {
-                        is NextcloudException -> if (it.code == 0) context.getString(R.string.nc_server_unreachable) else it.message
-                        is java.io.IOException -> context.getString(R.string.nc_server_unreachable)
+                        is NextcloudException -> if (it.code == 0) resources.getString(R.string.nc_server_unreachable) else it.message
+                        is java.io.IOException -> resources.getString(R.string.nc_server_unreachable)
                         else -> null
                     } ?: it.javaClass.simpleName
                 }
