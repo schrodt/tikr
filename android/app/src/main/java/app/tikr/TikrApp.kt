@@ -108,12 +108,15 @@ class AppContainer(
     /** „Neu in Version …“ zeigen (einmal nach einem Update oder auf Wunsch unter „Über tikr“). */
     val whatsNew = kotlinx.coroutines.flow.MutableStateFlow(false)
 
+    /** Beim Start: Hinweise zur Version zeigen, wenn tikr vorher schon benutzt wurde (nicht nach Neuinstallation). */
+    fun checkWhatsNew(version: String = BuildConfig.VERSION_NAME) {
+        if (WhatsNew.pending(version, WhatsNew.lastSeen(app), WhatsNew.usedBefore(app))) whatsNew.value = true
+        WhatsNew.markSeen(app, version)
+    }
+
     fun start() {
         // Vor allem anderen prüfen, solange noch nichts für diesen Start gespeichert wurde.
-        if (WhatsNew.pending(BuildConfig.VERSION_NAME, WhatsNew.lastSeen(app), WhatsNew.usedBefore(app))) {
-            whatsNew.value = true
-        }
-        WhatsNew.markSeen(app, BuildConfig.VERSION_NAME)
+        checkWhatsNew()
         timerNotifier.createChannel()
         DeliveryScheduler.ensurePeriodic(app)
         DeliveryScheduler.kick(app)
