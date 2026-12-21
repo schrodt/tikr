@@ -29,6 +29,8 @@ Weboberfläche.
 - **Widget** in drei Größen, **Schnellkachel** und Benachrichtigung mit der laufenden Zeit
 - **Nextcloud:** Einträge im Kalender, Monatsberichte als Dateien, Backup und Abgleich zwischen Geräten, Termine
   als Arbeitszeit vorschlagen
+- **Kalender:** Termine aus Gerätekalendern (Google, Outlook, DAVx⁵) und CalDAV-Konten (z. B. iCloud, mailbox.org)
+  als Arbeitszeit vorschlagen
 - **TMetric:** Einträge und laufende Timer übertragen, Projekte, Einträge und Timer übernehmen
 - **Schnittstellen:** Webhooks mit eigenen Vorlagen und Signatur, Android-Broadcasts, Steuerung per Tasker
 - **Hinweise an einer Stelle:** Probleme mit Verbindungen oben in den Optionen und als Zahl am Reiter, auf Wunsch

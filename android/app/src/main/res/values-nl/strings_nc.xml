@@ -129,8 +129,6 @@
     <string name="nc_fetch">Ophalen</string>
     <string name="nc_fetching">Agenda\'s ophalen…</string>
     <string name="nc_no_calendar_title">Nog geen agenda gekozen</string>
-    <string name="nc_no_calendar_explain">Kies onder Nextcloud de agenda\'s waarvan de afspraken als werktijd worden voorgesteld.</string>
-    <string name="nc_open_settings">Naar Nextcloud-instellingen</string>
     <string name="nc_no_suggestions">Geen openstaande suggesties. Afgelopen afspraken van de laatste %1$d dagen in %2$s verschijnen hier.</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">%d afspraak geaccepteerd</item>

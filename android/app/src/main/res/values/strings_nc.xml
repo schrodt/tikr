@@ -129,8 +129,6 @@
     <string name="nc_fetch">Fetch</string>
     <string name="nc_fetching">Fetching calendars…</string>
     <string name="nc_no_calendar_title">No calendar selected yet</string>
-    <string name="nc_no_calendar_explain">Under Nextcloud, choose the calendars whose events should be suggested as work time.</string>
-    <string name="nc_open_settings">Go to Nextcloud settings</string>
     <string name="nc_no_suggestions">No open suggestions. Past events from the last %1$d days in %2$s appear here.</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">%d event accepted</item>

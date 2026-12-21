@@ -96,7 +96,7 @@ The overview shows one line per section with its current state.
 | Section | Contents |
 |---|---|
 | **Working time** | Target hours per week, workdays, add statutory breaks (German Working Hours Act (ArbZG § 4)), minimum duration for timer entries |
-| **Connections** | Nextcloud, TMetric, own server, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
+| **Connections** | Nextcloud, TMetric, calendars, own server, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer, accessibility |
 | **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports, [local backup](#local-backup) |
 | **About tikr** | “Support tikr” (Ko-fi, GitHub Sponsors), license, source code, version and device ID |
@@ -107,10 +107,11 @@ The overview shows one line per section with its current state.
 |---|---|
 | **Nextcloud** | Connection, calendar, monthly reports, backup, events as work time → [Nextcloud](nextcloud.md) |
 | **TMetric** | Connection, project mapping, import timers and entries → [TMetric](tmetric.md) |
+| **Calendars** | Events as work time from device calendars, CalDAV accounts and Nextcloud → [Calendars](#calendars) |
 | **Own server** | One or more [tikr servers](server.md) with address and token, connection test, open web interface |
 | **Webhooks and broadcasts** | Each integration with its switch and status, resend failed transfers → [Integrations](interfaces.md) |
 | **Control by other apps** | Command list and token for Tasker and similar apps → [Integrations](interfaces.md#command-intents-in) |
-| **Add connection** | Choice of Nextcloud, TMetric, own server, Webhook / REST, Android broadcast |
+| **Add connection** | Choice of Nextcloud, TMetric, calendars, own server, Webhook / REST, Android broadcast |
 
 Nextcloud and TMetric each have a collapsed **Advanced** section for rarely used settings.
 
@@ -164,6 +165,29 @@ not announced every second.
 
 **Animations:** If “Remove animations” is turned on in Android settings, tikr skips its own animations (ring,
 transitions between pages and buttons).
+
+### Calendars
+
+Under *Options → Connections → Calendars* you choose which calendars have their events
+[suggested as work time](nextcloud.md#events-as-work-time). Several sources can be combined:
+
+- **Calendars on this device:** every calendar set up on the phone, e.g. Google, Outlook/Exchange or via DAVx⁵.
+  tikr asks once for the “Calendar” permission and only reads. If a calendar comes via DAVx⁵ from the same server as
+  your Nextcloud, tikr points this out: select it in only one place, otherwise events appear twice.
+- **CalDAV accounts:** e.g. iCloud (`https://caldav.icloud.com` with an app-specific password), mailbox.org
+  (`https://dav.mailbox.org`), Posteo (`https://posteo.de:8443`), Fastmail (`https://caldav.fastmail.com`), Synology,
+  Radicale or Baïkal. Enter server address, user name and password, tap **Find calendars**, select calendars and
+  **Save**. The calendars are discovered automatically from the server address.
+- **Nextcloud:** shown as a link; you keep choosing its calendars on the Nextcloud page.
+
+**For all calendars** the same period, exclusion keywords and fetch interval apply as for Nextcloud. If one source
+fails, e.g. because a server is unreachable, the suggestions from the others still arrive; the error shows up in
+the issues card. Each suggestion shows which calendar it comes from.
+
+The selection of device and CalDAV calendars and the CalDAV passwords stay on the device; they are not part of the
+local backup.
+
+<img src="../images/en/calendars.png" width="240" alt="Calendars page">
 
 **Crash report:** If the app has crashed, the report appears in the issues card at the top of Options. With
 “Share report” you can send it, e.g. to the developers.

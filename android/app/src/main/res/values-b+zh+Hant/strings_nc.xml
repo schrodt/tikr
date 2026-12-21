@@ -121,8 +121,6 @@
     <string name="nc_fetch">擷取</string>
     <string name="nc_fetching">正在擷取行事曆…</string>
     <string name="nc_no_calendar_title">尚未選擇行事曆</string>
-    <string name="nc_no_calendar_explain">請在 Nextcloud 下選擇要將其中活動建議為工作時間的行事曆。</string>
-    <string name="nc_open_settings">前往 Nextcloud 設定</string>
     <string name="nc_no_suggestions">沒有待處理的建議。%2$s 中過去 %1$d 天內的活動會顯示在這裡。</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="other">已接受 %d 個活動</item>

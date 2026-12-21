@@ -145,8 +145,6 @@
     <string name="nc_fetch">Pobierz</string>
     <string name="nc_fetching">Pobieranie kalendarzy…</string>
     <string name="nc_no_calendar_title">Nie wybrano jeszcze kalendarza</string>
-    <string name="nc_no_calendar_explain">W sekcji Nextcloud wybierz kalendarze, których wydarzenia mają być proponowane jako czas pracy.</string>
-    <string name="nc_open_settings">Przejdź do ustawień Nextcloud</string>
     <string name="nc_no_suggestions">Brak otwartych propozycji. Tutaj pojawiają się minione wydarzenia z ostatnich %1$d dni w %2$s.</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">Zaakceptowano %d wydarzenie</item>

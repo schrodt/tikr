@@ -2,4 +2,5 @@
 <!-- Nextcloud-Zugangsdaten (App-Passwort) nicht ins Android-Backup übernehmen. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="nextcloud.xml" />
+    <exclude domain="sharedpref" path="calendars.xml" />
 </full-backup-content>

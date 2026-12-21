@@ -145,8 +145,6 @@
     <string name="nc_fetch">Отримати</string>
     <string name="nc_fetching">Отримання календарів…</string>
     <string name="nc_no_calendar_title">Календар ще не вибрано</string>
-    <string name="nc_no_calendar_explain">У розділі Nextcloud вибери календарі, події з яких пропонуватимуться як робочий час.</string>
-    <string name="nc_open_settings">До налаштувань Nextcloud</string>
     <string name="nc_no_suggestions">Немає відкритих пропозицій. Тут з’являються минулі події з %2$s (останні дні: %1$d).</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">Прийнято %d подію</item>

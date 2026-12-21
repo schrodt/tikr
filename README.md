@@ -28,6 +28,8 @@ to your Nextcloud, to TMetric, via webhook to any tool, or to a small server of 
 - **Widget** in three sizes, **quick settings tile** and a notification with the running time
 - **Nextcloud:** entries in your calendar, monthly reports as files, backup and sync between devices, events
   suggested as work time
+- **Calendars:** suggest events from device calendars (Google, Outlook, DAVx⁵) and CalDAV accounts (e.g. iCloud,
+  mailbox.org) as work time
 - **TMetric:** send entries and running timers, import projects, entries and timers
 - **Integrations:** webhooks with custom templates and signatures, Android broadcasts, control via Tasker
 - **Issues in one place:** connection problems at the top of Options and as a number on the tab, optionally as a

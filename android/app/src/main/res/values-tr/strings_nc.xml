@@ -129,8 +129,6 @@
     <string name="nc_fetch">Getir</string>
     <string name="nc_fetching">Takvimler getiriliyor…</string>
     <string name="nc_no_calendar_title">Henüz takvim seçilmedi</string>
-    <string name="nc_no_calendar_explain">Nextcloud altında, etkinlikleri çalışma süresi olarak önerilecek takvimleri seç.</string>
-    <string name="nc_open_settings">Nextcloud ayarlarına git</string>
     <string name="nc_no_suggestions">Açık öneri yok. Son %1$d gün içindeki geçmiş etkinlikler burada görünür (takvimler: %2$s).</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">%d etkinlik kabul edildi</item>

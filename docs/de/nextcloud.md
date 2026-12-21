@@ -58,6 +58,7 @@ Auswertungen.
 ## Termine als Arbeitszeit
 
 Unter **Termine als Arbeitszeit** wählst du einen oder mehrere Kalender, auch geteilte oder nur lesbare.
+Kalender auf dem Gerät oder von anderen CalDAV-Anbietern kommen unter [Kalender](app.md#kalender) dazu.
 Vergangene Termine daraus erscheinen auf dem Heute-Bildschirm als Vorschläge.
 
 - **Übernehmen** legt einen Eintrag mit Beginn, Ende und dem Titel als Notiz an. **Verwerfen** blendet den Termin

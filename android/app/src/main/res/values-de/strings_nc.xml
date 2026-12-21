@@ -129,8 +129,6 @@
     <string name="nc_fetch">Abrufen</string>
     <string name="nc_fetching">Kalender werden abgerufen …</string>
     <string name="nc_no_calendar_title">Noch kein Kalender gewählt</string>
-    <string name="nc_no_calendar_explain">Wähle unter Nextcloud die Kalender, deren Termine als Arbeitszeit vorgeschlagen werden sollen.</string>
-    <string name="nc_open_settings">Zu den Nextcloud-Einstellungen</string>
     <string name="nc_no_suggestions">Keine offenen Vorschläge. Vergangene Termine der letzten %1$d Tage aus %2$s erscheinen hier.</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">%d Termin übernommen</item>

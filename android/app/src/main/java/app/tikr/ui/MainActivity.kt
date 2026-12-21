@@ -246,7 +246,7 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                     SuggestionsScreen(
                         onBack = back,
                         onOpenRules = { nav.navigate("rules") },
-                        onOpenSettings = { nav.navigate("nextcloud") },
+                        onOpenSettings = { nav.navigate("settings/${SettingsSection.CALENDARS.route}") },
                     )
                 }
                 composable("rules") { AssignmentRulesScreen(onBack = back) }
@@ -265,6 +265,9 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                 composable("webhook/{id}") { entry ->
                     ConnectorRoute(id = entry.arguments?.getString("id").orEmpty(), raw = true, onDone = back, onEditAsWebhook = {})
                 }
+                composable("caldav/{id}") { entry ->
+                    CalDavAccountScreen(accountId = entry.arguments?.getString("id")?.takeIf { it != "new" }, onDone = back)
+                }
                 composable("server/new") {
                     ServerEditScreen(serverId = null, onDone = back, onEditAsWebhook = {})
                 }
@@ -277,5 +280,6 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
 private fun connectorRoute(id: String) = when (id) {
     CalendarConnector.ID -> "nextcloud"
     SERVER_NEW -> "server/new"
-    else -> "connector/$id"
+    ROUTE_SUGGESTIONS, ROUTE_RULES -> id
+    else -> if (id.startsWith("caldav/")) id else "connector/$id"
 }

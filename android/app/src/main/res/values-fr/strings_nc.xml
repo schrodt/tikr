@@ -137,8 +137,6 @@
     <string name="nc_fetch">Récupérer</string>
     <string name="nc_fetching">Récupération des calendriers…</string>
     <string name="nc_no_calendar_title">Aucun calendrier sélectionné</string>
-    <string name="nc_no_calendar_explain">Sous Nextcloud, choisissez les calendriers dont les événements doivent être suggérés comme temps de travail.</string>
-    <string name="nc_open_settings">Ouvrir les paramètres Nextcloud</string>
     <string name="nc_no_suggestions">Aucune suggestion en attente. Les événements passés des %1$d derniers jours de %2$s apparaissent ici.</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">%d événement accepté</item>

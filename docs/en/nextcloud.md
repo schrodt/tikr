@@ -57,6 +57,7 @@ own analyses.
 ## Events as work time
 
 Under **Events as work time**, you choose one or more calendars, including shared or read-only ones.
+Calendars on the device or from other CalDAV providers are added under [Calendars](app.md#calendars).
 Past events from them appear as suggestions on the Today screen.
 
 - **Accept** creates an entry with start, end and the title as note. **Dismiss** hides the event permanently.

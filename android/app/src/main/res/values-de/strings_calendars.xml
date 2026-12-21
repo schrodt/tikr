@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cal_title">Kalender</string>
+    <string name="cal_intro">Termine aus deinen Kalendern werden als Arbeitszeit vorgeschlagen. Bei jedem Vorschlag entscheidest du, ob er übernommen wird.</string>
+    <string name="cal_source_device">Gerät</string>
+    <string name="cal_nextcloud_ref">Über Nextcloud verbunden: %1$s</string>
+    <string name="cal_nextcloud_none">Nextcloud ist verbunden; die Kalender wählst du dort unter „Termine als Arbeitszeit“.</string>
+    <string name="cal_device_title">Kalender auf diesem Gerät</string>
+    <string name="cal_device_explain">Alle Kalender, die auf dem Handy eingerichtet sind, z. B. Google, Outlook/Exchange oder über DAVx⁵.</string>
+    <string name="cal_device_allow">Zugriff auf Kalender erlauben</string>
+    <string name="cal_device_denied">Ohne die Berechtigung „Kalender“ kann tikr die Gerätekalender nicht lesen. Du kannst sie in den Android-Einstellungen erteilen.</string>
+    <string name="cal_device_none">Auf diesem Gerät ist kein Kalender eingerichtet.</string>
+    <string name="cal_device_same_as_nc">Kommt über DAVx⁵ vom selben Server wie deine Nextcloud. Wähle ihn nur an einer Stelle, sonst erscheinen Termine doppelt.</string>
+    <string name="cal_caldav_title">CalDAV-Konten</string>
+    <string name="cal_caldav_explain">Zum Beispiel iCloud, mailbox.org, Posteo, Fastmail, Synology, Radicale oder Baïkal.</string>
+    <string name="cal_caldav_add">CalDAV-Konto hinzufügen</string>
+    <string name="cal_caldav_account">CalDAV-Konto</string>
+    <string name="cal_caldav_server">Server-Adresse</string>
+    <string name="cal_caldav_server_hint">z. B. https://dav.mailbox.org – die Kalender werden automatisch gesucht</string>
+    <string name="cal_caldav_user">Benutzername</string>
+    <string name="cal_caldav_password">Passwort bzw. App-Passwort</string>
+    <string name="cal_caldav_load">Kalender suchen</string>
+    <string name="cal_caldav_loading">Suche Kalender …</string>
+    <string name="cal_caldav_found_none">Keine Kalender gefunden. Prüfe die Adresse.</string>
+    <string name="cal_caldav_providers">iCloud: https://caldav.icloud.com mit app-spezifischem Passwort · mailbox.org: https://dav.mailbox.org · Posteo: https://posteo.de:8443 · Fastmail: https://caldav.fastmail.com mit App-Passwort · Synology, Radicale, Baïkal: Adresse deines Servers</string>
+    <string name="cal_caldav_no_selection">Kein Kalender gewählt</string>
+    <string name="cal_settings_title">Für alle Kalender</string>
+    <string name="cal_summary_none">Nicht eingerichtet</string>
+    <string name="cal_add_desc">Termine aus Geräte- oder CalDAV-Kalendern als Arbeitszeit vorschlagen</string>
+    <string name="cal_no_calendar_explain">Wähle unter Kalender, welche Kalender ihre Termine als Arbeitszeit vorschlagen sollen: auf dem Gerät, per CalDAV oder in Nextcloud.</string>
+    <string name="cal_open_settings">Zu den Kalendern</string>
+    <plurals name="cal_summary_calendars">
+        <item quantity="one">%d Kalender</item>
+        <item quantity="other">%d Kalender</item>
+    </plurals>
+</resources>

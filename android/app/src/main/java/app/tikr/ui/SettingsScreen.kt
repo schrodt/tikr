@@ -6,6 +6,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Hub
 import app.tikr.health.Problems
 import app.tikr.health.ProblemTarget
@@ -101,6 +102,7 @@ enum class SettingsSection(val route: String, @StringRes val title: Int) {
     WORK("arbeitszeit", R.string.settings_section_work),
     CONNECTIONS("verbindungen", R.string.settings_section_connections),
     SERVERS("eigener-server", R.string.srv_title),
+    CALENDARS("kalender", R.string.cal_title),
     CONTROL("steuerung", R.string.settings_adv_control),
     LOOK("darstellung", R.string.settings_section_look),
     DATA("daten", R.string.settings_section_data),
@@ -493,6 +495,13 @@ fun SettingsSectionScreen(
                     ) { onEditConnector(tmetric?.id ?: "new-${ConnectorType.TMETRIC.name}") }
                     HorizontalDivider()
 
+                    // Kalender (Gerät, CalDAV, Verweis auf Nextcloud)
+                    val (calSummary, calError) = calendarSummary()
+                    SettingsRow(Icons.Default.EventAvailable, stringResource(R.string.cal_title), calSummary, error = calError, inset = 0.dp) {
+                        onOpenSection(SettingsSection.CALENDARS)
+                    }
+                    HorizontalDivider()
+
                     // Eigener Server (beliebig viele)
                     val serverIds = servers.map { it.id }.toSet()
                     SettingsRow(
@@ -582,12 +591,15 @@ fun SettingsSectionScreen(
                                 when (choice) {
                                     null -> onOpenNextcloud()
                                     AddChoice.Server -> onEditConnector(SERVER_NEW)
+                                    AddChoice.Calendar -> onOpenSection(SettingsSection.CALENDARS)
                                     is AddChoice.Type -> onEditConnector("new-${choice.type.name}")
                                 }
                             },
                         )
                     }
                 }
+
+                SettingsSection.CALENDARS -> CalendarSourcesSection(onOpenNextcloud = onOpenNextcloud, onOpen = onEditConnector)
 
                 SettingsSection.SERVERS -> OwnServerSection(onEditServer = { onEditConnector(if (it == "new") SERVER_NEW else it) })
 
@@ -706,6 +718,7 @@ private fun LanguageSetting() {
 /** Was im Dialog „Verbindung hinzufügen“ gewählt wurde; `null` steht für Nextcloud (eigene Seite). */
 sealed interface AddChoice {
     data object Server : AddChoice
+    data object Calendar : AddChoice
     data class Type(val type: ConnectorType) : AddChoice
 }
 
@@ -734,6 +747,7 @@ private fun AddConnectionDialog(
                 }
                 if (!nextcloudConnected) option("Nextcloud", stringResource(R.string.conn_add_nextcloud)) { onPick(null) }
                 if (!tmetricSetUp) option(ConnectorType.TMETRIC.label, ConnectorType.TMETRIC.description) { onPick(AddChoice.Type(ConnectorType.TMETRIC)) }
+                option(stringResource(R.string.cal_title), stringResource(R.string.cal_add_desc)) { onPick(AddChoice.Calendar) }
                 option(stringResource(R.string.srv_title), stringResource(R.string.srv_add_desc)) { onPick(AddChoice.Server) }
                 ConnectorType.entries
                     .filter { it.userCreatable && it != ConnectorType.TMETRIC }

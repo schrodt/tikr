@@ -87,7 +87,11 @@ fun SuggestionsScreen(onBack: () -> Unit, onOpenRules: () -> Unit, onOpenSetting
             snackbar.showSnackbar(r.fold({ app.tikr.nextcloud.CalendarImporter.describe(it) }, { it.message ?: tr(R.string.common_error) }))
         }
     }
-    LaunchedEffect(Unit) { if (nc.importCalendars.isNotEmpty() && nc.connected) refresh() }
+    val more by container.calendarSources.settings.collectAsStateWithLifecycle()
+    val hasSources = remember(nc, more) { importer.hasSources() }
+    // Für den Hinweis „Kein Kalender gewählt“ zählt nur die Auswahl, nicht ob die Verbindung gerade steht.
+    val anySelected = nc.importCalendars.isNotEmpty() || more.anySelected
+    LaunchedEffect(Unit) { if (hasSources) refresh() }
 
     fun projectOf(s: Suggestion) = if (chosen.containsKey(s.item.id)) chosen[s.item.id] else s.projectId
 
@@ -98,7 +102,7 @@ fun SuggestionsScreen(onBack: () -> Unit, onOpenRules: () -> Unit, onOpenSetting
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
                 actions = {
                     IconButton(onClick = onOpenRules) { Icon(Icons.Default.Rule, stringResource(R.string.nc_assignment_rules)) }
-                    IconButton(enabled = !busy && nc.importCalendars.isNotEmpty(), onClick = { refresh() }) {
+                    IconButton(enabled = !busy && hasSources, onClick = { refresh() }) {
                         Icon(Icons.Default.Refresh, stringResource(R.string.nc_fetch))
                     }
                 },
@@ -117,22 +121,22 @@ fun SuggestionsScreen(onBack: () -> Unit, onOpenRules: () -> Unit, onOpenSetting
                     Text(stringResource(R.string.nc_fetching))
                 }
             }
-            if (nc.importCalendars.isEmpty()) item {
+            if (!anySelected) item {
                 Card(Modifier.fillMaxWidth(), border = hcBorderStroke()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.nc_no_calendar_title), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            stringResource(R.string.nc_no_calendar_explain),
+                            stringResource(R.string.cal_no_calendar_explain),
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        Button(onClick = onOpenSettings) { Text(stringResource(R.string.nc_open_settings)) }
+                        Button(onClick = onOpenSettings) { Text(stringResource(R.string.cal_open_settings)) }
                     }
                 }
             } else if (suggestions.isEmpty() && !busy) item {
                 Text(
                     stringResource(
                         R.string.nc_no_suggestions, nc.importDays,
-                        nc.importCalendars.joinToString { tr(R.string.nc_quoted, it.name) },
+                        importer.sourceNames().joinToString { tr(R.string.nc_quoted, it) },
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.outline,
@@ -218,7 +222,7 @@ private fun SuggestionCard(
                 ),
             )
             val meta = listOfNotNull(
-                s.item.calendarName.takeIf { it.isNotBlank() },
+                sourceLabel(s.item.calendarHref, s.item.calendarName),
                 s.item.location.takeIf { it.isNotBlank() },
                 s.item.categories.takeIf { it.isNotBlank() },
             )
@@ -344,4 +348,13 @@ fun AssignmentRulesScreen(onBack: () -> Unit) {
             item { Spacer(Modifier.height(24.dp)) }
         }
     }
+}
+
+/** Quelle eines Vorschlags: „Nextcloud · Arbeit“, „Gerät · Arbeit“ oder „Konto · Kalender“ (CalDAV). */
+@Composable
+private fun sourceLabel(key: String, name: String): String? = when {
+    key.startsWith("device:") -> stringResource(R.string.cal_source_device) + " · " + name
+    key.startsWith("caldav:") -> name
+    name.isBlank() -> null
+    else -> "Nextcloud · $name"
 }

@@ -20,7 +20,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import android.provider.CalendarContract
 import app.tikr.R
+import app.tikr.calendars.CalDavAccount
+import app.tikr.calendars.DeviceCalendarRef
+import app.tikr.calendars.FakeCalendarProvider
+import app.tikr.nextcloud.ImportCalendar
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
 import app.tikr.data.db.ClientEntity
 import app.tikr.data.EntryDraft
 import app.tikr.data.db.ProjectEntity
@@ -186,6 +193,23 @@ abstract class DocsScreenshotsBase {
         compose.onNodeWithText(tr(R.string.settings_section_connections)).performClick()
         waitForText(if (lang == "de") "Eigener Server" else "Own server")
         shot("connections")
+        // Seite „Kalender“: Gerätekalender (einer davon per DAVx⁵ vom Nextcloud-Server) und ein CalDAV-Konto
+        shadowOf(app).grantPermissions(android.Manifest.permission.READ_CALENDAR)
+        FakeCalendarProvider.names = if (lang == "de") listOf("Arbeit", "Team") else listOf("Work", "Team")
+        Robolectric.setupContentProvider(FakeCalendarProvider::class.java, CalendarContract.AUTHORITY)
+        app.container.calendarSources.update {
+            it.copy(
+                device = listOf(DeviceCalendarRef(7, FakeCalendarProvider.names[0], "me@example.org")),
+                caldav = listOf(CalDavAccount("acc", "mailbox.org", "http://127.0.0.1:9", "alex@example.com", "demo",
+                    listOf(ImportCalendar("http://127.0.0.1:9/cal/", demo.web)))),
+            )
+        }
+        compose.onNodeWithText(tr(R.string.cal_title)).performClick()
+        waitForText("mailbox.org")
+        shot("calendars")
+        FakeCalendarProvider.names = listOf("Arbeit", "Team")
+        compose.onNodeWithContentDescription(tr(R.string.common_back)).performClick()
+        waitForText(if (lang == "de") "Eigener Server" else "Own server")
         // Ein endgültig fehlgeschlagenes Ereignis: Hinweis-Karte und Zahl am Reiter
         runBlocking { delivery(DeliveryStatus.FAILED, "HTTP 503") }
         compose.onNodeWithContentDescription(tr(R.string.common_back)).performClick()
