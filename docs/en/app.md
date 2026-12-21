@@ -72,6 +72,10 @@ Three tabs:
 - **Clients:** are assigned to projects and summarized in reports.
 - **Tags:** are created automatically when you enter them on entries (comma-separated).
 
+Each list has a **search field** at the top. For projects it searches the name, client and external ID, otherwise
+the name. Case and accents don't matter ("muller" finds "Müller"), and with several words all of them must match.
+Switching tabs clears the search.
+
 <br clear="right">
 
 ## Widget, quick settings tile and notification

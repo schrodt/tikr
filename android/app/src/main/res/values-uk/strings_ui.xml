@@ -181,4 +181,6 @@
     <string name="settings_token_generate">Згенерувати токен</string>
     <string name="settings_token_copied">Токен скопійовано</string>
     <string name="settings_device_id">ID пристрою: %1$s</string>
+    <string name="manage_search_clear">Очистити пошук</string>
+    <string name="manage_search_none">Немає результатів для «%1$s».</string>
 </resources>

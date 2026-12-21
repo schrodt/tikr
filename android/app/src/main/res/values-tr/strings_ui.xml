@@ -171,4 +171,6 @@
     <string name="settings_token_generate">Token oluştur</string>
     <string name="settings_token_copied">Token kopyalandı</string>
     <string name="settings_device_id">Cihaz kimliği: %1$s</string>
+    <string name="manage_search_clear">Aramayı temizle</string>
+    <string name="manage_search_none">“%1$s” için sonuç yok.</string>
 </resources>

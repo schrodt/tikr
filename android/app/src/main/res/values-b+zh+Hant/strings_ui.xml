@@ -166,4 +166,6 @@
     <string name="settings_token_generate">產生權杖</string>
     <string name="settings_token_copied">已複製權杖</string>
     <string name="settings_device_id">裝置 ID：%1$s</string>
+    <string name="manage_search_clear">清除搜尋</string>
+    <string name="manage_search_none">沒有與「%1$s」相符的結果。</string>
 </resources>

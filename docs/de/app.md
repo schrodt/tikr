@@ -72,6 +72,10 @@ Drei Reiter:
 - **Kunden:** werden Projekten zugeordnet und in Berichten zusammengefasst.
 - **Tags:** entstehen automatisch, wenn du sie bei Einträgen eingibst (kommagetrennt).
 
+Über jeder Liste steht ein **Suchfeld**. Bei Projekten durchsucht es Name, Kunde und externe Kennung, sonst den
+Namen. Groß-/Kleinschreibung und Akzente spielen keine Rolle („muller“ findet „Müller“), mehrere Wörter müssen
+alle vorkommen. Beim Wechsel des Reiters wird die Suche geleert.
+
 <br clear="right">
 
 ## Widget, Schnellkachel und Benachrichtigung
