@@ -8,6 +8,7 @@
         <item>行事曆\n工作時間建議現在也可來自本裝置上的行事曆和 CalDAV 帳戶（如 iCloud 或 mailbox.org）。所有行事曆（包括 Nextcloud 的）都在 選項 → 連線 → 行事曆 中選擇。</item>
         <item>自有伺服器\n現在在「連線」下有獨立的項目。仍可使用多個伺服器。</item>
         <item>專案搜尋\n用於專案、客戶和標籤的搜尋欄。</item>
+        <item>橫向\n橫向和平板上，導覽移到側邊，「今天」顯示為兩欄。</item>
         <item>TMetric\n在 TMetric 中封存的專案會被辨識並清楚提示。</item>
         <item>小提示\n只有在你使用裝置行事曆時，tikr 才會要求行事曆權限。新設定會包含在備份中。</item>
     </string-array>

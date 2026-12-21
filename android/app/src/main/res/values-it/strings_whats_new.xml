@@ -8,6 +8,7 @@
         <item>Calendari\nI suggerimenti per l’orario di lavoro arrivano ora anche dai calendari del dispositivo e da account CalDAV come iCloud o mailbox.org. Tutti i calendari, anche quelli di Nextcloud, si scelgono in Opzioni → Connessioni → Calendari.</item>
         <item>Server personale\nOra ha una propria voce in Connessioni. Restano possibili più server.</item>
         <item>Ricerca progetti\nCampo di ricerca per progetti, clienti e tag.</item>
+        <item>Orizzontale\nIn orizzontale e sui tablet la navigazione si sposta di lato e Oggi mostra due colonne.</item>
         <item>TMetric\nI progetti archiviati in TMetric vengono riconosciuti e segnalati in modo chiaro.</item>
         <item>Buono a sapersi\ntikr chiede l’accesso al calendario solo quando usi i calendari del dispositivo. Le nuove impostazioni sono incluse nel backup.</item>
     </string-array>

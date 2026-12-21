@@ -8,6 +8,7 @@
         <item>Kalender\nArbeitszeit-Vorschläge jetzt auch aus Kalendern auf dem Gerät und aus CalDAV-Konten wie iCloud oder mailbox.org. Alle Kalender, auch die der Nextcloud, wählst du unter Optionen → Verbindungen → Kalender.</item>
         <item>Eigener Server\nHat einen eigenen Punkt unter Verbindungen. Mehrere Server sind weiterhin möglich.</item>
         <item>Projektsuche\nSuchfeld für Projekte, Kunden und Tags.</item>
+        <item>Querformat\nIm Querformat und auf Tablets steht die Navigation an der Seite, „Heute“ zeigt zwei Spalten.</item>
         <item>TMetric\nIn TMetric archivierte Projekte werden erkannt und mit einer klaren Meldung angezeigt.</item>
         <item>Gut zu wissen\nDen Kalenderzugriff erfragt tikr erst, wenn du Gerätekalender nutzt. Die neuen Einstellungen kommen mit ins Backup.</item>
     </string-array>

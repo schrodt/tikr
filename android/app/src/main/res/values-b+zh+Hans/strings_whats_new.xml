@@ -8,6 +8,7 @@
         <item>日历\n工作时间建议现在也可来自本设备上的日历和 CalDAV 账户（如 iCloud 或 mailbox.org）。所有日历（包括 Nextcloud 的）都在 选项 → 连接 → 日历 中选择。</item>
         <item>自有服务器\n现在在“连接”下有单独的条目。仍可使用多个服务器。</item>
         <item>项目搜索\n用于项目、客户和标签的搜索框。</item>
+        <item>横屏\n横屏和平板上，导航移到侧边，“今天”显示为两栏。</item>
         <item>TMetric\n在 TMetric 中归档的项目会被识别并清楚提示。</item>
         <item>小提示\n只有在你使用设备日历时，tikr 才会请求日历权限。新设置会包含在备份中。</item>
     </string-array>

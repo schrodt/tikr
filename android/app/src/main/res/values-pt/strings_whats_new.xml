@@ -8,6 +8,7 @@
         <item>Calendários\nAs sugestões de horário de trabalho agora também vêm dos calendários do aparelho e de contas CalDAV como iCloud ou mailbox.org. Todos os calendários, inclusive os do Nextcloud, são escolhidos em Opções → Conexões → Calendários.</item>
         <item>Servidor próprio\nAgora tem um item próprio em Conexões. Vários servidores continuam possíveis.</item>
         <item>Busca de projetos\nCampo de busca para projetos, clientes e tags.</item>
+        <item>Paisagem\nNo modo paisagem e em tablets, a navegação fica na lateral e Hoje mostra duas colunas.</item>
         <item>TMetric\nProjetos arquivados no TMetric são reconhecidos e informados com clareza.</item>
         <item>Bom saber\nO tikr só pede acesso ao calendário quando você usa calendários do aparelho. As novas configurações entram no backup.</item>
     </string-array>

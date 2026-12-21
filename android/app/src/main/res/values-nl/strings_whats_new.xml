@@ -8,6 +8,7 @@
         <item>Agenda’s\nWerktijdvoorstellen komen nu ook uit agenda’s op dit apparaat en uit CalDAV-accounts zoals iCloud of mailbox.org. Alle agenda’s, ook die van Nextcloud, kies je onder Opties → Verbindingen → Agenda’s.</item>
         <item>Eigen server\nHeeft nu een eigen onderdeel onder Verbindingen. Meerdere servers blijven mogelijk.</item>
         <item>Projecten zoeken\nZoekveld voor projecten, klanten en tags.</item>
+        <item>Liggend\nLiggend en op tablets staat de navigatie aan de zijkant en toont Vandaag twee kolommen.</item>
         <item>TMetric\nIn TMetric gearchiveerde projecten worden herkend en duidelijk gemeld.</item>
         <item>Goed om te weten\ntikr vraagt pas om agendatoegang als je apparaatagenda’s gebruikt. De nieuwe instellingen gaan mee in de back-up.</item>
     </string-array>

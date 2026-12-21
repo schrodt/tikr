@@ -8,6 +8,7 @@
         <item>Kalendarze\nPropozycje czasu pracy pochodzą teraz także z kalendarzy na urządzeniu i z kont CalDAV, takich jak iCloud czy mailbox.org. Wszystkie kalendarze, również z Nextcloud, wybierasz w Opcje → Połączenia → Kalendarze.</item>
         <item>Własny serwer\nMa teraz własną pozycję w Połączeniach. Nadal można używać wielu serwerów.</item>
         <item>Wyszukiwanie projektów\nPole wyszukiwania projektów, klientów i tagów.</item>
+        <item>Poziomo\nW orientacji poziomej i na tabletach nawigacja jest z boku, a Dziś pokazuje dwie kolumny.</item>
         <item>TMetric\nProjekty zarchiwizowane w TMetric są rozpoznawane i jasno zgłaszane.</item>
         <item>Warto wiedzieć\ntikr prosi o dostęp do kalendarza dopiero, gdy korzystasz z kalendarzy urządzenia. Nowe ustawienia trafiają do kopii zapasowej.</item>
     </string-array>

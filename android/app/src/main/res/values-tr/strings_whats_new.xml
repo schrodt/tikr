@@ -8,6 +8,7 @@
         <item>Takvimler\nÇalışma süresi önerileri artık cihazdaki takvimlerden ve iCloud ya da mailbox.org gibi CalDAV hesaplarından da gelir. Nextcloud dahil tüm takvimleri Seçenekler → Bağlantılar → Takvimler altında seçersin.</item>
         <item>Kendi sunucun\nArtık Bağlantılar altında kendi öğesi var. Birden fazla sunucu kullanmak hâlâ mümkün.</item>
         <item>Proje arama\nProjeler, müşteriler ve etiketler için arama alanı.</item>
+        <item>Yatay mod\nYatay modda ve tabletlerde gezinme yana taşınır, Bugün iki sütun gösterir.</item>
         <item>TMetric\nTMetric’te arşivlenen projeler tanınır ve açıkça bildirilir.</item>
         <item>Bilmekte fayda var\ntikr takvim erişimini yalnızca cihaz takvimlerini kullandığında ister. Yeni ayarlar yedeğe dahildir.</item>
     </string-array>
