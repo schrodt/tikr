@@ -67,8 +67,6 @@
     <string name="nc_import_suggestions_from">來自 %1$s 的建議</string>
     <string name="nc_import_explain">所選行事曆中的過去活動會以建議的形式顯示在「今天」畫面上。輕觸一下即可接受；專案依你的規則指定。</string>
     <string name="nc_import_background">在背景擷取</string>
-    <string name="nc_import_also_on_open">每次開啟應用程式時也會擷取。Android 可能會延後背景擷取，例如在省電模式下。</string>
-    <string name="nc_import_skipped_explain">全天、已取消、已拒絕及標示為「空閒」的活動會被略過，含有排除關鍵字（位於「進階」）的活動也會略過。</string>
     <string name="nc_last_run">上次執行 %1$s：%2$s</string>
     <string name="nc_suggestions">建議</string>
     <string name="nc_assignment_rules">指定規則</string>

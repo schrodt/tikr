@@ -169,20 +169,21 @@ Animationen (Ring, Übergänge zwischen Seiten und Knöpfen).
 ### Kalender
 
 Unter *Optionen → Verbindungen → Kalender* wählst du, aus welchen Kalendern Termine als
-[Arbeitszeit vorgeschlagen](nextcloud.md#termine-als-arbeitszeit) werden. Mehrere Quellen lassen sich kombinieren:
+[Arbeitszeit vorgeschlagen](nextcloud.md#termine-als-arbeitszeit) werden. Das ist die einzige Stelle, an der
+Kalender gewählt werden; mehrere Quellen lassen sich kombinieren:
 
+- **Nextcloud:** die Kalender deiner verbundenen Nextcloud, auch geteilte oder nur lesbare. Ist Nextcloud nicht
+  verbunden, führt ein Tipp zur Anmeldung.
 - **Kalender auf diesem Gerät:** alle Kalender, die auf dem Handy eingerichtet sind, z. B. Google, Outlook/Exchange
-  oder über DAVx⁵. tikr fragt dafür einmal nach der Berechtigung „Kalender“ und liest nur. Kommt ein Kalender über
-  DAVx⁵ vom selben Server wie deine Nextcloud, weist tikr darauf hin: Wähle ihn nur an einer Stelle, sonst erscheinen
-  Termine doppelt.
+  oder über DAVx⁵. tikr fragt dafür einmal nach der Berechtigung „Kalender“ und liest nur. Ist ein Gerätekalender
+  derselbe wie ein Nextcloud-Kalender (z. B. über DAVx⁵), ist er hier ausgegraut mit „Wird über Nextcloud
+  abgerufen“; so erscheint kein Termin doppelt.
 - **CalDAV-Konten:** z. B. iCloud (`https://caldav.icloud.com` mit app-spezifischem Passwort), mailbox.org
   (`https://dav.mailbox.org`), Posteo (`https://posteo.de:8443`), Fastmail (`https://caldav.fastmail.com`), Synology,
   Radicale oder Baïkal. Server-Adresse, Benutzername und Passwort eingeben, **Kalender suchen**, Kalender wählen,
   **Speichern**. Die Kalender werden über die Server-Adresse automatisch gefunden.
-- **Nextcloud:** erscheint als Verweis; die Kalender wählst du weiter auf der Nextcloud-Seite.
 
-**Für alle Kalender** gelten derselbe Zeitraum, dieselben Ausschluss-Stichwörter und derselbe Abrufabstand wie
-bei Nextcloud. Fällt eine Quelle aus, z. B. weil ein Server nicht erreichbar ist, kommen die Vorschläge der übrigen
+**Für alle Kalender** gelten derselbe Zeitraum, dieselben Ausschluss-Stichwörter und derselbe Abrufabstand. Fällt eine Quelle aus, z. B. weil ein Server nicht erreichbar ist, kommen die Vorschläge der übrigen
 trotzdem; der Fehler erscheint im Hinweis. In den Vorschlägen steht, aus welchem Kalender ein Termin stammt.
 
 Die Auswahl der Geräte- und CalDAV-Kalender und die CalDAV-Passwörter bleiben auf dem Gerät; im lokalen Backup sind

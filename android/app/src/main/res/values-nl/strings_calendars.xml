@@ -3,14 +3,14 @@
     <string name="cal_title">Agenda’s</string>
     <string name="cal_intro">Afspraken uit je agenda’s worden als werktijd voorgesteld. Bij elk voorstel beslis je of je het overneemt.</string>
     <string name="cal_source_device">Apparaat</string>
-    <string name="cal_nextcloud_ref">Verbonden via Nextcloud: %1$s</string>
-    <string name="cal_nextcloud_none">Nextcloud is verbonden; kies de agenda’s daar onder ‘Afspraken als werktijd’.</string>
+    <string name="nc_import_choose">Agenda\'s kiezen</string>
+    <string name="cal_nextcloud_connect">Verbind Nextcloud om hier de agenda\'s te kiezen.</string>
+    <string name="cal_device_via_nc">Wordt via Nextcloud opgehaald</string>
     <string name="cal_device_title">Agenda’s op dit apparaat</string>
     <string name="cal_device_explain">Alle agenda’s die op de telefoon zijn ingesteld, bijv. Google, Outlook/Exchange of via DAVx⁵.</string>
     <string name="cal_device_allow">Toegang tot agenda’s toestaan</string>
     <string name="cal_device_denied">Zonder de toestemming ‘Agenda’ kan tikr de agenda’s van het apparaat niet lezen. Je kunt die in de Android-instellingen geven.</string>
     <string name="cal_device_none">Er is geen agenda ingesteld op dit apparaat.</string>
-    <string name="cal_device_same_as_nc">Komt via DAVx⁵ van dezelfde server als je Nextcloud. Kies hem maar op één plek, anders verschijnen afspraken dubbel.</string>
     <string name="cal_caldav_title">CalDAV-accounts</string>
     <string name="cal_caldav_explain">Bijvoorbeeld iCloud, mailbox.org, Posteo, Fastmail, Synology, Radicale of Baïkal.</string>
     <string name="cal_caldav_add">CalDAV-account toevoegen</string>

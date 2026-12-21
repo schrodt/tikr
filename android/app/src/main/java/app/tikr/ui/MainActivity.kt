@@ -240,6 +240,7 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                         onBack = back,
                         onOpenSuggestions = { nav.navigate("suggestions") },
                         onOpenRules = { nav.navigate("rules") },
+                        onOpenCalendars = { nav.navigate("settings/${SettingsSection.CALENDARS.route}") },
                     )
                 }
                 composable("suggestions") {

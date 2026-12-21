@@ -73,8 +73,6 @@
     <string name="nc_import_suggestions_from">Suggesties uit %1$s</string>
     <string name="nc_import_explain">Afgelopen afspraken uit de gekozen agenda\'s verschijnen als suggesties op het scherm Vandaag. Accepteer ze met één tik; het project volgt uit je regels.</string>
     <string name="nc_import_background">Op de achtergrond ophalen</string>
-    <string name="nc_import_also_on_open">Ook elke keer dat de app opent. Android kan ophalen op de achtergrond uitstellen, bijv. in de batterijbesparingsmodus.</string>
-    <string name="nc_import_skipped_explain">Hele-dag-, geannuleerde, afgewezen en “vrije” afspraken worden overgeslagen, net als afspraken met een uitsluitingstrefwoord (onder “Geavanceerd”).</string>
     <string name="nc_last_run">Laatst uitgevoerd %1$s: %2$s</string>
     <string name="nc_suggestions">Suggesties</string>
     <string name="nc_assignment_rules">Toewijzingsregels</string>

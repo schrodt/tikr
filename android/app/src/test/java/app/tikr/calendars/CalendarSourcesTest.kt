@@ -38,7 +38,7 @@ class FakeCalendarProvider : ContentProvider() {
                     CalendarContract.Calendars.CALENDAR_COLOR to 0xFF3366CC.toInt(), CalendarContract.Calendars.VISIBLE to 1),
                 mapOf(CalendarContract.Calendars._ID to 8L, CalendarContract.Calendars.CALENDAR_DISPLAY_NAME to names[1],
                     CalendarContract.Calendars.ACCOUNT_NAME to "me", CalendarContract.Calendars.ACCOUNT_TYPE to DeviceCalendars.DAVX5,
-                    CalendarContract.Calendars.NAME to "https://cloud.example.com/remote.php/dav/calendars/me/team/",
+                    CalendarContract.Calendars.NAME to teamUrl,
                     CalendarContract.Calendars.VISIBLE to 1),
             )
         } else {
@@ -57,6 +57,8 @@ class FakeCalendarProvider : ContentProvider() {
     companion object {
         /** Anzeigenamen der Kalender 7 und 8 (für die Doku-Bilder übersetzbar). */
         var names = listOf("Arbeit", "Team")
+        /** Adresse des DAVx⁵-Kalenders 8 auf dem Server. */
+        var teamUrl = "https://cloud.example.com/remote.php/dav/calendars/me/team/"
         var events: List<Map<String, Any?>> = emptyList()
         var lastInstancesUri: Uri? = null
     }
@@ -137,5 +139,18 @@ class CalendarSourcesTest {
         app.container.calendarImport.fetchAndRecord()
         assertTrue(app.container.nextcloudStore.current.importFailed)
         assertTrue(app.container.nextcloudStore.current.importMessage.contains("Privat · Familie"))
+    }
+
+    @Test fun davx5CalendarIsRecognizedAsNextcloudCalendar() {
+        shadowOf(app).grantPermissions(Manifest.permission.READ_CALENDAR)
+        val list = DeviceCalendars.list(app.contentResolver)
+        val server = "https://cloud.example.com"
+        // Relativer und absoluter Pfad, mit und ohne Schrägstrich am Ende
+        assertEquals(setOf(8L), DeviceCalendars.duplicatesOfNextcloud(list, server, listOf("/remote.php/dav/calendars/me/team/")))
+        assertEquals(setOf(8L), DeviceCalendars.duplicatesOfNextcloud(list, server, listOf("https://cloud.example.com/remote.php/dav/calendars/me/team")))
+        // Anderer Kalender, anderer Server oder keine Nextcloud: kein Doppel
+        assertEquals(emptySet<Long>(), DeviceCalendars.duplicatesOfNextcloud(list, server, listOf("/remote.php/dav/calendars/me/personal/")))
+        assertEquals(emptySet<Long>(), DeviceCalendars.duplicatesOfNextcloud(list, "https://other.example.com", listOf("/remote.php/dav/calendars/me/team/")))
+        assertEquals(emptySet<Long>(), DeviceCalendars.duplicatesOfNextcloud(list, null, listOf("/remote.php/dav/calendars/me/team/")))
     }
 }

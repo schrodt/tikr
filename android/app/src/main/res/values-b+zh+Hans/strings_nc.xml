@@ -67,8 +67,6 @@
     <string name="nc_import_suggestions_from">来自 %1$s 的建议</string>
     <string name="nc_import_explain">所选日历中已过去的日程会作为建议显示在“今天”页面。点按一下即可接受，项目由你的规则决定。</string>
     <string name="nc_import_background">后台获取</string>
-    <string name="nc_import_also_on_open">每次打开应用时也会获取。Android 可能会延迟后台获取，例如在省电模式下。</string>
-    <string name="nc_import_skipped_explain">全天、已取消、已拒绝和“空闲”状态的日程会被跳过，包含排除关键词（见“高级”）的日程也会被跳过。</string>
     <string name="nc_last_run">上次运行 %1$s：%2$s</string>
     <string name="nc_suggestions">建议</string>
     <string name="nc_assignment_rules">分配规则</string>

@@ -3,14 +3,14 @@
     <string name="cal_title">行事曆</string>
     <string name="cal_intro">你行事曆中的活動會被建議為工作時間。每則建議都由你決定是否採用。</string>
     <string name="cal_source_device">裝置</string>
-    <string name="cal_nextcloud_ref">已透過 Nextcloud 連線：%1$s</string>
-    <string name="cal_nextcloud_none">Nextcloud 已連線；請在那裡的「活動作為工作時間」中選擇行事曆。</string>
+    <string name="nc_import_choose">選擇日曆</string>
+    <string name="cal_nextcloud_connect">連接 Nextcloud 後即可在此選擇其日曆。</string>
+    <string name="cal_device_via_nc">透過 Nextcloud 取得</string>
     <string name="cal_device_title">此裝置上的行事曆</string>
     <string name="cal_device_explain">手機上設定的所有行事曆，例如 Google、Outlook/Exchange 或透過 DAVx⁵ 同步的行事曆。</string>
     <string name="cal_device_allow">允許存取行事曆</string>
     <string name="cal_device_denied">沒有「日曆」權限，tikr 無法讀取裝置行事曆。你可以在 Android 設定中授予該權限。</string>
     <string name="cal_device_none">此裝置上未設定任何行事曆。</string>
-    <string name="cal_device_same_as_nc">透過 DAVx⁵ 來自與你的 Nextcloud 相同的伺服器。請只在一處選擇它，否則活動會重複出現。</string>
     <string name="cal_caldav_title">CalDAV 帳戶</string>
     <string name="cal_caldav_explain">例如 iCloud、mailbox.org、Posteo、Fastmail、Synology、Radicale 或 Baïkal。</string>
     <string name="cal_caldav_add">新增 CalDAV 帳戶</string>

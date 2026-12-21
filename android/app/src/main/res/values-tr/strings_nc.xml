@@ -73,8 +73,6 @@
     <string name="nc_import_suggestions_from">Öneri kaynağı: %1$s</string>
     <string name="nc_import_explain">Seçili takvimlerdeki geçmiş etkinlikler Bugün ekranında öneri olarak görünür. Tek dokunuşla kabul et; proje kurallarına göre belirlenir.</string>
     <string name="nc_import_background">Arka planda getir</string>
-    <string name="nc_import_also_on_open">Ayrıca uygulama her açıldığında. Android arka planda getirmeyi geciktirebilir, örneğin pil tasarrufu modunda.</string>
-    <string name="nc_import_skipped_explain">Tüm gün süren, iptal edilen, reddedilen ve “müsait” olarak işaretli etkinlikler atlanır; hariç tutma anahtar kelimesi içeren etkinlikler de (“Gelişmiş” altında).</string>
     <string name="nc_last_run">Son çalışma %1$s: %2$s</string>
     <string name="nc_suggestions">Öneriler</string>
     <string name="nc_assignment_rules">Atama kuralları</string>

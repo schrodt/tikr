@@ -169,18 +169,20 @@ transitions between pages and buttons).
 ### Calendars
 
 Under *Options → Connections → Calendars* you choose which calendars have their events
-[suggested as work time](nextcloud.md#events-as-work-time). Several sources can be combined:
+[suggested as work time](nextcloud.md#events-as-work-time). This is the only place where calendars are selected;
+several sources can be combined:
 
+- **Nextcloud:** the calendars of your connected Nextcloud, including shared or read-only ones. If Nextcloud is not
+  connected, a tap takes you to the sign-in.
 - **Calendars on this device:** every calendar set up on the phone, e.g. Google, Outlook/Exchange or via DAVx⁵.
-  tikr asks once for the “Calendar” permission and only reads. If a calendar comes via DAVx⁵ from the same server as
-  your Nextcloud, tikr points this out: select it in only one place, otherwise events appear twice.
+  tikr asks once for the “Calendar” permission and only reads. If a device calendar is the same as a Nextcloud
+  calendar (e.g. via DAVx⁵), it is greyed out here with “Fetched via Nextcloud”, so no event appears twice.
 - **CalDAV accounts:** e.g. iCloud (`https://caldav.icloud.com` with an app-specific password), mailbox.org
   (`https://dav.mailbox.org`), Posteo (`https://posteo.de:8443`), Fastmail (`https://caldav.fastmail.com`), Synology,
   Radicale or Baïkal. Enter server address, user name and password, tap **Find calendars**, select calendars and
   **Save**. The calendars are discovered automatically from the server address.
-- **Nextcloud:** shown as a link; you keep choosing its calendars on the Nextcloud page.
 
-**For all calendars** the same period, exclusion keywords and fetch interval apply as for Nextcloud. If one source
+**For all calendars** the same period, exclusion keywords and fetch interval apply. If one source
 fails, e.g. because a server is unreachable, the suggestions from the others still arrive; the error shows up in
 the issues card. Each suggestion shows which calendar it comes from.
 

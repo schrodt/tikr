@@ -108,6 +108,23 @@ object DeviceCalendars {
     }
 
     /** Ein DAVx⁵-Kalender, der auf denselben Nextcloud-Server zeigt, ist dort vermutlich schon gewählt. */
+    /**
+     * Ist der Gerätekalender (z. B. über DAVx⁵) derselbe wie der Nextcloud-Kalender [href]?
+     * Verglichen werden Server und Pfad; [href] darf relativ zur Nextcloud-Adresse sein.
+     */
+    fun sameCalendar(calendar: DeviceCalendar, nextcloudServer: String?, href: String): Boolean {
+        if (!sameServer(calendar, nextcloudServer)) return false
+        fun path(u: String) = (if (u.contains("://")) "/" + u.substringAfter("://").substringAfter('/', "") else u)
+            .let { runCatching { java.net.URLDecoder.decode(it, "UTF-8") }.getOrDefault(it) }
+            .trimEnd('/').lowercase()
+        return path(calendar.url) == path(href)
+    }
+
+    /** IDs der Gerätekalender, die schon als Nextcloud-Kalender ([hrefs]) gewählt sind. */
+    fun duplicatesOfNextcloud(calendars: List<DeviceCalendar>, nextcloudServer: String?, hrefs: List<String>): Set<Long> =
+        if (nextcloudServer == null || hrefs.isEmpty()) emptySet()
+        else calendars.filter { d -> hrefs.any { sameCalendar(d, nextcloudServer, it) } }.map { it.id }.toSet()
+
     fun sameServer(calendar: DeviceCalendar, nextcloudServer: String?): Boolean {
         if (calendar.url.isBlank() || nextcloudServer.isNullOrBlank()) return false
         fun host(u: String) = u.substringAfter("://").substringBefore('/').substringBefore(':').lowercase()

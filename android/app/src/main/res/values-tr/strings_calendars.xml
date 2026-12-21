@@ -3,14 +3,14 @@
     <string name="cal_title">Takvimler</string>
     <string name="cal_intro">Takvimlerindeki etkinlikler çalışma süresi olarak önerilir. Her öneride kabul edip etmeyeceğine sen karar verirsin.</string>
     <string name="cal_source_device">Cihaz</string>
-    <string name="cal_nextcloud_ref">Nextcloud üzerinden bağlı: %1$s</string>
-    <string name="cal_nextcloud_none">Nextcloud bağlı; takvimlerini orada „Etkinlikler çalışma süresi olarak“ altında seç.</string>
+    <string name="nc_import_choose">Takvimleri seç</string>
+    <string name="cal_nextcloud_connect">Takvimlerini burada seçmek için Nextcloud’u bağla.</string>
+    <string name="cal_device_via_nc">Nextcloud üzerinden alınıyor</string>
     <string name="cal_device_title">Bu cihazdaki takvimler</string>
     <string name="cal_device_explain">Telefonda kurulu tüm takvimler, ör. Google, Outlook/Exchange veya DAVx⁵ üzerinden.</string>
     <string name="cal_device_allow">Takvimlere erişime izin ver</string>
     <string name="cal_device_denied">„Takvim“ izni olmadan tikr cihaz takvimlerini okuyamaz. İzni Android ayarlarından verebilirsin.</string>
     <string name="cal_device_none">Bu cihazda kurulu takvim yok.</string>
-    <string name="cal_device_same_as_nc">DAVx⁵ üzerinden Nextcloud ile aynı sunucudan geliyor. Yalnızca bir yerde seç, yoksa etkinlikler iki kez görünür.</string>
     <string name="cal_caldav_title">CalDAV hesapları</string>
     <string name="cal_caldav_explain">Örneğin iCloud, mailbox.org, Posteo, Fastmail, Synology, Radicale veya Baïkal.</string>
     <string name="cal_caldav_add">CalDAV hesabı ekle</string>

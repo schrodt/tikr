@@ -3,14 +3,14 @@
     <string name="cal_title">Календарі</string>
     <string name="cal_intro">Події з ваших календарів пропонуються як робочий час. Для кожної пропозиції ви вирішуєте, чи прийняти її.</string>
     <string name="cal_source_device">Пристрій</string>
-    <string name="cal_nextcloud_ref">Підключено через Nextcloud: %1$s</string>
-    <string name="cal_nextcloud_none">Nextcloud підключено; календарі вибирайте там у розділі «Події як робочий час».</string>
+    <string name="nc_import_choose">Вибрати календарі</string>
+    <string name="cal_nextcloud_connect">Підключи Nextcloud, щоб вибрати тут його календарі.</string>
+    <string name="cal_device_via_nc">Отримується через Nextcloud</string>
     <string name="cal_device_title">Календарі на цьому пристрої</string>
     <string name="cal_device_explain">Усі календарі, налаштовані на телефоні, напр. Google, Outlook/Exchange або через DAVx⁵.</string>
     <string name="cal_device_allow">Дозволити доступ до календарів</string>
     <string name="cal_device_denied">Без дозволу «Календар» tikr не може читати календарі пристрою. Його можна надати в налаштуваннях Android.</string>
     <string name="cal_device_none">На цьому пристрої не налаштовано жодного календаря.</string>
-    <string name="cal_device_same_as_nc">Надходить через DAVx⁵ з того самого сервера, що й ваш Nextcloud. Виберіть його лише в одному місці, інакше події з’являться двічі.</string>
     <string name="cal_caldav_title">Облікові записи CalDAV</string>
     <string name="cal_caldav_explain">Наприклад iCloud, mailbox.org, Posteo, Fastmail, Synology, Radicale або Baïkal.</string>
     <string name="cal_caldav_add">Додати обліковий запис CalDAV</string>

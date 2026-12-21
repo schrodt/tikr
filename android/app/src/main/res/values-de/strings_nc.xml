@@ -73,8 +73,6 @@
     <string name="nc_import_suggestions_from">Vorschläge aus %1$s</string>
     <string name="nc_import_explain">Vergangene Termine aus den gewählten Kalendern erscheinen auf dem Heute-Bildschirm als Vorschläge. Du übernimmst sie mit einem Tipp; das Projekt kommt aus deinen Regeln.</string>
     <string name="nc_import_background">Im Hintergrund abrufen</string>
-    <string name="nc_import_also_on_open">Außerdem bei jedem Öffnen der App. Android kann den Abruf im Hintergrund verzögern, z. B. im Energiesparmodus.</string>
-    <string name="nc_import_skipped_explain">Übersprungen werden ganztägige, abgesagte, abgelehnte und als „frei“ markierte Termine sowie Termine mit einem Ausschluss-Stichwort (unter „Erweitert“).</string>
     <string name="nc_last_run">Zuletzt %1$s: %2$s</string>
     <string name="nc_suggestions">Vorschläge</string>
     <string name="nc_assignment_rules">Zuordnungsregeln</string>

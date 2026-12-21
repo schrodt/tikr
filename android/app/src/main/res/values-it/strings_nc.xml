@@ -79,8 +79,6 @@
     <string name="nc_import_suggestions_from">Suggerimenti da %1$s</string>
     <string name="nc_import_explain">Gli eventi passati dei calendari selezionati appaiono come suggerimenti nella schermata Oggi. Accettali con un tocco; il progetto deriva dalle tue regole.</string>
     <string name="nc_import_background">Recupera in background</string>
-    <string name="nc_import_also_on_open">Anche a ogni apertura dell\'app. Android può ritardare il recupero in background, ad es. in modalità risparmio energetico.</string>
-    <string name="nc_import_skipped_explain">Vengono saltati gli eventi di un giorno intero, annullati, rifiutati e «liberi», così come quelli con una parola chiave di esclusione (in «Avanzate»).</string>
     <string name="nc_last_run">Ultima esecuzione %1$s: %2$s</string>
     <string name="nc_suggestions">Suggerimenti</string>
     <string name="nc_assignment_rules">Regole di assegnazione</string>

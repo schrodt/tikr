@@ -79,7 +79,7 @@ import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOpenRules: () -> Unit = {}) {
+fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOpenRules: () -> Unit = {}, onOpenCalendars: () -> Unit = {}) {
     val container = LocalContainer.current
     val service = container.nextcloud
     val store = container.nextcloudStore
@@ -187,42 +187,11 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                         stringResource(R.string.nc_import_explain),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                     )
-                    ImportCalendarPicker(
-                        selected = nc.importCalendars,
-                        load = { service.client().listCalendars() },
-                        onChange = { list ->
-                            store.update { it.copy(importCalendars = list) }
-                            if (list.isNotEmpty()) app.tikr.nextcloud.CalendarImportScheduler.now(context)
-                        },
-                        onError = { error = it },
-                    )
+                    // Gewählt wird auf der Seite „Kalender“, damit jeder Kalender nur an einer Stelle steht.
+                    Button(onClick = onOpenCalendars) { Text(stringResource(R.string.nc_import_choose)) }
                     if (nc.importCalendars.isNotEmpty()) {
-                        SimpleDropdown(
-                            label = stringResource(R.string.nc_import_background),
-                            options = app.tikr.nextcloud.CalendarImportScheduler.INTERVALS,
-                            selected = nc.importIntervalMinutes,
-                            optionLabel = { app.tikr.nextcloud.CalendarImportScheduler.label(it) },
-                            onSelect = { m -> store.update { it.copy(importIntervalMinutes = m) } },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Text(
-                            stringResource(R.string.nc_import_also_on_open),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
-                        )
-                        Text(
-                            stringResource(R.string.nc_import_skipped_explain),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
-                        )
-                        if (nc.importLastRunAt > 0) {
-                            val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Fmt.locale).format(Date(nc.importLastRunAt))
-                            Text(
-                                stringResource(R.string.nc_last_run, time, nc.importMessage),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (nc.importFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
-                            )
-                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = onOpenSuggestions) { Text(stringResource(R.string.nc_suggestions)) }
+                            OutlinedButton(onClick = onOpenSuggestions) { Text(stringResource(R.string.nc_suggestions)) }
                             OutlinedButton(onClick = onOpenRules) { Text(stringResource(R.string.nc_assignment_rules)) }
                         }
                     }
@@ -283,28 +252,6 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                         stringResource(R.string.nc_folder_explain),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                     )
-                    if (nc.importCalendars.isNotEmpty()) {
-                            var exclude by rememberSaveable(nc.importExclude) { mutableStateOf(nc.importExclude) }
-                            OutlinedTextField(
-                                exclude, { exclude = it },
-                                label = { Text(stringResource(R.string.nc_exclude_label)) },
-                                supportingText = { Text(stringResource(R.string.nc_exclude_hint)) },
-                                singleLine = true, modifier = Modifier.fillMaxWidth(),
-                                trailingIcon = {
-                                    if (exclude != nc.importExclude) {
-                                        TextButton(onClick = { store.update { it.copy(importExclude = exclude) } }) { Text(stringResource(R.string.common_apply)) }
-                                    }
-                                },
-                            )
-                            SimpleDropdown(
-                                label = stringResource(R.string.nc_time_range),
-                                options = listOf(7, 14, 30, 60),
-                                selected = nc.importDays,
-                                optionLabel = { trPlural(R.plurals.nc_last_days, it) },
-                                onSelect = { d -> store.update { it.copy(importDays = d) } },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                    }
                     if (nc.calendarHref != null) {
                         OutlinedButton(
                             enabled = busy == null,
@@ -528,39 +475,6 @@ private fun CalendarPicker(
             Icon(Icons.Default.Add, null)
             Spacer(Modifier.width(4.dp))
             Text(stringResource(R.string.nc_calendar_create, defaultName))
-        }
-    }
-}
-
-@Composable
-private fun ImportCalendarPicker(
-    selected: List<app.tikr.nextcloud.ImportCalendar>,
-    load: suspend () -> List<NcCalendar>,
-    onChange: (List<app.tikr.nextcloud.ImportCalendar>) -> Unit,
-    onError: (String) -> Unit,
-) {
-    var calendars by remember { mutableStateOf<List<NcCalendar>?>(null) }
-    LaunchedEffect(Unit) {
-        calendars = runCatching { load() }.getOrElse { onError(it.message ?: tr(R.string.nc_calendars_unavailable)); emptyList() }
-
-    }
-    val list = calendars ?: return
-    // Auch der Kalender, in den die App schreibt, ist wählbar: ihre eigenen Termine erkennt sie an der UID.
-    list.forEach { cal ->
-        val checked = selected.any { it.href == cal.href }
-        Row(
-            Modifier.fillMaxWidth().clickable {
-                onChange(if (checked) selected.filter { it.href != cal.href } else selected + app.tikr.nextcloud.ImportCalendar(cal.href, cal.name))
-            },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(checked, null)
-            if (cal.color != null) {
-                val c = runCatching { Color(android.graphics.Color.parseColor(cal.color.take(7))) }.getOrDefault(Color.Gray)
-                Box(Modifier.size(12.dp).background(c, CircleShape))
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(cal.name)
         }
     }
 }

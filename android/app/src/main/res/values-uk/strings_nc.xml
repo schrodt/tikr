@@ -85,8 +85,6 @@
     <string name="nc_import_suggestions_from">Пропозиції з %1$s</string>
     <string name="nc_import_explain">Минулі події з вибраних календарів з’являються як пропозиції на екрані «Сьогодні». Приймай їх одним дотиком; проєкт визначають твої правила.</string>
     <string name="nc_import_background">Отримувати у фоні</string>
-    <string name="nc_import_also_on_open">А також щоразу під час відкриття застосунку. Android може затримувати фонове отримання, напр. в режимі енергозбереження.</string>
-    <string name="nc_import_skipped_explain">Цілоденні, скасовані, відхилені й «вільні» події пропускаються, як і події з ключовим словом-винятком (у розділі «Додатково»).</string>
     <string name="nc_last_run">Останній запуск %1$s: %2$s</string>
     <string name="nc_suggestions">Пропозиції</string>
     <string name="nc_assignment_rules">Правила призначення</string>

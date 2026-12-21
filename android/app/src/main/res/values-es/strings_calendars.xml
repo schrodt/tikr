@@ -3,14 +3,14 @@
     <string name="cal_title">Calendarios</string>
     <string name="cal_intro">Los eventos de tus calendarios se proponen como tiempo de trabajo. En cada propuesta decides si la aceptas.</string>
     <string name="cal_source_device">Dispositivo</string>
-    <string name="cal_nextcloud_ref">Conectado mediante Nextcloud: %1$s</string>
-    <string name="cal_nextcloud_none">Nextcloud está conectado; elige allí sus calendarios en «Eventos como tiempo de trabajo».</string>
+    <string name="nc_import_choose">Elegir calendarios</string>
+    <string name="cal_nextcloud_connect">Conecta Nextcloud para elegir aquí sus calendarios.</string>
+    <string name="cal_device_via_nc">Se obtiene a través de Nextcloud</string>
     <string name="cal_device_title">Calendarios de este dispositivo</string>
     <string name="cal_device_explain">Todos los calendarios configurados en el teléfono, p. ej. Google, Outlook/Exchange o mediante DAVx⁵.</string>
     <string name="cal_device_allow">Permitir acceso a los calendarios</string>
     <string name="cal_device_denied">Sin el permiso «Calendario», tikr no puede leer los calendarios del dispositivo. Puedes concederlo en los ajustes de Android.</string>
     <string name="cal_device_none">No hay ningún calendario configurado en este dispositivo.</string>
-    <string name="cal_device_same_as_nc">Llega mediante DAVx⁵ desde el mismo servidor que tu Nextcloud. Selecciónalo solo en un sitio; si no, los eventos aparecerán dos veces.</string>
     <string name="cal_caldav_title">Cuentas CalDAV</string>
     <string name="cal_caldav_explain">Por ejemplo iCloud, mailbox.org, Posteo, Fastmail, Synology, Radicale o Baïkal.</string>
     <string name="cal_caldav_add">Añadir cuenta CalDAV</string>

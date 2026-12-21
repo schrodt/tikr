@@ -85,8 +85,6 @@
     <string name="nc_import_suggestions_from">Propozycje z %1$s</string>
     <string name="nc_import_explain">Minione wydarzenia z wybranych kalendarzy pojawiają się jako propozycje na ekranie Dziś. Zaakceptuj je jednym dotknięciem; projekt wynika z twoich reguł.</string>
     <string name="nc_import_background">Pobieraj w tle</string>
-    <string name="nc_import_also_on_open">Także przy każdym otwarciu aplikacji. Android może opóźniać pobieranie w tle, np. w trybie oszczędzania baterii.</string>
-    <string name="nc_import_skipped_explain">Wydarzenia całodniowe, odwołane, odrzucone i oznaczone jako „wolny” są pomijane, podobnie jak wydarzenia ze słowem wykluczającym (w sekcji „Zaawansowane”).</string>
     <string name="nc_last_run">Ostatnio %1$s: %2$s</string>
     <string name="nc_suggestions">Propozycje</string>
     <string name="nc_assignment_rules">Reguły przypisania</string>

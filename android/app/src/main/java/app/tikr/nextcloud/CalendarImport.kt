@@ -147,7 +147,14 @@ class CalendarImporter(
         val more = calendarSources?.current ?: return@buildList
         val r = resolver
         if (r != null && devicePermission()) {
-            more.device.forEach { cal ->
+            // Derselbe Kalender über DAVx⁵ und über Nextcloud: nur einmal abrufen (über Nextcloud).
+            val ncServer = settings.account?.server
+            val dup = if (ncServer == null || settings.importCalendars.isEmpty() || more.device.isEmpty()) emptySet() else
+                DeviceCalendars.duplicatesOfNextcloud(
+                    withContext(Dispatchers.IO) { runCatching { DeviceCalendars.list(r) }.getOrDefault(emptyList()) },
+                    ncServer, settings.importCalendars.map { it.href },
+                )
+            more.device.filterNot { it.id in dup }.forEach { cal ->
                 add(Source(CalendarSourcesStore.deviceKey(cal.id), cal.name, "", nextcloud = false) { f, t ->
                     withContext(Dispatchers.IO) { DeviceCalendars.events(r, cal.id, f, t) }
                 })

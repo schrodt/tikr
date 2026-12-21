@@ -79,8 +79,6 @@
     <string name="nc_import_suggestions_from">Sugerencias de %1$s</string>
     <string name="nc_import_explain">Los eventos pasados de los calendarios seleccionados aparecen como sugerencias en la pantalla Hoy. Acéptalos con un toque; el proyecto se asigna según tus reglas.</string>
     <string name="nc_import_background">Obtener en segundo plano</string>
-    <string name="nc_import_also_on_open">También cada vez que se abre la app. Android puede retrasar la obtención en segundo plano, p. ej. en modo de ahorro de batería.</string>
-    <string name="nc_import_skipped_explain">Se omiten los eventos de todo el día, cancelados, rechazados y marcados como “libre”, así como los que tienen una palabra clave de exclusión (en “Avanzado”).</string>
     <string name="nc_last_run">Última ejecución %1$s: %2$s</string>
     <string name="nc_suggestions">Sugerencias</string>
     <string name="nc_assignment_rules">Reglas de asignación</string>

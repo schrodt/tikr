@@ -54,6 +54,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -101,7 +102,7 @@ fun calendarSummary(): Pair<String, Boolean> {
     return text to (n > 0 && nc.importFailed)
 }
 
-/** Inhalt der Unterseite „Kalender“: Nextcloud als Verweis, Gerätekalender, CalDAV-Konten, gemeinsame Einstellungen. */
+/** Inhalt der Unterseite „Kalender“: Nextcloud-Kalender, Gerätekalender, CalDAV-Konten, gemeinsame Einstellungen. */
 @Composable
 fun CalendarSourcesSection(onOpenNextcloud: () -> Unit, onOpen: (String) -> Unit) {
     val container = LocalContainer.current
@@ -126,20 +127,48 @@ fun CalendarSourcesSection(onOpenNextcloud: () -> Unit, onOpen: (String) -> Unit
     Spacer(Modifier.height(8.dp))
     Text(stringResource(R.string.cal_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
 
-    // ---------------------------------------------------------------- Nextcloud (nur Verweis)
-    if (nc.connected) {
-        SectionHeader("Nextcloud")
+    // ---------------------------------------------------------------- Nextcloud
+    // Nextcloud-Kalender werden nur hier gewählt (gleiche Einstellung wie bisher: importCalendars).
+    var ncCalendars by remember { mutableStateOf<List<NcCalendar>?>(null) }
+    var ncError by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(nc.account) {
+        ncCalendars = null; ncError = null
+        if (nc.connected) runCatching { container.nextcloud.client().listCalendars() }
+            .onSuccess { ncCalendars = it }
+            .onFailure { ncError = context.getString(R.string.nc_calendars_unavailable) }
+    }
+    SectionHeader("Nextcloud")
+    if (!nc.connected) {
         Row(
             Modifier.fillMaxWidth().clickable(onClick = onOpenNextcloud).padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Default.Cloud, null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))
-            Text(
-                if (nc.importCalendars.isEmpty()) stringResource(R.string.cal_nextcloud_none)
-                else stringResource(R.string.cal_nextcloud_ref, nc.importCalendars.joinToString { it.name }),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Text(stringResource(R.string.cal_nextcloud_connect), style = MaterialTheme.typography.bodyMedium)
+        }
+    } else {
+        ncError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+        // Solange die Liste lädt oder nicht abrufbar ist, die bisherige Auswahl zeigen.
+        val shown = ncCalendars ?: nc.importCalendars.map { NcCalendar(it.href, it.name, null, false) }
+        if (ncCalendars == null && ncError == null) CircularProgressIndicator(Modifier.padding(8.dp).size(20.dp), strokeWidth = 2.dp)
+        shown.forEach { cal ->
+            val checked = nc.importCalendars.any { it.href == cal.href }
+            Row(
+                Modifier.fillMaxWidth().clickable {
+                    ncStore.update { st ->
+                        st.copy(importCalendars = if (checked) st.importCalendars.filter { it.href != cal.href } else st.importCalendars + ImportCalendar(cal.href, cal.name))
+                    }
+                    if (!checked) CalendarImportScheduler.now(context)
+                }.padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked, null)
+                val c = cal.color?.let { col -> runCatching { Color(android.graphics.Color.parseColor(col.take(7))) }.getOrNull() }
+                Box(Modifier.size(12.dp).background(c ?: Color.Transparent, CircleShape))
+                Spacer(Modifier.width(8.dp))
+                Text(cal.name, style = MaterialTheme.typography.bodyLarge)
+            }
         }
     }
 
@@ -159,9 +188,12 @@ fun CalendarSourcesSection(onOpenNextcloud: () -> Unit, onOpen: (String) -> Unit
             list == null -> CircularProgressIndicator(Modifier.padding(8.dp).size(20.dp), strokeWidth = 2.dp)
             list.isEmpty() -> Text(stringResource(R.string.cal_device_none), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
             else -> list.forEach { cal ->
-                val checked = more.device.any { it.id == cal.id }
+                // Derselbe Kalender wie in Nextcloud (z. B. über DAVx⁵): wird dort gewählt und abgerufen.
+                val viaNc = nc.connected && (ncCalendars ?: nc.importCalendars.map { NcCalendar(it.href, it.name, null, false) })
+                    .any { DeviceCalendars.sameCalendar(cal, nc.account?.server, it.href) }
+                val checked = !viaNc && more.device.any { it.id == cal.id }
                 Row(
-                    Modifier.fillMaxWidth().clickable {
+                    Modifier.fillMaxWidth().alpha(if (viaNc) 0.5f else 1f).clickable(enabled = !viaNc) {
                         sources.update { s ->
                             s.copy(device = if (checked) s.device.filter { it.id != cal.id } else s.device + DeviceCalendarRef(cal.id, cal.name, cal.account))
                         }
@@ -177,9 +209,9 @@ fun CalendarSourcesSection(onOpenNextcloud: () -> Unit, onOpen: (String) -> Unit
                         if (cal.account.isNotBlank() && cal.account != cal.name) {
                             Text(cal.account, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                         }
-                        if (DeviceCalendars.sameServer(cal, nc.account?.server)) {
-                            Text(stringResource(R.string.cal_device_same_as_nc), style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error)
+                        if (viaNc) {
+                            Text(stringResource(R.string.cal_device_via_nc), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.outline)
                         }
                     }
                 }
