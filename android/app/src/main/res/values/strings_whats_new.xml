@@ -4,12 +4,11 @@
     <string name="whats_new_ok">Let’s go</string>
     <string name="whats_new_settings">New in version %1$s</string>
     <string-array name="whats_new_0_7_0">
-        <item>Accessibility: colors for red-green and blue-yellow color blindness, high contrast and vibration when clocking in and out (Options → Appearance).</item>
-        <item>Better TalkBack support; tikr follows Android’s “Remove animations” setting.</item>
-        <item>New “Calendars” item under Connections: get work-time suggestions from calendars on your device and from CalDAV accounts (e.g. iCloud, mailbox.org).</item>
-        <item>Nextcloud calendars are now also chosen on the “Calendars” page.</item>
-        <item>Your own server now has its own item under Connections.</item>
-        <item>Search in the Projects view.</item>
-        <item>TMetric: projects archived in TMetric are detected and reported clearly.</item>
+        <item>Accessibility\nColors for red-green and blue-yellow color blindness, high contrast, vibration when clocking in and out, and better TalkBack support. Find it under Options → Appearance → Accessibility.</item>
+        <item>Calendars\nWork time suggestions now also come from calendars on this device and from CalDAV accounts such as iCloud or mailbox.org. Choose all calendars, including Nextcloud ones, under Options → Connections → Calendars.</item>
+        <item>Own server\nNow has its own item under Connections. Multiple servers are still possible.</item>
+        <item>Project search\nSearch field for projects, clients and tags.</item>
+        <item>TMetric\nProjects archived in TMetric are detected and reported clearly.</item>
+        <item>Good to know\ntikr asks for calendar access only when you use device calendars. The new settings are included in the backup.</item>
     </string-array>
 </resources>

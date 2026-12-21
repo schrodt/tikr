@@ -4,12 +4,11 @@
     <string name="whats_new_ok">Vamos lá</string>
     <string name="whats_new_settings">Novidades da versão %1$s</string>
     <string-array name="whats_new_0_7_0">
-        <item>Acessibilidade: cores para daltonismo vermelho-verde e azul-amarelo, alto contraste e vibração ao registrar entrada e saída (Opções → Aparência).</item>
-        <item>Melhor suporte ao TalkBack; o tikr respeita a configuração do Android «Remover animações».</item>
-        <item>Novo item «Calendários» em Conexões: sugestões de tempo de trabalho a partir de calendários do dispositivo e de contas CalDAV (p. ex. iCloud, mailbox.org).</item>
-        <item>Os calendários do Nextcloud também passam a ser escolhidos na página «Calendários».</item>
-        <item>Seu próprio servidor agora tem um item próprio em Conexões.</item>
-        <item>Pesquisa na vista de projetos.</item>
-        <item>TMetric: os projetos arquivados no TMetric são detectados e indicados com clareza.</item>
+        <item>Acessibilidade\nCores para daltonismo vermelho-verde e azul-amarelo, alto contraste, vibração ao bater o ponto e melhor suporte ao TalkBack. Fica em Opções → Aparência → Acessibilidade.</item>
+        <item>Calendários\nAs sugestões de horário de trabalho agora também vêm dos calendários do aparelho e de contas CalDAV como iCloud ou mailbox.org. Todos os calendários, inclusive os do Nextcloud, são escolhidos em Opções → Conexões → Calendários.</item>
+        <item>Servidor próprio\nAgora tem um item próprio em Conexões. Vários servidores continuam possíveis.</item>
+        <item>Busca de projetos\nCampo de busca para projetos, clientes e tags.</item>
+        <item>TMetric\nProjetos arquivados no TMetric são reconhecidos e informados com clareza.</item>
+        <item>Bom saber\nO tikr só pede acesso ao calendário quando você usa calendários do aparelho. As novas configurações entram no backup.</item>
     </string-array>
 </resources>

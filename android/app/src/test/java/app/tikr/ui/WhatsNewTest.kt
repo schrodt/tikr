@@ -70,7 +70,7 @@ class WhatsNewDialogTest {
     fun showsAllNotesAndCloses() {
         val res = compose.activity.resources
         val notes = res.getStringArray(R.array.whats_new_0_7_0)
-        assertEquals(7, notes.size)
+        assertEquals(6, notes.size)
         var open by androidx.compose.runtime.mutableStateOf(true)
         compose.setContent {
             androidx.compose.runtime.CompositionLocalProvider(LocalContainer provides app.container) {
@@ -78,7 +78,12 @@ class WhatsNewDialogTest {
             }
         }
         compose.onNodeWithText(res.getString(R.string.whats_new_title, "0.7.0")).assertExists()
-        notes.forEach { compose.onNodeWithText(it).assertExists() }
+        notes.forEach { note ->
+            val (head, body) = WhatsNew.split(note)
+            assertNotNull(head)
+            compose.onNodeWithText(head!!, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText(body, useUnmergedTree = true).assertExists()
+        }
         compose.onNodeWithText(res.getString(R.string.whats_new_ok)).performClick()
         compose.waitForIdle()
         assertFalse(open)

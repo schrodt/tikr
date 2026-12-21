@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.tikr.R
@@ -32,6 +33,12 @@ object WhatsNew {
     fun baseVersion(version: String): String = version.substringBefore('-')
 
     fun notesFor(version: String): Int? = notes[baseVersion(version)]
+
+    /** Eintrag „Überschrift\nText“ → (Überschrift, Text); ohne Zeilenumbruch nur Text. */
+    fun split(item: String): Pair<String?, String> {
+        val i = item.indexOf('\n')
+        return if (i < 0) null to item.trim() else item.substring(0, i).trim() to item.substring(i + 1).trim()
+    }
 
     /**
      * Hinweise zeigen? Nur wenn es welche gibt, die App schon vorher benutzt wurde ([existingUser])
@@ -62,9 +69,13 @@ fun WhatsNewDialog(version: String, onDismiss: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items.forEach { item ->
+                    val (head, body) = WhatsNew.split(item)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("•", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                        Text(item)
+                        Column(Modifier.semantics(mergeDescendants = true) {}) {
+                            if (head != null) Text(head, fontWeight = FontWeight.Bold)
+                            Text(body)
+                        }
                     }
                 }
             }

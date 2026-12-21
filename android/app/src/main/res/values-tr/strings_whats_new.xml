@@ -4,12 +4,11 @@
     <string name="whats_new_ok">Başlayalım</string>
     <string name="whats_new_settings">%1$s sürümündeki yenilikler</string>
     <string-array name="whats_new_0_7_0">
-        <item>Erişilebilirlik: kırmızı-yeşil ve mavi-sarı renk körlüğü için renkler, yüksek kontrast ve giriş-çıkışta titreşim (Seçenekler → Görünüm).</item>
-        <item>Daha iyi TalkBack desteği; tikr Android’in “Animasyonları kaldır” ayarına uyar.</item>
-        <item>Bağlantılar altında yeni “Takvimler” öğesi: cihazdaki takvimlerden ve CalDAV hesaplarından (ör. iCloud, mailbox.org) çalışma süresi önerileri.</item>
-        <item>Nextcloud takvimleri artık “Takvimler” sayfasında da seçilir.</item>
-        <item>Kendi sunucunuzun artık Bağlantılar altında kendi öğesi var.</item>
-        <item>Projeler görünümünde arama.</item>
-        <item>TMetric: TMetric’te arşivlenen projeler algılanır ve anlaşılır şekilde bildirilir.</item>
+        <item>Erişilebilirlik\nKırmızı-yeşil ve mavi-sarı renk körlüğü için renkler, yüksek kontrast, giriş-çıkışta titreşim ve daha iyi TalkBack desteği. Seçenekler → Görünüm → Erişilebilirlik altında.</item>
+        <item>Takvimler\nÇalışma süresi önerileri artık cihazdaki takvimlerden ve iCloud ya da mailbox.org gibi CalDAV hesaplarından da gelir. Nextcloud dahil tüm takvimleri Seçenekler → Bağlantılar → Takvimler altında seçersin.</item>
+        <item>Kendi sunucun\nArtık Bağlantılar altında kendi öğesi var. Birden fazla sunucu kullanmak hâlâ mümkün.</item>
+        <item>Proje arama\nProjeler, müşteriler ve etiketler için arama alanı.</item>
+        <item>TMetric\nTMetric’te arşivlenen projeler tanınır ve açıkça bildirilir.</item>
+        <item>Bilmekte fayda var\ntikr takvim erişimini yalnızca cihaz takvimlerini kullandığında ister. Yeni ayarlar yedeğe dahildir.</item>
     </string-array>
 </resources>

@@ -4,12 +4,11 @@
     <string name="whats_new_ok">开始使用</string>
     <string name="whats_new_settings">%1$s 版新功能</string>
     <string-array name="whats_new_0_7_0">
-        <item>无障碍：适用于红绿色盲和蓝黄色盲的颜色、高对比度，以及打卡时振动（选项 → 外观）。</item>
-        <item>更好地支持 TalkBack；tikr 遵循 Android 的“移除动画”设置。</item>
-        <item>连接中新增“日历”：根据设备上的日历和 CalDAV 账户（如 iCloud、mailbox.org）建议工作时间。</item>
-        <item>Nextcloud 日历现在也在“日历”页面中选择。</item>
-        <item>自有服务器现在在连接中拥有单独的条目。</item>
-        <item>项目视图中可搜索。</item>
-        <item>TMetric：会识别在 TMetric 中已归档的项目并清楚提示。</item>
+        <item>无障碍\n适用于红绿色盲和蓝黄色盲的配色、高对比度、打卡时振动，以及更好的 TalkBack 支持。位于 选项 → 外观 → 无障碍。</item>
+        <item>日历\n工作时间建议现在也可来自本设备上的日历和 CalDAV 账户（如 iCloud 或 mailbox.org）。所有日历（包括 Nextcloud 的）都在 选项 → 连接 → 日历 中选择。</item>
+        <item>自有服务器\n现在在“连接”下有单独的条目。仍可使用多个服务器。</item>
+        <item>项目搜索\n用于项目、客户和标签的搜索框。</item>
+        <item>TMetric\n在 TMetric 中归档的项目会被识别并清楚提示。</item>
+        <item>小提示\n只有在你使用设备日历时，tikr 才会请求日历权限。新设置会包含在备份中。</item>
     </string-array>
 </resources>

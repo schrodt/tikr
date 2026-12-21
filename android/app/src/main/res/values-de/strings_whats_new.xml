@@ -4,12 +4,11 @@
     <string name="whats_new_ok">Los geht’s</string>
     <string name="whats_new_settings">Neu in Version %1$s</string>
     <string-array name="whats_new_0_7_0">
-        <item>Barrierefreiheit: Farben bei Rot-Grün- und Blau-Gelb-Schwäche, hoher Kontrast und Vibration beim Stempeln (Optionen → Darstellung).</item>
-        <item>Bessere Unterstützung für TalkBack; tikr beachtet die Android-Einstellung „Animationen entfernen“.</item>
-        <item>Neuer Punkt „Kalender“ unter Verbindungen: Arbeitszeit-Vorschläge aus Kalendern auf dem Gerät und aus CalDAV-Konten (z. B. iCloud, mailbox.org).</item>
-        <item>Nextcloud-Kalender wählst du jetzt ebenfalls auf der Seite „Kalender“.</item>
-        <item>Der eigene Server hat einen eigenen Punkt unter Verbindungen.</item>
-        <item>Suche in der Projektansicht.</item>
-        <item>TMetric: In TMetric archivierte Projekte werden erkannt und verständlich gemeldet.</item>
+        <item>Barrierefreiheit\nFarben bei Rot-Grün- und Blau-Gelb-Schwäche, hoher Kontrast, Vibration beim Stempeln und bessere TalkBack-Unterstützung. Zu finden unter Optionen → Darstellung → Barrierefreiheit.</item>
+        <item>Kalender\nArbeitszeit-Vorschläge jetzt auch aus Kalendern auf dem Gerät und aus CalDAV-Konten wie iCloud oder mailbox.org. Alle Kalender, auch die der Nextcloud, wählst du unter Optionen → Verbindungen → Kalender.</item>
+        <item>Eigener Server\nHat einen eigenen Punkt unter Verbindungen. Mehrere Server sind weiterhin möglich.</item>
+        <item>Projektsuche\nSuchfeld für Projekte, Kunden und Tags.</item>
+        <item>TMetric\nIn TMetric archivierte Projekte werden erkannt und mit einer klaren Meldung angezeigt.</item>
+        <item>Gut zu wissen\nDen Kalenderzugriff erfragt tikr erst, wenn du Gerätekalender nutzt. Die neuen Einstellungen kommen mit ins Backup.</item>
     </string-array>
 </resources>
