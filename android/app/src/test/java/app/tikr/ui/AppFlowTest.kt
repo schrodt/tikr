@@ -97,8 +97,11 @@ class AppFlowTest {
         File(shots, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun waitForText(text: String, substring: Boolean = false) =
+    private fun waitForText(text: String, substring: Boolean = false) = try {
         compose.waitUntil(10_000) { compose.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty() }
+    } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+        throw AssertionError("Text nicht gefunden: „$text“", e)
+    }
 
     private fun tab(label: String) = compose.onAllNodesWithText(label).onFirst().performClick()
 
@@ -125,7 +128,7 @@ class AppFlowTest {
         compose.onNodeWithText("Verbindungen").performClick()
         compose.onNodeWithText("Verbindung hinzufügen").performScrollTo().performClick()
         compose.onNodeWithText("Webhook / REST").performClick()
-        compose.onNode(hasSetTextAction() and hasText("URL")).performTextInput(server.url("/api/v1/events").toString())
+        compose.onNode(hasSetTextAction() and hasText("URL")).performTextInput(server.url("/hook").toString())
         compose.onNode(hasSetTextAction() and hasText("Bearer-Token (optional)")).performTextInput("geheim")
         server.enqueue(MockResponse().setResponseCode(200))
         compose.onNodeWithText("Test senden").performScrollTo().performClick()
