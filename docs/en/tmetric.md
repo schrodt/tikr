@@ -48,6 +48,17 @@ tikr shows **projects without a TMetric project** in the TMetric settings and in
 - **send without project** (default): the project name is put at the start of the note, or
 - **don't send** until the project is mapped.
 
+**Projects archived in TMetric:** If a mapped project is archived in TMetric, TMetric rejects all entries on it.
+tikr therefore checks whether the mapped projects can still be booked when sending (at most every six hours) and
+when you open the TMetric settings. If one is archived, a notice appears in the Options overview, and the TMetric
+settings show a card with two options:
+
+- **Archive in tikr:** the project also disappears from the selection in tikr.
+- **Remove mapping:** the setting for projects without a TMetric project then applies to it.
+
+If a transfer still fails, the message reads "Project "…" is archived in TMetric". tikr does not take the start
+and end dates of TMetric projects into account; TMetric accepts entries outside that period.
+
 tikr does not create projects or clients in TMetric. In many company accounts, only admins are allowed to do that.
 
 ## What gets sent

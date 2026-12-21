@@ -145,4 +145,13 @@
     <string name="conn_cleartext_unknown">Unverschlüsselt (http). Token und Zeiten sind mitlesbar.</string>
     <string name="conn_cleartext_local">Unverschlüsselt (http) – nur im eigenen Netz oder über VPN verwenden.</string>
     <string name="conn_cleartext_internet">Unverschlüsselt (http) über das Internet: Token und Zeiten sind mitlesbar. Besser https:// verwenden.</string>
+    <string name="tm_error_project_archived">Projekt „%1$s“ ist in TMetric archiviert</string>
+    <string name="tm_error_project_archived_unnamed">Projekt ist in TMetric archiviert</string>
+    <plurals name="tm_archived_title">
+        <item quantity="one">%d Projekt ist in TMetric archiviert</item>
+        <item quantity="other">%d Projekte sind in TMetric archiviert</item>
+    </plurals>
+    <string name="tm_archived_hint">Einträge auf diese Projekte lehnt TMetric ab. Archiviere das Projekt auch in tikr oder hebe die Zuordnung auf – dann gilt die Einstellung für Projekte ohne Gegenstück.</string>
+    <string name="tm_archived_archive_local">In tikr archivieren</string>
+    <string name="tm_archived_unmap">Zuordnung aufheben</string>
 </resources>

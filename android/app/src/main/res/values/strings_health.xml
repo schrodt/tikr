@@ -33,4 +33,8 @@
     </plurals>
     <string name="problems_section">Problems</string>
     <string name="conn_add_nextcloud">Calendar, files and backup in your own Nextcloud</string>
+    <plurals name="problem_tm_archived">
+        <item quantity="one">Project archived in TMetric: %2$s</item>
+        <item quantity="other">%1$d projects archived in TMetric: %2$s</item>
+    </plurals>
 </resources>

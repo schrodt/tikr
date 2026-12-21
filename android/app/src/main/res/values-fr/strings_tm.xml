@@ -152,4 +152,13 @@
     <string name="conn_cleartext_unknown">Non chiffré (http). Le jeton et les heures peuvent être lus par des tiers.</string>
     <string name="conn_cleartext_local">Non chiffré (http) – à utiliser uniquement sur votre propre réseau ou via VPN.</string>
     <string name="conn_cleartext_internet">Non chiffré (http) via Internet : le jeton et les heures peuvent être lus par des tiers. Utilisez plutôt https://.</string>
+    <string name="tm_error_project_archived">Le projet « %1$s » est archivé dans TMetric</string>
+    <string name="tm_error_project_archived_unnamed">Le projet est archivé dans TMetric</string>
+    <plurals name="tm_archived_title">
+        <item quantity="one">%d projet est archivé dans TMetric</item>
+        <item quantity="other">%d projets sont archivés dans TMetric</item>
+    </plurals>
+    <string name="tm_archived_hint">TMetric refuse les entrées sur ces projets. Archivez aussi le projet dans tikr ou supprimez l’association – le réglage pour les projets sans équivalent s’applique alors.</string>
+    <string name="tm_archived_archive_local">Archiver dans tikr</string>
+    <string name="tm_archived_unmap">Supprimer l’association</string>
 </resources>

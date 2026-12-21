@@ -140,4 +140,12 @@
     <string name="conn_cleartext_unknown">未加密（http）。權杖和時間可能被他人讀取。</string>
     <string name="conn_cleartext_local">未加密（http）：請僅在自己的網路中或透過 VPN 使用。</string>
     <string name="conn_cleartext_internet">透過網際網路未加密傳輸（http）：權杖和時間可能被他人讀取。建議改用 https://。</string>
+    <string name="tm_error_project_archived">專案「%1$s」已在 TMetric 中封存</string>
+    <string name="tm_error_project_archived_unnamed">專案已在 TMetric 中封存</string>
+    <plurals name="tm_archived_title">
+        <item quantity="other">%d 個專案已在 TMetric 中封存</item>
+    </plurals>
+    <string name="tm_archived_hint">TMetric 會拒絕這些專案的記錄。請在 tikr 中也封存該專案，或取消對應——之後將適用「沒有對應專案」的設定。</string>
+    <string name="tm_archived_archive_local">在 tikr 中封存</string>
+    <string name="tm_archived_unmap">取消對應</string>
 </resources>
