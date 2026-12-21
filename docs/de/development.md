@@ -127,9 +127,16 @@ Actions* als `PUBLIC_REPO_TOKEN` speichern. Läuft das Token ab, schlägt „Ver
 
 - **Größere Funktionen und Umbauten** entstehen auf einem eigenen Branch, z. B. `feature/<thema>`, und kommen per Pull Request nach `main`. Die Tests laufen bei jedem Pull Request; zusammengeführt wird erst, wenn sie grün sind und die Änderung abgenommen ist.
 - **Kleine Korrekturen** (Tippfehler, Doku, CI) dürfen direkt auf `main`.
+- **Pull Requests immer gegen `main`**, nicht gegen einen anderen Feature-Branch. Hängt einer von einem anderen ab,
+  steht das in der Beschreibung; nach dem Zusammenführen des ersten zeigt GitHub beim zweiten nur noch dessen
+  eigene Änderungen. (Gestapelte Pull Requests landen sonst in ihrem Vorgänger-Branch statt in `main`.)
 
 ## Neue Version veröffentlichen
 
+0. Hinweise „Neu in Version …“ für die App: in `app/src/main/res/values*/strings_whats_new.xml` ein Array
+   `whats_new_X_Y_Z` mit ein paar kurzen Punkten anlegen (alle Sprachen) und in `WhatsNew.notes`
+   (`ui/WhatsNew.kt`) eintragen. Nach einem Update erscheinen sie einmal beim ersten Start, nach einer
+   Neuinstallation nicht; unter *Optionen → Über tikr* lassen sie sich erneut öffnen. Ohne Eintrag erscheint nichts.
 1. Im Entwicklungs-Repository `schrodt/tikr-dev`: *Releases → Draft a new release*, Tag eintippen (z. B.
    `v0.7.0`, Ziel `main`), Release Notes einfügen, „Publish release“.
 2. Der Workflow `.github/workflows/publish.yml` schiebt den Commit des Tags als `main` ins öffentliche Repository

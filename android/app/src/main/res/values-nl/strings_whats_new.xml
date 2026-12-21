@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Nieuw in tikr %1$s</string>
+    <string name="whats_new_ok">Aan de slag</string>
+    <string name="whats_new_settings">Nieuw in versie %1$s</string>
+    <string-array name="whats_new_0_7_0">
+        <item>Toegankelijkheid: kleuren bij rood-groen- en blauw-geelblindheid, hoog contrast en trillen bij in- en uitklokken (Opties → Weergave).</item>
+        <item>Betere ondersteuning voor TalkBack; tikr volgt de Android-instelling ‘Animaties verwijderen’.</item>
+        <item>Nieuw onderdeel ‘Agenda’s’ onder Verbindingen: werktijdvoorstellen uit agenda’s op het apparaat en uit CalDAV-accounts (bijv. iCloud, mailbox.org).</item>
+        <item>Nextcloud-agenda’s kies je nu ook op de pagina ‘Agenda’s’.</item>
+        <item>Je eigen server heeft nu een eigen onderdeel onder Verbindingen.</item>
+        <item>Zoeken in het projectoverzicht.</item>
+        <item>TMetric: in TMetric gearchiveerde projecten worden herkend en duidelijk gemeld.</item>
+    </string-array>
+</resources>

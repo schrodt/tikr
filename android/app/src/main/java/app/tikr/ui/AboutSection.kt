@@ -68,6 +68,16 @@ fun AboutSection(deviceId: String) {
 
         Surface(shape = RoundedCornerShape(16.dp), color = cs.surfaceContainer) {
             Column {
+                if (WhatsNew.notesFor(BuildConfig.VERSION_NAME) != null) {
+                    val container = LocalContainer.current
+                    Surface(onClick = { container.whatsNew.value = true }, color = cs.surfaceContainer) {
+                        Text(
+                            stringResource(R.string.whats_new_settings, WhatsNew.baseVersion(BuildConfig.VERSION_NAME)),
+                            Modifier.fillMaxWidth().padding(16.dp),
+                        )
+                    }
+                    HorizontalDivider(color = cs.outlineVariant)
+                }
                 LinkRow(stringResource(R.string.about_license), "Apache 2.0") { open(LICENSE_URL) }
                 HorizontalDivider(color = cs.outlineVariant)
                 LinkRow(stringResource(R.string.about_source_code), "github.com/schrodt/tikr") { open(SOURCE_URL) }
