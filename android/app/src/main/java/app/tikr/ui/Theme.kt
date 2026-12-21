@@ -190,7 +190,8 @@ fun statusColors(scheme: ColorScheme, dark: Boolean, vision: ColorVision, highCo
         dark -> Brand.Green
         else -> Brand.GreenOnLight
     }
-    return StatusColors(pos, if (highContrast) scheme.primaryContainer else Color(if (dark) 0xFF1F3A0A else 0xFFE4FFD1), scheme.onSurface)
+    // Auch bei hohem Kontrast grün hinterlegt, wie in den Farbsehen-Varianten; Text in voller Schriftfarbe.
+    return StatusColors(pos, Color(if (dark) 0xFF1F3A0A else 0xFFE4FFD1), scheme.onSurface)
 }
 
 /** Baut das Farbschema aus Grundschema, Farbsehschwäche und Kontrast. */
