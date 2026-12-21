@@ -47,6 +47,7 @@ object EventMapper {
             createdAt = isoAt(e.createdAt, zone),
             updatedAt = isoAt(e.updatedAt, zone),
             sendToTMetric = e.sendToTMetric,
+            breaks = e.breaks.map { BreakDto(isoAt(it.startMs, zone), isoAt(it.endMs, zone)) },
         )
     }
 

@@ -44,7 +44,8 @@ Alle erfassten Zeiten als Liste, wahlweise je **Tag**, **Woche** oder **Monat**.
 
 - **+** legt einen Eintrag nach: Datum, Beginn, Ende, Pause, Projekt, Notiz, Tags und „abrechenbar“.
   Einträge über Mitternacht sind möglich.
-- **Antippen** öffnet einen Eintrag zum Bearbeiten oder Löschen.
+- **Antippen** öffnet einen Eintrag zum Bearbeiten oder Löschen. Unter der Pause stehen die gestempelten Pausen mit
+  Uhrzeit. Machst du die Pause länger, bleiben sie erhalten; machst du sie kürzer, werden die Uhrzeiten verworfen.
 - Ein Wolken-Symbol zeigt Einträge, die nicht an TMetric gehen (siehe [TMetric](tmetric.md#was-übertragen-wird)).
 
 ## Berichte

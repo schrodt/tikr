@@ -72,8 +72,10 @@ tikr does not create projects or clients in TMetric. In many company accounts, o
   the last 30 days.
 - **Send entries from the last 30 days** (under *Advanced*) sends existing entries afterwards.
 
-**Times:** TMetric stores times to the minute in the time zone of your TMetric profile; tikr converts them. The
-break is subtracted from the end because TMetric has no breaks within an entry. Entries across midnight are split.
+**Times:** TMetric stores times to the minute in the time zone of your TMetric profile; tikr converts them. TMetric
+has no breaks within an entry, so tikr splits the entry at stamped breaks: 8:00–17:00 with a break from 12:00 to 12:30
+becomes 8:00–12:00 and 12:30–17:00. Breaks without a time (entered by hand or topped up to the statutory minimum) are
+subtracted from the end. Entries across midnight are split.
 
 ## Running timer
 

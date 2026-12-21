@@ -45,6 +45,7 @@ Jede Änderung an einem Eintrag schreibt in derselben Datenbanktransaktion ein E
     "timezone": "Europe/Berlin",
     "local_date": "2026-12-01",
     "break_seconds": 600,
+    "breaks": [{ "start": "2026-12-01T09:00:00+01:00", "end": "2026-12-01T09:10:00+01:00" }],
     "duration_seconds": 6600,
     "running": false,
     "paused": false,
@@ -70,6 +71,8 @@ Jede Änderung an einem Eintrag schreibt in derselben Datenbanktransaktion ein E
   `entry.created`, `entry.updated`, `entry.deleted`, `test` (nur über „Test senden“).
 - `paused` ist `true`, solange gerade eine Pause läuft; `break_seconds` enthält die bisherigen Pausen
   (beim Ausstempeln ggf. auf die gesetzliche Mindestpause aufgefüllt).
+- `breaks` listet die gestempelten Pausen mit Beginn und Ende. Pausen ohne Uhrzeit (von Hand eingetragen oder
+  gesetzlich aufgefüllt) zählen nur in `break_seconds`; die Liste kann deshalb kürzer sein oder leer.
 - Bei `entry.deleted` enthält `entry` den letzten Stand vor dem Löschen.
 - `duration_seconds` ist die Nettozeit (ohne Pause); `null`, solange der Timer läuft (`end` ist dann `null`).
 - `updated_at` eignet sich für „letzter Stand gewinnt“, falls Ereignisse in anderer Reihenfolge ankommen.

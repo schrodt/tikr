@@ -168,4 +168,6 @@
     <string name="settings_device_id">设备 ID：%1$s</string>
     <string name="manage_search_clear">清除搜索</string>
     <string name="manage_search_none">没有与“%1$s”匹配的结果。</string>
+    <string name="entry_breaks_stamped">已记录的休息：%1$s</string>
+    <string name="entry_breaks_dropped">短于记录的时长——休息的时间段将被丢弃。</string>
 </resources>

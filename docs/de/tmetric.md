@@ -73,8 +73,10 @@ tikr legt in TMetric keine Projekte oder Kunden an. In vielen Firmenkonten dürf
   betroffenen Projekte der letzten 30 Tage.
 - **Einträge der letzten 30 Tage übertragen** (unter *Erweitert*) schickt vorhandene Einträge nachträglich.
 
-**Zeiten:** TMetric speichert Zeiten minutengenau in der Zeitzone deines TMetric-Profils; tikr rechnet um. Die Pause
-wird vom Ende abgezogen, weil TMetric keine Pausen im Eintrag kennt. Einträge über Mitternacht werden geteilt.
+**Zeiten:** TMetric speichert Zeiten minutengenau in der Zeitzone deines TMetric-Profils; tikr rechnet um. TMetric kennt
+keine Pausen im Eintrag. Deshalb teilt tikr den Eintrag an gestempelten Pausen: Aus 8:00–17:00 mit Pause 12:00–12:30
+werden 8:00–12:00 und 12:30–17:00. Pausen ohne Uhrzeit (von Hand eingetragen oder gesetzlich aufgefüllt) werden vom
+Ende abgezogen. Einträge über Mitternacht werden geteilt.
 
 ## Laufender Timer
 

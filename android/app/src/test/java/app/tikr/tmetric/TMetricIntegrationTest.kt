@@ -2,6 +2,7 @@ package app.tikr.tmetric
 
 import androidx.test.core.app.ApplicationProvider
 import app.tikr.data.EntryDraft
+import app.tikr.data.db.BreakPeriod
 import app.tikr.data.db.ConnectorEntity
 import app.tikr.integration.ConnectorFactory
 import app.tikr.integration.ConnectorType
@@ -116,6 +117,31 @@ class TMetricIntegrationTest {
         assertEquals(listOf("13:00-14:00 fremd"), remote(days[0]))
         assertTrue(remote(days[1]).isEmpty())
         assertTrue(remote(days[2]).isEmpty())
+    }
+
+    /** #45: Gestempelte Pausen liegen in TMetric an ihrer echten Stelle, der Rest geht vom Ende ab. */
+    @Test
+    fun stampedBreaksAreGaps() = runBlocking {
+        val repo = app.container.repository
+        saveConfig(TMetricConfig(token, accountId, "Test"))
+        val id = repo.saveEntry(
+            EntryDraft(startEpochMs = ms("2025-11-06T08:00:00"), endEpochMs = ms("2025-11-06T17:00:00"), breakSeconds = 45 * 60,
+                note = "tikr-Pause", breaks = listOf(BreakPeriod(ms("2025-11-06T12:00:00"), ms("2025-11-06T12:30:00")))),
+        )
+        drain()
+        assertEquals(listOf("08:00-12:00 tikr-Pause", "12:30-16:45 tikr-Pause"), remote(days[3]))
+
+        // Pause von Hand verkürzt: Uhrzeit entfällt, Pause wieder vom Ende
+        repo.saveEntry(
+            EntryDraft(id = id, startEpochMs = ms("2025-11-06T08:00:00"), endEpochMs = ms("2025-11-06T17:00:00"), breakSeconds = 15 * 60,
+                note = "tikr-Pause"),
+        )
+        drain()
+        assertEquals(listOf("08:00-16:45 tikr-Pause"), remote(days[3]))
+
+        repo.deleteEntry(id)
+        drain()
+        assertTrue(remote(days[3]).isEmpty())
     }
 
     private suspend fun saveConfig(config: TMetricConfig) = app.container.repository.saveConnector(

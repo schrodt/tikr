@@ -35,7 +35,7 @@ data class BackupFile(
     companion object {
         const val KIND = "tikr-backup"
         const val FORMAT = 1
-        const val FORMAT_MINOR = 1
+        const val FORMAT_MINOR = 2 // 2: Pausen mit Uhrzeit an Einträgen (#45)
 
         val json = Json {
             ignoreUnknownKeys = true

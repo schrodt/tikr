@@ -27,6 +27,8 @@ import app.tikr.integration.PayloadJson
 import app.tikr.integration.EventDto
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.Flow
+import app.tikr.data.db.BreakPeriod
+import app.tikr.domain.validBreaks
 import java.time.ZoneId
 import java.util.UUID
 
@@ -45,6 +47,8 @@ data class EntryDraft(
     val sendToTMetric: Boolean? = null,
     /** false = bisherigen Wert des Eintrags behalten. */
     val setSendToTMetric: Boolean = false,
+    /** Pausen mit Uhrzeit; null = die des bestehenden Eintrags behalten, soweit sie noch passen. */
+    val breaks: List<BreakPeriod>? = null,
 )
 
 /**
@@ -166,10 +170,14 @@ class TimeRepository(
     private fun finish(running: TimeEntryEntity, now: Long): TimeEntryEntity {
         val end = maxOf(now, running.startEpochMs)
         var breakSeconds = running.copy(endEpochMs = end).effectiveBreakSeconds(end)
+        val breaks = running.breaks + listOfNotNull(running.pauseStartedAtMs?.let { BreakPeriod(it, end) })
         if (settings.current.autoLegalBreaks) {
             breakSeconds = LegalBreaks.apply((end - running.startEpochMs) / 1000, breakSeconds)
         }
-        return running.copy(endEpochMs = end, breakSeconds = breakSeconds, pauseStartedAtMs = null, updatedAt = now)
+        return running.copy(
+            endEpochMs = end, breakSeconds = breakSeconds, pauseStartedAtMs = null, updatedAt = now,
+            breaks = validBreaks(breaks, running.startEpochMs, end, breakSeconds),
+        )
     }
 
     // ------------------------------------------------------------ Pausen
@@ -189,6 +197,7 @@ class TimeRepository(
                     breakSeconds = running.effectiveBreakSeconds(now),
                     pauseStartedAtMs = null,
                     updatedAt = now,
+                    breaks = running.breaks + BreakPeriod(running.pauseStartedAtMs, maxOf(now, running.pauseStartedAtMs)),
                 )
             }
             entries.upsert(updated)
@@ -233,6 +242,10 @@ class TimeRepository(
                     updatedAt = now,
                     pauseStartedAtMs = if (draft.endEpochMs == null) existing?.pauseStartedAtMs else null,
                     sendToTMetric = if (draft.setSendToTMetric) draft.sendToTMetric else existing?.sendToTMetric,
+                    breaks = validBreaks(
+                        draft.breaks ?: existing?.breaks.orEmpty(), draft.startEpochMs, draft.endEpochMs,
+                        draft.breakSeconds.coerceAtLeast(0),
+                    ),
                 ),
             )
             setTags(id, draft.tagNames)

@@ -68,6 +68,8 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
     var end by rememberSaveable { mutableStateOf(nowTime.toString()) }
     var running by rememberSaveable { mutableStateOf(false) }
     var breakMinutes by rememberSaveable { mutableStateOf("0") }
+    // Gestempelte Pausen (#45) als Start/Ende-Paare, nur zur Anzeige
+    var stampedBreaks by rememberSaveable { mutableStateOf(LongArray(0)) }
     var projectId by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf("") }
     var tags by rememberSaveable { mutableStateOf("") }
@@ -92,6 +94,7 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
             end = (d.entry.endEpochMs?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalTime() } ?: nowTime)
                 .truncatedTo(ChronoUnit.MINUTES).toString()
             breakMinutes = (d.entry.breakSeconds / 60).toString()
+            stampedBreaks = d.entry.breaks.flatMap { listOf(it.startMs, it.endMs) }.toLongArray()
             projectId = d.entry.projectId
             note = d.entry.note
             tags = d.tags.joinToString(", ") { it.name }
@@ -156,6 +159,22 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (stampedBreaks.isNotEmpty()) {
+                val periods = stampedBreaks.toList().chunked(2)
+                val stampedMinutes = periods.sumOf { (a, b) -> (b - a) / 60_000 }
+                Text(
+                    stringResource(R.string.entry_breaks_stamped, periods.joinToString(", ") { (a, b) -> Fmt.time(a, zone) + "–" + Fmt.time(b, zone) }),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if ((breakMinutes.toLongOrNull() ?: 0) < stampedMinutes) {
+                    Text(
+                        stringResource(R.string.entry_breaks_dropped),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
             if (!running) {
                 Text(
                     stringResource(R.string.entry_working_time, Fmt.duration(netMinutes * 60)),

@@ -173,4 +173,6 @@
     <string name="settings_device_id">Cihaz kimliği: %1$s</string>
     <string name="manage_search_clear">Aramayı temizle</string>
     <string name="manage_search_none">“%1$s” için sonuç yok.</string>
+    <string name="entry_breaks_stamped">Kaydedilen molalar: %1$s</string>
+    <string name="entry_breaks_dropped">Kaydedilenden kısa – mola saatleri silinecek.</string>
 </resources>

@@ -84,7 +84,33 @@ data class TimeEntryEntity(
     @ColumnInfo(defaultValue = "NULL") val pauseStartedAtMs: Long? = null,
     /** An TMetric senden: true/false weicht von der Projektvorgabe ab, null = Vorgabe des Projekts. */
     @ColumnInfo(defaultValue = "NULL") val sendToTMetric: Boolean? = null,
+    /**
+     * Gestempelte Pausen mit Beginn und Ende (#45). Ihre Summe ist Teil von [breakSeconds]; der Rest
+     * (nachgetragene oder gesetzliche Pause) hat keine Uhrzeit.
+     */
+    @ColumnInfo(defaultValue = "[]") val breaks: List<BreakPeriod> = emptyList(),
 )
+
+/** Eine Pause mit Uhrzeit (Epoch-Millisekunden). */
+@Serializable
+data class BreakPeriod(val startMs: Long, val endMs: Long) {
+    val seconds: Long get() = maxOf(0L, (endMs - startMs) / 1000)
+}
+
+/** Room speichert die Pausen als JSON-Text. */
+class BreakConverters {
+    private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+
+    @androidx.room.TypeConverter
+    fun fromBreaks(list: List<BreakPeriod>): String =
+        json.encodeToString(kotlinx.serialization.builtins.ListSerializer(BreakPeriod.serializer()), list)
+
+    @androidx.room.TypeConverter
+    fun toBreaks(text: String?): List<BreakPeriod> =
+        if (text.isNullOrBlank()) emptyList()
+        else runCatching { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(BreakPeriod.serializer()), text) }
+            .getOrDefault(emptyList())
+}
 
 /** Merkt sich Löschungen, damit sie beim Gerätesync auf andere Geräte übertragen werden. */
 @Serializable
