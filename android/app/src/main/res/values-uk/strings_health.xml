@@ -34,4 +34,10 @@
     <string name="notif_problems_channel_description">Проблеми з підключеннями, що тривають понад добу</string>
     <string name="problems_section">Попередження</string>
     <string name="conn_add_nextcloud">Календар, файли й резервна копія у власному Nextcloud</string>
+    <plurals name="problem_tm_archived">
+        <item quantity="one">Проєкт архівовано в TMetric: %2$s</item>
+        <item quantity="few">%1$d проєкти архівовано в TMetric: %2$s</item>
+        <item quantity="many">%1$d проєктів архівовано в TMetric: %2$s</item>
+        <item quantity="other">%1$d проєкту архівовано в TMetric: %2$s</item>
+    </plurals>
 </resources>

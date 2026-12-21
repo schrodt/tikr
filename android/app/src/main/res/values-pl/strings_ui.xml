@@ -180,4 +180,6 @@
     <string name="settings_token_generate">Wygeneruj token</string>
     <string name="settings_token_copied">Skopiowano token</string>
     <string name="settings_device_id">ID urządzenia: %1$s</string>
+    <string name="manage_search_clear">Wyczyść wyszukiwanie</string>
+    <string name="manage_search_none">Brak wyników dla „%1$s”.</string>
 </resources>

@@ -12,4 +12,22 @@
     <string name="a11y_target_reached">Dagdoel bereikt</string>
     <string name="a11y_balance_plus">Saldo plus %1$s</string>
     <string name="a11y_balance_minus">Saldo min %1$s</string>
+    <plurals name="a11y_hours">
+        <item quantity="one">%d uur</item>
+        <item quantity="other">%d uur</item>
+    </plurals>
+    <plurals name="a11y_minutes">
+        <item quantity="one">%d minuut</item>
+        <item quantity="other">%d minuten</item>
+    </plurals>
+    <string name="a11y_ring">Vandaag gewerkt: %1$s van %2$s</string>
+    <string name="a11y_ring_day_off">Vandaag gewerkt: %1$s, vrije dag</string>
+    <string name="a11y_running_since">Loopt sinds %1$s, huidig deel %2$s</string>
+    <string name="a11y_paused_since">Pauze sinds %1$s, %2$s</string>
+    <string name="a11y_time_range">%1$s tot %2$s</string>
+    <string name="a11y_tags">Tags: %1$s</string>
+    <string name="a11y_plus">plus %1$s</string>
+    <string name="a11y_minus">min %1$s</string>
+    <string name="a11y_vibrate">Trillen</string>
+    <string name="a11y_vibrate_hint">Korte trilling bij in- en uitklokken, begin of einde van een pauze en wisselen van project – zo weet je zonder te kijken wat er gebeurd is. Volgt de Android-instelling voor trillen bij aanraking.</string>
 </resources>

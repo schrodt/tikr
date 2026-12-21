@@ -85,8 +85,6 @@
     <string name="nc_import_suggestions_from">Пропозиції з %1$s</string>
     <string name="nc_import_explain">Минулі події з вибраних календарів з’являються як пропозиції на екрані «Сьогодні». Приймай їх одним дотиком; проєкт визначають твої правила.</string>
     <string name="nc_import_background">Отримувати у фоні</string>
-    <string name="nc_import_also_on_open">А також щоразу під час відкриття застосунку. Android може затримувати фонове отримання, напр. в режимі енергозбереження.</string>
-    <string name="nc_import_skipped_explain">Цілоденні, скасовані, відхилені й «вільні» події пропускаються, як і події з ключовим словом-винятком (у розділі «Додатково»).</string>
     <string name="nc_last_run">Останній запуск %1$s: %2$s</string>
     <string name="nc_suggestions">Пропозиції</string>
     <string name="nc_assignment_rules">Правила призначення</string>
@@ -145,8 +143,6 @@
     <string name="nc_fetch">Отримати</string>
     <string name="nc_fetching">Отримання календарів…</string>
     <string name="nc_no_calendar_title">Календар ще не вибрано</string>
-    <string name="nc_no_calendar_explain">У розділі Nextcloud вибери календарі, події з яких пропонуватимуться як робочий час.</string>
-    <string name="nc_open_settings">До налаштувань Nextcloud</string>
     <string name="nc_no_suggestions">Немає відкритих пропозицій. Тут з’являються минулі події з %2$s (останні дні: %1$d).</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">Прийнято %d подію</item>

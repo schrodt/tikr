@@ -213,8 +213,7 @@ class NextcloudWorker(context: Context, params: WorkerParameters) : CoroutineWor
 class CalendarImportWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val container = (applicationContext as app.tikr.TikrApp).container
-        val s = container.nextcloudStore.current
-        if (!s.connected || s.importCalendars.isEmpty()) return Result.success()
+        if (!container.calendarImport.hasSources()) return Result.success()
         val r = container.calendarImport.fetchAndRecord()
         val temporary = (r.exceptionOrNull() as? NextcloudException)?.temporary ?: false
         return if (r.isFailure && temporary && runAttemptCount < 3) Result.retry() else Result.success()

@@ -57,8 +57,10 @@ Auswertungen.
 
 ## Termine als Arbeitszeit
 
-Unter **Termine als Arbeitszeit** wählst du einen oder mehrere Kalender, auch geteilte oder nur lesbare.
-Vergangene Termine daraus erscheinen auf dem Heute-Bildschirm als Vorschläge.
+Welche Kalender Termine vorschlagen, wählst du unter *Optionen → Verbindungen →* [Kalender](app.md#kalender); auf
+der Nextcloud-Seite führt **Kalender auswählen** dorthin. Dort stehen die Nextcloud-Kalender, auch geteilte oder nur
+lesbare, zusammen mit Kalendern auf dem Gerät und von anderen CalDAV-Anbietern. Vergangene Termine daraus erscheinen
+auf dem Heute-Bildschirm als Vorschläge.
 
 - **Übernehmen** legt einen Eintrag mit Beginn, Ende und dem Titel als Notiz an. **Verwerfen** blendet den Termin
   dauerhaft aus. **Alle mit Projekt übernehmen** übernimmt alle Vorschläge, denen schon ein Projekt zugeordnet ist.
@@ -68,8 +70,8 @@ Vergangene Termine daraus erscheinen auf dem Heute-Bildschirm als Vorschläge.
 - Termine, die tikr selbst in den Kalender geschrieben hat, erkennt es und schlägt sie nicht noch einmal vor.
 
 **Übersprungen werden** ganztägige Termine, abgesagte, abgelehnte Einladungen, als „frei“ markierte Termine und
-Termine mit einem **Ausschluss-Stichwort** im Titel oder als Kategorie (Standard: `privat`, änderbar unter
-*Erweitert*).
+Termine mit einem **Ausschluss-Stichwort** im Titel oder als Kategorie (Standard: `privat`, änderbar auf der Seite
+*Kalender*).
 
 **Wann abgerufen wird:**
 - bei jedem Öffnen der App (höchstens einmal pro Minute),
@@ -77,7 +79,7 @@ Termine mit einem **Ausschluss-Stichwort** im Titel oder als Kategorie (Standard
   Android kann das im Energiesparmodus verzögern),
 - beim Öffnen der Vorschläge, nach einer Änderung der Kalenderauswahl und über **Abrufen**.
 
-Gelesen werden Termine der letzten 7, 14, 30 oder 60 Tage (**Zeitraum** unter *Erweitert*). Serientermine liefert
+Gelesen werden Termine der letzten 7, 14, 30 oder 60 Tage (**Zeitraum** auf der Seite *Kalender*). Serientermine liefert
 die Nextcloud als einzelne Vorkommen.
 
 ### Zuordnungsregeln

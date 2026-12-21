@@ -5,6 +5,8 @@ package app.tikr.ui
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.SettingsRemote
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Hub
 import app.tikr.health.Problems
 import app.tikr.health.ProblemTarget
@@ -99,6 +101,8 @@ import java.time.format.TextStyle
 enum class SettingsSection(val route: String, @StringRes val title: Int) {
     WORK("arbeitszeit", R.string.settings_section_work),
     CONNECTIONS("verbindungen", R.string.settings_section_connections),
+    SERVERS("eigener-server", R.string.srv_title),
+    CALENDARS("kalender", R.string.cal_title),
     CONTROL("steuerung", R.string.settings_adv_control),
     LOOK("darstellung", R.string.settings_section_look),
     DATA("daten", R.string.settings_section_data),
@@ -131,7 +135,7 @@ fun SettingsScreen(
     val nc by container.nextcloudStore.settings.collectAsStateWithLifecycle()
     val problems by remember { Problems.observe(context, container) }.collectAsStateWithLifecycle(emptyList())
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title), Modifier.heading()) }) }) { padding ->
         Column(
             Modifier
                 .padding(padding)
@@ -194,7 +198,7 @@ fun SettingsScreen(
                         else R.string.settings_tikr_colors,
                     ),
                     stringResource(R.string.a11y_summary).takeIf {
-                        settings.colorVision != ColorVision.STANDARD || settings.highContrast
+                        settings.colorVision != ColorVision.STANDARD || settings.highContrast || settings.vibrate
                     },
                     // Sprache nur nennen, wenn sie vom Gerät abweicht.
                     app.tikr.i18n.Lang.chosen(context).takeIf { it.isNotEmpty() }?.let { languageName(it) },
@@ -408,9 +412,10 @@ fun SettingsSectionScreen(
 
                         LanguageSetting()
 
-                        AccessibilitySetting(settings.colorVision, settings.highContrast,
+                        AccessibilitySetting(settings.colorVision, settings.highContrast, settings.vibrate,
                             onVision = { v -> store.update { it.copy(colorVision = v) } },
-                            onContrast = { on -> store.update { it.copy(highContrast = on) } })
+                            onContrast = { on -> store.update { it.copy(highContrast = on) } },
+                            onVibrate = { on -> store.update { it.copy(vibrate = on) } })
 
                 }
 
@@ -447,8 +452,10 @@ fun SettingsSectionScreen(
                 }
 
                 SettingsSection.CONNECTIONS -> {
+                    val servers = connectors.filter(app.tikr.integration.OwnServer::isOwnServer)
                     val others = connectors.filter {
-                        it.type != ConnectorType.TMETRIC.name && it.type != ConnectorType.NEXTCLOUD_CALENDAR.name
+                        it.type != ConnectorType.TMETRIC.name && it.type != ConnectorType.NEXTCLOUD_CALENDAR.name &&
+                            it !in servers
                     }
                     // Nextcloud
                     SettingsRow(
@@ -487,6 +494,24 @@ fun SettingsSectionScreen(
                         error = problems.any { it.target == ProblemTarget.TMETRIC },
                         inset = 0.dp,
                     ) { onEditConnector(tmetric?.id ?: "new-${ConnectorType.TMETRIC.name}") }
+                    HorizontalDivider()
+
+                    // Kalender (Gerät, CalDAV, Verweis auf Nextcloud)
+                    val (calSummary, calError) = calendarSummary()
+                    SettingsRow(Icons.Default.EventAvailable, stringResource(R.string.cal_title), calSummary, error = calError, inset = 0.dp) {
+                        onOpenSection(SettingsSection.CALENDARS)
+                    }
+                    HorizontalDivider()
+
+                    // Eigener Server (beliebig viele)
+                    val serverIds = servers.map { it.id }.toSet()
+                    SettingsRow(
+                        Icons.Default.Dns, stringResource(R.string.srv_title),
+                        problems.filter { it.connectorId in serverIds }.takeIf { it.isNotEmpty() }?.joinToString(" · ") { it.line }
+                            ?: ownServerSummary(servers, stats),
+                        error = problems.any { it.connectorId in serverIds },
+                        inset = 0.dp,
+                    ) { onOpenSection(SettingsSection.SERVERS) }
                     HorizontalDivider()
 
                     SectionHeader(stringResource(R.string.conn_section_other))
@@ -564,11 +589,20 @@ fun SettingsSectionScreen(
                             onDismiss = { showAdd = false },
                             onPick = { choice ->
                                 showAdd = false
-                                if (choice == null) onOpenNextcloud() else onEditConnector("new-${choice.name}")
+                                when (choice) {
+                                    null -> onOpenNextcloud()
+                                    AddChoice.Server -> onEditConnector(SERVER_NEW)
+                                    AddChoice.Calendar -> onOpenSection(SettingsSection.CALENDARS)
+                                    is AddChoice.Type -> onEditConnector("new-${choice.type.name}")
+                                }
                             },
                         )
                     }
                 }
+
+                SettingsSection.CALENDARS -> CalendarSourcesSection(onOpenNextcloud = onOpenNextcloud, onOpen = onEditConnector)
+
+                SettingsSection.SERVERS -> OwnServerSection(onEditServer = { onEditConnector(if (it == "new") SERVER_NEW else it) })
 
                 SettingsSection.CONTROL -> {
                     Spacer(Modifier.height(8.dp))
@@ -682,13 +716,23 @@ private fun LanguageSetting() {
 }
 
 
+/** Was im Dialog „Verbindung hinzufügen“ gewählt wurde; `null` steht für Nextcloud (eigene Seite). */
+sealed interface AddChoice {
+    data object Server : AddChoice
+    data object Calendar : AddChoice
+    data class Type(val type: ConnectorType) : AddChoice
+}
+
+/** Ziel für `onEditConnector`, das einen neuen eigenen Server anlegt. */
+const val SERVER_NEW = "server-new"
+
 /** Auswahl beim Hinzufügen einer Verbindung. `null` steht für Nextcloud (eigene Seite). */
 @Composable
 private fun AddConnectionDialog(
     nextcloudConnected: Boolean,
     tmetricSetUp: Boolean,
     onDismiss: () -> Unit,
-    onPick: (ConnectorType?) -> Unit,
+    onPick: (AddChoice?) -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -703,9 +747,12 @@ private fun AddConnectionDialog(
                     }
                 }
                 if (!nextcloudConnected) option("Nextcloud", stringResource(R.string.conn_add_nextcloud)) { onPick(null) }
+                if (!tmetricSetUp) option(ConnectorType.TMETRIC.label, ConnectorType.TMETRIC.description) { onPick(AddChoice.Type(ConnectorType.TMETRIC)) }
+                option(stringResource(R.string.cal_title), stringResource(R.string.cal_add_desc)) { onPick(AddChoice.Calendar) }
+                option(stringResource(R.string.srv_title), stringResource(R.string.srv_add_desc)) { onPick(AddChoice.Server) }
                 ConnectorType.entries
-                    .filter { it.userCreatable && (it != ConnectorType.TMETRIC || !tmetricSetUp) }
-                    .forEach { t -> option(t.label, t.description) { onPick(t) } }
+                    .filter { it.userCreatable && it != ConnectorType.TMETRIC }
+                    .forEach { t -> option(t.label, t.description) { onPick(AddChoice.Type(t)) } }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
@@ -778,8 +825,10 @@ private fun ProblemsCard(problems: List<Problem>, onOpen: (Problem) -> Unit) {
 private fun AccessibilitySetting(
     vision: ColorVision,
     highContrast: Boolean,
+    vibrate: Boolean,
     onVision: (ColorVision) -> Unit,
     onContrast: (Boolean) -> Unit,
+    onVibrate: (Boolean) -> Unit,
 ) {
     SectionHeader(stringResource(R.string.a11y_title))
     Text(stringResource(R.string.a11y_colors), style = MaterialTheme.typography.bodyMedium)
@@ -819,5 +868,19 @@ private fun AccessibilitySetting(
             )
         }
         Switch(highContrast, onCheckedChange = null)
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp)
+            .toggleable(value = vibrate, role = Role.Switch, onValueChange = onVibrate),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.a11y_vibrate))
+            Text(
+                stringResource(R.string.a11y_vibrate_hint),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+            )
+        }
+        Switch(vibrate, onCheckedChange = null)
     }
 }

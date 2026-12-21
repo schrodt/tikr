@@ -65,6 +65,7 @@ data class BackupSettings(
     /** Seit Format 1.1: Barrierefreiheit. Fehlt in älteren Backups → bisheriger Wert bleibt. */
     val colorVision: String? = null,
     val highContrast: Boolean? = null,
+    val vibrate: Boolean? = null,
 )
 
 /** Verknüpfungen und Zuordnungen eines TMetric-Kontos – ohne Token. */

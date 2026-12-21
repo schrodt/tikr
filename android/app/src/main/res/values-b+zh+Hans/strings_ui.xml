@@ -166,4 +166,6 @@
     <string name="settings_token_generate">生成令牌</string>
     <string name="settings_token_copied">已复制令牌</string>
     <string name="settings_device_id">设备 ID：%1$s</string>
+    <string name="manage_search_clear">清除搜索</string>
+    <string name="manage_search_none">没有与“%1$s”匹配的结果。</string>
 </resources>

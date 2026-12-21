@@ -56,8 +56,10 @@ own analyses.
 
 ## Events as work time
 
-Under **Events as work time**, you choose one or more calendars, including shared or read-only ones.
-Past events from them appear as suggestions on the Today screen.
+You choose which calendars suggest events under *Options → Connections →* [Calendars](app.md#calendars); on the
+Nextcloud page, **Choose calendars** takes you there. It lists the Nextcloud calendars, including shared or
+read-only ones, together with calendars on the device and from other CalDAV providers. Past events from them appear
+as suggestions on the Today screen.
 
 - **Accept** creates an entry with start, end and the title as note. **Dismiss** hides the event permanently.
   **Accept all with project** accepts all suggestions that already have a project assigned.
@@ -67,7 +69,7 @@ Past events from them appear as suggestions on the Today screen.
 - tikr recognizes events it has written to the calendar itself and does not suggest them again.
 
 **Skipped** are all-day events, cancelled events, declined invitations, events marked as “free” and events with
-an **exclusion keyword** in the title or as a category (default: `privat`, can be changed under *Advanced*).
+an **exclusion keyword** in the title or as a category (default: `privat`, can be changed on the *Calendars* page).
 
 **When events are fetched:**
 - every time you open the app (at most once per minute),
@@ -75,7 +77,7 @@ an **exclusion keyword** in the title or as a category (default: `privat`, can b
   Android may delay this in battery saver mode),
 - when you open the suggestions, after you change the calendar selection and when you tap **Fetch**.
 
-Events from the last 7, 14, 30 or 60 days are read (**Time range** under *Advanced*). Nextcloud delivers
+Events from the last 7, 14, 30 or 60 days are read (**Time range** on the *Calendars* page). Nextcloud delivers
 recurring events as individual occurrences.
 
 ### Assignment rules

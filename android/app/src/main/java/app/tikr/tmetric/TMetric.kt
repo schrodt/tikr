@@ -86,6 +86,18 @@ data class TMetricConfig(
         )
     }
 
+    /**
+     * Zugeordnete tikr-Projekte, deren TMetric-Projekt nicht mehr buchbar ist (in TMetric archiviert oder gelöscht).
+     * Nur mit bekannter Liste der buchbaren Projekte; in tikr archivierte und ausgeschlossene Projekte zählen nicht.
+     */
+    fun archivedMapped(local: List<app.tikr.data.db.ProjectWithClient>, remote: List<TMetricProject>?): List<app.tikr.data.db.ProjectWithClient> {
+        if (remote == null) return emptyList()
+        val ids = remote.map { it.id }.toSet()
+        return local.filter { p ->
+            !p.project.archived && p.project.id !in excludedProjects && projectMap[p.project.id]?.let { it !in ids } == true
+        }
+    }
+
     /** Ob ein Eintrag übertragen wird: eigene Einstellung des Eintrags, sonst die Vorgabe seines Projekts. */
     fun shouldSend(projectId: String?, override: Boolean?) = override ?: projectDefault(projectId)
 
@@ -125,7 +137,7 @@ data class TMetricEntry(
     val billable: Boolean = false,
 )
 
-class TMetricException(val code: Int, message: String) : IOException(message) {
+class TMetricException(val code: Int, message: String, val projectInactive: Boolean = false) : IOException(message) {
     val temporary get() = code == 0 || code == 408 || code == 429 || code >= 500
 }
 
@@ -219,7 +231,7 @@ class TMetricClient(
             }
             resp.use {
                 val text = it.body?.string().orEmpty()
-                if (!it.isSuccessful) throw TMetricException(it.code, describe(it.code, text))
+                if (!it.isSuccessful) throw TMetricException(it.code, describe(it.code, text), projectInactive(it.code, text))
                 if (text.isBlank()) null else json.parseToJsonElement(text)
             }
         }
@@ -307,10 +319,20 @@ class TMetricClient(
     companion object {
         const val BASE_URL = "https://app.tmetric.com/api/v3"
 
+        private fun message(body: String): String? = runCatching {
+            Json.parseToJsonElement(body).jsonObject["message"]?.jsonPrimitive?.content
+        }.getOrNull()
+
+        /** TMetric lehnt Buchungen auf archivierte Projekte mit 403 „'X' project is not active.“ ab. */
+        fun projectInactive(code: Int, body: String): Boolean =
+            code == 403 && message(body)?.contains("project is not active", ignoreCase = true) == true
+
         fun describe(code: Int, body: String): String {
-            val msg = runCatching {
-                Json.parseToJsonElement(body).jsonObject["message"]?.jsonPrimitive?.content
-            }.getOrNull()
+            val msg = message(body)
+            if (projectInactive(code, body)) {
+                val name = msg?.let { Regex("^'(.+)' project is not active", RegexOption.IGNORE_CASE).find(it)?.groupValues?.get(1) }
+                return if (name != null) tr(R.string.tm_error_project_archived, name) else tr(R.string.tm_error_project_archived_unnamed)
+            }
             val hint = when (code) {
                 401 -> tr(R.string.tm_error_401)
                 403 -> tr(R.string.tm_error_403)
@@ -338,7 +360,14 @@ class TMetricConnector(
     baseUrl: String = TMetricClient.BASE_URL,
     private val clock: () -> Long = System::currentTimeMillis,
     private val health: app.tikr.health.HealthFlags? = null,
+    /** Zwischenspeicher der buchbaren Projekte, um in TMetric archivierte Projekte zu erkennen (#34). */
+    private val projectCache: ProjectCacheAccess? = null,
 ) : Connector {
+    interface ProjectCacheAccess {
+        fun stale(accountId: Long): Boolean
+        fun put(accountId: Long, projects: List<TMetricProject>)
+    }
+
     private val client = TMetricClient(http, config.token, baseUrl)
     private var projects: List<TMetricProject>? = null
     private val slotsJson = Json { ignoreUnknownKeys = true }
@@ -347,6 +376,7 @@ class TMetricConnector(
         if (config.token.isBlank() || config.accountId == 0L) return DeliveryResult.Fatal(tr(R.string.tm_error_not_configured))
         return try {
             val entry = event.entry
+            refreshProjectsIfStale()
             when {
                 event.event == EventType.TEST.wire -> client.user()
                 entry == null -> Unit
@@ -363,6 +393,8 @@ class TMetricConnector(
             DeliveryResult.Success
         } catch (e: TMetricException) {
             if (e.code == 401) health?.mark(app.tikr.health.HealthFlags.TMETRIC_AUTH)
+            // Projekt wurde in TMetric archiviert: Liste neu laden, damit der Hinweis erscheint.
+            if (e.projectInactive) runCatching { loadProjects() }
             if (e.temporary) DeliveryResult.Retry(e.message ?: tr(R.string.common_error)) else DeliveryResult.Fatal(e.message ?: tr(R.string.common_error))
         }
     }
@@ -495,11 +527,28 @@ class TMetricConnector(
         }
     }
 
+    private suspend fun loadProjects(): List<TMetricProject> =
+        client.projects(config.accountId).also { list ->
+            projects = list
+            projectCache?.put(config.accountId, list)
+        }
+
+    /** Hält die Projektliste aktuell (höchstens alle paar Stunden), ohne die Übertragung daran scheitern zu lassen. */
+    private suspend fun refreshProjectsIfStale() {
+        val cache = projectCache ?: return
+        if (projects != null || config.projectMap.isEmpty() || !cache.stale(config.accountId)) return
+        try {
+            loadProjects()
+        } catch (e: TMetricException) {
+            if (e.code == 401) throw e
+        }
+    }
+
     private suspend fun resolveProject(entry: EntryDto): Long? {
         val p = entry.project ?: return null
         config.projectMap[p.id]?.let { return it }
         p.externalRef?.trim()?.removePrefix("tmetric:")?.toLongOrNull()?.let { return it }
-        val list = projects ?: client.projects(config.accountId).also { projects = it }
+        val list = projects ?: loadProjects()
         return matchProject(p.name, p.client?.name, list)?.id
     }
 

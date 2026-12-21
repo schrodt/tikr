@@ -110,7 +110,6 @@
     <string name="conn_event_test">Test olayı</string>
 
     <!-- Schnittstellen: Bearbeiten -->
-    <string name="conn_preset_own_server">Kendi sunucun</string>
     <string name="conn_preset_full_event">Tam olay (JSON)</string>
     <string name="conn_preset_compact_json">Kompakt JSON</string>
     <string name="conn_preset_chat">Sohbet mesajı (Slack, Mattermost, Rocket.Chat)</string>
@@ -147,4 +146,13 @@
     <string name="conn_cleartext_unknown">Şifrelenmemiş (http). Token ve saatler başkaları tarafından okunabilir.</string>
     <string name="conn_cleartext_local">Şifrelenmemiş (http) – yalnızca kendi ağında veya VPN üzerinden kullan.</string>
     <string name="conn_cleartext_internet">İnternet üzerinden şifrelenmemiş (http): token ve saatler başkaları tarafından okunabilir. https:// kullanman daha iyi olur.</string>
+    <string name="tm_error_project_archived">“%1$s” projesi TMetric’te arşivlenmiş</string>
+    <string name="tm_error_project_archived_unnamed">Proje TMetric’te arşivlenmiş</string>
+    <plurals name="tm_archived_title">
+        <item quantity="one">%d proje TMetric’te arşivlenmiş</item>
+        <item quantity="other">%d proje TMetric’te arşivlenmiş</item>
+    </plurals>
+    <string name="tm_archived_hint">TMetric bu projelerdeki kayıtları reddeder. Projeyi tikr’da da arşivleyin veya eşleştirmeyi kaldırın – o zaman karşılığı olmayan projeler için ayar geçerli olur.</string>
+    <string name="tm_archived_archive_local">tikr’da arşivle</string>
+    <string name="tm_archived_unmap">Eşleştirmeyi kaldır</string>
 </resources>

@@ -72,6 +72,10 @@ Three tabs:
 - **Clients:** are assigned to projects and summarized in reports.
 - **Tags:** are created automatically when you enter them on entries (comma-separated).
 
+Each list has a **search field** at the top. For projects it searches the name, client and external ID, otherwise
+the name. Case and accents don't matter ("muller" finds "Müller"), and with several words all of them must match.
+Switching tabs clears the search.
+
 <br clear="right">
 
 ## Widget, quick settings tile and notification
@@ -96,7 +100,7 @@ The overview shows one line per section with its current state.
 | Section | Contents |
 |---|---|
 | **Working time** | Target hours per week, workdays, add statutory breaks (German Working Hours Act (ArbZG § 4)), minimum duration for timer entries |
-| **Connections** | Nextcloud, TMetric, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
+| **Connections** | Nextcloud, TMetric, calendars, own server, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer, accessibility |
 | **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports, [local backup](#local-backup) |
 | **About tikr** | “Support tikr” (Ko-fi, GitHub Sponsors), license, source code, version and device ID |
@@ -107,9 +111,11 @@ The overview shows one line per section with its current state.
 |---|---|
 | **Nextcloud** | Connection, calendar, monthly reports, backup, events as work time → [Nextcloud](nextcloud.md) |
 | **TMetric** | Connection, project mapping, import timers and entries → [TMetric](tmetric.md) |
+| **Calendars** | Events as work time from device calendars, CalDAV accounts and Nextcloud → [Calendars](#calendars) |
+| **Own server** | One or more [tikr servers](server.md) with address and token, connection test, open web interface |
 | **Webhooks and broadcasts** | Each integration with its switch and status, resend failed transfers → [Integrations](interfaces.md) |
 | **Control by other apps** | Command list and token for Tasker and similar apps → [Integrations](interfaces.md#command-intents-in) |
-| **Add connection** | Choice of Nextcloud, Webhook / REST, Android broadcast, TMetric |
+| **Add connection** | Choice of Nextcloud, TMetric, calendars, own server, Webhook / REST, Android broadcast |
 
 Nextcloud and TMetric each have a collapsed **Advanced** section for rarely used settings.
 
@@ -151,10 +157,44 @@ colors from your wallpaper instead of the tikr colors.
   (e.g. blue instead of green, orange instead of red). This also applies to the stop button in the widget.
   New projects then get colors from a color-safe palette; existing projects keep their color.
 - **High contrast:** pure black and white, stronger text and outlines around cards and buttons; also in the widget.
+- **Vibration:** short vibration when you clock in (one short), clock out (two short), start a break (one long), end a break (long, then short) and switch projects (three very short) – in the app, the widget, the notification and the quick tile. Off by default. If touch vibration is turned off in Android, tikr does not vibrate either. Tasker commands and timers taken over from TMetric never vibrate.
 - **Symbols:** Regardless of these settings, tikr always shows the meaning as a symbol as well, e.g. ✓ in the
   ring when the daily target is reached and ▲/▼ for the balance.
 
 Both settings are included in the local backup.
+
+**Screen reader (TalkBack):** tikr reads times as words (“7 hours 5 minutes” instead of “7:05 h”), reads rows as
+one sentence (e.g. project, time range, note and duration of an entry), marks headings for quick navigation and
+labels all icon buttons, including in the widget. The ring on Today is read as one sentence; the running clock is
+not announced every second.
+
+**Animations:** If “Remove animations” is turned on in Android settings, tikr skips its own animations (ring,
+transitions between pages and buttons).
+
+### Calendars
+
+Under *Options → Connections → Calendars* you choose which calendars have their events
+[suggested as work time](nextcloud.md#events-as-work-time). This is the only place where calendars are selected;
+several sources can be combined:
+
+- **Nextcloud:** the calendars of your connected Nextcloud, including shared or read-only ones. If Nextcloud is not
+  connected, a tap takes you to the sign-in.
+- **Calendars on this device:** every calendar set up on the phone, e.g. Google, Outlook/Exchange or via DAVx⁵.
+  tikr asks once for the “Calendar” permission and only reads. If a device calendar is the same as a Nextcloud
+  calendar (e.g. via DAVx⁵), it is greyed out here with “Fetched via Nextcloud”, so no event appears twice.
+- **CalDAV accounts:** e.g. iCloud (`https://caldav.icloud.com` with an app-specific password), mailbox.org
+  (`https://dav.mailbox.org`), Posteo (`https://posteo.de:8443`), Fastmail (`https://caldav.fastmail.com`), Synology,
+  Radicale or Baïkal. Enter server address, user name and password, tap **Find calendars**, select calendars and
+  **Save**. The calendars are discovered automatically from the server address.
+
+**For all calendars** the same period, exclusion keywords and fetch interval apply. If one source
+fails, e.g. because a server is unreachable, the suggestions from the others still arrive; the error shows up in
+the issues card. Each suggestion shows which calendar it comes from.
+
+The selection of device and CalDAV calendars and the CalDAV passwords stay on the device; they are not part of the
+local backup.
+
+<img src="../images/en/calendars.png" width="240" alt="Calendars page">
 
 **Crash report:** If the app has crashed, the report appears in the issues card at the top of Options. With
 “Share report” you can send it, e.g. to the developers.

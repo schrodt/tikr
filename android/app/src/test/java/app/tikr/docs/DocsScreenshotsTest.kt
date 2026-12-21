@@ -20,7 +20,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import android.provider.CalendarContract
 import app.tikr.R
+import app.tikr.calendars.CalDavAccount
+import app.tikr.calendars.DeviceCalendarRef
+import app.tikr.calendars.FakeCalendarProvider
+import app.tikr.nextcloud.ImportCalendar
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
 import app.tikr.data.db.ClientEntity
 import app.tikr.data.EntryDraft
 import app.tikr.data.db.ProjectEntity
@@ -186,6 +193,54 @@ abstract class DocsScreenshotsBase {
         compose.onNodeWithText(tr(R.string.settings_section_connections)).performClick()
         waitForText(if (lang == "de") "Eigener Server" else "Own server")
         shot("connections")
+        // Seite „Kalender“: Nextcloud-Kalender, Gerätekalender (einer davon derselbe wie in Nextcloud, über DAVx⁵)
+        // und ein CalDAV-Konto. Für die Kalenderliste antwortet kurz ein lokaler Server an Stelle der Nextcloud.
+        val de = lang == "de"
+        val ncNames = if (de) listOf("Team", "Projekte") else listOf("Team", "Projects")
+        val dav = okhttp3.mockwebserver.MockWebServer().apply {
+            dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+                override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest) = okhttp3.mockwebserver.MockResponse()
+                    .setResponseCode(207).setHeader("Content-Type", "application/xml").setBody(
+                        """<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:a="http://apple.com/ns/ical/">""" +
+                            listOf("team" to ncNames[0] to "#2E8A00", "projekte" to ncNames[1] to "#1F5F8B").joinToString("") { (p, color) ->
+                                """<d:response><d:href>/remote.php/dav/calendars/alex/${p.first}/</d:href><d:propstat><d:prop>
+                                <d:displayname>${p.second}</d:displayname><d:resourcetype><d:collection/><c:calendar/></d:resourcetype>
+                                <c:supported-calendar-component-set><c:comp name="VEVENT"/></c:supported-calendar-component-set>
+                                <a:calendar-color>$color</a:calendar-color></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"""
+                            } + "</d:multistatus>",
+                    )
+            }
+            start()
+        }
+        val base = dav.url("/").toString().trimEnd('/')
+        val oldNc = app.container.nextcloudStore.current
+        app.container.nextcloudStore.update {
+            it.copy(
+                account = NextcloudAccount(base, "alex", "demo"),
+                importCalendars = listOf(ImportCalendar("/remote.php/dav/calendars/alex/team/", ncNames[0])),
+            )
+        }
+        shadowOf(app).grantPermissions(android.Manifest.permission.READ_CALENDAR)
+        FakeCalendarProvider.names = if (de) listOf("Arbeit", "Team") else listOf("Work", "Team")
+        FakeCalendarProvider.teamUrl = "$base/remote.php/dav/calendars/alex/team/"
+        Robolectric.setupContentProvider(FakeCalendarProvider::class.java, CalendarContract.AUTHORITY)
+        app.container.calendarSources.update {
+            it.copy(
+                device = listOf(DeviceCalendarRef(7, FakeCalendarProvider.names[0], "me@example.org")),
+                caldav = listOf(CalDavAccount("acc", "mailbox.org", "http://127.0.0.1:9", "alex@example.com", "demo",
+                    listOf(ImportCalendar("http://127.0.0.1:9/cal/", demo.web)))),
+            )
+        }
+        compose.onNodeWithText(tr(R.string.cal_title)).performClick()
+        waitForText(ncNames[1])
+        waitForText(tr(R.string.cal_device_via_nc))
+        shot("calendars")
+        FakeCalendarProvider.names = listOf("Arbeit", "Team")
+        FakeCalendarProvider.teamUrl = "https://cloud.example.com/remote.php/dav/calendars/me/team/"
+        app.container.nextcloudStore.update { oldNc }
+        dav.shutdown()
+        compose.onNodeWithContentDescription(tr(R.string.common_back)).performClick()
+        waitForText(if (lang == "de") "Eigener Server" else "Own server")
         // Ein endgültig fehlgeschlagenes Ereignis: Hinweis-Karte und Zahl am Reiter
         runBlocking { delivery(DeliveryStatus.FAILED, "HTTP 503") }
         compose.onNodeWithContentDescription(tr(R.string.common_back)).performClick()

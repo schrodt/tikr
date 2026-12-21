@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="srv_title">Own server</string>
+    <string name="srv_not_set_up">Not set up</string>
+    <string name="srv_intro">The tikr server receives your entries, stores them and offers a web interface with reports. You can add several servers, e.g. one for work and one for private use.</string>
+    <string name="srv_none">No server set up yet.</string>
+    <string name="srv_add">Add server</string>
+    <string name="srv_add_desc">Send entries to your tikr server (web interface, reports)</string>
+    <string name="srv_address">Address</string>
+    <string name="srv_address_hint">e.g. https://tikr.example.com or http://192.168.1.20:8000</string>
+    <string name="srv_token">Token</string>
+    <string name="srv_token_hint">The value of ZE_API_TOKEN on the server</string>
+    <string name="srv_check">Test connection</string>
+    <string name="srv_checking">Checking …</string>
+    <string name="srv_check_ok">Connected · server version %1$s</string>
+    <string name="srv_check_token">Server reachable (version %1$s), but the token was rejected.</string>
+    <string name="srv_check_not_tikr">No tikr server answers at this address.</string>
+    <string name="srv_check_unreachable">Server not reachable: %1$s</string>
+    <string name="srv_open_web">Open web interface</string>
+    <string name="srv_edit_as_webhook">Edit as webhook (events, signature, headers)</string>
+</resources>

@@ -28,4 +28,8 @@
     <string name="notif_problems_channel_description">Problemen met verbindingen die langer dan een dag duren</string>
     <string name="problems_section">Meldingen</string>
     <string name="conn_add_nextcloud">Agenda, bestanden en back-up in je eigen Nextcloud</string>
+    <plurals name="problem_tm_archived">
+        <item quantity="one">Project gearchiveerd in TMetric: %2$s</item>
+        <item quantity="other">%1$d projecten gearchiveerd in TMetric: %2$s</item>
+    </plurals>
 </resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cal_title">Agenda’s</string>
+    <string name="cal_intro">Afspraken uit je agenda’s worden als werktijd voorgesteld. Bij elk voorstel beslis je of je het overneemt.</string>
+    <string name="cal_source_device">Apparaat</string>
+    <string name="nc_import_choose">Agenda\'s kiezen</string>
+    <string name="cal_nextcloud_connect">Verbind Nextcloud om hier de agenda\'s te kiezen.</string>
+    <string name="cal_device_via_nc">Wordt via Nextcloud opgehaald</string>
+    <string name="cal_device_title">Agenda’s op dit apparaat</string>
+    <string name="cal_device_explain">Alle agenda’s die op de telefoon zijn ingesteld, bijv. Google, Outlook/Exchange of via DAVx⁵.</string>
+    <string name="cal_device_allow">Toegang tot agenda’s toestaan</string>
+    <string name="cal_device_denied">Zonder de toestemming ‘Agenda’ kan tikr de agenda’s van het apparaat niet lezen. Je kunt die in de Android-instellingen geven.</string>
+    <string name="cal_device_none">Er is geen agenda ingesteld op dit apparaat.</string>
+    <string name="cal_caldav_title">CalDAV-accounts</string>
+    <string name="cal_caldav_explain">Bijvoorbeeld iCloud, mailbox.org, Posteo, Fastmail, Synology, Radicale of Baïkal.</string>
+    <string name="cal_caldav_add">CalDAV-account toevoegen</string>
+    <string name="cal_caldav_account">CalDAV-account</string>
+    <string name="cal_caldav_server">Serveradres</string>
+    <string name="cal_caldav_server_hint">bijv. https://dav.mailbox.org – agenda’s worden automatisch gezocht</string>
+    <string name="cal_caldav_user">Gebruikersnaam</string>
+    <string name="cal_caldav_password">Wachtwoord of app-wachtwoord</string>
+    <string name="cal_caldav_load">Agenda’s zoeken</string>
+    <string name="cal_caldav_loading">Agenda’s zoeken …</string>
+    <string name="cal_caldav_found_none">Geen agenda’s gevonden. Controleer het adres.</string>
+    <string name="cal_caldav_providers">iCloud: https://caldav.icloud.com met app-specifiek wachtwoord · mailbox.org: https://dav.mailbox.org · Posteo: https://posteo.de:8443 · Fastmail: https://caldav.fastmail.com met app-wachtwoord · Synology, Radicale, Baïkal: het adres van je server</string>
+    <string name="cal_caldav_no_selection">Geen agenda gekozen</string>
+    <string name="cal_settings_title">Voor alle agenda’s</string>
+    <string name="cal_summary_none">Niet ingesteld</string>
+    <string name="cal_add_desc">Afspraken uit apparaat- of CalDAV-agenda’s als werktijd voorstellen</string>
+    <string name="cal_no_calendar_explain">Kies onder Agenda’s welke agenda’s hun afspraken als werktijd voorstellen: op het apparaat, via CalDAV of in Nextcloud.</string>
+    <string name="cal_open_settings">Naar agenda’s</string>
+    <plurals name="cal_summary_calendars">
+        <item quantity="one">%d agenda</item>
+        <item quantity="other">%d agenda’s</item>
+    </plurals>
+</resources>

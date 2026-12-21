@@ -13,7 +13,7 @@ The app has three ways out and one way in:
 | in | **Command intents** | Other apps start or stop the timer or create entries |
 
 You set up webhooks and broadcasts under *Options → Connections → Add connection*. Any number of them can be active at the same time,
-each with its own event filter. For the [tikr server](server.md) there is the template “Own server”.
+each with its own event filter. Set up the [tikr server](server.md) under *Options → Connections → Own server*.
 
 ## Reliability
 

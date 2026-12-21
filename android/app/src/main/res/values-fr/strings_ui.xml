@@ -176,4 +176,6 @@
     <string name="settings_token_generate">Générer un jeton</string>
     <string name="settings_token_copied">Jeton copié</string>
     <string name="settings_device_id">ID de l\'appareil : %1$s</string>
+    <string name="manage_search_clear">Effacer la recherche</string>
+    <string name="manage_search_none">Aucun résultat pour « %1$s ».</string>
 </resources>

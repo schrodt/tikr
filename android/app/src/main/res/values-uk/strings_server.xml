@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="srv_title">Власний сервер</string>
+    <string name="srv_not_set_up">Не налаштовано</string>
+    <string name="srv_intro">Сервер tikr отримує ваші записи, зберігає їх і надає вебінтерфейс зі звітами. Можна додати кілька серверів, напр. робочий і приватний.</string>
+    <string name="srv_none">Ще не налаштовано жодного сервера.</string>
+    <string name="srv_add">Додати сервер</string>
+    <string name="srv_add_desc">Надсилати записи на ваш сервер tikr (вебінтерфейс, звіти)</string>
+    <string name="srv_address">Адреса</string>
+    <string name="srv_address_hint">напр. https://tikr.example.com або http://192.168.1.20:8000</string>
+    <string name="srv_token">Токен</string>
+    <string name="srv_token_hint">Значення ZE_API_TOKEN на сервері</string>
+    <string name="srv_check">Перевірити з’єднання</string>
+    <string name="srv_checking">Перевірка …</string>
+    <string name="srv_check_ok">Підключено · версія сервера %1$s</string>
+    <string name="srv_check_token">Сервер доступний (версія %1$s), але токен відхилено.</string>
+    <string name="srv_check_not_tikr">За цією адресою не відповідає сервер tikr.</string>
+    <string name="srv_check_unreachable">Сервер недоступний: %1$s</string>
+    <string name="srv_open_web">Відкрити вебінтерфейс</string>
+    <string name="srv_edit_as_webhook">Редагувати як вебхук (події, підпис, заголовки)</string>
+</resources>

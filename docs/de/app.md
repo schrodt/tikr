@@ -72,6 +72,10 @@ Drei Reiter:
 - **Kunden:** werden Projekten zugeordnet und in Berichten zusammengefasst.
 - **Tags:** entstehen automatisch, wenn du sie bei Einträgen eingibst (kommagetrennt).
 
+Über jeder Liste steht ein **Suchfeld**. Bei Projekten durchsucht es Name, Kunde und externe Kennung, sonst den
+Namen. Groß-/Kleinschreibung und Akzente spielen keine Rolle („muller“ findet „Müller“), mehrere Wörter müssen
+alle vorkommen. Beim Wechsel des Reiters wird die Suche geleert.
+
 <br clear="right">
 
 ## Widget, Schnellkachel und Benachrichtigung
@@ -96,7 +100,7 @@ Die Übersicht zeigt zu jedem Bereich eine Zeile mit dem aktuellen Stand.
 | Bereich | Inhalt |
 |---|---|
 | **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen ergänzen (ArbZG § 4), Mindestdauer für Timer-Einträge |
-| **Verbindungen** | Nextcloud, TMetric, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
+| **Verbindungen** | Nextcloud, TMetric, Kalender, eigener Server, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
 | **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung für den laufenden Timer, Barrierefreiheit |
 | **Daten & Export** | alle Daten exportieren (CSV, JSON, iCal, PDF), Name auf Berichten, [lokales Backup](#lokales-backup) |
 | **Über tikr** | „tikr unterstützen“ (Ko-fi, GitHub Sponsors), Lizenz, Quellcode, Version und Geräte-ID |
@@ -107,9 +111,11 @@ Unter **Verbindungen** stehen alle Anbindungen an andere Dienste:
 |---|---|
 | **Nextcloud** | Verbindung, Kalender, Monatsberichte, Backup, Termine als Arbeitszeit → [Nextcloud](nextcloud.md) |
 | **TMetric** | Verbindung, Projektzuordnung, Timer und Einträge übernehmen → [TMetric](tmetric.md) |
+| **Kalender** | Termine als Arbeitszeit aus Gerätekalendern, CalDAV-Konten und Nextcloud → [Kalender](#kalender) |
+| **Eigener Server** | ein oder mehrere [tikr-Server](server.md) mit Adresse und Token, Verbindungstest, Weboberfläche öffnen |
 | **Webhooks und Broadcasts** | jede Schnittstelle mit Schalter und Stand, fehlgeschlagene Übertragungen erneut senden → [Schnittstellen](interfaces.md) |
 | **Steuerung durch andere Apps** | Befehlsliste und Token für Tasker & Co. → [Schnittstellen](interfaces.md#befehls-intents-rein) |
-| **Verbindung hinzufügen** | Auswahl: Nextcloud, Webhook / REST, Android-Broadcast, TMetric |
+| **Verbindung hinzufügen** | Auswahl: Nextcloud, TMetric, Kalender, Eigener Server, Webhook / REST, Android-Broadcast |
 
 Nextcloud und TMetric haben jeweils einen eingeklappten Bereich **Erweitert** für selten gebrauchte Einstellungen.
 
@@ -151,10 +157,44 @@ Farben aus dem Hintergrundbild statt der tikr-Farben.
   unterscheidbar bleiben (z. B. Blau statt Grün, Orange statt Rot). Das gilt auch für den Stopp-Knopf im Widget.
   Neue Projekte bekommen dann Farben aus einer farbsicheren Palette; vorhandene Projekte behalten ihre Farbe.
 - **Hoher Kontrast:** reines Schwarz und Weiß, kräftigere Schrift und Rahmen um Karten und Knöpfe; auch im Widget.
+- **Vibration:** kurze Vibration beim Kommen (einmal kurz), Gehen (zweimal kurz), Pausenbeginn (einmal lang), Pausenende (lang, dann kurz) und Projektwechsel (dreimal sehr kurz) – in der App, im Widget, in der Benachrichtigung und in der Schnellkachel. Standardmäßig aus. Ist in Android die Vibration bei Berührung abgeschaltet, vibriert auch tikr nicht. Befehle von Tasker und übernommene TMetric-Timer lösen keine Vibration aus.
 - **Symbole:** Unabhängig von den Einstellungen zeigt tikr die Bedeutung immer zusätzlich als Symbol, z. B. ✓ im
   Ring bei erreichtem Tagesziel und ▲/▼ beim Saldo.
 
 Beide Einstellungen werden im lokalen Backup mitgesichert.
+
+**Bildschirmleser (TalkBack):** tikr liest Zeiten als Wörter vor („7 Stunden 5 Minuten“ statt „7:05 h“), fasst
+Zeilen zu einem Satz zusammen (z. B. Projekt, Zeitraum, Notiz und Dauer eines Eintrags), markiert Überschriften
+zum schnellen Springen und beschriftet alle Symbol-Knöpfe, auch im Widget. Der Ring auf „Heute“ wird als ein Satz
+vorgelesen, die sekündlich laufende Uhr nicht einzeln angesagt.
+
+**Animationen:** Ist in den Android-Einstellungen „Animationen entfernen“ aktiv, verzichtet tikr auf eigene
+Animationen (Ring, Übergänge zwischen Seiten und Knöpfen).
+
+### Kalender
+
+Unter *Optionen → Verbindungen → Kalender* wählst du, aus welchen Kalendern Termine als
+[Arbeitszeit vorgeschlagen](nextcloud.md#termine-als-arbeitszeit) werden. Das ist die einzige Stelle, an der
+Kalender gewählt werden; mehrere Quellen lassen sich kombinieren:
+
+- **Nextcloud:** die Kalender deiner verbundenen Nextcloud, auch geteilte oder nur lesbare. Ist Nextcloud nicht
+  verbunden, führt ein Tipp zur Anmeldung.
+- **Kalender auf diesem Gerät:** alle Kalender, die auf dem Handy eingerichtet sind, z. B. Google, Outlook/Exchange
+  oder über DAVx⁵. tikr fragt dafür einmal nach der Berechtigung „Kalender“ und liest nur. Ist ein Gerätekalender
+  derselbe wie ein Nextcloud-Kalender (z. B. über DAVx⁵), ist er hier ausgegraut mit „Wird über Nextcloud
+  abgerufen“; so erscheint kein Termin doppelt.
+- **CalDAV-Konten:** z. B. iCloud (`https://caldav.icloud.com` mit app-spezifischem Passwort), mailbox.org
+  (`https://dav.mailbox.org`), Posteo (`https://posteo.de:8443`), Fastmail (`https://caldav.fastmail.com`), Synology,
+  Radicale oder Baïkal. Server-Adresse, Benutzername und Passwort eingeben, **Kalender suchen**, Kalender wählen,
+  **Speichern**. Die Kalender werden über die Server-Adresse automatisch gefunden.
+
+**Für alle Kalender** gelten derselbe Zeitraum, dieselben Ausschluss-Stichwörter und derselbe Abrufabstand. Fällt eine Quelle aus, z. B. weil ein Server nicht erreichbar ist, kommen die Vorschläge der übrigen
+trotzdem; der Fehler erscheint im Hinweis. In den Vorschlägen steht, aus welchem Kalender ein Termin stammt.
+
+Die Auswahl der Geräte- und CalDAV-Kalender und die CalDAV-Passwörter bleiben auf dem Gerät; im lokalen Backup sind
+sie nicht enthalten.
+
+<img src="../images/de/calendars.png" width="240" alt="Seite Kalender">
 
 **Fehlerbericht:** Ist die App abgestürzt, steht der Bericht in der Hinweis-Karte oben in den Optionen. Über
 „Bericht teilen“ kannst du ihn verschicken, z. B. an die Entwickler.

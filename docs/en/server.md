@@ -80,10 +80,16 @@ ZE_API_TOKEN=secret uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 ## Connect the app
 
-1. In the app, open *Options → Connections → Add connection → Webhook / REST* and choose the template **Own server**.
-2. **URL:** `http://<server>:8000/api/v1/events` (or `https://…` behind a reverse proxy).
-3. **Token:** the token from `ZE_API_TOKEN`, optionally the HMAC secret.
-4. Tap **Send test** and save.
+1. In the app, open *Options → Connections → Own server → Add server*.
+2. **Address:** `http://<server>:8000` (or `https://…` behind a reverse proxy). The app adds the path `/api/v1/events` itself.
+3. **Token:** the token from `ZE_API_TOKEN`.
+4. Tap **Test connection**: the app checks that a tikr server answers at the address and accepts the token, and shows
+   the server version. Nothing is stored in the process. Then tap **Save**.
+
+You can add several servers, e.g. one for work and one for private use; each receives all events.
+**Open web interface** opens the server's page in the browser. Event filter, HMAC signature and custom headers of a
+saved server are under **Edit as webhook**. Webhooks that already pointed to `…/api/v1/events` appear under
+*Own server* automatically.
 
 From now on, every change goes to the server. If it cannot be reached, the app waits and sends later.
 The server does not automatically receive entries created before the setup; it only sees them once you

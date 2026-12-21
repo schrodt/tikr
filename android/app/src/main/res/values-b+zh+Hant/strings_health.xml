@@ -25,4 +25,7 @@
     <string name="notif_problems_channel_description">持續超過一天的連線問題</string>
     <string name="problems_section">提醒</string>
     <string name="conn_add_nextcloud">在你自己的 Nextcloud 中使用日曆、檔案與備份</string>
+    <plurals name="problem_tm_archived">
+        <item quantity="other">%1$d 個專案已在 TMetric 中封存：%2$s</item>
+    </plurals>
 </resources>

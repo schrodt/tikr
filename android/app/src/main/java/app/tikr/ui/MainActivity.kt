@@ -49,6 +49,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -201,7 +206,12 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                 }
             },
         ) { padding ->
-            NavHost(nav, startDestination = "timer", modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+            val reduceMotion = LocalReduceMotion.current
+            NavHost(
+                nav, startDestination = "timer", modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                enterTransition = { if (reduceMotion) EnterTransition.None else fadeIn(tween(700)) },
+                exitTransition = { if (reduceMotion) ExitTransition.None else fadeOut(tween(700)) },
+            ) {
                 composable("timer") {
                     TimerScreen(onEdit = { nav.navigate("entry/$it") }, onOpenSuggestions = { nav.navigate("suggestions") })
                 }
@@ -212,7 +222,7 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                     SettingsScreen(
                         onOpenSection = { nav.navigate("settings/${it.route}") },
                         onOpenNextcloud = { nav.navigate("nextcloud") },
-                        onEditConnector = { nav.navigate(if (it == CalendarConnector.ID) "nextcloud" else "connector/$it") },
+                        onEditConnector = { nav.navigate(connectorRoute(it)) },
                     )
                 }
                 composable("settings/{section}") { entry ->
@@ -220,7 +230,7 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                     SettingsSectionScreen(
                         section = section,
                         onBack = back,
-                        onEditConnector = { nav.navigate(if (it == CalendarConnector.ID) "nextcloud" else "connector/$it") },
+                        onEditConnector = { nav.navigate(connectorRoute(it)) },
                         onOpenNextcloud = { nav.navigate("nextcloud") },
                         onOpenSection = { nav.navigate("settings/${it.route}") },
                     )
@@ -230,13 +240,14 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                         onBack = back,
                         onOpenSuggestions = { nav.navigate("suggestions") },
                         onOpenRules = { nav.navigate("rules") },
+                        onOpenCalendars = { nav.navigate("settings/${SettingsSection.CALENDARS.route}") },
                     )
                 }
                 composable("suggestions") {
                     SuggestionsScreen(
                         onBack = back,
                         onOpenRules = { nav.navigate("rules") },
-                        onOpenSettings = { nav.navigate("nextcloud") },
+                        onOpenSettings = { nav.navigate("settings/${SettingsSection.CALENDARS.route}") },
                     )
                 }
                 composable("rules") { AssignmentRulesScreen(onBack = back) }
@@ -247,12 +258,29 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                     )
                 }
                 composable("connector/{id}") { entry ->
-                    ConnectorEditScreen(
-                        idOrNewType = entry.arguments?.getString("id").orEmpty(),
-                        onDone = back,
+                    ConnectorRoute(
+                        id = entry.arguments?.getString("id").orEmpty(), raw = false, onDone = back,
+                        onEditAsWebhook = { nav.navigate("webhook/$it") },
                     )
+                }
+                composable("webhook/{id}") { entry ->
+                    ConnectorRoute(id = entry.arguments?.getString("id").orEmpty(), raw = true, onDone = back, onEditAsWebhook = {})
+                }
+                composable("caldav/{id}") { entry ->
+                    CalDavAccountScreen(accountId = entry.arguments?.getString("id")?.takeIf { it != "new" }, onDone = back)
+                }
+                composable("server/new") {
+                    ServerEditScreen(serverId = null, onDone = back, onEditAsWebhook = {})
                 }
             }
         }
     }
+}
+
+/** Ziel für „Verbindung bearbeiten“: Nextcloud und neue Server haben eigene Bildschirme. */
+private fun connectorRoute(id: String) = when (id) {
+    CalendarConnector.ID -> "nextcloud"
+    SERVER_NEW -> "server/new"
+    ROUTE_SUGGESTIONS, ROUTE_RULES -> id
+    else -> if (id.startsWith("caldav/")) id else "connector/$id"
 }

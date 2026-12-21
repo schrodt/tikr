@@ -116,7 +116,6 @@
     <string name="conn_event_test">Evento de teste</string>
 
     <!-- Schnittstellen: Bearbeiten -->
-    <string name="conn_preset_own_server">Servidor próprio</string>
     <string name="conn_preset_full_event">Evento completo (JSON)</string>
     <string name="conn_preset_compact_json">JSON compacto</string>
     <string name="conn_preset_chat">Mensagem de chat (Slack, Mattermost, Rocket.Chat)</string>
@@ -153,4 +152,13 @@
     <string name="conn_cleartext_unknown">Sem criptografia (http). O token e os horários podem ser lidos por terceiros.</string>
     <string name="conn_cleartext_local">Sem criptografia (http) – use apenas na sua própria rede ou via VPN.</string>
     <string name="conn_cleartext_internet">Sem criptografia (http) pela internet: o token e os horários podem ser lidos por terceiros. Prefira https://.</string>
+    <string name="tm_error_project_archived">O projeto «%1$s» está arquivado no TMetric</string>
+    <string name="tm_error_project_archived_unnamed">O projeto está arquivado no TMetric</string>
+    <plurals name="tm_archived_title">
+        <item quantity="one">%d projeto está arquivado no TMetric</item>
+        <item quantity="other">%d projetos estão arquivados no TMetric</item>
+    </plurals>
+    <string name="tm_archived_hint">O TMetric rejeita registos nestes projetos. Arquive o projeto também no tikr ou remova a associação – então aplica-se a definição para projetos sem correspondência.</string>
+    <string name="tm_archived_archive_local">Arquivar no tikr</string>
+    <string name="tm_archived_unmap">Remover associação</string>
 </resources>

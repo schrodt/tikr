@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cal_title">Takvimler</string>
+    <string name="cal_intro">Takvimlerindeki etkinlikler çalışma süresi olarak önerilir. Her öneride kabul edip etmeyeceğine sen karar verirsin.</string>
+    <string name="cal_source_device">Cihaz</string>
+    <string name="nc_import_choose">Takvimleri seç</string>
+    <string name="cal_nextcloud_connect">Takvimlerini burada seçmek için Nextcloud’u bağla.</string>
+    <string name="cal_device_via_nc">Nextcloud üzerinden alınıyor</string>
+    <string name="cal_device_title">Bu cihazdaki takvimler</string>
+    <string name="cal_device_explain">Telefonda kurulu tüm takvimler, ör. Google, Outlook/Exchange veya DAVx⁵ üzerinden.</string>
+    <string name="cal_device_allow">Takvimlere erişime izin ver</string>
+    <string name="cal_device_denied">„Takvim“ izni olmadan tikr cihaz takvimlerini okuyamaz. İzni Android ayarlarından verebilirsin.</string>
+    <string name="cal_device_none">Bu cihazda kurulu takvim yok.</string>
+    <string name="cal_caldav_title">CalDAV hesapları</string>
+    <string name="cal_caldav_explain">Örneğin iCloud, mailbox.org, Posteo, Fastmail, Synology, Radicale veya Baïkal.</string>
+    <string name="cal_caldav_add">CalDAV hesabı ekle</string>
+    <string name="cal_caldav_account">CalDAV hesabı</string>
+    <string name="cal_caldav_server">Sunucu adresi</string>
+    <string name="cal_caldav_server_hint">ör. https://dav.mailbox.org – takvimler otomatik olarak bulunur</string>
+    <string name="cal_caldav_user">Kullanıcı adı</string>
+    <string name="cal_caldav_password">Parola veya uygulama parolası</string>
+    <string name="cal_caldav_load">Takvimleri bul</string>
+    <string name="cal_caldav_loading">Takvimler aranıyor …</string>
+    <string name="cal_caldav_found_none">Takvim bulunamadı. Adresi kontrol et.</string>
+    <string name="cal_caldav_providers">iCloud: https://caldav.icloud.com, uygulamaya özel parola ile · mailbox.org: https://dav.mailbox.org · Posteo: https://posteo.de:8443 · Fastmail: https://caldav.fastmail.com, uygulama parolası ile · Synology, Radicale, Baïkal: sunucunun adresi</string>
+    <string name="cal_caldav_no_selection">Takvim seçilmedi</string>
+    <string name="cal_settings_title">Tüm takvimler için</string>
+    <string name="cal_summary_none">Ayarlanmadı</string>
+    <string name="cal_add_desc">Cihaz veya CalDAV takvimlerindeki etkinlikleri çalışma süresi olarak öner</string>
+    <string name="cal_no_calendar_explain">Takvimler altında hangi takvimlerin etkinliklerini çalışma süresi olarak önereceğini seç: cihazda, CalDAV ile veya Nextcloud’da.</string>
+    <string name="cal_open_settings">Takvimlere git</string>
+    <plurals name="cal_summary_calendars">
+        <item quantity="one">%d takvim</item>
+        <item quantity="other">%d takvim</item>
+    </plurals>
+</resources>

@@ -80,7 +80,7 @@ class EntryTMetricSwitchTest {
         compose.onAllNodesWithText("Einträge").onFirst().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Steuer", substring = true).fetchSemanticsNodes().isNotEmpty() }
         // Nur der Eintrag des ausgenommenen Projekts trägt das Symbol.
-        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Nicht an TMetric").fetchSemanticsNodes().size == 1 }
+        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Nicht an TMetric", substring = true).fetchSemanticsNodes().size == 1 }
         shot("32_eintraege_nicht_an_tmetric")
         compose.onNodeWithText("Steuer", substring = true).performClick()
         waitForText("An TMetric senden")
@@ -93,7 +93,7 @@ class EntryTMetricSwitchTest {
         compose.waitUntil(10_000) {
             runBlocking { c.repository.getAll() }.any { it.entry.note == "Steuer" && it.entry.sendToTMetric == true }
         }
-        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Nicht an TMetric").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Nicht an TMetric", substring = true).fetchSemanticsNodes().isEmpty() }
         val steuer = runBlocking { c.repository.getAll() }.single { it.entry.note == "Steuer" }
         assertEquals(true, steuer.entry.sendToTMetric)
     }

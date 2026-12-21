@@ -115,6 +115,23 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
         return parseCalendars(xml)
     }
 
+    /** Kalender unter einer beliebigen Adresse (für CalDAV-Konten außerhalb von Nextcloud). */
+    suspend fun listCalendarsAt(home: String): List<NcCalendar> {
+        val xml = propfind(home, 1, "<d:displayname/><d:resourcetype/><c:supported-calendar-component-set/><a:calendar-color/><d:current-user-privilege-set/>")
+        return parseCalendars(xml)
+    }
+
+    /** PROPFIND mit den angegebenen Eigenschaften (Präfixe d, c, a wie oben); liefert die XML-Antwort. */
+    suspend fun propfind(url: String, depth: Int, props: String): String {
+        val body = """<?xml version="1.0"?>
+<d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:a="http://apple.com/ns/ical/">
+ <d:prop>$props</d:prop>
+</d:propfind>"""
+        return call(
+            request(url).header("Depth", depth.toString()).method("PROPFIND", body.toRequestBody(XML)).build(),
+        ).use { it.body!!.string() }
+    }
+
     /** Legt einen Kalender an und gibt seinen Pfad zurück. */
     suspend fun createCalendar(slug: String, name: String, color: String = "#1F5F8B"): String {
         val href = calendarsHome + seg(slug) + "/"
@@ -281,7 +298,19 @@ class NextcloudClient(private val http: OkHttpClient, val account: NextcloudAcco
             return out
         }
 
-        private const val CALDAV = "urn:ietf:params:xml:ns:caldav"
+        /** Erster `href` innerhalb der Eigenschaft [ns]:[local], z. B. `calendar-home-set`. */
+        fun hrefIn(xml: String, ns: String, local: String): String? {
+            val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+                .newDocumentBuilder().parse(xml.byteInputStream())
+            val props = doc.getElementsByTagNameNS(ns, local)
+            for (i in 0 until props.length) {
+                val href = (props.item(i) as Element).getElementsByTagNameNS("DAV:", "href").item(0)?.textContent?.trim()
+                if (!href.isNullOrEmpty()) return href
+            }
+            return null
+        }
+
+        const val CALDAV = "urn:ietf:params:xml:ns:caldav"
     }
 }
 

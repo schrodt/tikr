@@ -12,4 +12,26 @@
     <string name="a11y_target_reached">Денну мету досягнуто</string>
     <string name="a11y_balance_plus">Сальдо плюс %1$s</string>
     <string name="a11y_balance_minus">Сальдо мінус %1$s</string>
+    <plurals name="a11y_hours">
+        <item quantity="one">%d година</item>
+        <item quantity="few">%d години</item>
+        <item quantity="many">%d годин</item>
+        <item quantity="other">%d години</item>
+    </plurals>
+    <plurals name="a11y_minutes">
+        <item quantity="one">%d хвилина</item>
+        <item quantity="few">%d хвилини</item>
+        <item quantity="many">%d хвилин</item>
+        <item quantity="other">%d хвилини</item>
+    </plurals>
+    <string name="a11y_ring">Сьогодні відпрацьовано: %1$s з %2$s</string>
+    <string name="a11y_ring_day_off">Сьогодні відпрацьовано: %1$s, вихідний</string>
+    <string name="a11y_running_since">Триває з %1$s, поточний відрізок %2$s</string>
+    <string name="a11y_paused_since">Перерва з %1$s, %2$s</string>
+    <string name="a11y_time_range">з %1$s до %2$s</string>
+    <string name="a11y_tags">Теги: %1$s</string>
+    <string name="a11y_plus">плюс %1$s</string>
+    <string name="a11y_minus">мінус %1$s</string>
+    <string name="a11y_vibrate">Вібрація</string>
+    <string name="a11y_vibrate_hint">Коротка вібрація під час початку й завершення роботи, перерви та зміни проєкту – щоб знати, що сталося, не дивлячись. Враховує налаштування вібрації під час дотику в Android.</string>
 </resources>

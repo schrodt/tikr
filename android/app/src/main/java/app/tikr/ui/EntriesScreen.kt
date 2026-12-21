@@ -59,7 +59,7 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
         .toSortedMap(compareByDescending { it })
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.entries_title)) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.entries_title), Modifier.heading()) }) },
         floatingActionButton = {
             FloatingActionButton(onClick = { onEdit("new") }) { Icon(Icons.Default.Add, stringResource(R.string.entries_add)) }
         },
@@ -85,7 +85,8 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
             Text(
                 pluralStringResource(R.plurals.entries_total, entries.size, Fmt.duration(total), entries.size),
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = 16.dp)
+                    .readAs(pluralStringResource(R.plurals.entries_total, entries.size, Fmt.spoken(total), entries.size)),
             )
             if (entries.isEmpty()) {
                 Text(
@@ -97,7 +98,9 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
             LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 byDay.forEach { (day, list) ->
                     item(key = "h$day") {
-                        Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp)) {
+                        val daySeconds = list.sumOf { netSeconds(it, now) }
+                        Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp)
+                            .readAs("${Fmt.day(day)}, ${Fmt.spoken(daySeconds)}").heading()) {
                             Text(Fmt.day(day), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f),
                                 color = MaterialTheme.colorScheme.primary)
                             Text(Fmt.duration(list.sumOf { netSeconds(it, now) }), fontWeight = FontWeight.SemiBold,

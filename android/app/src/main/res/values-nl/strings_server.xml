@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="srv_title">Eigen server</string>
+    <string name="srv_not_set_up">Niet ingesteld</string>
+    <string name="srv_intro">De tikr-server ontvangt je registraties, slaat ze op en biedt een webinterface met rapporten. Je kunt meerdere servers toevoegen, bijv. een voor werk en een privé.</string>
+    <string name="srv_none">Nog geen server ingesteld.</string>
+    <string name="srv_add">Server toevoegen</string>
+    <string name="srv_add_desc">Registraties naar je tikr-server sturen (webinterface, rapporten)</string>
+    <string name="srv_address">Adres</string>
+    <string name="srv_address_hint">bijv. https://tikr.example.com of http://192.168.1.20:8000</string>
+    <string name="srv_token">Token</string>
+    <string name="srv_token_hint">De waarde van ZE_API_TOKEN op de server</string>
+    <string name="srv_check">Verbinding testen</string>
+    <string name="srv_checking">Controleren …</string>
+    <string name="srv_check_ok">Verbonden · serverversie %1$s</string>
+    <string name="srv_check_token">Server bereikbaar (versie %1$s), maar het token werd geweigerd.</string>
+    <string name="srv_check_not_tikr">Op dit adres antwoordt geen tikr-server.</string>
+    <string name="srv_check_unreachable">Server niet bereikbaar: %1$s</string>
+    <string name="srv_open_web">Webinterface openen</string>
+    <string name="srv_edit_as_webhook">Bewerken als webhook (gebeurtenissen, handtekening, headers)</string>
+</resources>

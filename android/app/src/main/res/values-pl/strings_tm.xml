@@ -121,7 +121,6 @@
     <string name="conn_event_test">Zdarzenie testowe</string>
 
     <!-- Integrations: editing -->
-    <string name="conn_preset_own_server">Własny serwer</string>
     <string name="conn_preset_full_event">Pełne zdarzenie (JSON)</string>
     <string name="conn_preset_compact_json">Kompaktowy JSON</string>
     <string name="conn_preset_chat">Wiadomość czatu (Slack, Mattermost, Rocket.Chat)</string>
@@ -158,4 +157,15 @@
     <string name="conn_cleartext_unknown">Bez szyfrowania (http). Token i godziny mogą odczytać inni.</string>
     <string name="conn_cleartext_local">Bez szyfrowania (http) – używaj tylko we własnej sieci lub przez VPN.</string>
     <string name="conn_cleartext_internet">Bez szyfrowania (http) przez internet: token i godziny mogą odczytać inni. Lepiej użyj https://.</string>
+    <string name="tm_error_project_archived">Projekt „%1$s” jest zarchiwizowany w TMetric</string>
+    <string name="tm_error_project_archived_unnamed">Projekt jest zarchiwizowany w TMetric</string>
+    <plurals name="tm_archived_title">
+        <item quantity="one">%d projekt jest zarchiwizowany w TMetric</item>
+        <item quantity="few">%d projekty są zarchiwizowane w TMetric</item>
+        <item quantity="many">%d projektów jest zarchiwizowanych w TMetric</item>
+        <item quantity="other">%d projektu jest zarchiwizowane w TMetric</item>
+    </plurals>
+    <string name="tm_archived_hint">TMetric odrzuca wpisy w tych projektach. Zarchiwizuj projekt także w tikr albo usuń przypisanie – wtedy obowiązuje ustawienie dla projektów bez odpowiednika.</string>
+    <string name="tm_archived_archive_local">Zarchiwizuj w tikr</string>
+    <string name="tm_archived_unmap">Usuń przypisanie</string>
 </resources>

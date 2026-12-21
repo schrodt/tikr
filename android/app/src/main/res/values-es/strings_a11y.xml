@@ -12,4 +12,22 @@
     <string name="a11y_target_reached">Objetivo diario alcanzado</string>
     <string name="a11y_balance_plus">Saldo más %1$s</string>
     <string name="a11y_balance_minus">Saldo menos %1$s</string>
+    <plurals name="a11y_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="a11y_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <string name="a11y_ring">Trabajado hoy: %1$s de %2$s</string>
+    <string name="a11y_ring_day_off">Trabajado hoy: %1$s, día libre</string>
+    <string name="a11y_running_since">En marcha desde las %1$s, tramo actual %2$s</string>
+    <string name="a11y_paused_since">En pausa desde las %1$s, %2$s</string>
+    <string name="a11y_time_range">de %1$s a %2$s</string>
+    <string name="a11y_tags">Etiquetas: %1$s</string>
+    <string name="a11y_plus">más %1$s</string>
+    <string name="a11y_minus">menos %1$s</string>
+    <string name="a11y_vibrate">Vibración</string>
+    <string name="a11y_vibrate_hint">Vibración breve al fichar la entrada o la salida, al empezar o terminar una pausa y al cambiar de proyecto, para saber qué ha pasado sin mirar. Respeta el ajuste de vibración táctil de Android.</string>
 </resources>

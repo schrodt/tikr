@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cal_title">行事曆</string>
+    <string name="cal_intro">你行事曆中的活動會被建議為工作時間。每則建議都由你決定是否採用。</string>
+    <string name="cal_source_device">裝置</string>
+    <string name="nc_import_choose">選擇日曆</string>
+    <string name="cal_nextcloud_connect">連接 Nextcloud 後即可在此選擇其日曆。</string>
+    <string name="cal_device_via_nc">透過 Nextcloud 取得</string>
+    <string name="cal_device_title">此裝置上的行事曆</string>
+    <string name="cal_device_explain">手機上設定的所有行事曆，例如 Google、Outlook/Exchange 或透過 DAVx⁵ 同步的行事曆。</string>
+    <string name="cal_device_allow">允許存取行事曆</string>
+    <string name="cal_device_denied">沒有「日曆」權限，tikr 無法讀取裝置行事曆。你可以在 Android 設定中授予該權限。</string>
+    <string name="cal_device_none">此裝置上未設定任何行事曆。</string>
+    <string name="cal_caldav_title">CalDAV 帳戶</string>
+    <string name="cal_caldav_explain">例如 iCloud、mailbox.org、Posteo、Fastmail、Synology、Radicale 或 Baïkal。</string>
+    <string name="cal_caldav_add">新增 CalDAV 帳戶</string>
+    <string name="cal_caldav_account">CalDAV 帳戶</string>
+    <string name="cal_caldav_server">伺服器位址</string>
+    <string name="cal_caldav_server_hint">例如 https://dav.mailbox.org – 行事曆會自動尋找</string>
+    <string name="cal_caldav_user">使用者名稱</string>
+    <string name="cal_caldav_password">密碼或應用程式專用密碼</string>
+    <string name="cal_caldav_load">尋找行事曆</string>
+    <string name="cal_caldav_loading">正在尋找行事曆 …</string>
+    <string name="cal_caldav_found_none">找不到行事曆。請檢查位址。</string>
+    <string name="cal_caldav_providers">iCloud：https://caldav.icloud.com，使用應用程式專用密碼 · mailbox.org：https://dav.mailbox.org · Posteo：https://posteo.de:8443 · Fastmail：https://caldav.fastmail.com，使用應用程式密碼 · Synology、Radicale、Baïkal：你的伺服器位址</string>
+    <string name="cal_caldav_no_selection">未選擇行事曆</string>
+    <string name="cal_settings_title">適用於所有行事曆</string>
+    <string name="cal_summary_none">未設定</string>
+    <string name="cal_add_desc">將裝置或 CalDAV 行事曆中的活動建議為工作時間</string>
+    <string name="cal_no_calendar_explain">請在「行事曆」中選擇哪些行事曆的活動應被建議為工作時間：裝置上的、透過 CalDAV 的或 Nextcloud 中的。</string>
+    <string name="cal_open_settings">前往行事曆</string>
+    <plurals name="cal_summary_calendars">
+        <item quantity="other">%d 個行事曆</item>
+    </plurals>
+</resources>

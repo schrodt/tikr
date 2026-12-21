@@ -79,8 +79,6 @@
     <string name="nc_import_suggestions_from">Suggestions de %1$s</string>
     <string name="nc_import_explain">Les événements passés des calendriers sélectionnés apparaissent comme suggestions sur l\'écran Aujourd\'hui. Acceptez-les d\'un geste ; le projet est déterminé par vos règles.</string>
     <string name="nc_import_background">Récupérer en arrière-plan</string>
-    <string name="nc_import_also_on_open">Également à chaque ouverture de l\'application. Android peut retarder la récupération en arrière-plan, p. ex. en mode économie d\'énergie.</string>
-    <string name="nc_import_skipped_explain">Les événements sur toute la journée, annulés, refusés ou « disponibles » sont ignorés, de même que ceux contenant un mot-clé d\'exclusion (sous « Avancé »).</string>
     <string name="nc_last_run">Dernière exécution %1$s : %2$s</string>
     <string name="nc_suggestions">Suggestions</string>
     <string name="nc_assignment_rules">Règles d\'attribution</string>
@@ -137,8 +135,6 @@
     <string name="nc_fetch">Récupérer</string>
     <string name="nc_fetching">Récupération des calendriers…</string>
     <string name="nc_no_calendar_title">Aucun calendrier sélectionné</string>
-    <string name="nc_no_calendar_explain">Sous Nextcloud, choisissez les calendriers dont les événements doivent être suggérés comme temps de travail.</string>
-    <string name="nc_open_settings">Ouvrir les paramètres Nextcloud</string>
     <string name="nc_no_suggestions">Aucune suggestion en attente. Les événements passés des %1$d derniers jours de %2$s apparaissent ici.</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">%d événement accepté</item>

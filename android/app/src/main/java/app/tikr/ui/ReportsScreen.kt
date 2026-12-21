@@ -103,7 +103,7 @@ fun ReportsScreen() {
     }
     val baseName = "tikr_${period.from}_${period.to}"
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.reports_title)) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.reports_title), Modifier.heading()) }) }) { padding ->
         Column(
             Modifier
                 .padding(padding)
@@ -126,8 +126,10 @@ fun ReportsScreen() {
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatCard(stringResource(R.string.reports_actual), Fmt.duration(report.totalSeconds), Modifier.weight(1f))
-                StatCard(stringResource(R.string.reports_target), Fmt.duration(report.targetSeconds), Modifier.weight(1f))
+                StatCard(stringResource(R.string.reports_actual), Fmt.duration(report.totalSeconds), Modifier.weight(1f),
+                    spokenValue = Fmt.spoken(report.totalSeconds))
+                StatCard(stringResource(R.string.reports_target), Fmt.duration(report.targetSeconds), Modifier.weight(1f),
+                    spokenValue = Fmt.spoken(report.targetSeconds))
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -139,6 +141,11 @@ fun ReportsScreen() {
                         else -> ""
                     } + Fmt.duration(report.balanceSeconds),
                     Modifier.weight(1f),
+                    spokenValue = when {
+                        report.balanceSeconds > 0 -> stringResource(R.string.a11y_plus, Fmt.spoken(report.balanceSeconds))
+                        report.balanceSeconds < 0 -> stringResource(R.string.a11y_minus, Fmt.spoken(report.balanceSeconds))
+                        else -> Fmt.spoken(0)
+                    },
                     valueColor = when {
                         report.balanceSeconds < 0 -> MaterialTheme.colorScheme.error
                         report.balanceSeconds > 0 -> LocalStatusColors.current.positive
@@ -174,7 +181,10 @@ fun ReportsScreen() {
                 SectionHeader(stringResource(R.string.reports_per_day))
                 val dayMax = report.byDay.maxOfOrNull { maxOf(it.seconds, it.targetSeconds) }?.coerceAtLeast(1) ?: 1
                 report.byDay.forEach { d ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp).readAs("${Fmt.weekdayLong(d.date)}: ${Fmt.spoken(d.seconds)}"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(Fmt.shortDay(d.date), Modifier.width(96.dp), style = MaterialTheme.typography.bodySmall)
                         LinearProgressIndicator(
                             progress = { d.seconds.toFloat() / dayMax },
@@ -196,14 +206,14 @@ fun ReportsScreen() {
                             val content = container.exporter.render(format, period.from, period.to)
                             ExportActions.share(context, content, format, baseName)
                         }
-                    }) { Icon(Icons.Default.Share, stringResource(R.string.export_share)) }
+                    }) { Icon(Icons.Default.Share, format.label + ": " + stringResource(R.string.export_share)) }
                     OutlinedButton(onClick = {
                         scope.launch {
                             val content = container.exporter.render(format, period.from, period.to)
                             pendingSave = format to content
                             saveLauncher.launch("$baseName.${format.extension}")
                         }
-                    }) { Icon(Icons.Default.Save, stringResource(R.string.common_save)) }
+                    }) { Icon(Icons.Default.Save, format.label + ": " + stringResource(R.string.common_save)) }
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -212,8 +222,8 @@ fun ReportsScreen() {
 }
 
 @Composable
-private fun StatCard(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color? = null) {
-    Card(modifier, border = hcBorderStroke()) {
+private fun StatCard(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color? = null, spokenValue: String = value) {
+    Card(modifier.readAs("$label: $spokenValue"), border = hcBorderStroke()) {
         Column(Modifier.padding(12.dp)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
@@ -224,7 +234,8 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
 
 @Composable
 private fun GroupRow(g: GroupTotal, max: Long) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    val spoken = listOfNotNull(g.label, if (g.amount > 0) Fmt.money(g.amount) else null, Fmt.spoken(g.seconds)).joinToString(", ")
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).readAs(spoken)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ColorDot(g.color)
             Spacer(Modifier.width(8.dp))

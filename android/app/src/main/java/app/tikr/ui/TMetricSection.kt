@@ -146,6 +146,34 @@ fun TMetricSection(
                 })
             }
 
+            val archivedMapped = config.archivedMapped(localProjects, list)
+            if (archivedMapped.isNotEmpty()) {
+                Card(
+                    border = hcBorderStroke(),
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            pluralStringResource(R.plurals.tm_archived_title, archivedMapped.size, archivedMapped.size),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(stringResource(R.string.tm_archived_hint), style = MaterialTheme.typography.bodySmall)
+                        archivedMapped.forEach { p ->
+                            Text(projectLabel(p), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = {
+                                    scope.launch { container.repository.saveProject(p.project.copy(archived = true)) }
+                                }) { Text(stringResource(R.string.tm_archived_archive_local)) }
+                                OutlinedButton(onClick = {
+                                    onChange(config.copy(projectMap = config.projectMap - p.project.id))
+                                }) { Text(stringResource(R.string.tm_archived_unmap)) }
+                            }
+                        }
+                    }
+                }
+            }
+
             val unmatched = config.withUnmatched(localProjects, list).unmatched
             val unmatchedNames = localProjects.filter { it.project.id in unmatched }.map { it.project.name }
             if (unmatchedNames.isNotEmpty()) {

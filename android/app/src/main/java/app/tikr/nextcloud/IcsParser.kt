@@ -25,6 +25,8 @@ data class CalendarEvent(
     val free: Boolean = false,
     /** E-Mail-Adressen (klein geschrieben) der Teilnehmer, die abgesagt haben. */
     val declinedBy: Set<String> = emptySet(),
+    /** true, wenn das eigene Konto die Einladung abgelehnt hat (Gerätekalender). */
+    val declinedBySelf: Boolean = false,
 )
 
 /** Minimaler iCalendar-Leser (RFC 5545) für VEVENT-Komponenten. */

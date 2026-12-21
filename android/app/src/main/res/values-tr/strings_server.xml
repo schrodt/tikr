@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="srv_title">Kendi sunucun</string>
+    <string name="srv_not_set_up">Ayarlanmadı</string>
+    <string name="srv_intro">tikr sunucusu kayıtlarını alır, saklar ve raporlar içeren bir web arayüzü sunar. Birden fazla sunucu ekleyebilirsin, ör. biri iş biri özel için.</string>
+    <string name="srv_none">Henüz sunucu ayarlanmadı.</string>
+    <string name="srv_add">Sunucu ekle</string>
+    <string name="srv_add_desc">Kayıtları tikr sunucuna gönder (web arayüzü, raporlar)</string>
+    <string name="srv_address">Adres</string>
+    <string name="srv_address_hint">ör. https://tikr.example.com veya http://192.168.1.20:8000</string>
+    <string name="srv_token">Token</string>
+    <string name="srv_token_hint">Sunucudaki ZE_API_TOKEN değeri</string>
+    <string name="srv_check">Bağlantıyı test et</string>
+    <string name="srv_checking">Kontrol ediliyor …</string>
+    <string name="srv_check_ok">Bağlandı · sunucu sürümü %1$s</string>
+    <string name="srv_check_token">Sunucuya ulaşıldı (sürüm %1$s), ancak token reddedildi.</string>
+    <string name="srv_check_not_tikr">Bu adreste yanıt veren bir tikr sunucusu yok.</string>
+    <string name="srv_check_unreachable">Sunucuya ulaşılamıyor: %1$s</string>
+    <string name="srv_open_web">Web arayüzünü aç</string>
+    <string name="srv_edit_as_webhook">Webhook olarak düzenle (olaylar, imza, başlıklar)</string>
+</resources>

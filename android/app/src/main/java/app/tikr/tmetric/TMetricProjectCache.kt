@@ -25,10 +25,18 @@ object TMetricProjectCache {
         return runCatching { json.decodeFromString(serializer, raw) }.getOrNull()
     }
 
+    /** Ob die gespeicherte Liste älter als [maxAgeMs] ist (oder fehlt). */
+    fun stale(context: Context, accountId: Long, maxAgeMs: Long = 6 * 60 * 60 * 1000L): Boolean {
+        val at = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("$accountId.at", 0)
+        return System.currentTimeMillis() - at > maxAgeMs
+    }
+
     fun put(context: Context, accountId: Long, projects: List<TMetricProject>) {
         if (accountId == 0L) return
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(accountId.toString(), json.encodeToString(serializer, projects)).apply()
+            .putString(accountId.toString(), json.encodeToString(serializer, projects))
+            .putLong("$accountId.at", System.currentTimeMillis())
+            .apply()
         _version.value++
     }
 }

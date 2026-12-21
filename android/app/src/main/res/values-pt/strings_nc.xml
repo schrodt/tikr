@@ -79,8 +79,6 @@
     <string name="nc_import_suggestions_from">Sugestões de %1$s</string>
     <string name="nc_import_explain">Eventos passados das agendas selecionadas aparecem como sugestões na tela Hoje. Aceite com um toque; o projeto vem das suas regras.</string>
     <string name="nc_import_background">Buscar em segundo plano</string>
-    <string name="nc_import_also_on_open">Também sempre que o app for aberto. O Android pode atrasar a busca em segundo plano, por exemplo no modo de economia de bateria.</string>
-    <string name="nc_import_skipped_explain">Eventos de dia inteiro, cancelados, recusados e “livres” são ignorados, assim como eventos com uma palavra-chave de exclusão (em “Avançado”).</string>
     <string name="nc_last_run">Última execução %1$s: %2$s</string>
     <string name="nc_suggestions">Sugestões</string>
     <string name="nc_assignment_rules">Regras de atribuição</string>
@@ -137,8 +135,6 @@
     <string name="nc_fetch">Buscar</string>
     <string name="nc_fetching">Buscando agendas…</string>
     <string name="nc_no_calendar_title">Nenhuma agenda selecionada ainda</string>
-    <string name="nc_no_calendar_explain">Em Nextcloud, escolha as agendas cujos eventos devem ser sugeridos como tempo de trabalho.</string>
-    <string name="nc_open_settings">Abrir configurações do Nextcloud</string>
     <string name="nc_no_suggestions">Nenhuma sugestão em aberto. Eventos passados dos últimos %1$d dias em %2$s aparecem aqui.</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">%d evento aceito</item>

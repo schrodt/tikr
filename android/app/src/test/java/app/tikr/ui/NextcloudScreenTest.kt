@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -98,18 +99,20 @@ class NextcloudScreenTest {
         compose.onNodeWithText("Jetzt abgleichen").performScrollTo()
         shot("23_nextcloud_eingerichtet")
 
-        // Termine aus „Personal“ als Arbeitszeit vorschlagen lassen (zweites „Personal“ = Import-Liste).
-        compose.onNodeWithText("Termine als Arbeitszeit").performScrollTo()
-        compose.onAllNodesWithText("Personal")[1].performScrollTo().performClick()
-        waitForText("Zuordnungsregeln")
+        // Termine aus „Personal“ als Arbeitszeit vorschlagen lassen: gewählt wird auf der Seite „Kalender“ (#33).
+        compose.onNodeWithText("Kalender auswählen").performScrollTo().performClick()
+        waitForText("Kalender auf diesem Gerät")
+        waitForText("Personal")
+        compose.onAllNodesWithText("Personal").onFirst().performClick()
         compose.waitUntil(10_000) { app.container.nextcloudStore.current.importCalendars.map { it.name } == listOf("Personal") }
-        compose.onNodeWithText("Zuordnungsregeln").performScrollTo()
         shot("24_nextcloud_termine")
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        waitForText("Zuordnungsregeln")
         // Selten gebrauchte Einstellungen liegen eingeklappt unter „Erweitert“.
         // Die Bestätigung unten kann „Erweitert“ verdecken: erst abwarten, bis sie weg ist.
         compose.waitUntil(15_000) { compose.onAllNodesWithText("angelegt", substring = true).fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText("Erweitert").performScrollTo().performClick()
-        waitForText("Ausschluss-Stichwörter")
+        waitForText("Bisherige Einträge übertragen")
         compose.onNodeWithText("Bisherige Einträge übertragen").performScrollTo()
         shot("25_nextcloud_erweitert")
         // Aufräumen: Testkalender wieder entfernen

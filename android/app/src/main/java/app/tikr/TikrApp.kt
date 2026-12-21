@@ -1,5 +1,7 @@
 package app.tikr
 
+import app.tikr.calendars.CalendarSourcesStore
+import app.tikr.calendars.DeviceCalendars
 import app.tikr.ui.projectColorsFor
 import app.tikr.backup.BackupService
 import app.tikr.backup.PendingLinksStore
@@ -80,7 +82,12 @@ class AppContainer(
     ).also { b -> repository.connectorSaved = { b.attachPending(it) } }
 
     val nextcloudStore = NextcloudStore(app)
-    val calendarImport = CalendarImporter(nextcloudStore, database, repository, ConnectorFactory.sharedHttpClient, health = healthFlags)
+    val calendarSources = CalendarSourcesStore(app)
+    val calendarImport = CalendarImporter(
+        nextcloudStore, database, repository, ConnectorFactory.sharedHttpClient, health = healthFlags,
+        calendarSources = calendarSources, resolver = app.contentResolver,
+        devicePermission = { DeviceCalendars.hasPermission(app) },
+    )
     val nextcloud = NextcloudService(
         nextcloudStore, repository, exporter, ConnectorFactory.sharedHttpClient, importer = calendarImport, health = healthFlags,
     )
@@ -102,8 +109,9 @@ class AppContainer(
         NextcloudScheduler.ensurePeriodic(app)
         if (nextcloudStore.current.syncData) NextcloudScheduler.soon(app)
         appScope.launch {
-            nextcloudStore.settings
-                .map { (it.connected && it.importCalendars.isNotEmpty()) to it.importIntervalMinutes }
+            kotlinx.coroutines.flow.combine(nextcloudStore.settings, calendarSources.settings) { nc, more ->
+                ((nc.connected && nc.importCalendars.isNotEmpty()) || more.anySelected) to nc.importIntervalMinutes
+            }
                 .distinctUntilChanged()
                 .collect { (enabled, minutes) -> CalendarImportScheduler.update(app, enabled, minutes) }
         }
@@ -148,8 +156,7 @@ class AppContainer(
      * Mehrfaches Öffnen innerhalb einer Minute löst nur einen Abruf aus.
      */
     fun onAppOpened() {
-        val s = nextcloudStore.current
-        if (!s.connected || s.importCalendars.isEmpty()) return
+        if (!calendarImport.hasSources()) return
         val now = System.currentTimeMillis()
         if (now - lastOpenImport < 60_000) return
         lastOpenImport = now

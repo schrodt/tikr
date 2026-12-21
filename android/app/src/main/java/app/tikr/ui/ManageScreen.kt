@@ -25,12 +25,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -72,12 +75,13 @@ fun ManageScreen() {
     val tags by repo.observeTags().collectAsStateWithLifecycle(emptyList())
     val palette = projectColors()
     var tab by rememberSaveable { mutableStateOf(0) }
+    var query by rememberSaveable { mutableStateOf("") }
     var editProject by remember { mutableStateOf<ProjectEntity?>(null) }
     var editClient by remember { mutableStateOf<ClientEntity?>(null) }
     var editTag by remember { mutableStateOf<TagEntity?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.manage_title)) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.manage_title), Modifier.heading()) }) },
         floatingActionButton = {
             FloatingActionButton(onClick = {
                 when (tab) {
@@ -95,14 +99,45 @@ fun ManageScreen() {
                     stringResource(R.string.manage_tab_clients),
                     stringResource(R.string.common_tags),
                 ).forEachIndexed { i, t ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) })
+                    Tab(selected = tab == i, onClick = { tab = i; query = "" }, text = { Text(t) })
                 }
             }
+            val hasItems = when (tab) {
+                0 -> projects.isNotEmpty()
+                1 -> clients.isNotEmpty()
+                else -> tags.isNotEmpty()
+            }
+            if (hasItems) {
+                OutlinedTextField(
+                    query, { query = it }, singleLine = true,
+                    placeholder = { Text(stringResource(R.string.quick_search)) },
+                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(Icons.Default.Close, stringResource(R.string.manage_search_clear))
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                )
+            }
+            val shownProjects = projects.filter {
+                matchesSearch(query, it.project.name, it.client?.name, it.project.externalRef)
+            }
+            val shownClients = clients.filter { matchesSearch(query, it.name) }
+            val shownTags = tags.filter { matchesSearch(query, it.name) }
+            val noHits = hasItems && when (tab) {
+                0 -> shownProjects.isEmpty()
+                1 -> shownClients.isEmpty()
+                else -> shownTags.isEmpty()
+            }
             LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                if (noHits) item { Hint(stringResource(R.string.manage_search_none, query.trim())) }
                 when (tab) {
                     0 -> {
                         if (projects.isEmpty()) item { Hint(stringResource(R.string.manage_projects_empty)) }
-                        items(projects, key = { it.project.id }) { p ->
+                        items(shownProjects, key = { it.project.id }) { p ->
                             ListRow(
                                 title = if (p.project.archived) stringResource(R.string.manage_archived_suffix, p.project.name) else p.project.name,
                                 subtitle = listOfNotNull(
@@ -118,7 +153,7 @@ fun ManageScreen() {
                     }
                     1 -> {
                         if (clients.isEmpty()) item { Hint(stringResource(R.string.manage_clients_empty)) }
-                        items(clients, key = { it.id }) { c ->
+                        items(shownClients, key = { it.id }) { c ->
                             val count = projects.count { it.project.clientId == c.id }
                             ListRow(if (c.archived) stringResource(R.string.manage_archived_suffix, c.name) else c.name,
                                 pluralStringResource(R.plurals.manage_client_projects, count, count), null) { editClient = c }
@@ -126,7 +161,7 @@ fun ManageScreen() {
                     }
                     else -> {
                         if (tags.isEmpty()) item { Hint(stringResource(R.string.manage_tags_empty)) }
-                        items(tags, key = { it.id }) { t -> ListRow("#${t.name}", null, null) { editTag = t } }
+                        items(shownTags, key = { it.id }) { t -> ListRow("#${t.name}", null, null) { editTag = t } }
                     }
                 }
             }
@@ -394,3 +429,22 @@ internal fun rememberTMetricProjects(config: app.tikr.tmetric.TMetricConfig?): L
     }
     return remember(version, config.accountId) { app.tikr.tmetric.TMetricProjectCache.get(context, config.accountId) }
 }
+
+/**
+ * Suche in der Projektansicht (#32): jedes Wort der Suche muss in einem der Felder vorkommen,
+ * ohne Rücksicht auf Groß-/Kleinschreibung und Akzente („muller“ findet „Müller“).
+ */
+fun matchesSearch(query: String, vararg fields: String?): Boolean {
+    val words = normalizeForSearch(query).split(' ').filter { it.isNotEmpty() }
+    if (words.isEmpty()) return true
+    val haystack = fields.filterNotNull().joinToString(" ") { normalizeForSearch(it) }
+    return words.all { it in haystack }
+}
+
+private val diacritics = Regex("\\p{Mn}+")
+
+private fun normalizeForSearch(s: String): String =
+    java.text.Normalizer.normalize(s.lowercase().replace("ß", "ss"), java.text.Normalizer.Form.NFD)
+        .replace(diacritics, "")
+        .replace(Regex("\\s+"), " ")
+        .trim()

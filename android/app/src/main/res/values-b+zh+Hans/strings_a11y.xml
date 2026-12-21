@@ -12,4 +12,20 @@
     <string name="a11y_target_reached">已达成每日目标</string>
     <string name="a11y_balance_plus">余额增加 %1$s</string>
     <string name="a11y_balance_minus">余额减少 %1$s</string>
+    <plurals name="a11y_hours">
+        <item quantity="other">%d 小时</item>
+    </plurals>
+    <plurals name="a11y_minutes">
+        <item quantity="other">%d 分钟</item>
+    </plurals>
+    <string name="a11y_ring">今日已工作：%1$s，目标 %2$s</string>
+    <string name="a11y_ring_day_off">今日已工作：%1$s，休息日</string>
+    <string name="a11y_running_since">自 %1$s 起进行中，当前时段 %2$s</string>
+    <string name="a11y_paused_since">自 %1$s 起休息，%2$s</string>
+    <string name="a11y_time_range">%1$s 至 %2$s</string>
+    <string name="a11y_tags">标签：%1$s</string>
+    <string name="a11y_plus">增加 %1$s</string>
+    <string name="a11y_minus">减少 %1$s</string>
+    <string name="a11y_vibrate">振动</string>
+    <string name="a11y_vibrate_hint">上班、下班、开始或结束休息以及切换项目时短暂振动，不看屏幕也知道发生了什么。遵循 Android 的触摸振动设置。</string>
 </resources>

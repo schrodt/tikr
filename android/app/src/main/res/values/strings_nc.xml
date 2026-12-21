@@ -73,8 +73,6 @@
     <string name="nc_import_suggestions_from">Suggestions from %1$s</string>
     <string name="nc_import_explain">Past events from the selected calendars appear as suggestions on the Today screen. Accept them with one tap; the project comes from your rules.</string>
     <string name="nc_import_background">Fetch in background</string>
-    <string name="nc_import_also_on_open">Also every time the app opens. Android may delay background fetching, e.g. in battery saver mode.</string>
-    <string name="nc_import_skipped_explain">All-day, cancelled, declined and “free” events are skipped, as are events with an exclusion keyword (under “Advanced”).</string>
     <string name="nc_last_run">Last run %1$s: %2$s</string>
     <string name="nc_suggestions">Suggestions</string>
     <string name="nc_assignment_rules">Assignment rules</string>
@@ -129,8 +127,6 @@
     <string name="nc_fetch">Fetch</string>
     <string name="nc_fetching">Fetching calendars…</string>
     <string name="nc_no_calendar_title">No calendar selected yet</string>
-    <string name="nc_no_calendar_explain">Under Nextcloud, choose the calendars whose events should be suggested as work time.</string>
-    <string name="nc_open_settings">Go to Nextcloud settings</string>
     <string name="nc_no_suggestions">No open suggestions. Past events from the last %1$d days in %2$s appear here.</string>
     <plurals name="nc_suggestions_accepted">
         <item quantity="one">%d event accepted</item>

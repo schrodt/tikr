@@ -183,4 +183,6 @@
     <string name="settings_token_generate">Generate token</string>
     <string name="settings_token_copied">Token copied</string>
     <string name="settings_device_id">Device ID: %1$s</string>
+    <string name="manage_search_clear">Clear search</string>
+    <string name="manage_search_none">No matches for “%1$s”.</string>
 </resources>

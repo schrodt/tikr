@@ -122,7 +122,6 @@
     <string name="conn_event_test">Тестова подія</string>
 
     <!-- Schnittstellen: Bearbeiten -->
-    <string name="conn_preset_own_server">Власний сервер</string>
     <string name="conn_preset_full_event">Повна подія (JSON)</string>
     <string name="conn_preset_compact_json">Компактний JSON</string>
     <string name="conn_preset_chat">Повідомлення в чат (Slack, Mattermost, Rocket.Chat)</string>
@@ -159,4 +158,15 @@
     <string name="conn_cleartext_unknown">Без шифрування (http). Токен і час можуть прочитати інші.</string>
     <string name="conn_cleartext_local">Без шифрування (http) – використовуй лише у власній мережі або через VPN.</string>
     <string name="conn_cleartext_internet">Без шифрування (http) через інтернет: токен і час можуть прочитати інші. Краще використовуй https://.</string>
+    <string name="tm_error_project_archived">Проєкт «%1$s» архівовано в TMetric</string>
+    <string name="tm_error_project_archived_unnamed">Проєкт архівовано в TMetric</string>
+    <plurals name="tm_archived_title">
+        <item quantity="one">%d проєкт архівовано в TMetric</item>
+        <item quantity="few">%d проєкти архівовано в TMetric</item>
+        <item quantity="many">%d проєктів архівовано в TMetric</item>
+        <item quantity="other">%d проєкту архівовано в TMetric</item>
+    </plurals>
+    <string name="tm_archived_hint">TMetric відхиляє записи в цих проєктах. Архівуйте проєкт і в tikr або скасуйте зіставлення – тоді діє налаштування для проєктів без відповідника.</string>
+    <string name="tm_archived_archive_local">Архівувати в tikr</string>
+    <string name="tm_archived_unmap">Скасувати зіставлення</string>
 </resources>

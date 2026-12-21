@@ -88,7 +88,7 @@ class AccessibilityTest {
         waitForText("Kommen")
         // Symbol statt nur Farbe: Ring zeigt bei erreichtem Tagesziel ein Häkchen.
         compose.waitUntil(10_000) {
-            compose.onAllNodesWithContentDescription("Tagesziel erreicht").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithContentDescription("Tagesziel erreicht", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
 
         compose.onAllNodesWithText("Optionen").onFirst().performClick()
