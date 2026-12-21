@@ -594,12 +594,13 @@ fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit, tmetric: TMetr
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (notSent) {
+            Spacer(Modifier.width(8.dp))
             Icon(
                 Icons.Default.CloudOff, null,
                 tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp),
             )
-            Spacer(Modifier.width(8.dp))
         }
+        Spacer(Modifier.width(8.dp))
         Text(
             Fmt.duration(netSeconds(e, now)),
             style = MaterialTheme.typography.bodyLarge,

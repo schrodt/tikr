@@ -1,0 +1,29 @@
+tikr tracks your working time with one tap, works completely offline and passes your times on to the services you already use: your Nextcloud, TMetric, any tool via webhook or your own small server.
+
+<b>Clocking and projects</b>
+• Clock in, clock out and take breaks with one tap – in the app, the widget, the quick settings tile or the notification
+• Daily target, weekly balance and statutory minimum breaks
+• Projects, clients and tags with hourly rates, switch projects with one tap
+• Add and edit entries afterwards, breaks with their times
+
+<b>Reports and export</b>
+• Reports per week, month or year with target, actual, balance and billable amount
+• PDF timesheet and export as CSV, JSON or iCal
+• Local backup as a file
+
+<b>Connections</b>
+• Nextcloud: entries in your calendar, monthly reports as files, backup and sync between devices
+• Calendars: suggest events from Nextcloud, device calendars and CalDAV accounts as working time, with rules for projects
+• TMetric: send entries and running timers, take over projects and entries
+• Webhooks with your own templates and signature, Android broadcasts and control via Tasker
+• Optional own server with a web interface and a printable report
+
+<b>For everyone</b>
+• Accessibility: colors for red-green and blue-yellow color blindness, high contrast, vibration, TalkBack
+• Light and dark design, portrait and landscape
+• 12 languages
+
+<b>Your data stays with you</b>
+tikr needs no account and contains no ads and no tracking. All data stays on your phone and only goes to the services you set up yourself.
+
+tikr is open source (Apache 2.0). Source code and documentation: https://github.com/schrodt/tikr

@@ -20,6 +20,8 @@ tikr besteht aus zwei Teilen:
 | [Server](server.md) | Installation mit Docker oder TrueNAS, Weboberfläche, Bericht, API |
 | [Häufige Fragen](troubleshooting.md) | Typische Probleme und ihre Lösung |
 | [Entwicklung](development.md) | Bauen, Testen, Releases, Gitea, Aufbau des Codes, Übersetzungen |
+| [Google Play](play-store.md) | Play-Version einrichten und veröffentlichen |
+| [Datenschutz](privacy.md) | Datenschutzerklärung der App |
 
 ## Wo die Daten liegen
 

@@ -180,4 +180,7 @@
     <string name="manage_search_none">Nessun risultato per «%1$s».</string>
     <string name="entry_breaks_stamped">Pause registrate: %1$s</string>
     <string name="entry_breaks_dropped">Più breve di quanto registrato: gli orari delle pause verranno scartati.</string>
+    <string name="premium_badge">Premium</string>
+    <string name="premium_title">Funzione Premium</string>
+    <string name="premium_locked_text">Questa funzione fa parte di tikr Premium. Potrai sbloccarla in una prossima versione.</string>
 </resources>

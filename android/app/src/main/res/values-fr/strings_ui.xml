@@ -180,4 +180,7 @@
     <string name="manage_search_none">Aucun résultat pour « %1$s ».</string>
     <string name="entry_breaks_stamped">Pauses pointées : %1$s</string>
     <string name="entry_breaks_dropped">Plus courte que pointée – les heures des pauses seront supprimées.</string>
+    <string name="premium_badge">Premium</string>
+    <string name="premium_title">Fonction Premium</string>
+    <string name="premium_locked_text">Cette fonction fait partie de tikr Premium. Elle pourra être débloquée dans une prochaine version.</string>
 </resources>

@@ -185,4 +185,7 @@
     <string name="manage_search_none">Немає результатів для «%1$s».</string>
     <string name="entry_breaks_stamped">Зафіксовані перерви: %1$s</string>
     <string name="entry_breaks_dropped">Коротше, ніж зафіксовано, – час перерв буде відкинуто.</string>
+    <string name="premium_badge">Premium</string>
+    <string name="premium_title">Функція Premium</string>
+    <string name="premium_locked_text">Ця функція належить до tikr Premium. Розблокувати її можна буде в одній із наступних версій.</string>
 </resources>

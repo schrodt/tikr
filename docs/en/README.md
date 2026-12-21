@@ -20,6 +20,7 @@ tikr consists of two parts:
 | [Server](server.md) | Installation with Docker or TrueNAS, web interface, report, API |
 | [FAQ](troubleshooting.md) | Common problems and how to solve them |
 | [Development](development.md) | Building, testing, releases, Gitea, code structure, translations |
+| [Privacy](privacy.md) | Privacy policy of the app |
 
 ## Where your data lives
 

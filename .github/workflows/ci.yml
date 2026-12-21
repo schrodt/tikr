@@ -60,7 +60,7 @@ jobs:
           echo "::warning::Nextcloud nicht bereit – deren Tests werden übersprungen"
       - name: Tests
         working-directory: android
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug
+        run: ./gradlew --no-daemon testFossDebugUnitTest lintFossDebug compilePlayReleaseKotlin
       - name: Testberichte
         if: always()
         # Ältere Gitea-Versionen kennen upload-artifact v4 nicht; die Berichte sind nur eine Hilfe.

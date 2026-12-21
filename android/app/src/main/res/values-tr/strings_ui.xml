@@ -175,4 +175,7 @@
     <string name="manage_search_none">“%1$s” için sonuç yok.</string>
     <string name="entry_breaks_stamped">Kaydedilen molalar: %1$s</string>
     <string name="entry_breaks_dropped">Kaydedilenden kısa – mola saatleri silinecek.</string>
+    <string name="premium_badge">Premium</string>
+    <string name="premium_title">Premium özelliği</string>
+    <string name="premium_locked_text">Bu özellik tikr Premium’a aittir. Gelecek bir sürümde kilidini açabileceksin.</string>
 </resources>
