@@ -1,5 +1,6 @@
 package app.tikr.tmetric
 
+import app.tikr.integration.BreakDto
 import app.tikr.integration.EntryDto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -9,11 +10,52 @@ import org.junit.Test
 @org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
 @org.robolectric.annotation.Config(application = app.tikr.ui.TestApp::class, sdk = [34])
 class SlotTest {
-    private fun entry(start: String, end: String?, breakMin: Long = 0) = EntryDto(
+    private fun entry(start: String, end: String?, breakMin: Long = 0, breaks: List<BreakDto> = emptyList()) = EntryDto(
         id = "e", start = start, end = end, timezone = "Europe/Berlin", localDate = start.take(10),
         breakSeconds = breakMin * 60, durationSeconds = null, running = end == null, billable = false,
-        note = "", tags = emptyList(), project = null, createdAt = start, updatedAt = start,
+        note = "", tags = emptyList(), project = null, createdAt = start, updatedAt = start, breaks = breaks,
     )
+
+    // #45: gestempelte Pausen liegen in TMetric an ihrer echten Stelle.
+    @Test fun stampedBreakIsAGap() {
+        assertEquals(
+            listOf(Slot("2026-12-01T08:00:00", "2026-12-01T12:00:00"), Slot("2026-12-01T12:30:00", "2026-12-01T17:00:00")),
+            Slot.fromEntry(entry("2026-12-01T08:00:00+01:00", "2026-12-01T17:00:00+01:00", breakMin = 30,
+                breaks = listOf(BreakDto("2026-12-01T12:00:00+01:00", "2026-12-01T12:30:00+01:00")))),
+        )
+    }
+
+    @Test fun restWithoutTimeStillComesOffTheEnd() {
+        // 10 min gestempelt, auf gesetzliche 30 min ergänzt: 20 min ohne Uhrzeit gehen vom Ende ab.
+        assertEquals(
+            listOf(Slot("2026-12-01T08:00:00", "2026-12-01T12:00:00"), Slot("2026-12-01T12:10:00", "2026-12-01T16:40:00")),
+            Slot.fromEntry(entry("2026-12-01T08:00:00+01:00", "2026-12-01T17:00:00+01:00", breakMin = 30,
+                breaks = listOf(BreakDto("2026-12-01T12:00:00+01:00", "2026-12-01T12:10:00+01:00")))),
+        )
+    }
+
+    @Test fun severalBreaksAndMidnight() {
+        assertEquals(
+            listOf(
+                Slot("2026-12-02T20:00:00", "2026-12-02T21:00:00"),
+                Slot("2026-12-02T21:15:00", "2026-12-02T23:30:00"),
+                Slot("2026-12-03T00:15:00", "2026-12-03T01:00:00"),
+            ),
+            Slot.fromEntry(entry("2026-12-02T20:00:00+01:00", "2026-12-03T01:00:00+01:00", breakMin = 60, breaks = listOf(
+                BreakDto("2026-12-02T21:00:00+01:00", "2026-12-02T21:15:00+01:00"),
+                BreakDto("2026-12-02T23:30:00+01:00", "2026-12-03T00:15:00+01:00"),
+            ))),
+        )
+    }
+
+    @Test fun breaksInOtherZoneAndOutsideAreHandled() {
+        // Pause in UTC angegeben, teilweise vor dem Beginn: nur der Teil im Eintrag zählt.
+        assertEquals(
+            listOf(Slot("2026-12-01T08:30:00", "2026-12-01T12:00:00")),
+            Slot.fromEntry(entry("2026-12-01T08:00:00+01:00", "2026-12-01T12:00:00+01:00", breakMin = 30,
+                breaks = listOf(BreakDto("2026-12-01T06:45:00Z", "2026-12-01T07:30:00Z")))),
+        )
+    }
 
     @Test fun simpleEntryInLocalTime() {
         assertEquals(

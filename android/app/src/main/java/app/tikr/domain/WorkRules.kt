@@ -1,5 +1,6 @@
 package app.tikr.domain
 
+import app.tikr.data.db.BreakPeriod
 import app.tikr.data.db.TimeEntryEntity
 
 /** Pausenregeln nach § 4 Arbeitszeitgesetz. */
@@ -23,6 +24,19 @@ object LegalBreaks {
     /** Pause auf das gesetzliche Minimum anheben, falls weniger erfasst wurde. */
     fun apply(grossSeconds: Long, recordedBreakSeconds: Long): Long =
         maxOf(recordedBreakSeconds, requiredSeconds(grossSeconds))
+}
+
+/**
+ * Gestempelte Pausen, die zu Beginn, Ende und Gesamtpause passen (#45): nur Pausen innerhalb des
+ * Eintrags, ohne Überschneidung und zusammen nicht länger als [breakSeconds]. Passt das nicht (z. B. weil
+ * die Pause von Hand verkürzt wurde), gibt es keine Uhrzeiten mehr – die Pause gilt dann nur als Dauer.
+ */
+fun validBreaks(breaks: List<BreakPeriod>, startMs: Long, endMs: Long?, breakSeconds: Long): List<BreakPeriod> {
+    val inside = breaks
+        .filter { it.endMs > it.startMs && it.startMs >= startMs && (endMs == null || it.endMs <= endMs) }
+        .sortedBy { it.startMs }
+    if (inside.zipWithNext().any { (a, b) -> b.startMs < a.endMs }) return emptyList()
+    return if (inside.sumOf { it.seconds } <= breakSeconds) inside else emptyList()
 }
 
 /** Pause inklusive einer gerade laufenden Pause. */

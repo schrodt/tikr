@@ -45,6 +45,7 @@ Every change to an entry writes an event to an outbox in the same database trans
     "timezone": "Europe/Berlin",
     "local_date": "2026-12-01",
     "break_seconds": 600,
+    "breaks": [{ "start": "2026-12-01T09:00:00+01:00", "end": "2026-12-01T09:10:00+01:00" }],
     "duration_seconds": 6600,
     "running": false,
     "paused": false,
@@ -70,6 +71,8 @@ Every change to an entry writes an event to an outbox in the same database trans
   `entry.created`, `entry.updated`, `entry.deleted`, `test` (only via “Send test”).
 - `paused` is `true` while a break is running; `break_seconds` contains the breaks so far
   (topped up to the statutory minimum break when clocking out, if enabled).
+- `breaks` lists the stamped breaks with start and end. Breaks without a time (entered by hand or topped up to the
+  statutory minimum) only count in `break_seconds`, so the list can be shorter or empty.
 - For `entry.deleted`, `entry` contains the last state before deletion.
 - `duration_seconds` is the net time (without breaks); `null` while the timer is running (`end` is then `null`).
 - `updated_at` is suitable for “last state wins” in case events arrive in a different order.

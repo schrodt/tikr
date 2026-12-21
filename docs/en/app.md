@@ -44,7 +44,8 @@ All tracked times as a list, by **Day**, **Week** or **Month**. Use the arrows t
 
 - **+** adds an entry afterwards: date, start, end, break, project, note, tags and “billable”.
   Entries across midnight are possible.
-- **Tap** an entry to edit or delete it.
+- **Tap** an entry to edit or delete it. Below the break you see the stamped breaks with their times. If you make
+  the break longer, they are kept; if you make it shorter, the times are discarded.
 - A cloud icon marks entries that are not sent to TMetric (see [TMetric](tmetric.md#what-gets-sent)).
 
 ## Reports

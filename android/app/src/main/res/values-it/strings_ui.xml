@@ -178,4 +178,6 @@
     <string name="settings_device_id">ID dispositivo: %1$s</string>
     <string name="manage_search_clear">Cancella ricerca</string>
     <string name="manage_search_none">Nessun risultato per «%1$s».</string>
+    <string name="entry_breaks_stamped">Pause registrate: %1$s</string>
+    <string name="entry_breaks_dropped">Più breve di quanto registrato: gli orari delle pause verranno scartati.</string>
 </resources>

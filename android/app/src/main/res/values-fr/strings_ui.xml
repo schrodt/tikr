@@ -178,4 +178,6 @@
     <string name="settings_device_id">ID de l\'appareil : %1$s</string>
     <string name="manage_search_clear">Effacer la recherche</string>
     <string name="manage_search_none">Aucun résultat pour « %1$s ».</string>
+    <string name="entry_breaks_stamped">Pauses pointées : %1$s</string>
+    <string name="entry_breaks_dropped">Plus courte que pointée – les heures des pauses seront supprimées.</string>
 </resources>

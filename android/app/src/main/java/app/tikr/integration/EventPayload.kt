@@ -77,7 +77,13 @@ data class EntryDto(
     @SerialName("updated_at") val updatedAt: String,
     /** Abweichung von der TMetric-Vorgabe des Projekts; null = Vorgabe. */
     @SerialName("send_to_tmetric") val sendToTMetric: Boolean? = null,
+    /** Gestempelte Pausen mit Uhrzeit; ihre Summe ist Teil von [breakSeconds], der Rest hat keine Uhrzeit. */
+    val breaks: List<BreakDto> = emptyList(),
 )
+
+/** Eine Pause mit Uhrzeit, ISO-8601 mit Offset wie [EntryDto.start]. */
+@Serializable
+data class BreakDto(val start: String, val end: String)
 
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable

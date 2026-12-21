@@ -5,6 +5,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import app.tikr.data.db.AppDatabase
+import app.tikr.data.db.BreakPeriod
 import app.tikr.sync.SyncMerge
 import app.tikr.data.db.ClientEntity
 import kotlinx.coroutines.flow.first
@@ -98,6 +99,48 @@ class RepositoryTest {
         val e = r.getEntry(id)!!.entry
         assertNull(e.pauseStartedAtMs)
         assertEquals(30 * 60L, e.breakSeconds) // 10 min erfasst, auf gesetzliche 30 min ergänzt
+        // Die gestempelte Pause behält ihre Uhrzeit, die gesetzliche Ergänzung hat keine.
+        assertEquals(listOf(BreakPeriod(2 * 3600_000L, 2 * 3600_000L + 10 * 60_000L)), e.breaks)
+    }
+
+    @Test
+    fun breakPeriodsAreRecordedAndKeptWhenEditing() = runBlocking {
+        var now = 0L
+        val (r, _) = repo { now }
+        r.settingsOff()
+        val id = r.startTimer(null)
+        now = 3600_000L; r.togglePause()
+        now += 20 * 60_000L; r.togglePause()
+        now = 3 * 3600_000L; r.togglePause()
+        now += 10 * 60_000L; r.stopTimer() // Ende während der Pause
+        val e = r.getEntry(id)!!.entry
+        assertEquals(30 * 60L, e.breakSeconds)
+        assertEquals(
+            listOf(BreakPeriod(3600_000L, 3600_000L + 20 * 60_000L), BreakPeriod(3 * 3600_000L, 3 * 3600_000L + 10 * 60_000L)),
+            e.breaks,
+        )
+        // Notiz ändern oder Pause verlängern: Uhrzeiten bleiben, der Rest hat keine Uhrzeit.
+        r.saveEntry(EntryDraft(id = id, startEpochMs = e.startEpochMs, endEpochMs = e.endEpochMs, breakSeconds = 45 * 60L, note = "x"))
+        assertEquals(2, r.getEntry(id)!!.entry.breaks.size)
+        // Pause verkürzen: Uhrzeiten passen nicht mehr und entfallen.
+        r.saveEntry(EntryDraft(id = id, startEpochMs = e.startEpochMs, endEpochMs = e.endEpochMs, breakSeconds = 15 * 60L))
+        assertTrue(r.getEntry(id)!!.entry.breaks.isEmpty())
+    }
+
+    @Test
+    fun breakPeriodsOutsideTheEntryAreDropped() = runBlocking {
+        var now = 0L
+        val (r, _) = repo { now }
+        r.settingsOff()
+        val id = r.startTimer(null)
+        now = 3600_000L; r.togglePause()
+        now += 20 * 60_000L; r.togglePause()
+        now = 2 * 3600_000L; r.stopTimer()
+        // Beginn nach hinten verschoben: die Pause liegt jetzt vor dem Beginn.
+        r.saveEntry(EntryDraft(id = id, startEpochMs = 90 * 60_000L, endEpochMs = 2 * 3600_000L, breakSeconds = 20 * 60L))
+        val e = r.getEntry(id)!!.entry
+        assertEquals(20 * 60L, e.breakSeconds)
+        assertTrue(e.breaks.isEmpty())
     }
 
     @Test
@@ -219,6 +262,24 @@ class RepositoryTest {
             assertTrue(c.moveToFirst())
             assertEquals("bleibt", c.getString(0))
             assertTrue(c.isNull(1))
+        }
+    }
+
+    @Test
+    fun migrationFrom5To6AddsBreakPeriods() {
+        migrations.createDatabase("mig6.db", 5).apply {
+            execSQL(
+                "INSERT INTO time_entries (id, projectId, startEpochMs, endEpochMs, breakSeconds, note, billable, zoneId, createdAt, updatedAt) " +
+                    "VALUES ('e1', NULL, 0, 1000, 600, 'bleibt', 0, 'Europe/Berlin', 0, 0)",
+            )
+            close()
+        }
+        val db = migrations.runMigrationsAndValidate("mig6.db", 6, true)
+        db.query("SELECT note, breakSeconds, breaks FROM time_entries").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("bleibt", c.getString(0))
+            assertEquals(600, c.getLong(1))
+            assertEquals("[]", c.getString(2))
         }
     }
 }

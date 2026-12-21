@@ -172,4 +172,6 @@
     <string name="settings_device_id">Geräte-ID: %1$s</string>
     <string name="manage_search_clear">Suche löschen</string>
     <string name="manage_search_none">Keine Treffer für „%1$s“.</string>
+    <string name="entry_breaks_stamped">Gestempelte Pausen: %1$s</string>
+    <string name="entry_breaks_dropped">Kürzer als gestempelt – die Uhrzeiten der Pausen werden verworfen.</string>
 </resources>

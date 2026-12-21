@@ -182,4 +182,6 @@
     <string name="settings_device_id">ID urządzenia: %1$s</string>
     <string name="manage_search_clear">Wyczyść wyszukiwanie</string>
     <string name="manage_search_none">Brak wyników dla „%1$s”.</string>
+    <string name="entry_breaks_stamped">Zarejestrowane przerwy: %1$s</string>
+    <string name="entry_breaks_dropped">Krócej niż zarejestrowano – godziny przerw zostaną odrzucone.</string>
 </resources>

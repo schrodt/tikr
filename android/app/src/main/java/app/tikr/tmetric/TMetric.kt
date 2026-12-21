@@ -171,8 +171,9 @@ data class Slot(val start: String, val end: String) {
 
         /**
          * Zerlegt einen Eintrag in Zeiträume für TMetric: TMetric nimmt nur Einträge innerhalb eines
-         * Tages an, und Pausen kennt es nicht als Feld. Die Pause wird deshalb vom Ende abgezogen
-         * (die Summe stimmt, die Lücke liegt dann am Schluss).
+         * Tages an, und Pausen kennt es nicht als Feld. Gestempelte Pausen (mit Uhrzeit) werden als
+         * Lücke ausgespart; der Rest der Pause ohne Uhrzeit (nachgetragen oder gesetzlich) wird vom
+         * Ende abgezogen – die Summe stimmt, diese Lücke liegt dann am Schluss.
          */
         fun fromEntry(entry: EntryDto, targetZone: String? = null): List<Slot> {
             val zone = listOfNotNull(targetZone?.takeIf { it.isNotBlank() }, entry.timezone)
@@ -181,20 +182,48 @@ data class Slot(val start: String, val end: String) {
             val start = OffsetDateTime.parse(entry.start).atZoneSameInstant(zone).toLocalDateTime().truncatedTo(ChronoUnit.MINUTES)
             val end = OffsetDateTime.parse(entry.end ?: return emptyList()).atZoneSameInstant(zone).toLocalDateTime().truncatedTo(ChronoUnit.MINUTES)
             if (!end.isAfter(start)) return emptyList()
+            fun local(iso: String) = OffsetDateTime.parse(iso).atZoneSameInstant(zone).toLocalDateTime().truncatedTo(ChronoUnit.MINUTES)
+            // Gestempelte Pausen innerhalb des Eintrags, sortiert und ohne Überschneidung.
+            val gaps = mutableListOf<Pair<LocalDateTime, LocalDateTime>>()
+            for (b in entry.breaks) {
+                val bs = runCatching { local(b.start) }.getOrNull() ?: continue
+                val be = runCatching { local(b.end) }.getOrNull() ?: continue
+                val s = maxOf(bs, start)
+                val e = minOf(be, end)
+                if (e.isAfter(s)) gaps += s to e
+            }
+            gaps.sortBy { it.first }
+            val merged = mutableListOf<Pair<LocalDateTime, LocalDateTime>>()
+            for (g in gaps) {
+                val last = merged.lastOrNull()
+                if (last != null && !g.first.isAfter(last.second)) merged[merged.lastIndex] = last.first to maxOf(last.second, g.second)
+                else merged += g
+            }
+            // Arbeitszeiten zwischen den Pausen.
+            val work = mutableListOf<Pair<LocalDateTime, LocalDateTime>>()
+            var from = start
+            for ((gs, ge) in merged) {
+                if (gs.isAfter(from)) work += from to gs
+                from = ge
+            }
+            if (end.isAfter(from)) work += from to end
             // Bis 23:59 des Tages, ab 00:00:00 weiter (TMetric verlangt Beginn und Ende am selben Tag).
             val pieces = mutableListOf<Pair<LocalDateTime, LocalDateTime>>()
-            var cursor = start
-            while (cursor < end) {
-                val midnight = cursor.toLocalDate().plusDays(1).atStartOfDay()
-                if (end < midnight) {
-                    pieces += cursor to end
-                    break
+            for ((ws, we) in work) {
+                var cursor = ws
+                while (cursor < we) {
+                    val midnight = cursor.toLocalDate().plusDays(1).atStartOfDay()
+                    if (we < midnight) {
+                        pieces += cursor to we
+                        break
+                    }
+                    pieces += cursor to midnight.minusMinutes(1)
+                    cursor = midnight
                 }
-                pieces += cursor to midnight.minusMinutes(1)
-                cursor = midnight
             }
-            // Pause von hinten abziehen
-            var rest = entry.breakSeconds.coerceAtLeast(0)
+            // Rest der Pause ohne Uhrzeit von hinten abziehen.
+            val gapSeconds = merged.sumOf { (gs, ge) -> Duration.between(gs, ge).seconds }
+            var rest = (entry.breakSeconds - gapSeconds).coerceAtLeast(0)
             for (i in pieces.indices.reversed()) {
                 if (rest <= 0) break
                 val (s, e) = pieces[i]

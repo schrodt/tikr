@@ -183,4 +183,6 @@
     <string name="settings_device_id">ID пристрою: %1$s</string>
     <string name="manage_search_clear">Очистити пошук</string>
     <string name="manage_search_none">Немає результатів для «%1$s».</string>
+    <string name="entry_breaks_stamped">Зафіксовані перерви: %1$s</string>
+    <string name="entry_breaks_dropped">Коротше, ніж зафіксовано, – час перерв буде відкинуто.</string>
 </resources>
