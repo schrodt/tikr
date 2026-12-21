@@ -13,7 +13,7 @@ Die App hat drei Wege nach außen und einen Weg nach innen:
 | rein | **Befehls-Intents** | Andere Apps starten oder stoppen den Timer oder legen Einträge an |
 
 Webhooks und Broadcasts legst du unter *Optionen → Verbindungen → Verbindung hinzufügen* an. Es können beliebig viele parallel aktiv sein,
-jede mit eigenem Ereignisfilter. Für den [tikr-Server](server.md) gibt es die Vorlage „Eigener Server“.
+jede mit eigenem Ereignisfilter. Den [tikr-Server](server.md) richtest du unter *Optionen → Verbindungen → Eigener Server* ein.
 
 ## Zuverlässigkeit
 

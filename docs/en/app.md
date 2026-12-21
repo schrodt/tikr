@@ -96,7 +96,7 @@ The overview shows one line per section with its current state.
 | Section | Contents |
 |---|---|
 | **Working time** | Target hours per week, workdays, add statutory breaks (German Working Hours Act (ArbZG § 4)), minimum duration for timer entries |
-| **Connections** | Nextcloud, TMetric, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
+| **Connections** | Nextcloud, TMetric, own server, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer, accessibility |
 | **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports, [local backup](#local-backup) |
 | **About tikr** | “Support tikr” (Ko-fi, GitHub Sponsors), license, source code, version and device ID |
@@ -107,9 +107,10 @@ The overview shows one line per section with its current state.
 |---|---|
 | **Nextcloud** | Connection, calendar, monthly reports, backup, events as work time → [Nextcloud](nextcloud.md) |
 | **TMetric** | Connection, project mapping, import timers and entries → [TMetric](tmetric.md) |
+| **Own server** | One or more [tikr servers](server.md) with address and token, connection test, open web interface |
 | **Webhooks and broadcasts** | Each integration with its switch and status, resend failed transfers → [Integrations](interfaces.md) |
 | **Control by other apps** | Command list and token for Tasker and similar apps → [Integrations](interfaces.md#command-intents-in) |
-| **Add connection** | Choice of Nextcloud, Webhook / REST, Android broadcast, TMetric |
+| **Add connection** | Choice of Nextcloud, TMetric, own server, Webhook / REST, Android broadcast |
 
 Nextcloud and TMetric each have a collapsed **Advanced** section for rarely used settings.
 

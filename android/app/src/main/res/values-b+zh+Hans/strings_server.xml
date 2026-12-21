@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="srv_title">自有服务器</string>
+    <string name="srv_not_set_up">未设置</string>
+    <string name="srv_intro">tikr 服务器接收并保存你的记录，并提供带报表的网页界面。你可以添加多个服务器，例如一个用于工作、一个用于个人。</string>
+    <string name="srv_none">尚未设置服务器。</string>
+    <string name="srv_add">添加服务器</string>
+    <string name="srv_add_desc">将记录发送到你的 tikr 服务器（网页界面、报表）</string>
+    <string name="srv_address">地址</string>
+    <string name="srv_address_hint">例如 https://tikr.example.com 或 http://192.168.1.20:8000</string>
+    <string name="srv_token">令牌</string>
+    <string name="srv_token_hint">服务器上 ZE_API_TOKEN 的值</string>
+    <string name="srv_check">测试连接</string>
+    <string name="srv_checking">正在检查 …</string>
+    <string name="srv_check_ok">已连接 · 服务器版本 %1$s</string>
+    <string name="srv_check_token">服务器可访问（版本 %1$s），但令牌被拒绝。</string>
+    <string name="srv_check_not_tikr">此地址没有 tikr 服务器响应。</string>
+    <string name="srv_check_unreachable">无法访问服务器：%1$s</string>
+    <string name="srv_open_web">打开网页界面</string>
+    <string name="srv_edit_as_webhook">作为 Webhook 编辑（事件、签名、请求头）</string>
+</resources>

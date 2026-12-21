@@ -122,7 +122,6 @@
     <string name="conn_event_test">Тестова подія</string>
 
     <!-- Schnittstellen: Bearbeiten -->
-    <string name="conn_preset_own_server">Власний сервер</string>
     <string name="conn_preset_full_event">Повна подія (JSON)</string>
     <string name="conn_preset_compact_json">Компактний JSON</string>
     <string name="conn_preset_chat">Повідомлення в чат (Slack, Mattermost, Rocket.Chat)</string>

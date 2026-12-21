@@ -104,7 +104,6 @@
     <string name="conn_event_test">測試事件</string>
 
     <!-- Schnittstellen: Bearbeiten -->
-    <string name="conn_preset_own_server">自有伺服器</string>
     <string name="conn_preset_full_event">完整事件（JSON）</string>
     <string name="conn_preset_compact_json">精簡 JSON</string>
     <string name="conn_preset_chat">聊天訊息（Slack、Mattermost、Rocket.Chat）</string>

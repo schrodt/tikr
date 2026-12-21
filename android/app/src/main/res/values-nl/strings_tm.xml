@@ -109,7 +109,6 @@
     <string name="conn_event_test">Testgebeurtenis</string>
 
     <!-- Schnittstellen: Bearbeiten -->
-    <string name="conn_preset_own_server">Eigen server</string>
     <string name="conn_preset_full_event">Volledige gebeurtenis (JSON)</string>
     <string name="conn_preset_compact_json">Compacte JSON</string>
     <string name="conn_preset_chat">Chatbericht (Slack, Mattermost, Rocket.Chat)</string>

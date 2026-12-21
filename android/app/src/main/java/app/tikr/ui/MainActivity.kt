@@ -222,7 +222,7 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                     SettingsScreen(
                         onOpenSection = { nav.navigate("settings/${it.route}") },
                         onOpenNextcloud = { nav.navigate("nextcloud") },
-                        onEditConnector = { nav.navigate(if (it == CalendarConnector.ID) "nextcloud" else "connector/$it") },
+                        onEditConnector = { nav.navigate(connectorRoute(it)) },
                     )
                 }
                 composable("settings/{section}") { entry ->
@@ -230,7 +230,7 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                     SettingsSectionScreen(
                         section = section,
                         onBack = back,
-                        onEditConnector = { nav.navigate(if (it == CalendarConnector.ID) "nextcloud" else "connector/$it") },
+                        onEditConnector = { nav.navigate(connectorRoute(it)) },
                         onOpenNextcloud = { nav.navigate("nextcloud") },
                         onOpenSection = { nav.navigate("settings/${it.route}") },
                     )
@@ -257,12 +257,25 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                     )
                 }
                 composable("connector/{id}") { entry ->
-                    ConnectorEditScreen(
-                        idOrNewType = entry.arguments?.getString("id").orEmpty(),
-                        onDone = back,
+                    ConnectorRoute(
+                        id = entry.arguments?.getString("id").orEmpty(), raw = false, onDone = back,
+                        onEditAsWebhook = { nav.navigate("webhook/$it") },
                     )
+                }
+                composable("webhook/{id}") { entry ->
+                    ConnectorRoute(id = entry.arguments?.getString("id").orEmpty(), raw = true, onDone = back, onEditAsWebhook = {})
+                }
+                composable("server/new") {
+                    ServerEditScreen(serverId = null, onDone = back, onEditAsWebhook = {})
                 }
             }
         }
     }
+}
+
+/** Ziel für „Verbindung bearbeiten“: Nextcloud und neue Server haben eigene Bildschirme. */
+private fun connectorRoute(id: String) = when (id) {
+    CalendarConnector.ID -> "nextcloud"
+    SERVER_NEW -> "server/new"
+    else -> "connector/$id"
 }

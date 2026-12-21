@@ -110,7 +110,6 @@
     <string name="conn_event_test">Test olayı</string>
 
     <!-- Schnittstellen: Bearbeiten -->
-    <string name="conn_preset_own_server">Kendi sunucun</string>
     <string name="conn_preset_full_event">Tam olay (JSON)</string>
     <string name="conn_preset_compact_json">Kompakt JSON</string>
     <string name="conn_preset_chat">Sohbet mesajı (Slack, Mattermost, Rocket.Chat)</string>

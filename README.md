@@ -62,8 +62,8 @@ services:
       - ./data:/data
 ```
 
-Run `docker compose up -d`, then open `http://<server>:8000/` and sign in with the token. In the app, choose the
-template “Own server” under *Options → Connections → Add connection → Webhook / REST*.
+Run `docker compose up -d`, then open `http://<server>:8000/` and sign in with the token. In the app, enter address and token
+under *Options → Connections → Own server → Add server*.
 
 More, including TrueNAS: [Server](docs/en/server.md)
 

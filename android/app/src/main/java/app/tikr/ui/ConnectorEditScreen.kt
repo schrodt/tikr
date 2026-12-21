@@ -68,7 +68,6 @@ import java.util.UUID
 private data class Preset(@StringRes val label: Int, val urlHint: String?, val contentType: String, val body: String)
 
 private val presets = listOf(
-    Preset(R.string.conn_preset_own_server, "https://dein-server.de/api/v1/events", "application/json", ""),
     Preset(R.string.conn_preset_full_event, null, "application/json", ""),
     Preset(
         R.string.conn_preset_compact_json, null, "application/json",

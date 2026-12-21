@@ -96,7 +96,7 @@ Die Übersicht zeigt zu jedem Bereich eine Zeile mit dem aktuellen Stand.
 | Bereich | Inhalt |
 |---|---|
 | **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen ergänzen (ArbZG § 4), Mindestdauer für Timer-Einträge |
-| **Verbindungen** | Nextcloud, TMetric, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
+| **Verbindungen** | Nextcloud, TMetric, eigener Server, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
 | **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung für den laufenden Timer, Barrierefreiheit |
 | **Daten & Export** | alle Daten exportieren (CSV, JSON, iCal, PDF), Name auf Berichten, [lokales Backup](#lokales-backup) |
 | **Über tikr** | „tikr unterstützen“ (Ko-fi, GitHub Sponsors), Lizenz, Quellcode, Version und Geräte-ID |
@@ -107,9 +107,10 @@ Unter **Verbindungen** stehen alle Anbindungen an andere Dienste:
 |---|---|
 | **Nextcloud** | Verbindung, Kalender, Monatsberichte, Backup, Termine als Arbeitszeit → [Nextcloud](nextcloud.md) |
 | **TMetric** | Verbindung, Projektzuordnung, Timer und Einträge übernehmen → [TMetric](tmetric.md) |
+| **Eigener Server** | ein oder mehrere [tikr-Server](server.md) mit Adresse und Token, Verbindungstest, Weboberfläche öffnen |
 | **Webhooks und Broadcasts** | jede Schnittstelle mit Schalter und Stand, fehlgeschlagene Übertragungen erneut senden → [Schnittstellen](interfaces.md) |
 | **Steuerung durch andere Apps** | Befehlsliste und Token für Tasker & Co. → [Schnittstellen](interfaces.md#befehls-intents-rein) |
-| **Verbindung hinzufügen** | Auswahl: Nextcloud, Webhook / REST, Android-Broadcast, TMetric |
+| **Verbindung hinzufügen** | Auswahl: Nextcloud, TMetric, Eigener Server, Webhook / REST, Android-Broadcast |
 
 Nextcloud und TMetric haben jeweils einen eingeklappten Bereich **Erweitert** für selten gebrauchte Einstellungen.
 

@@ -5,6 +5,7 @@ package app.tikr.ui
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.SettingsRemote
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Hub
 import app.tikr.health.Problems
 import app.tikr.health.ProblemTarget
@@ -99,6 +100,7 @@ import java.time.format.TextStyle
 enum class SettingsSection(val route: String, @StringRes val title: Int) {
     WORK("arbeitszeit", R.string.settings_section_work),
     CONNECTIONS("verbindungen", R.string.settings_section_connections),
+    SERVERS("eigener-server", R.string.srv_title),
     CONTROL("steuerung", R.string.settings_adv_control),
     LOOK("darstellung", R.string.settings_section_look),
     DATA("daten", R.string.settings_section_data),
@@ -447,8 +449,10 @@ fun SettingsSectionScreen(
                 }
 
                 SettingsSection.CONNECTIONS -> {
+                    val servers = connectors.filter(app.tikr.integration.OwnServer::isOwnServer)
                     val others = connectors.filter {
-                        it.type != ConnectorType.TMETRIC.name && it.type != ConnectorType.NEXTCLOUD_CALENDAR.name
+                        it.type != ConnectorType.TMETRIC.name && it.type != ConnectorType.NEXTCLOUD_CALENDAR.name &&
+                            it !in servers
                     }
                     // Nextcloud
                     SettingsRow(
@@ -487,6 +491,17 @@ fun SettingsSectionScreen(
                         error = problems.any { it.target == ProblemTarget.TMETRIC },
                         inset = 0.dp,
                     ) { onEditConnector(tmetric?.id ?: "new-${ConnectorType.TMETRIC.name}") }
+                    HorizontalDivider()
+
+                    // Eigener Server (beliebig viele)
+                    val serverIds = servers.map { it.id }.toSet()
+                    SettingsRow(
+                        Icons.Default.Dns, stringResource(R.string.srv_title),
+                        problems.filter { it.connectorId in serverIds }.takeIf { it.isNotEmpty() }?.joinToString(" · ") { it.line }
+                            ?: ownServerSummary(servers, stats),
+                        error = problems.any { it.connectorId in serverIds },
+                        inset = 0.dp,
+                    ) { onOpenSection(SettingsSection.SERVERS) }
                     HorizontalDivider()
 
                     SectionHeader(stringResource(R.string.conn_section_other))
@@ -564,11 +579,17 @@ fun SettingsSectionScreen(
                             onDismiss = { showAdd = false },
                             onPick = { choice ->
                                 showAdd = false
-                                if (choice == null) onOpenNextcloud() else onEditConnector("new-${choice.name}")
+                                when (choice) {
+                                    null -> onOpenNextcloud()
+                                    AddChoice.Server -> onEditConnector(SERVER_NEW)
+                                    is AddChoice.Type -> onEditConnector("new-${choice.type.name}")
+                                }
                             },
                         )
                     }
                 }
+
+                SettingsSection.SERVERS -> OwnServerSection(onEditServer = { onEditConnector(if (it == "new") SERVER_NEW else it) })
 
                 SettingsSection.CONTROL -> {
                     Spacer(Modifier.height(8.dp))
@@ -682,13 +703,22 @@ private fun LanguageSetting() {
 }
 
 
+/** Was im Dialog „Verbindung hinzufügen“ gewählt wurde; `null` steht für Nextcloud (eigene Seite). */
+sealed interface AddChoice {
+    data object Server : AddChoice
+    data class Type(val type: ConnectorType) : AddChoice
+}
+
+/** Ziel für `onEditConnector`, das einen neuen eigenen Server anlegt. */
+const val SERVER_NEW = "server-new"
+
 /** Auswahl beim Hinzufügen einer Verbindung. `null` steht für Nextcloud (eigene Seite). */
 @Composable
 private fun AddConnectionDialog(
     nextcloudConnected: Boolean,
     tmetricSetUp: Boolean,
     onDismiss: () -> Unit,
-    onPick: (ConnectorType?) -> Unit,
+    onPick: (AddChoice?) -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -703,9 +733,11 @@ private fun AddConnectionDialog(
                     }
                 }
                 if (!nextcloudConnected) option("Nextcloud", stringResource(R.string.conn_add_nextcloud)) { onPick(null) }
+                if (!tmetricSetUp) option(ConnectorType.TMETRIC.label, ConnectorType.TMETRIC.description) { onPick(AddChoice.Type(ConnectorType.TMETRIC)) }
+                option(stringResource(R.string.srv_title), stringResource(R.string.srv_add_desc)) { onPick(AddChoice.Server) }
                 ConnectorType.entries
-                    .filter { it.userCreatable && (it != ConnectorType.TMETRIC || !tmetricSetUp) }
-                    .forEach { t -> option(t.label, t.description) { onPick(t) } }
+                    .filter { it.userCreatable && it != ConnectorType.TMETRIC }
+                    .forEach { t -> option(t.label, t.description) { onPick(AddChoice.Type(t)) } }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
