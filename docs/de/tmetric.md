@@ -49,8 +49,8 @@ Jedes tikr-Projekt wird einem TMetric-Projekt zugeordnet, und zwar in dieser Rei
 - **nicht übertragen**, bis das Projekt zugeordnet ist.
 
 **In TMetric archivierte Projekte:** Wird ein zugeordnetes Projekt in TMetric archiviert, lehnt TMetric alle Einträge
-darauf ab. tikr prüft deshalb beim Übertragen (höchstens alle sechs Stunden) und beim Öffnen der TMetric-Einstellungen,
-ob die zugeordneten Projekte noch buchbar sind. Ist eines archiviert, erscheint ein Hinweis in der Optionen-Übersicht
+darauf ab. tikr prüft deshalb einmal täglich im Hintergrund, beim Übertragen (höchstens alle sechs Stunden) und beim Öffnen
+der TMetric-Einstellungen, ob die zugeordneten Projekte noch buchbar sind. Ist eines archiviert, erscheint ein Hinweis in der Optionen-Übersicht
 und in den TMetric-Einstellungen eine Karte mit zwei Möglichkeiten:
 
 - **In tikr archivieren:** Das Projekt verschwindet auch in tikr aus der Auswahl.

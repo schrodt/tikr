@@ -11,6 +11,8 @@ import java.io.File
 import app.tikr.health.ProblemCheckScheduler
 import app.tikr.tmetric.TMetricEntryImport
 import app.tikr.tmetric.TMetricPullScheduler
+import app.tikr.tmetric.TMetricProjectRefresh
+import app.tikr.tmetric.TMetricProjectRefreshScheduler
 import app.tikr.tmetric.TMetricTimerPull
 import android.app.Application
 import app.tikr.data.SettingsStore
@@ -124,6 +126,12 @@ class AppContainer(
                 .map { TMetricTimerPull.enabled(it) }
                 .distinctUntilChanged()
                 .collect { TMetricPullScheduler.update(app, it) }
+        }
+        appScope.launch {
+            repository.observeConnectors()
+                .map { TMetricProjectRefresh.configFor(it) != null }
+                .distinctUntilChanged()
+                .collect { TMetricProjectRefreshScheduler.update(app, it) }
         }
         // Widget auch bei geänderten Einträgen, Projekten oder Kunden neu zeichnen (z. B. gelöschte Einträge
         // von heute), nicht nur beim laufenden Timer. Mehrere Änderungen kurz hintereinander zählen einmal.
