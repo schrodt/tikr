@@ -33,6 +33,13 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -165,6 +172,21 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
     val showBar = tabs.any { it.route == route }
+    val wide = isWideLayout()
+    val openTab: (Tab) -> Unit = { tab ->
+        nav.navigate(tab.route) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    val tabIcon: @Composable (Tab) -> Unit = { tab ->
+        if (tab.route == "settings" && problemCount > 0) {
+            BadgedBox(badge = { Badge { Text(problemCount.toString()) } }) { Icon(tab.icon, null) }
+        } else {
+            Icon(tab.icon, null)
+        }
+    }
     // Navigation immer auf dem Main-Thread, auch wenn ein Aufrufer nach einer Datenbankoperation woanders weiterläuft.
     val back: () -> Unit = remember(nav) {
         {
@@ -182,25 +204,14 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
             // Die einzelnen Bildschirme haben eigene Scaffolds und kümmern sich selbst um die Ränder.
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
-                if (showBar) {
+                if (showBar && !wide) {
                     NavigationBar {
                         tabs.forEach { tab ->
                             NavigationBarItem(
+                                modifier = Modifier.testTag("nav_${tab.route}"),
                                 selected = route == tab.route,
-                                onClick = {
-                                    nav.navigate(tab.route) {
-                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = {
-                                    if (tab.route == "settings" && problemCount > 0) {
-                                        BadgedBox(badge = { Badge { Text(problemCount.toString()) } }) { Icon(tab.icon, null) }
-                                    } else {
-                                        Icon(tab.icon, null)
-                                    }
-                                },
+                                onClick = { openTab(tab) },
+                                icon = { tabIcon(tab) },
                                 label = { Text(stringResource(tab.label), maxLines = 1) },
                             )
                         }
@@ -209,8 +220,26 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
             },
         ) { padding ->
             val reduceMotion = LocalReduceMotion.current
+            Row(Modifier.padding(padding).consumeWindowInsets(padding)) {
+            // Querformat: Navigation an der Seite, damit oben und unten Platz für den Inhalt bleibt.
+            if (showBar && wide) {
+                NavigationRail(Modifier.fillMaxHeight()) {
+                    Spacer(Modifier.weight(1f))
+                    tabs.forEach { tab ->
+                        NavigationRailItem(
+                            modifier = Modifier.testTag("nav_${tab.route}"),
+                            selected = route == tab.route,
+                            onClick = { openTab(tab) },
+                            icon = { tabIcon(tab) },
+                            label = { Text(stringResource(tab.label), maxLines = 1) },
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+            CenteredContent(Modifier.weight(1f)) {
             NavHost(
-                nav, startDestination = "timer", modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                nav, startDestination = "timer", modifier = Modifier.fillMaxSize(),
                 enterTransition = { if (reduceMotion) EnterTransition.None else fadeIn(tween(700)) },
                 exitTransition = { if (reduceMotion) ExitTransition.None else fadeOut(tween(700)) },
             ) {
@@ -274,6 +303,8 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                 composable("server/new") {
                     ServerEditScreen(serverId = null, onDone = back, onEditAsWebhook = {})
                 }
+            }
+            }
             }
         }
     }

@@ -4,6 +4,8 @@
 
 The app has five sections at the bottom: **Today**, **Entries**, **Reports**, **Projects** and **Options**.
 
+In landscape and on tablets the sections sit on the left instead of at the bottom. *Today* then shows two columns: the clock and clocking in on the left, quick start, week and projects on the right.
+
 <p>
   <img src="../images/en/today.png" width="240" alt="Today">
   <img src="../images/en/entries.png" width="240" alt="Entries">

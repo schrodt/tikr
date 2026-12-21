@@ -4,6 +4,8 @@
 
 Die App hat unten fünf Bereiche: **Heute**, **Einträge**, **Berichte**, **Projekte** und **Optionen**.
 
+Im Querformat und auf Tablets stehen die Bereiche an der linken Seite statt unten. „Heute“ zeigt dann zwei Spalten: links Uhr und Stempeln, rechts Schnellstart, Woche und Projekte.
+
 <p>
   <img src="../images/de/today.png" width="240" alt="Heute">
   <img src="../images/de/entries.png" width="240" alt="Einträge">
