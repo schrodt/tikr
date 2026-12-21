@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Neu in tikr %1$s</string>
+    <string name="whats_new_ok">Los geht’s</string>
+    <string name="whats_new_settings">Neu in Version %1$s</string>
+    <string-array name="whats_new_0_7_0">
+        <item>Barrierefreiheit: Farben bei Rot-Grün- und Blau-Gelb-Schwäche, hoher Kontrast und Vibration beim Stempeln (Optionen → Darstellung).</item>
+        <item>Bessere Unterstützung für TalkBack; tikr beachtet die Android-Einstellung „Animationen entfernen“.</item>
+        <item>Neuer Punkt „Kalender“ unter Verbindungen: Arbeitszeit-Vorschläge aus Kalendern auf dem Gerät und aus CalDAV-Konten (z. B. iCloud, mailbox.org).</item>
+        <item>Nextcloud-Kalender wählst du jetzt ebenfalls auf der Seite „Kalender“.</item>
+        <item>Der eigene Server hat einen eigenen Punkt unter Verbindungen.</item>
+        <item>Suche in der Projektansicht.</item>
+        <item>TMetric: In TMetric archivierte Projekte werden erkannt und verständlich gemeldet.</item>
+    </string-array>
+</resources>

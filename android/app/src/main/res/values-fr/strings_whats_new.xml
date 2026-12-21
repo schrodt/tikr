@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Nouveautés de tikr %1$s</string>
+    <string name="whats_new_ok">C’est parti</string>
+    <string name="whats_new_settings">Nouveautés de la version %1$s</string>
+    <string-array name="whats_new_0_7_0">
+        <item>Accessibilité : couleurs pour le daltonisme rouge-vert et bleu-jaune, contraste élevé et vibration au pointage (Options → Apparence).</item>
+        <item>Meilleure prise en charge de TalkBack ; tikr respecte le réglage Android « Supprimer les animations ».</item>
+        <item>Nouvelle rubrique « Calendriers » dans Connexions : suggestions de temps de travail à partir des calendriers de l’appareil et de comptes CalDAV (p. ex. iCloud, mailbox.org).</item>
+        <item>Les calendriers Nextcloud se choisissent désormais aussi sur la page « Calendriers ».</item>
+        <item>Votre propre serveur a maintenant sa propre rubrique dans Connexions.</item>
+        <item>Recherche dans la vue Projets.</item>
+        <item>TMetric : les projets archivés dans TMetric sont détectés et signalés clairement.</item>
+    </string-array>
+</resources>

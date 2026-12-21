@@ -127,9 +127,16 @@ as `PUBLIC_REPO_TOKEN`. When the token expires, “Veröffentlichen” fails wit
 
 - **Larger features and refactorings** are built on their own branch, e.g. `feature/<topic>`, and reach `main` through a pull request. Tests run on every pull request; it is merged only once they pass and the change has been approved.
 - **Small fixes** (typos, docs, CI) may go straight to `main`.
+- **Pull requests always target `main`**, never another feature branch. If one depends on another, the
+  description says so; once the first is merged, GitHub shows only the second one's own changes. (Stacked pull
+  requests otherwise end up in their predecessor's branch instead of `main`.)
 
 ## Publishing a new version
 
+0. "New in version …" notes for the app: add an array `whats_new_X_Y_Z` with a few short points to
+   `app/src/main/res/values*/strings_whats_new.xml` (all languages) and register it in `WhatsNew.notes`
+   (`ui/WhatsNew.kt`). After an update they appear once on first launch, not after a fresh install; they can be
+   opened again under *Options → About tikr*. Without an entry nothing appears.
 1. In the development repository `schrodt/tikr-dev`: *Releases → Draft a new release*, type the tag (e.g.
    `v0.7.0`, target `main`), paste the release notes, “Publish release”.
 2. The workflow `.github/workflows/publish.yml` pushes the tag's commit as `main` to the public repository and

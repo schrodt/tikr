@@ -125,6 +125,8 @@ class MainActivity : ComponentActivity() {
                         onDispose {}
                     }
                     AppRoot(openRequests)
+                    val whatsNew by container.whatsNew.collectAsStateWithLifecycle()
+                    if (whatsNew) WhatsNewDialog(app.tikr.BuildConfig.VERSION_NAME) { container.whatsNew.value = false }
                 }
             }
         }

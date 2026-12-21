@@ -103,7 +103,7 @@ The overview shows one line per section with its current state.
 | **Connections** | Nextcloud, TMetric, calendars, own server, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer, accessibility |
 | **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports, [local backup](#local-backup) |
-| **About tikr** | “Support tikr” (Ko-fi, GitHub Sponsors), license, source code, version and device ID |
+| **About tikr** | “Support tikr” (Ko-fi, GitHub Sponsors), “New in version …”, license, source code, version and device ID |
 
 **Connections** lists every link to another service:
 

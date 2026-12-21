@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">tikr %1$s 新功能</string>
+    <string name="whats_new_ok">开始使用</string>
+    <string name="whats_new_settings">%1$s 版新功能</string>
+    <string-array name="whats_new_0_7_0">
+        <item>无障碍：适用于红绿色盲和蓝黄色盲的颜色、高对比度，以及打卡时振动（选项 → 外观）。</item>
+        <item>更好地支持 TalkBack；tikr 遵循 Android 的“移除动画”设置。</item>
+        <item>连接中新增“日历”：根据设备上的日历和 CalDAV 账户（如 iCloud、mailbox.org）建议工作时间。</item>
+        <item>Nextcloud 日历现在也在“日历”页面中选择。</item>
+        <item>自有服务器现在在连接中拥有单独的条目。</item>
+        <item>项目视图中可搜索。</item>
+        <item>TMetric：会识别在 TMetric 中已归档的项目并清楚提示。</item>
+    </string-array>
+</resources>

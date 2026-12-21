@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">tikr %1$s sürümündeki yenilikler</string>
+    <string name="whats_new_ok">Başlayalım</string>
+    <string name="whats_new_settings">%1$s sürümündeki yenilikler</string>
+    <string-array name="whats_new_0_7_0">
+        <item>Erişilebilirlik: kırmızı-yeşil ve mavi-sarı renk körlüğü için renkler, yüksek kontrast ve giriş-çıkışta titreşim (Seçenekler → Görünüm).</item>
+        <item>Daha iyi TalkBack desteği; tikr Android’in “Animasyonları kaldır” ayarına uyar.</item>
+        <item>Bağlantılar altında yeni “Takvimler” öğesi: cihazdaki takvimlerden ve CalDAV hesaplarından (ör. iCloud, mailbox.org) çalışma süresi önerileri.</item>
+        <item>Nextcloud takvimleri artık “Takvimler” sayfasında da seçilir.</item>
+        <item>Kendi sunucunuzun artık Bağlantılar altında kendi öğesi var.</item>
+        <item>Projeler görünümünde arama.</item>
+        <item>TMetric: TMetric’te arşivlenen projeler algılanır ve anlaşılır şekilde bildirilir.</item>
+    </string-array>
+</resources>

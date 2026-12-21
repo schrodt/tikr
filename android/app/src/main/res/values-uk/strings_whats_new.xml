@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Нове в tikr %1$s</string>
+    <string name="whats_new_ok">Почнімо</string>
+    <string name="whats_new_settings">Нове у версії %1$s</string>
+    <string-array name="whats_new_0_7_0">
+        <item>Доступність: кольори для червоно-зеленої та синьо-жовтої колірної сліпоти, високий контраст і вібрація під час відмітки (Опції → Вигляд).</item>
+        <item>Краща підтримка TalkBack; tikr враховує налаштування Android «Вимкнути анімацію».</item>
+        <item>Новий пункт «Календарі» в Підключеннях: пропозиції робочого часу з календарів на пристрої та облікових записів CalDAV (напр. iCloud, mailbox.org).</item>
+        <item>Календарі Nextcloud тепер теж обираються на сторінці «Календарі».</item>
+        <item>Власний сервер тепер має окремий пункт у Підключеннях.</item>
+        <item>Пошук у поданні проєктів.</item>
+        <item>TMetric: проєкти, архівовані в TMetric, розпізнаються й зрозуміло повідомляються.</item>
+    </string-array>
+</resources>

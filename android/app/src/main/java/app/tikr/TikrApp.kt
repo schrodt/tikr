@@ -11,6 +11,7 @@ import java.io.File
 import app.tikr.health.ProblemCheckScheduler
 import app.tikr.tmetric.TMetricEntryImport
 import app.tikr.tmetric.TMetricPullScheduler
+import app.tikr.ui.WhatsNew
 import app.tikr.tmetric.TMetricProjectRefresh
 import app.tikr.tmetric.TMetricProjectRefreshScheduler
 import app.tikr.tmetric.TMetricTimerPull
@@ -104,7 +105,15 @@ class AppContainer(
         connectorFor = { ConnectorFactory.create(app, it) },
     )
 
+    /** „Neu in Version …“ zeigen (einmal nach einem Update oder auf Wunsch unter „Über tikr“). */
+    val whatsNew = kotlinx.coroutines.flow.MutableStateFlow(false)
+
     fun start() {
+        // Vor allem anderen prüfen, solange noch nichts für diesen Start gespeichert wurde.
+        if (WhatsNew.pending(BuildConfig.VERSION_NAME, WhatsNew.lastSeen(app), WhatsNew.usedBefore(app))) {
+            whatsNew.value = true
+        }
+        WhatsNew.markSeen(app, BuildConfig.VERSION_NAME)
         timerNotifier.createChannel()
         DeliveryScheduler.ensurePeriodic(app)
         DeliveryScheduler.kick(app)
