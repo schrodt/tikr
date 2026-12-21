@@ -140,4 +140,12 @@
     <string name="conn_cleartext_unknown">未加密（http）。令牌和时间可能被他人读取。</string>
     <string name="conn_cleartext_local">未加密（http）– 仅在你自己的网络中或通过 VPN 使用。</string>
     <string name="conn_cleartext_internet">通过互联网未加密传输（http）：令牌和时间可能被他人读取。建议使用 https://。</string>
+    <string name="tm_error_project_archived">项目“%1$s”已在 TMetric 中归档</string>
+    <string name="tm_error_project_archived_unnamed">项目已在 TMetric 中归档</string>
+    <plurals name="tm_archived_title">
+        <item quantity="other">%d 个项目已在 TMetric 中归档</item>
+    </plurals>
+    <string name="tm_archived_hint">TMetric 会拒绝这些项目的记录。请在 tikr 中也归档该项目，或取消映射——之后将适用“没有对应项目”的设置。</string>
+    <string name="tm_archived_archive_local">在 tikr 中归档</string>
+    <string name="tm_archived_unmap">取消映射</string>
 </resources>

@@ -145,4 +145,13 @@
     <string name="conn_cleartext_unknown">Onversleuteld (http). Token en tijden zijn door anderen te lezen.</string>
     <string name="conn_cleartext_local">Onversleuteld (http) – alleen gebruiken in je eigen netwerk of via VPN.</string>
     <string name="conn_cleartext_internet">Onversleuteld (http) via internet: token en tijden zijn door anderen te lezen. Gebruik liever https://.</string>
+    <string name="tm_error_project_archived">Project ‘%1$s’ is gearchiveerd in TMetric</string>
+    <string name="tm_error_project_archived_unnamed">Project is gearchiveerd in TMetric</string>
+    <plurals name="tm_archived_title">
+        <item quantity="one">%d project is gearchiveerd in TMetric</item>
+        <item quantity="other">%d projecten zijn gearchiveerd in TMetric</item>
+    </plurals>
+    <string name="tm_archived_hint">TMetric weigert registraties op deze projecten. Archiveer het project ook in tikr of verwijder de koppeling – dan geldt de instelling voor projecten zonder tegenhanger.</string>
+    <string name="tm_archived_archive_local">Archiveren in tikr</string>
+    <string name="tm_archived_unmap">Koppeling verwijderen</string>
 </resources>

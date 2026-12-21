@@ -28,4 +28,8 @@
     <string name="notif_problems_channel_description">Bir günden uzun süren bağlantı sorunları</string>
     <string name="problems_section">Uyarılar</string>
     <string name="conn_add_nextcloud">Kendi Nextcloud sunucunda takvim, dosyalar ve yedekleme</string>
+    <plurals name="problem_tm_archived">
+        <item quantity="one">TMetric’te arşivlenmiş proje: %2$s</item>
+        <item quantity="other">TMetric’te arşivlenmiş %1$d proje: %2$s</item>
+    </plurals>
 </resources>

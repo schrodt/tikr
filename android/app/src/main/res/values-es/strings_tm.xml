@@ -152,4 +152,13 @@
     <string name="conn_cleartext_unknown">Sin cifrar (http). Otros pueden leer el token y las horas.</string>
     <string name="conn_cleartext_local">Sin cifrar (http): úsalo solo en tu propia red o mediante VPN.</string>
     <string name="conn_cleartext_internet">Sin cifrar (http) a través de internet: otros pueden leer el token y las horas. Mejor usa https://.</string>
+    <string name="tm_error_project_archived">El proyecto «%1$s» está archivado en TMetric</string>
+    <string name="tm_error_project_archived_unnamed">El proyecto está archivado en TMetric</string>
+    <plurals name="tm_archived_title">
+        <item quantity="one">%d proyecto está archivado en TMetric</item>
+        <item quantity="other">%d proyectos están archivados en TMetric</item>
+    </plurals>
+    <string name="tm_archived_hint">TMetric rechaza los registros de estos proyectos. Archiva también el proyecto en tikr o elimina la asignación; entonces se aplica el ajuste para proyectos sin equivalente.</string>
+    <string name="tm_archived_archive_local">Archivar en tikr</string>
+    <string name="tm_archived_unmap">Quitar asignación</string>
 </resources>

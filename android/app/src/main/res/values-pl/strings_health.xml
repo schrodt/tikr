@@ -34,4 +34,10 @@
     <string name="notif_problems_channel_description">Problemy z połączeniami trwające dłużej niż dobę</string>
     <string name="problems_section">Ostrzeżenia</string>
     <string name="conn_add_nextcloud">Kalendarz, pliki i kopia zapasowa we własnym Nextcloud</string>
+    <plurals name="problem_tm_archived">
+        <item quantity="one">Projekt zarchiwizowany w TMetric: %2$s</item>
+        <item quantity="few">%1$d projekty zarchiwizowane w TMetric: %2$s</item>
+        <item quantity="many">%1$d projektów zarchiwizowanych w TMetric: %2$s</item>
+        <item quantity="other">%1$d projektu zarchiwizowane w TMetric: %2$s</item>
+    </plurals>
 </resources>

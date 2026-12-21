@@ -31,4 +31,8 @@
     <string name="notif_problems_channel_description">Problemas com conexões que duram mais de um dia</string>
     <string name="problems_section">Avisos</string>
     <string name="conn_add_nextcloud">Calendário, arquivos e backup no seu próprio Nextcloud</string>
+    <plurals name="problem_tm_archived">
+        <item quantity="one">Projeto arquivado no TMetric: %2$s</item>
+        <item quantity="other">%1$d projetos arquivados no TMetric: %2$s</item>
+    </plurals>
 </resources>

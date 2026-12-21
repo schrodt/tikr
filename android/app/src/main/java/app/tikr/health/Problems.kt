@@ -55,6 +55,7 @@ object Problems {
         flags: Map<String, Long>,
         tmetricUnmatched: Int,
         crashed: Boolean,
+        tmetricArchived: List<String> = emptyList(),
     ): List<Problem> = buildList {
         val tmetric = connectors.firstOrNull { it.type == ConnectorType.TMETRIC.name && it.enabled }
         if (tmetric != null) {
@@ -95,6 +96,15 @@ object Problems {
                 add(Problem("stuck.${c.id}", source, trPlural(R.plurals.problem_stuck, s.pending), target, c.id, oldest))
             }
         }
+        if (tmetric != null && tmetricArchived.isNotEmpty()) {
+            add(
+                Problem(
+                    "tmetric.archived", "TMetric",
+                    trPlural(R.plurals.problem_tm_archived, tmetricArchived.size, tmetricArchived.size, tmetricArchived.joinToString(", ")),
+                    ProblemTarget.TMETRIC, tmetric.id, notify = false,
+                ),
+            )
+        }
         if (tmetric != null && tmetricUnmatched > 0) {
             add(
                 Problem(
@@ -106,24 +116,28 @@ object Problems {
         if (crashed) add(Problem("crash", "tikr", tr(R.string.settings_crash_title), ProblemTarget.CRASH, notify = false))
     }
 
-    /** Projekte ohne TMetric-Gegenstück (nur mit bekannter TMetric-Projektliste). */
-    private fun unmatched(context: Context, connectors: List<ConnectorEntity>, projects: List<app.tikr.data.db.ProjectWithClient>): Int {
-        val c = connectors.firstOrNull { it.type == ConnectorType.TMETRIC.name && it.enabled } ?: return 0
-        val config = runCatching { PayloadJson.decodeFromString(TMetricConfig.serializer(), c.configJson) }.getOrNull() ?: return 0
-        return config.withUnmatched(projects, TMetricProjectCache.get(context, config.accountId)).unmatched.size
+    /** Projekte ohne TMetric-Gegenstück und Namen der in TMetric archivierten (nur mit bekannter TMetric-Projektliste). */
+    private fun tmetricState(context: Context, connectors: List<ConnectorEntity>, projects: List<ProjectWithClient>): Pair<Int, List<String>> {
+        val c = connectors.firstOrNull { it.type == ConnectorType.TMETRIC.name && it.enabled } ?: return 0 to emptyList()
+        val config = runCatching { PayloadJson.decodeFromString(TMetricConfig.serializer(), c.configJson) }.getOrNull()
+            ?: return 0 to emptyList()
+        val remote = TMetricProjectCache.get(context, config.accountId)
+        return config.withUnmatched(projects, remote).unmatched.size to config.archivedMapped(projects, remote).map { it.project.name }
     }
 
     /** Aktueller Stand, z. B. für die Hintergrundprüfung. */
     suspend fun collect(context: Context, container: AppContainer, now: Long = System.currentTimeMillis()): List<Problem> {
         val connectors = container.repository.observeConnectors().first()
+        val (unmatched, archived) = tmetricState(context, connectors, container.repository.observeProjects().first())
         return compute(
             now = now,
             connectors = connectors,
             stats = container.repository.observeDeliveryStats().first(),
             nextcloud = container.nextcloudStore.current,
             flags = container.healthFlags.current,
-            tmetricUnmatched = unmatched(context, connectors, container.repository.observeProjects().first()),
+            tmetricUnmatched = unmatched,
             crashed = CrashLog.read(context) != null,
+            tmetricArchived = archived,
         )
     }
 
@@ -138,7 +152,8 @@ object Problems {
             combine(TMetricProjectCache.version, CrashLog.version) { a, b -> a to b }, minute,
         ) { b, nc, flags, _, now ->
             val (connectors, stats, projects) = b
-            compute(now, connectors, stats, nc, flags, unmatched(context, connectors, projects), CrashLog.read(context) != null)
+            val (unmatched, archived) = tmetricState(context, connectors, projects)
+            compute(now, connectors, stats, nc, flags, unmatched, CrashLog.read(context) != null, archived)
         }
     }
 }

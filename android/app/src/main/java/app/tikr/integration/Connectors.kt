@@ -30,6 +30,12 @@ object ConnectorFactory {
                 http = sharedHttpClient,
                 links = (context.applicationContext as app.tikr.TikrApp).container.database.integrationDao(),
                 health = (context.applicationContext as? app.tikr.TikrApp)?.container?.healthFlags,
+                projectCache = object : app.tikr.tmetric.TMetricConnector.ProjectCacheAccess {
+                    val appContext = context.applicationContext
+                    override fun stale(accountId: Long) = app.tikr.tmetric.TMetricProjectCache.stale(appContext, accountId)
+                    override fun put(accountId: Long, projects: List<app.tikr.tmetric.TMetricProject>) =
+                        app.tikr.tmetric.TMetricProjectCache.put(appContext, accountId, projects)
+                },
             )
             ConnectorType.NEXTCLOUD_CALENDAR -> app.tikr.nextcloud.CalendarConnector(
                 PayloadJson.decodeFromString(app.tikr.nextcloud.CalendarConfig.serializer(), entity.configJson),

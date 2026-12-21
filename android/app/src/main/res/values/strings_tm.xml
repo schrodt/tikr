@@ -146,4 +146,13 @@
     <string name="conn_cleartext_unknown">Unencrypted (http). Token and times can be read by others.</string>
     <string name="conn_cleartext_local">Unencrypted (http) – only use on your own network or via VPN.</string>
     <string name="conn_cleartext_internet">Unencrypted (http) over the internet: token and times can be read by others. Better use https://.</string>
+    <string name="tm_error_project_archived">Project “%1$s” is archived in TMetric</string>
+    <string name="tm_error_project_archived_unnamed">Project is archived in TMetric</string>
+    <plurals name="tm_archived_title">
+        <item quantity="one">%d project is archived in TMetric</item>
+        <item quantity="other">%d projects are archived in TMetric</item>
+    </plurals>
+    <string name="tm_archived_hint">TMetric rejects entries on these projects. Archive the project in tikr as well, or remove the mapping – then the setting for projects without a counterpart applies.</string>
+    <string name="tm_archived_archive_local">Archive in tikr</string>
+    <string name="tm_archived_unmap">Remove mapping</string>
 </resources>
