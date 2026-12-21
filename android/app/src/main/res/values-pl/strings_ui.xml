@@ -184,4 +184,7 @@
     <string name="manage_search_none">Brak wyników dla „%1$s”.</string>
     <string name="entry_breaks_stamped">Zarejestrowane przerwy: %1$s</string>
     <string name="entry_breaks_dropped">Krócej niż zarejestrowano – godziny przerw zostaną odrzucone.</string>
+    <string name="premium_badge">Premium</string>
+    <string name="premium_title">Funkcja Premium</string>
+    <string name="premium_locked_text">Ta funkcja należy do tikr Premium. Odblokujesz ją w jednej z kolejnych wersji.</string>
 </resources>

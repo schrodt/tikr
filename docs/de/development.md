@@ -17,8 +17,8 @@ Voraussetzungen: Android Studio (Ladybug oder neuer) oder JDK 17+ mit Android SD
 
 ```bash
 cd android
-./gradlew assembleDebug        # APK: app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest    # Unit-, Datenbank- und UI-Tests (Robolectric)
+./gradlew assembleFossDebug    # APK: app/build/outputs/apk/foss/debug/app-foss-debug.apk
+./gradlew testFossDebugUnitTest    # Unit-, Datenbank- und UI-Tests (Robolectric)
 ```
 
 Die Nextcloud-Tests laufen gegen eine echte Nextcloud und werden übersprungen, wenn keine erreichbar ist:
@@ -26,17 +26,33 @@ Die Nextcloud-Tests laufen gegen eine echte Nextcloud und werden übersprungen, 
 ```bash
 docker run -d --name nc -p 80:80 -e SQLITE_DATABASE=nc -e NEXTCLOUD_ADMIN_USER=admin \
   -e NEXTCLOUD_ADMIN_PASSWORD=admin-pass-123 -e NEXTCLOUD_TRUSTED_DOMAINS=localhost nextcloud:30-apache
-NC_URL=http://localhost NC_USER=admin NC_PASSWORD=admin-pass-123 ./gradlew testDebugUnitTest
+NC_URL=http://localhost NC_USER=admin NC_PASSWORD=admin-pass-123 ./gradlew testFossDebugUnitTest
 ```
 
 Die TMetric-Tests laufen nur mit `TMETRIC_TOKEN` (Token eines **Testkontos**, nie eines echten Kontos). Sie legen
 abgeschlossene Einträge in einer festen Woche im November 2025 an und räumen danach auf. `TIKR_SKIP_LIVE_TIMERS=1`
 überspringt die Tests, die in TMetric echte laufende Timer starten.
 
-Installation aufs Handy: `adb install app/build/outputs/apk/debug/app-debug.apk` oder die APK aufs Gerät
+Installation aufs Handy: `adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk` oder die APK aufs Gerät
 kopieren und öffnen (Installation aus unbekannten Quellen erlauben).
 
 Mindestversion: Android 8.0 (API 26).
+
+## Build-Varianten und Premium
+
+Es gibt zwei Varianten mit derselben Paket-ID `app.tikr`:
+
+| Variante | Für | Unterschied |
+|---|---|---|
+| `foss` (Standard) | GitHub, F-Droid | Ko-fi und GitHub Sponsors unter „Über tikr“, Unterstützen-Hinweis; Premium immer frei |
+| `play` | Google Play | ohne Links zu anderen Bezahlwegen; Premium erst nach Kauf (Kauf folgt später) |
+
+Tests laufen gegen `foss` (`testFossDebugUnitTest`); die CI übersetzt zusätzlich `play`. Ein App Bundle für Google
+Play baut `./gradlew bundlePlayRelease`.
+
+**Premium-Sperre:** Premium-Funktionen in `app.tikr.premium.PremiumFeature` eintragen, in der Oberfläche mit
+`PremiumLock { … }` umschließen und in der Logik mit `container.premium.has(feature)` prüfen. Der Premium-Status
+bleibt auf dem Gerät und kommt nicht ins Backup. Einrichtung des Play-Store-Eintrags: [Google Play](play-store.md).
 
 ## Server entwickeln
 
@@ -85,7 +101,7 @@ Die Bilder in `docs/images/<sprache>/` entstehen aus Tests mit Beispieldaten:
 
 ```bash
 cd android
-./gradlew testDebugUnitTest -PappVersion=0.6.0 --tests 'app.tikr.docs.*'
+./gradlew testFossDebugUnitTest -PappVersion=0.6.0 --tests 'app.tikr.docs.*'
 cd .. && python3 docs/tools/update-screenshots.py   # braucht Pillow
 ```
 

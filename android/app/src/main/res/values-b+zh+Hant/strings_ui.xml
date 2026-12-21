@@ -170,4 +170,7 @@
     <string name="manage_search_none">沒有與「%1$s」相符的結果。</string>
     <string name="entry_breaks_stamped">已記錄的休息：%1$s</string>
     <string name="entry_breaks_dropped">短於記錄的時長——休息的時間段將被捨棄。</string>
+    <string name="premium_badge">進階版</string>
+    <string name="premium_title">進階版功能</string>
+    <string name="premium_locked_text">此功能屬於 tikr 進階版，將在後續版本中開放解鎖。</string>
 </resources>

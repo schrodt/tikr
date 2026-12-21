@@ -67,3 +67,34 @@ class AboutSectionTest {
         assertEquals(SOURCE_URL, openedUrl())
     }
 }
+
+/** Play-Version: kein „Unterstützen“ mit externen Bezahlwegen, Lizenz und Quellcode bleiben. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestApp::class, sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class PlayDistributionTest {
+    @get:Rule val compose = androidx.compose.ui.test.junit4.createComposeRule()
+
+    @Test
+    fun fossBuildShowsSupport() {
+        // Die Tests laufen gegen die foss-Variante (GitHub/F-Droid).
+        assertEquals("foss", app.tikr.BuildConfig.DISTRIBUTION)
+        assertEquals(true, app.tikr.BuildConfig.SUPPORT_LINKS)
+    }
+
+    @Test
+    fun playHidesSupportLinksAndHint() {
+        compose.setContent {
+            androidx.compose.material3.MaterialTheme {
+                androidx.compose.foundation.layout.Column {
+                    SupportHintCard(nowMs = { Long.MAX_VALUE / 2 }, enabled = false)
+                    AboutSection(deviceId = "abc", showSupport = false)
+                }
+            }
+        }
+        compose.onNodeWithText("Apache 2.0", substring = true).assertExists()
+        assertEquals(0, compose.onAllNodesWithText("tikr unterstützen").fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodesWithText("Ko-fi").fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodesWithText("Gefällt dir tikr", substring = true).fetchSemanticsNodes().size)
+    }
+}
