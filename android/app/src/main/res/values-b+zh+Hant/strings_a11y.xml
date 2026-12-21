@@ -12,4 +12,18 @@
     <string name="a11y_target_reached">已達成每日目標</string>
     <string name="a11y_balance_plus">餘額增加 %1$s</string>
     <string name="a11y_balance_minus">餘額減少 %1$s</string>
+    <plurals name="a11y_hours">
+        <item quantity="other">%d 小時</item>
+    </plurals>
+    <plurals name="a11y_minutes">
+        <item quantity="other">%d 分鐘</item>
+    </plurals>
+    <string name="a11y_ring">今日已工作：%1$s，目標 %2$s</string>
+    <string name="a11y_ring_day_off">今日已工作：%1$s，休息日</string>
+    <string name="a11y_running_since">自 %1$s 起進行中，目前時段 %2$s</string>
+    <string name="a11y_paused_since">自 %1$s 起休息，%2$s</string>
+    <string name="a11y_time_range">%1$s 至 %2$s</string>
+    <string name="a11y_tags">標籤：%1$s</string>
+    <string name="a11y_plus">增加 %1$s</string>
+    <string name="a11y_minus">減少 %1$s</string>
 </resources>

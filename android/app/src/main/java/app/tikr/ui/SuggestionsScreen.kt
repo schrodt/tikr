@@ -210,6 +210,12 @@ private fun SuggestionCard(
                     (if (sameDay) "" else Fmt.dayMonth(end.toLocalDate()) + ", ") + Fmt.time(s.item.endEpochMs, zone) +
                     " · " + Fmt.duration(minutes * 60),
                 style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.readAs(
+                    Fmt.dayMonth(start.toLocalDate()) + ", " + stringResource(R.string.a11y_time_range,
+                        Fmt.time(s.item.startEpochMs, zone),
+                        (if (sameDay) "" else Fmt.dayMonth(end.toLocalDate()) + ", ") + Fmt.time(s.item.endEpochMs, zone)) +
+                        ", " + Fmt.spoken(minutes * 60),
+                ),
             )
             val meta = listOfNotNull(
                 s.item.calendarName.takeIf { it.isNotBlank() },

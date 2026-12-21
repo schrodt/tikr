@@ -44,6 +44,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -150,6 +157,19 @@ object Fmt {
         return "%s%d:%02d h".format(sign, s / 3600, (s % 3600) / 60)
     }
 
+    /**
+     * Dauer zum Vorlesen (TalkBack), z. B. „7 Stunden 5 Minuten“ statt „7:05 h“. Vorzeichen bleibt beim
+     * Aufrufer (z. B. Saldo plus/minus).
+     */
+    fun spoken(seconds: Long): String {
+        val s = abs(seconds)
+        val h = (s / 3600).toInt()
+        val m = ((s % 3600) / 60).toInt()
+        val hours = if (h > 0) app.tikr.i18n.trPlural(app.tikr.R.plurals.a11y_hours, h, h) else null
+        val minutes = if (m > 0 || h == 0) app.tikr.i18n.trPlural(app.tikr.R.plurals.a11y_minutes, m, m) else null
+        return listOfNotNull(hours, minutes).joinToString(" ")
+    }
+
     /** 01:02:03 für den laufenden Timer. */
     fun clock(seconds: Long): String {
         val s = seconds.coerceAtLeast(0)
@@ -182,7 +202,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.SemiBold,
-        modifier = modifier.padding(top = 16.dp, bottom = 8.dp),
+        modifier = modifier.padding(top = 16.dp, bottom = 8.dp).heading(),
     )
 }
 
@@ -341,3 +361,24 @@ fun AdvancedSection(
         }
     }
 }
+
+/** Markiert einen Text als Überschrift, damit TalkBack-Nutzer von Abschnitt zu Abschnitt springen können. */
+fun Modifier.heading(): Modifier = semantics { heading() }
+
+/** Liest eine Dauer als Wörter vor („1 Stunde 5 Minuten“) statt „1:05 h“. */
+fun Modifier.spokenDuration(seconds: Long): Modifier = semantics { contentDescription = Fmt.spoken(seconds) }
+
+/**
+ * Fasst eine Zeile für TalkBack zu einem Satz zusammen: Die Kinder werden zu einem Element verbunden, TalkBack
+ * liest [description] statt der einzelnen Texte. Die sichtbaren Texte bleiben für Tests und Suche erhalten.
+ * Ist [onClick] gesetzt, bleibt die Zeile als Knopf mit Aktionsbeschreibung [onClickLabel] bedienbar.
+ * Symbole innerhalb sollten keine eigene Beschreibung haben, sonst wird sie angehängt.
+ */
+fun Modifier.readAs(description: String, onClickLabel: String? = null, onClick: (() -> Unit)? = null): Modifier =
+    semantics(mergeDescendants = true) {
+        contentDescription = description
+        if (onClick != null) {
+            role = Role.Button
+            onClick(label = onClickLabel) { onClick(); true }
+        }
+    }

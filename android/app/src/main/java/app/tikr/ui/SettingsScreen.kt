@@ -131,7 +131,7 @@ fun SettingsScreen(
     val nc by container.nextcloudStore.settings.collectAsStateWithLifecycle()
     val problems by remember { Problems.observe(context, container) }.collectAsStateWithLifecycle(emptyList())
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title), Modifier.heading()) }) }) { padding ->
         Column(
             Modifier
                 .padding(padding)

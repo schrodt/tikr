@@ -160,6 +160,7 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                 Text(
                     stringResource(R.string.entry_working_time, Fmt.duration(netMinutes * 60)),
                     color = if (netMinutes < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.readAs(stringResource(R.string.entry_working_time, Fmt.spoken(netMinutes * 60))),
                 )
             }
             ProjectDropdown(projects, projectId, { projectId = it; billable = null })

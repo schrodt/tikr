@@ -77,7 +77,7 @@ fun ManageScreen() {
     var editTag by remember { mutableStateOf<TagEntity?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.manage_title)) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.manage_title), Modifier.heading()) }) },
         floatingActionButton = {
             FloatingActionButton(onClick = {
                 when (tab) {

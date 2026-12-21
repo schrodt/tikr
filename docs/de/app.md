@@ -156,6 +156,11 @@ Farben aus dem Hintergrundbild statt der tikr-Farben.
 
 Beide Einstellungen werden im lokalen Backup mitgesichert.
 
+**Bildschirmleser (TalkBack):** tikr liest Zeiten als Wörter vor („7 Stunden 5 Minuten“ statt „7:05 h“), fasst
+Zeilen zu einem Satz zusammen (z. B. Projekt, Zeitraum, Notiz und Dauer eines Eintrags), markiert Überschriften
+zum schnellen Springen und beschriftet alle Symbol-Knöpfe, auch im Widget. Der Ring auf „Heute“ wird als ein Satz
+vorgelesen, die sekündlich laufende Uhr nicht einzeln angesagt.
+
 **Fehlerbericht:** Ist die App abgestürzt, steht der Bericht in der Hinweis-Karte oben in den Optionen. Über
 „Bericht teilen“ kannst du ihn verschicken, z. B. an die Entwickler.
 

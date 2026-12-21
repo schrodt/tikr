@@ -12,4 +12,24 @@
     <string name="a11y_target_reached">Cel dzienny osiągnięty</string>
     <string name="a11y_balance_plus">Saldo plus %1$s</string>
     <string name="a11y_balance_minus">Saldo minus %1$s</string>
+    <plurals name="a11y_hours">
+        <item quantity="one">%d godzina</item>
+        <item quantity="few">%d godziny</item>
+        <item quantity="many">%d godzin</item>
+        <item quantity="other">%d godziny</item>
+    </plurals>
+    <plurals name="a11y_minutes">
+        <item quantity="one">%d minuta</item>
+        <item quantity="few">%d minuty</item>
+        <item quantity="many">%d minut</item>
+        <item quantity="other">%d minuty</item>
+    </plurals>
+    <string name="a11y_ring">Przepracowano dziś: %1$s z %2$s</string>
+    <string name="a11y_ring_day_off">Przepracowano dziś: %1$s, dzień wolny</string>
+    <string name="a11y_running_since">Trwa od %1$s, bieżący odcinek %2$s</string>
+    <string name="a11y_paused_since">Przerwa od %1$s, %2$s</string>
+    <string name="a11y_time_range">od %1$s do %2$s</string>
+    <string name="a11y_tags">Tagi: %1$s</string>
+    <string name="a11y_plus">plus %1$s</string>
+    <string name="a11y_minus">minus %1$s</string>
 </resources>

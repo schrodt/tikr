@@ -141,7 +141,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
         topBar = {
             TopAppBar(title = {
                 Column {
-                    Text(stringResource(R.string.today_title), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.today_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.heading())
                     Text(Fmt.weekdayLong(today), style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.outline)
                 }
@@ -174,11 +174,20 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    val ringStatus = when {
+                        r == null -> stringResource(R.string.today_not_clocked_in)
+                        paused -> stringResource(R.string.a11y_paused_since, Fmt.time(r.entry.pauseStartedAtMs!!),
+                            Fmt.spoken((now - r.entry.pauseStartedAtMs!!) / 1000))
+                        else -> stringResource(R.string.a11y_running_since, Fmt.time(r.entry.startEpochMs), Fmt.spoken(netSeconds(r, now)))
+                    }
+                    val ringWorked = if (dailyTarget > 0) stringResource(R.string.a11y_ring, Fmt.spoken(todaySeconds), Fmt.spoken(dailyTarget))
+                    else stringResource(R.string.a11y_ring_day_off, Fmt.spoken(todaySeconds))
                     ProgressRing(
                         worked = todaySeconds,
                         target = dailyTarget,
                         paused = paused,
                         active = r != null,
+                        description = "$ringWorked. $ringStatus",
                     ) {
                         Text(Fmt.clock(todaySeconds), fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
                         Text(
@@ -199,9 +208,18 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                     }
 
                     if (r != null) {
+                        val editLabel = stringResource(R.string.common_edit)
+                        val runningBreak = r.entry.effectiveBreakSeconds(now)
+                        val runningSpoken = listOfNotNull(
+                            r.project?.let { projectLabel(it) } ?: stringResource(R.string.common_no_project),
+                            r.entry.note.takeIf { it.isNotBlank() },
+                            if (runningBreak > 0) stringResource(R.string.today_break_duration, Fmt.spoken(runningBreak)) else null,
+                        ).joinToString(", ")
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                                .clickable { onEdit(r.entry.id) }.padding(8.dp),
+                                .clickable { onEdit(r.entry.id) }
+                                .readAs(runningSpoken, onClickLabel = editLabel) { onEdit(r.entry.id) }
+                                .padding(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             ColorDot(r.project?.project?.color)
@@ -221,7 +239,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                                         color = MaterialTheme.colorScheme.outline, maxLines = 1)
                                 }
                             }
-                            Icon(Icons.Default.Edit, stringResource(R.string.common_edit), tint = MaterialTheme.colorScheme.outline)
+                            Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.outline)
                         }
                     }
 
@@ -345,6 +363,7 @@ private fun ProgressRing(
     target: Long,
     paused: Boolean,
     active: Boolean,
+    description: String,
     content: @Composable () -> Unit,
 ) {
     val fraction = if (target > 0) (worked.toFloat() / target).coerceIn(0f, 1f) else if (worked > 0) 1f else 0f
@@ -359,7 +378,10 @@ private fun ProgressRing(
         },
         label = "ringfarbe",
     )
-    Box(Modifier.size(240.dp), contentAlignment = Alignment.Center) {
+    // TalkBack liest den Ring als einen Satz vor; die sekündlich laufende Uhr wird nicht einzeln angesagt.
+    val reached = if (target in 1..worked) stringResource(R.string.a11y_target_reached) else null
+    val spoken = listOfNotNull(description, reached).joinToString(". ")
+    Box(Modifier.size(240.dp).readAs(spoken), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 18.dp.toPx()
             val inset = stroke / 2
@@ -375,7 +397,7 @@ private fun ProgressRing(
         // Soll erreicht: zusätzlich ein Häkchen in der Lücke des Rings, damit es nicht nur an der Farbe hängt.
         if (target in 1..worked) {
             Icon(
-                Icons.Default.CheckCircle, contentDescription = stringResource(R.string.a11y_target_reached),
+                Icons.Default.CheckCircle, contentDescription = null, // im Ring-Text enthalten
                 tint = LocalStatusColors.current.positive,
                 modifier = Modifier.align(Alignment.BottomCenter).size(32.dp),
             )
@@ -420,9 +442,11 @@ private fun WeekCard(
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.today_this_week), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.today_worked, Fmt.duration(days.sumOf { secondsByDay[it] ?: 0L })),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                    Text(stringResource(R.string.today_this_week), style = MaterialTheme.typography.titleMedium, modifier = Modifier.heading())
+                    val weekSeconds = days.sumOf { secondsByDay[it] ?: 0L }
+                    Text(stringResource(R.string.today_worked, Fmt.duration(weekSeconds)),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.readAs(stringResource(R.string.today_worked, Fmt.spoken(weekSeconds))))
                 }
                 BalanceChip(balance)
             }
@@ -431,7 +455,10 @@ private fun WeekCard(
                 days.forEach { d ->
                     val sec = secondsByDay[d] ?: 0L
                     val isToday = d == today
-                    Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().readAs("${Fmt.weekdayLong(d)}: ${Fmt.spoken(sec)}"),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
                         Box(Modifier.weight(1f).width(18.dp), contentAlignment = Alignment.BottomCenter) {
                             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(9.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant))
@@ -473,7 +500,7 @@ fun BalanceChip(balance: Long) {
         modifier = Modifier.clip(RoundedCornerShape(50))
             .background(if (positive) st.positiveContainer else cs.errorContainer)
             .padding(horizontal = 10.dp, vertical = 4.dp)
-            .semantics { contentDescription = tr(if (positive) R.string.a11y_balance_plus else R.string.a11y_balance_minus, Fmt.duration(balance)) },
+            .semantics { contentDescription = tr(if (positive) R.string.a11y_balance_plus else R.string.a11y_balance_minus, Fmt.spoken(balance)) },
     )
 }
 
@@ -481,11 +508,25 @@ fun netSeconds(e: EntryWithDetails, now: Long): Long = e.entry.entryNetSeconds(n
 
 @Composable
 fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit, tmetric: TMetricConfig? = null) {
+    val notSent = tmetric != null && !tmetric.shouldSend(e.entry.projectId, e.entry.sendToTMetric)
+    val spokenPause = e.entry.effectiveBreakSeconds(now)
+    val spoken = listOfNotNull(
+        e.project?.let { projectLabel(it) } ?: stringResource(R.string.common_no_project),
+        stringResource(R.string.a11y_time_range, Fmt.time(e.entry.startEpochMs),
+            e.entry.endEpochMs?.let { Fmt.time(it) } ?: stringResource(R.string.today_running)),
+        if (spokenPause > 0) stringResource(R.string.today_break_duration, Fmt.spoken(spokenPause)) else null,
+        e.entry.note.takeIf { it.isNotBlank() },
+        if (e.tags.isNotEmpty()) stringResource(R.string.a11y_tags, e.tags.joinToString(", ") { it.name }) else null,
+        if (notSent) stringResource(R.string.today_not_sent_to_tmetric) else null,
+        Fmt.spoken(netSeconds(e, now)),
+    ).joinToString(", ")
+    val editLabel = stringResource(R.string.common_edit)
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
+            .readAs(spoken, onClickLabel = editLabel, onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -513,9 +554,9 @@ fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit, tmetric: TMetr
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        if (tmetric != null && !tmetric.shouldSend(e.entry.projectId, e.entry.sendToTMetric)) {
+        if (notSent) {
             Icon(
-                Icons.Default.CloudOff, stringResource(R.string.today_not_sent_to_tmetric),
+                Icons.Default.CloudOff, null,
                 tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(8.dp))
@@ -536,14 +577,22 @@ private fun TodayByProject(entries: List<EntryWithDetails>, now: Long, runningPr
         .map { (key, list) -> Row(key, list.first().project, list.sumOf { netSeconds(it, now) }, list.size) }
         .sortedByDescending { it.seconds }
     val max = rows.maxOfOrNull { it.seconds }?.coerceAtLeast(1) ?: 1
-    Text(stringResource(R.string.today_projects_today), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    Text(stringResource(R.string.today_projects_today), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.heading())
     Card(shape = RoundedCornerShape(20.dp), border = hcBorderStroke(), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             rows.forEach { row ->
                 val active = running && row.key == runningProjectId
                 val color = row.project?.project?.color?.let { androidx.compose.ui.graphics.Color(it) }
                     ?: MaterialTheme.colorScheme.outline
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val rowSpoken = listOfNotNull(
+                    row.project?.project?.name ?: stringResource(R.string.common_no_project),
+                    row.project?.client?.name,
+                    pluralStringResource(R.plurals.today_entry_count, row.count, row.count),
+                    if (active) stringResource(R.string.today_running) else null,
+                    Fmt.spoken(row.seconds),
+                ).joinToString(", ")
+                Column(Modifier.readAs(rowSpoken), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ColorDot(row.project?.project?.color)
                         Spacer(Modifier.width(10.dp))

@@ -46,7 +46,7 @@ class AccessibilityMatrixTest(private val mode: ThemeMode, private val vision: C
             app.container.repository.saveEntry(EntryDraft(projectId = p.id, startEpochMs = day, endEpochMs = day + 3600_000L))
         }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Kommen").fetchSemanticsNodes().isNotEmpty() }
-        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Tagesziel erreicht").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Tagesziel erreicht", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
         val view = compose.activity.window.decorView
         val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)

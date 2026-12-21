@@ -156,6 +156,11 @@ colors from your wallpaper instead of the tikr colors.
 
 Both settings are included in the local backup.
 
+**Screen reader (TalkBack):** tikr reads times as words (“7 hours 5 minutes” instead of “7:05 h”), reads rows as
+one sentence (e.g. project, time range, note and duration of an entry), marks headings for quick navigation and
+labels all icon buttons, including in the widget. The ring on Today is read as one sentence; the running clock is
+not announced every second.
+
 **Crash report:** If the app has crashed, the report appears in the issues card at the top of Options. With
 “Share report” you can send it, e.g. to the developers.
 

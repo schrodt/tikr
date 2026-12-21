@@ -12,4 +12,20 @@
     <string name="a11y_target_reached">Günlük hedefe ulaşıldı</string>
     <string name="a11y_balance_plus">Bakiye artı %1$s</string>
     <string name="a11y_balance_minus">Bakiye eksi %1$s</string>
+    <plurals name="a11y_hours">
+        <item quantity="one">%d saat</item>
+        <item quantity="other">%d saat</item>
+    </plurals>
+    <plurals name="a11y_minutes">
+        <item quantity="one">%d dakika</item>
+        <item quantity="other">%d dakika</item>
+    </plurals>
+    <string name="a11y_ring">Bugün çalışılan: %1$s / %2$s</string>
+    <string name="a11y_ring_day_off">Bugün çalışılan: %1$s, izin günü</string>
+    <string name="a11y_running_since">%1$s saatinden beri çalışıyor, mevcut bölüm %2$s</string>
+    <string name="a11y_paused_since">%1$s saatinden beri molada, %2$s</string>
+    <string name="a11y_time_range">%1$s ile %2$s arası</string>
+    <string name="a11y_tags">Etiketler: %1$s</string>
+    <string name="a11y_plus">artı %1$s</string>
+    <string name="a11y_minus">eksi %1$s</string>
 </resources>

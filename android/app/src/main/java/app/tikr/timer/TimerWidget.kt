@@ -203,6 +203,8 @@ class TimerWidget : AppWidgetProvider() {
                 v.setTextViewText(R.id.w_main, tr(if (running == null) R.string.timer_clock_in else R.string.timer_clock_out))
             } else {
                 v.setImageViewResource(R.id.w_main_icon, if (running == null) R.drawable.w_ic_play else R.drawable.w_ic_stop)
+                // Für TalkBack: Symbol-Knöpfe beschriften.
+                v.setContentDescription(R.id.w_main, tr(if (running == null) R.string.timer_clock_in else R.string.timer_clock_out))
             }
             if (running == null) paint.primaryButton(v, R.id.w_main, round = !textButtons, iconOrText = if (textButtons) R.id.w_main else R.id.w_main_icon, isText = textButtons)
             else paint.stopButton(v, R.id.w_main, round = !textButtons, iconOrText = if (textButtons) R.id.w_main else R.id.w_main_icon, isText = textButtons)
@@ -212,7 +214,10 @@ class TimerWidget : AppWidgetProvider() {
                 v.setViewVisibility(R.id.w_pause, if (running == null) View.GONE else View.VISIBLE)
                 v.setOnClickPendingIntent(R.id.w_pause, QuickControls.actionIntent(context, TimerNotifier.ACTION_PAUSE, 11))
                 if (textButtons) v.setTextViewText(R.id.w_pause, tr(if (s.paused) R.string.timer_resume else R.string.timer_break))
-                else v.setImageViewResource(R.id.w_pause_icon, if (s.paused) R.drawable.w_ic_play else R.drawable.w_ic_pause)
+                else {
+                    v.setImageViewResource(R.id.w_pause_icon, if (s.paused) R.drawable.w_ic_play else R.drawable.w_ic_pause)
+                    v.setContentDescription(R.id.w_pause, tr(if (s.paused) R.string.timer_resume else R.string.timer_break))
+                }
                 paint.tonalButton(v, R.id.w_pause, round = !textButtons, iconOrText = if (textButtons) R.id.w_pause else R.id.w_pause_icon, isText = textButtons)
             }
 
