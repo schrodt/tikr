@@ -161,6 +161,9 @@ Zeilen zu einem Satz zusammen (z. B. Projekt, Zeitraum, Notiz und Dauer eines Ei
 zum schnellen Springen und beschriftet alle Symbol-Knöpfe, auch im Widget. Der Ring auf „Heute“ wird als ein Satz
 vorgelesen, die sekündlich laufende Uhr nicht einzeln angesagt.
 
+**Animationen:** Ist in den Android-Einstellungen „Animationen entfernen“ aktiv, verzichtet tikr auf eigene
+Animationen (Ring, Übergänge zwischen Seiten und Knöpfen).
+
 **Fehlerbericht:** Ist die App abgestürzt, steht der Bericht in der Hinweis-Karte oben in den Optionen. Über
 „Bericht teilen“ kannst du ihn verschicken, z. B. an die Entwickler.
 

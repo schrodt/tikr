@@ -49,6 +49,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -201,7 +206,12 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                 }
             },
         ) { padding ->
-            NavHost(nav, startDestination = "timer", modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+            val reduceMotion = LocalReduceMotion.current
+            NavHost(
+                nav, startDestination = "timer", modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                enterTransition = { if (reduceMotion) EnterTransition.None else fadeIn(tween(700)) },
+                exitTransition = { if (reduceMotion) ExitTransition.None else fadeOut(tween(700)) },
+            ) {
                 composable("timer") {
                     TimerScreen(onEdit = { nav.navigate("entry/$it") }, onOpenSuggestions = { nav.navigate("suggestions") })
                 }

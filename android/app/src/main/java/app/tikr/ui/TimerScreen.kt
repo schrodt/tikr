@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import app.tikr.i18n.trPlural
 import androidx.compose.foundation.Image
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -244,7 +245,15 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                     }
 
                     // Aktionen
-                    AnimatedContent(targetState = r == null, label = "aktionen") { idle ->
+                    val reduceMotion = LocalReduceMotion.current
+                    AnimatedContent(
+                        targetState = r == null,
+                        transitionSpec = {
+                            if (reduceMotion) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+                            else androidx.compose.animation.fadeIn() togetherWith androidx.compose.animation.fadeOut()
+                        },
+                        label = "aktionen",
+                    ) { idle ->
                         if (idle) {
                             Button(
                                 onClick = {
@@ -367,7 +376,11 @@ private fun ProgressRing(
     content: @Composable () -> Unit,
 ) {
     val fraction = if (target > 0) (worked.toFloat() / target).coerceIn(0f, 1f) else if (worked > 0) 1f else 0f
-    val animated by animateFloatAsState(fraction, label = "fortschritt")
+    val reduce = LocalReduceMotion.current
+    val animated by animateFloatAsState(
+        fraction, animationSpec = if (reduce) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(),
+        label = "fortschritt",
+    )
     val track = MaterialTheme.colorScheme.surfaceVariant
     val color by animateColorAsState(
         when {
@@ -376,6 +389,7 @@ private fun ProgressRing(
             active -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outline
         },
+        animationSpec = if (reduce) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(),
         label = "ringfarbe",
     )
     // TalkBack liest den Ring als einen Satz vor; die sekündlich laufende Uhr wird nicht einzeln angesagt.

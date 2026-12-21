@@ -226,10 +226,24 @@ fun TikrTheme(content: @Composable () -> Unit) {
     }
     val scheme = adjustScheme(base, dark, settings.colorVision, settings.highContrast)
     CompositionLocalProvider(
+        LocalReduceMotion provides reduceMotion(context),
         LocalDarkTheme provides dark,
         LocalHighContrast provides settings.highContrast,
         LocalStatusColors provides statusColors(scheme, dark, settings.colorVision, settings.highContrast),
     ) {
         MaterialTheme(colorScheme = scheme, content = content)
     }
+}
+
+/**
+ * true, wenn in Android „Animationen entfernen“ aktiv ist (Animationsskala 0). tikr verzichtet dann auf eigene
+ * Animationen wie den Fortschritt im Ring und Übergänge.
+ */
+val LocalReduceMotion = staticCompositionLocalOf { false }
+
+fun reduceMotion(context: android.content.Context): Boolean {
+    val r = context.contentResolver
+    fun scale(name: String) = android.provider.Settings.Global.getFloat(r, name, 1f)
+    return scale(android.provider.Settings.Global.ANIMATOR_DURATION_SCALE) == 0f ||
+        scale(android.provider.Settings.Global.TRANSITION_ANIMATION_SCALE) == 0f
 }

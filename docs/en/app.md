@@ -161,6 +161,9 @@ one sentence (e.g. project, time range, note and duration of an entry), marks he
 labels all icon buttons, including in the widget. The ring on Today is read as one sentence; the running clock is
 not announced every second.
 
+**Animations:** If “Remove animations” is turned on in Android settings, tikr skips its own animations (ring,
+transitions between pages and buttons).
+
 **Crash report:** If the app has crashed, the report appears in the issues card at the top of Options. With
 “Share report” you can send it, e.g. to the developers.
 
