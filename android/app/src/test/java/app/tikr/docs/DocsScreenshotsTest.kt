@@ -86,7 +86,9 @@ abstract class DocsScreenshotsBase {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     abstract val lang: String
     private val app get() = ApplicationProvider.getApplicationContext<TestApp>()
-    private val dir get() = File("build/docs-screenshots/$lang").apply { mkdirs() }
+    /** Zielordner unter build/: Doku-Bilder oder Bilder für den Store-Eintrag (anderes Seitenverhältnis). */
+    open val outDir = "docs-screenshots"
+    private val dir get() = File("build/$outDir/$lang").apply { mkdirs() }
 
     private class Demo(
         val client: String, val web: String, val support: String, val internal: String,
@@ -273,4 +275,21 @@ class DocsScreenshotsGermanTest : DocsScreenshotsBase() {
 @Config(application = TestAppEnglish::class, sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class DocsScreenshotsEnglishTest : DocsScreenshotsBase() {
     override val lang = "en"
+}
+
+/** Bilder für Google Play: 1080 × 1920 (9:16), Übernahme mit docs/tools/update-store-screenshots.sh. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestApp::class, sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
+class StoreScreenshotsGermanTest : DocsScreenshotsBase() {
+    override val lang = "de"
+    override val outDir = "store-screenshots"
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestAppEnglish::class, sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
+class StoreScreenshotsEnglishTest : DocsScreenshotsBase() {
+    override val lang = "en"
+    override val outDir = "store-screenshots"
 }

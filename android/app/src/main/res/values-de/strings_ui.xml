@@ -174,4 +174,7 @@
     <string name="manage_search_none">Keine Treffer für „%1$s“.</string>
     <string name="entry_breaks_stamped">Gestempelte Pausen: %1$s</string>
     <string name="entry_breaks_dropped">Kürzer als gestempelt – die Uhrzeiten der Pausen werden verworfen.</string>
+    <string name="premium_badge">Premium</string>
+    <string name="premium_title">Premium-Funktion</string>
+    <string name="premium_locked_text">Diese Funktion gehört zu tikr Premium. Freischalten lässt sie sich in einer kommenden Version.</string>
 </resources>

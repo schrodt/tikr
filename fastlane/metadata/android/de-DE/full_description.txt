@@ -1,0 +1,29 @@
+tikr erfasst deine Arbeitszeit mit einem Tipp, funktioniert komplett offline und gibt die Zeiten an die Dienste weiter, die du ohnehin nutzt: deine Nextcloud, TMetric, beliebige Tools per Webhook oder einen eigenen kleinen Server.
+
+<b>Stempeln und Projekte</b>
+• Kommen, Gehen und Pausen mit einem Tipp – in der App, im Widget, über die Schnellkachel oder die Benachrichtigung
+• Tagessoll, Wochensaldo und gesetzliche Mindestpausen
+• Projekte, Kunden und Tags mit Stundensätzen, Projekt wechseln mit einem Tipp
+• Einträge nachtragen und bearbeiten, Pausen mit Uhrzeit
+
+<b>Auswertung und Export</b>
+• Berichte je Woche, Monat oder Jahr mit Soll, Ist, Saldo und abrechenbarem Betrag
+• PDF-Stundenzettel sowie Export als CSV, JSON oder iCal
+• Lokales Backup als Datei
+
+<b>Verbindungen</b>
+• Nextcloud: Einträge im Kalender, Monatsberichte als Dateien, Backup und Abgleich zwischen Geräten
+• Kalender: Termine aus Nextcloud, Gerätekalendern und CalDAV-Konten als Arbeitszeit vorschlagen, mit Regeln für Projekte
+• TMetric: Einträge und laufende Timer übertragen, Projekte und Einträge übernehmen
+• Webhooks mit eigenen Vorlagen und Signatur, Android-Broadcasts und Steuerung per Tasker
+• Optionaler eigener Server mit Weboberfläche und Bericht zum Drucken
+
+<b>Für alle</b>
+• Barrierefreiheit: Farben für Rot-Grün- und Blau-Gelb-Schwäche, hoher Kontrast, Vibration, TalkBack
+• Helles und dunkles Design, Hoch- und Querformat
+• 12 Sprachen
+
+<b>Deine Daten bleiben bei dir</b>
+tikr braucht kein Konto, enthält keine Werbung und kein Tracking. Alle Daten liegen auf deinem Handy und gehen nur an die Dienste, die du selbst einrichtest.
+
+tikr ist Open Source (Apache 2.0). Quellcode und Dokumentation: https://github.com/schrodt/tikr

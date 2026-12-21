@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.tikr.BuildConfig
 import app.tikr.R
 
 /**
@@ -67,7 +68,8 @@ object SupportHint {
 /** Karte für „Heute“; zeigt sich nur, wenn [SupportHint.shouldShow] es erlaubt. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SupportHintCard(nowMs: () -> Long = System::currentTimeMillis) {
+fun SupportHintCard(nowMs: () -> Long = System::currentTimeMillis, enabled: Boolean = BuildConfig.SUPPORT_LINKS) {
+    if (!enabled) return
     val ctx = LocalContext.current
     val uri = LocalUriHandler.current
     var visible by remember { mutableStateOf(SupportHint.shouldShow(SupportHint.load(ctx, nowMs()), nowMs())) }

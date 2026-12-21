@@ -8,10 +8,25 @@ plugins {
 // Version kommt beim automatischen Release aus dem Git-Tag (-PappVersion=0.2.0), sonst gilt der Standard.
 val appVersion = (findProperty("appVersion") as String?)?.removePrefix("v")?.takeIf { it.isNotBlank() } ?: "0.1.0"
 
-/** 1.2.3 → 10203; Vorabversionen (1.2.3-beta) zählen wie 1.2.3. Muss bei jedem Release steigen. */
+/**
+ * Versionscode, muss bei jedem Release steigen (Google Play lehnt gleiche Codes ab):
+ * 1.2.3 → 1020399; Vorabversionen liegen davor: 1.2.3-alpha2 → 1020312, -beta1 → 1020331, -rc2 → 1020352.
+ */
 fun versionCodeOf(version: String): Int {
     val parts = version.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0)
-    return parts[0] * 10000 + parts[1] * 100 + parts[2]
+    val pre = version.substringAfter('-', "").lowercase()
+    val stage = when {
+        pre.isEmpty() -> 99
+        else -> {
+            val n = Regex("\\d+").find(pre)?.value?.toIntOrNull()?.coerceIn(0, 9) ?: 0
+            when {
+                pre.startsWith("rc") -> 50
+                pre.startsWith("beta") -> 30
+                else -> 10
+            } + n
+        }
+    }
+    return parts[0] * 1_000_000 + parts[1] * 10_000 + parts[2] * 100 + stage
 }
 
 // Eigener Signaturschlüssel (für Updates nötig): Pfad und Passwörter als Umgebungsvariablen oder
@@ -32,6 +47,23 @@ android {
         targetSdk = 36
         versionCode = versionCodeOf(appVersion).coerceAtLeast(3)
         versionName = appVersion
+    }
+
+    // Vertriebswege mit derselben Paket-ID: „foss“ für GitHub und F-Droid (alles frei, Unterstützen-Links),
+    // „play“ für Google Play (ohne Links zu anderen Bezahlwegen, Google-Play-Richtlinie).
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("foss") {
+            dimension = "distribution"
+            isDefault = true
+            buildConfigField("String", "DISTRIBUTION", "\"foss\"")
+            buildConfigField("boolean", "SUPPORT_LINKS", "true")
+        }
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("String", "DISTRIBUTION", "\"play\"")
+            buildConfigField("boolean", "SUPPORT_LINKS", "false")
+        }
     }
 
     signingConfigs {

@@ -1,0 +1,1 @@
+Arbeitszeit per Tipp erfassen – offline, mit Nextcloud, TMetric und Webhooks

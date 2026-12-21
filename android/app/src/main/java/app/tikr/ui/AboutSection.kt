@@ -35,16 +35,20 @@ const val KOFI_URL = "https://ko-fi.com/schrodt"
 const val SOURCE_URL = "https://github.com/schrodt/tikr"
 const val LICENSE_URL = "https://github.com/schrodt/tikr/blob/main/LICENSE"
 
-/** Inhalt von „Über tikr“: Unterstützen (Ko-fi, GitHub Sponsors), Lizenz, Quellcode, Version und Geräte-ID. */
+/**
+ * Inhalt von „Über tikr“: Unterstützen (Ko-fi, GitHub Sponsors), Lizenz, Quellcode, Version und Geräte-ID.
+ * In der Play-Version entfällt „Unterstützen“ ([showSupport] = false), weil Google Play keine Links zu
+ * anderen Bezahlwegen erlaubt.
+ */
 @Composable
-fun AboutSection(deviceId: String) {
+fun AboutSection(deviceId: String, showSupport: Boolean = BuildConfig.SUPPORT_LINKS) {
     val uri = LocalUriHandler.current
     fun open(url: String) { runCatching { uri.openUri(url) } }
     val cs = MaterialTheme.colorScheme
     val heart = if (LocalDarkTheme.current) Brand.Green else Brand.GreenOnLight
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(
+        if (showSupport) Surface(
             shape = RoundedCornerShape(16.dp),
             color = cs.surfaceContainer,
             border = BorderStroke(1.dp, heart),

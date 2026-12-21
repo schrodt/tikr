@@ -127,7 +127,7 @@ jobs:
       - name: Tests
         if: steps.check.outputs.done != 'true'
         working-directory: android
-        run: ./gradlew --no-daemon testDebugUnitTest -PappVersion=${{ steps.version.outputs.version }}
+        run: ./gradlew --no-daemon testFossDebugUnitTest -PappVersion=${{ steps.version.outputs.version }}
 
       - name: APK bauen
         if: steps.check.outputs.done != 'true'
@@ -137,10 +137,34 @@ jobs:
           TIKR_KEY_ALIAS: ${{ secrets.TIKR_KEY_ALIAS }}
           TIKR_KEY_PASSWORD: ${{ secrets.TIKR_KEY_PASSWORD }}
         run: |
-          ./gradlew --no-daemon assembleRelease -PappVersion=${{ steps.version.outputs.version }}
+          ./gradlew --no-daemon assembleFossRelease -PappVersion=${{ steps.version.outputs.version }}
           mkdir -p ../dist
-          cp app/build/outputs/apk/release/app-release.apk "../dist/tikr-${{ steps.version.outputs.version }}.apk"
+          cp app/build/outputs/apk/foss/release/app-foss-release.apk "../dist/tikr-${{ steps.version.outputs.version }}.apk"
           cd ../dist && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      # App Bundle für Google Play (Variante „play“). Nur mit echtem Signaturschlüssel, weil Google Play
+      # den Upload-Schlüssel prüft. Landet als Artefakt des Laufs, nicht im Release.
+      - name: App Bundle für Google Play bauen
+        if: steps.check.outputs.done != 'true' && steps.signing.outputs.signed == 'true'
+        working-directory: android
+        env:
+          TIKR_KEYSTORE_PASSWORD: ${{ secrets.TIKR_KEYSTORE_PASSWORD }}
+          TIKR_KEY_ALIAS: ${{ secrets.TIKR_KEY_ALIAS }}
+          TIKR_KEY_PASSWORD: ${{ secrets.TIKR_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon bundlePlayRelease -PappVersion=${{ steps.version.outputs.version }}
+          mkdir -p ../dist-play
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab "../dist-play/tikr-${{ steps.version.outputs.version }}-play.aab"
+
+      - name: App Bundle als Artefakt ablegen
+        if: steps.check.outputs.done != 'true' && steps.signing.outputs.signed == 'true'
+        # Ältere Gitea-Versionen kennen upload-artifact v4 nicht; das Bundle ist dort optional.
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: tikr-${{ steps.version.outputs.version }}-play
+          path: dist-play/*.aab
+          retention-days: 30
 
       - name: Release anlegen oder APK anhängen
         if: steps.check.outputs.done != 'true'

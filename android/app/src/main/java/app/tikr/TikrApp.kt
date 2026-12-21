@@ -1,5 +1,6 @@
 package app.tikr
 
+import app.tikr.premium.PremiumStore
 import app.tikr.calendars.CalendarSourcesStore
 import app.tikr.calendars.DeviceCalendars
 import app.tikr.ui.projectColorsFor
@@ -63,6 +64,7 @@ class AppContainer(
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val settings = SettingsStore(app)
     val healthFlags = HealthFlags(app)
+    val premium = PremiumStore(app)
     val timerNotifier = TimerNotifier(app)
 
     val repository = TimeRepository(

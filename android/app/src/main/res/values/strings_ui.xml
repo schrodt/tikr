@@ -187,4 +187,7 @@
     <string name="manage_search_none">No matches for “%1$s”.</string>
     <string name="entry_breaks_stamped">Stamped breaks: %1$s</string>
     <string name="entry_breaks_dropped">Shorter than stamped – the break times will be discarded.</string>
+    <string name="premium_badge">Premium</string>
+    <string name="premium_title">Premium feature</string>
+    <string name="premium_locked_text">This feature is part of tikr Premium. It will be available to buy in a future version.</string>
 </resources>

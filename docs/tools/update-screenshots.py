@@ -2,7 +2,7 @@
 """Übernimmt die Screenshots für README und Doku nach docs/images/<sprache>/.
 
 Vorher erzeugen:
-  App:    cd android && ./gradlew testDebugUnitTest -PappVersion=<version> --tests 'app.tikr.docs.*'
+  App:    cd android && ./gradlew testFossDebugUnitTest -PappVersion=<version> --tests 'app.tikr.docs.Docs*'
           (schreibt nach android/app/build/docs-screenshots/<sprache>/)
   Server: optional web.png und web-report.png (Weboberfläche, 1200 px breit) in
           android/app/build/docs-screenshots/<sprache>/ ablegen.

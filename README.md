@@ -81,6 +81,7 @@ More, including TrueNAS: [Server](docs/en/server.md)
 | [Server](docs/en/server.md) | Installation, web interface, report, API |
 | [FAQ](docs/en/troubleshooting.md) | Common problems and solutions |
 | [Development](docs/en/development.md) | Building, testing, releases, translations |
+| [Privacy](docs/en/privacy.md) | What data tikr processes and where it goes |
 
 ## Contributing
 

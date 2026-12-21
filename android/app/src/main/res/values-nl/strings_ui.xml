@@ -174,4 +174,7 @@
     <string name="manage_search_none">Geen resultaten voor ‘%1$s’.</string>
     <string name="entry_breaks_stamped">Geregistreerde pauzes: %1$s</string>
     <string name="entry_breaks_dropped">Korter dan geregistreerd – de pauzetijden worden verwijderd.</string>
+    <string name="premium_badge">Premium</string>
+    <string name="premium_title">Premium-functie</string>
+    <string name="premium_locked_text">Deze functie hoort bij tikr Premium. Je kunt hem in een volgende versie ontgrendelen.</string>
 </resources>
