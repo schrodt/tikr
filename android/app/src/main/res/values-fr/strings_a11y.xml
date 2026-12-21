@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_title">Accessibilité</string>
+    <string name="a11y_colors">Vision des couleurs</string>
+    <string name="a11y_colors_standard">Standard</string>
+    <string name="a11y_colors_red_green">Adapté rouge-vert</string>
+    <string name="a11y_colors_blue_yellow">Adapté bleu-jaune</string>
+    <string name="a11y_colors_hint">Remplace le rouge et le vert (ou le bleu et le jaune) par des couleurs qui restent distinguables avec ce trouble de la vision des couleurs. Des symboles comme ✓ et ▲/▼ indiquent toujours aussi la signification.</string>
+    <string name="a11y_high_contrast">Contraste élevé</string>
+    <string name="a11y_high_contrast_hint">Noir et blanc purs, texte plus marqué et contours autour des cartes et des boutons.</string>
+    <string name="a11y_summary">accessibilité</string>
+    <string name="a11y_target_reached">Objectif du jour atteint</string>
+    <string name="a11y_balance_plus">Solde plus %1$s</string>
+    <string name="a11y_balance_minus">Solde moins %1$s</string>
+</resources>

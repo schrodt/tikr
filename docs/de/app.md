@@ -97,7 +97,7 @@ Die Übersicht zeigt zu jedem Bereich eine Zeile mit dem aktuellen Stand.
 |---|---|
 | **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen ergänzen (ArbZG § 4), Mindestdauer für Timer-Einträge |
 | **Verbindungen** | Nextcloud, TMetric, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
-| **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung für den laufenden Timer |
+| **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung für den laufenden Timer, Barrierefreiheit |
 | **Daten & Export** | alle Daten exportieren (CSV, JSON, iCal, PDF), Name auf Berichten, [lokales Backup](#lokales-backup) |
 | **Über tikr** | „tikr unterstützen“ (Ko-fi, GitHub Sponsors), Lizenz, Quellcode, Version und Geräte-ID |
 
@@ -143,6 +143,18 @@ Zahlenformate, PDF und Exporte richten sich nach der gewählten Sprache.
 Farben aus dem Hintergrundbild statt der tikr-Farben.
 
 <img src="../images/de/today-dark.png" width="240" alt="Dunkles Design">
+
+**Barrierefreiheit:** Unter *Optionen → Darstellung → Barrierefreiheit*, kostenlos:
+
+- **Farbsehen:** „Standard“, „Rot-Grün-sicher“ oder „Blau-Gelb-sicher“. Die sicheren Varianten ersetzen die
+  Farben für „erreicht“/„Plus“, Fehler und Pause durch Farben, die bei der jeweiligen Farbsehschwäche
+  unterscheidbar bleiben (z. B. Blau statt Grün, Orange statt Rot). Das gilt auch für den Stopp-Knopf im Widget.
+  Neue Projekte bekommen dann Farben aus einer farbsicheren Palette; vorhandene Projekte behalten ihre Farbe.
+- **Hoher Kontrast:** reines Schwarz und Weiß, kräftigere Schrift und Rahmen um Karten und Knöpfe; auch im Widget.
+- **Symbole:** Unabhängig von den Einstellungen zeigt tikr die Bedeutung immer zusätzlich als Symbol, z. B. ✓ im
+  Ring bei erreichtem Tagesziel und ▲/▼ beim Saldo.
+
+Beide Einstellungen werden im lokalen Backup mitgesichert.
 
 **Fehlerbericht:** Ist die App abgestürzt, steht der Bericht in der Hinweis-Karte oben in den Optionen. Über
 „Bericht teilen“ kannst du ihn verschicken, z. B. an die Entwickler.

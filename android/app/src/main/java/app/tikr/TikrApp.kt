@@ -1,5 +1,6 @@
 package app.tikr
 
+import app.tikr.ui.projectColorsFor
 import app.tikr.backup.BackupService
 import app.tikr.backup.PendingLinksStore
 import app.tikr.health.HealthFlags
@@ -84,8 +85,10 @@ class AppContainer(
         nextcloudStore, repository, exporter, ConnectorFactory.sharedHttpClient, importer = calendarImport, health = healthFlags,
     )
 
-    val tmetricPull = TMetricTimerPull(database.integrationDao(), repository, ConnectorFactory.sharedHttpClient, health = healthFlags)
-    val tmetricEntryImport = TMetricEntryImport(database.integrationDao(), repository, ConnectorFactory.sharedHttpClient)
+    val tmetricPull = TMetricTimerPull(database.integrationDao(), repository, ConnectorFactory.sharedHttpClient, health = healthFlags,
+        colors = { projectColorsFor(settings.settings.value.colorVision) })
+    val tmetricEntryImport = TMetricEntryImport(database.integrationDao(), repository, ConnectorFactory.sharedHttpClient,
+        colors = { projectColorsFor(settings.settings.value.colorVision) })
 
     val deliveryEngine = DeliveryEngine(
         dao = database.integrationDao(),

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_title">Erişilebilirlik</string>
+    <string name="a11y_colors">Renk görüşü</string>
+    <string name="a11y_colors_standard">Standart</string>
+    <string name="a11y_colors_red_green">Kırmızı-yeşil uyumlu</string>
+    <string name="a11y_colors_blue_yellow">Mavi-sarı uyumlu</string>
+    <string name="a11y_colors_hint">Kırmızı ve yeşili (veya mavi ve sarıyı), bu renk görme bozukluğunda ayırt edilebilir kalan renklerle değiştirir. ✓ ve ▲/▼ gibi simgeler anlamı her zaman ayrıca gösterir.</string>
+    <string name="a11y_high_contrast">Yüksek kontrast</string>
+    <string name="a11y_high_contrast_hint">Saf siyah ve beyaz, daha belirgin yazı ve kartlarla düğmelerin çevresinde çerçeve.</string>
+    <string name="a11y_summary">erişilebilirlik</string>
+    <string name="a11y_target_reached">Günlük hedefe ulaşıldı</string>
+    <string name="a11y_balance_plus">Bakiye artı %1$s</string>
+    <string name="a11y_balance_minus">Bakiye eksi %1$s</string>
+</resources>

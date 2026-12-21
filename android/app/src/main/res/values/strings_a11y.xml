@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_title">Accessibility</string>
+    <string name="a11y_colors">Color vision</string>
+    <string name="a11y_colors_standard">Standard</string>
+    <string name="a11y_colors_red_green">Red-green safe</string>
+    <string name="a11y_colors_blue_yellow">Blue-yellow safe</string>
+    <string name="a11y_colors_hint">Replaces red and green (or blue and yellow) with colors that remain distinguishable with that color vision deficiency. Symbols such as ✓ and ▲/▼ always show the meaning as well.</string>
+    <string name="a11y_high_contrast">High contrast</string>
+    <string name="a11y_high_contrast_hint">Pure black and white, stronger text and outlines around cards and buttons.</string>
+    <string name="a11y_summary">accessibility</string>
+    <string name="a11y_target_reached">Daily target reached</string>
+    <string name="a11y_balance_plus">Balance plus %1$s</string>
+    <string name="a11y_balance_minus">Balance minus %1$s</string>
+</resources>

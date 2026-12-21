@@ -2,6 +2,7 @@ package app.tikr.backup
 
 import androidx.room.withTransaction
 import app.tikr.data.SettingsStore
+import app.tikr.data.ColorVision
 import app.tikr.data.ThemeMode
 import app.tikr.data.TimeRepository
 import app.tikr.data.db.AppDatabase
@@ -76,6 +77,8 @@ class BackupService(
                 minEntryMinutes = s.minEntryMinutes,
                 notifyProblems = s.notifyProblems,
                 language = getLanguage(),
+                colorVision = s.colorVision.name,
+                highContrast = s.highContrast,
             ),
             tmetric = withPending,
         )
@@ -139,6 +142,8 @@ class BackupService(
                     dynamicColors = s.dynamicColors,
                     minEntryMinutes = s.minEntryMinutes,
                     notifyProblems = s.notifyProblems,
+                    colorVision = s.colorVision?.let { v -> runCatching { ColorVision.valueOf(v) }.getOrNull() } ?: it.colorVision,
+                    highContrast = s.highContrast ?: it.highContrast,
                 )
             }
             if (s.language != getLanguage()) {

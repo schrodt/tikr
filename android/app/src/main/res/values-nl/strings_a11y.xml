@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_title">Toegankelijkheid</string>
+    <string name="a11y_colors">Kleurenzien</string>
+    <string name="a11y_colors_standard">Standaard</string>
+    <string name="a11y_colors_red_green">Rood-groen-veilig</string>
+    <string name="a11y_colors_blue_yellow">Blauw-geel-veilig</string>
+    <string name="a11y_colors_hint">Vervangt rood en groen (of blauw en geel) door kleuren die bij die kleurenzienstoornis te onderscheiden blijven. Symbolen zoals ✓ en ▲/▼ tonen de betekenis altijd ook.</string>
+    <string name="a11y_high_contrast">Hoog contrast</string>
+    <string name="a11y_high_contrast_hint">Zuiver zwart en wit, krachtigere tekst en randen om kaarten en knoppen.</string>
+    <string name="a11y_summary">toegankelijkheid</string>
+    <string name="a11y_target_reached">Dagdoel bereikt</string>
+    <string name="a11y_balance_plus">Saldo plus %1$s</string>
+    <string name="a11y_balance_minus">Saldo min %1$s</string>
+</resources>

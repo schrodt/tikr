@@ -14,7 +14,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.tikr.data.ColorVision
 import app.tikr.data.ThemeMode
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 
 /** Markenfarben (siehe docs/brand). */
 object Brand {
@@ -98,6 +105,111 @@ private val DarkColors = darkColorScheme(
     outlineVariant = Color(0xFF3A3A3A),
 )
 
+/**
+ * Farben mit Bedeutung: „positiv“ (Soll erreicht, Plus-Saldo, OK) und „negativ“ steckt in
+ * [ColorScheme.error], die Pause in [ColorScheme.tertiary]. Bei Farbsehschwächen werden diese drei
+ * ausgetauscht; Symbole (✓, ▲/▼, Pause) tragen die Bedeutung zusätzlich.
+ */
+data class StatusColors(val positive: Color, val positiveContainer: Color, val onPositiveContainer: Color)
+
+val LocalStatusColors = staticCompositionLocalOf {
+    StatusColors(Brand.GreenOnLight, Color(0xFFE4FFD1), Brand.Ink)
+}
+
+/** Hoher Kontrast aktiv: Karten bekommen Rahmen ([hcBorder]). */
+val LocalHighContrast = staticCompositionLocalOf { false }
+
+/** Rahmen um Karten bei hohem Kontrast, sonst nichts. */
+@Composable
+fun Modifier.hcBorder(shape: Shape): Modifier =
+    if (LocalHighContrast.current) this.border(2.dp, MaterialTheme.colorScheme.outline, shape) else this
+
+/** Rahmen für Flächen mit `border`-Parameter bei hohem Kontrast. */
+@Composable
+fun hcBorderStroke(): BorderStroke? =
+    if (LocalHighContrast.current) BorderStroke(2.dp, MaterialTheme.colorScheme.outline) else null
+
+/** Austauschfarben für eine Farbsehschwäche. */
+private data class VisionColors(
+    val positive: Color, val positiveContainer: Color, val onPositiveContainer: Color,
+    val error: Color, val errorContainer: Color, val onErrorContainer: Color,
+    val pause: Color, val pauseContainer: Color, val onPauseContainer: Color,
+)
+
+// Rot-Grün-sicher nach Okabe-Ito: Blau statt Grün, Zinnober statt Rot, Rotviolett für die Pause.
+private val RedGreenLight = VisionColors(
+    Color(0xFF0068A3), Color(0xFFD3E8F7), Color(0xFF001E33),
+    Color(0xFFB34700), Color(0xFFFFDCC8), Color(0xFF3A1400),
+    Color(0xFF8E3B72), Color(0xFFF8D8EC), Color(0xFF35102B),
+)
+private val RedGreenDark = VisionColors(
+    Color(0xFF56B4E9), Color(0xFF00344F), Color(0xFFD3E8F7),
+    Color(0xFFFF9A5C), Color(0xFF5A2600), Color(0xFFFFDCC8),
+    Color(0xFFE69AC8), Color(0xFF4F1F3E), Color(0xFFF8D8EC),
+)
+// Blau-Gelb-sicher: Türkis statt Grün, Magenta statt Rot, Grau für die Pause.
+private val BlueYellowLight = VisionColors(
+    Color(0xFF00737C), Color(0xFFC9EEF0), Color(0xFF002023),
+    Color(0xFFC2185B), Color(0xFFFFD9E4), Color(0xFF3E0019),
+    Color(0xFF5E5E5E), Color(0xFFE0E0E0), Color(0xFF1B1B1B),
+)
+private val BlueYellowDark = VisionColors(
+    Color(0xFF4DD0E1), Color(0xFF00363D), Color(0xFFC9EEF0),
+    Color(0xFFFF80AB), Color(0xFF5C0A2E), Color(0xFFFFD9E4),
+    Color(0xFFBDBDBD), Color(0xFF424242), Color(0xFFF2F2F2),
+)
+
+private fun visionColors(v: ColorVision, dark: Boolean): VisionColors? = when (v) {
+    ColorVision.STANDARD -> null
+    ColorVision.RED_GREEN -> if (dark) RedGreenDark else RedGreenLight
+    ColorVision.BLUE_YELLOW -> if (dark) BlueYellowDark else BlueYellowLight
+}
+
+/** Hoher Kontrast: reines Weiß/Schwarz, Schrift ohne Grautöne, kräftige Umrisse. */
+private fun ColorScheme.highContrast(dark: Boolean): ColorScheme {
+    val bg = if (dark) Color.Black else Color.White
+    val fg = if (dark) Color.White else Color.Black
+    return copy(
+        background = bg, onBackground = fg, surface = bg, onSurface = fg,
+        // Spur von Ring und Balken muss sichtbar bleiben.
+        surfaceVariant = if (dark) Color(0xFF3A3A3A) else Color(0xFFCCCCCC), onSurfaceVariant = fg,
+        surfaceBright = bg, surfaceDim = bg,
+        surfaceContainerLowest = bg, surfaceContainerLow = bg, surfaceContainer = bg,
+        surfaceContainerHigh = bg, surfaceContainerHighest = bg,
+        outline = fg, outlineVariant = fg,
+        secondaryContainer = fg, onSecondaryContainer = bg,
+        primaryContainer = if (dark) Color(0xFF2A2A2A) else Color(0xFFE0E0E0), onPrimaryContainer = fg,
+    )
+}
+
+/** Farben für Werte mit Bedeutung, passend zu Design, Farbsehschwäche und Kontrast. */
+fun statusColors(scheme: ColorScheme, dark: Boolean, vision: ColorVision, highContrast: Boolean): StatusColors {
+    visionColors(vision, dark)?.let { v -> return StatusColors(v.positive, v.positiveContainer, v.onPositiveContainer) }
+    val pos = when {
+        highContrast -> if (dark) Brand.Green else Color(0xFF1B5E00)
+        dark -> Brand.Green
+        else -> Brand.GreenOnLight
+    }
+    // Auch bei hohem Kontrast grün hinterlegt, wie in den Farbsehen-Varianten; Text in voller Schriftfarbe.
+    return StatusColors(pos, Color(if (dark) 0xFF1F3A0A else 0xFFE4FFD1), scheme.onSurface)
+}
+
+/** Baut das Farbschema aus Grundschema, Farbsehschwäche und Kontrast. */
+fun adjustScheme(base: ColorScheme, dark: Boolean, vision: ColorVision, highContrast: Boolean): ColorScheme {
+    var s = base
+    visionColors(vision, dark)?.let { v ->
+        s = s.copy(
+            error = v.error, errorContainer = v.errorContainer, onErrorContainer = v.onErrorContainer,
+            tertiary = v.pause, tertiaryContainer = v.pauseContainer, onTertiaryContainer = v.onPauseContainer,
+        )
+    }
+    if (highContrast) {
+        s = s.highContrast(dark)
+        if (vision == ColorVision.STANDARD) s = s.copy(error = if (dark) Color(0xFFFF8A80) else Color(0xFF8B0000))
+    }
+    return s
+}
+
 @Composable
 fun TikrTheme(content: @Composable () -> Unit) {
     val settings by LocalContainer.current.settings.settings.collectAsStateWithLifecycle()
@@ -106,14 +218,19 @@ fun TikrTheme(content: @Composable () -> Unit) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    CompositionLocalProvider(LocalDarkTheme provides dark) {
-        val context = LocalContext.current
-        val scheme = when {
-            settings.dynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            dark -> DarkColors
-            else -> LightColors
-        }
+    val context = LocalContext.current
+    val base = when {
+        settings.dynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        dark -> DarkColors
+        else -> LightColors
+    }
+    val scheme = adjustScheme(base, dark, settings.colorVision, settings.highContrast)
+    CompositionLocalProvider(
+        LocalDarkTheme provides dark,
+        LocalHighContrast provides settings.highContrast,
+        LocalStatusColors provides statusColors(scheme, dark, settings.colorVision, settings.highContrast),
+    ) {
         MaterialTheme(colorScheme = scheme, content = content)
     }
 }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_title">Доступність</string>
+    <string name="a11y_colors">Сприйняття кольорів</string>
+    <string name="a11y_colors_standard">Стандартне</string>
+    <string name="a11y_colors_red_green">Безпечно для червоно-зеленого</string>
+    <string name="a11y_colors_blue_yellow">Безпечно для синьо-жовтого</string>
+    <string name="a11y_colors_hint">Замінює червоний і зелений (або синій і жовтий) кольорами, які залишаються розрізненними при цьому порушенні кольоросприйняття. Символи ✓ і ▲/▼ завжди додатково показують значення.</string>
+    <string name="a11y_high_contrast">Висока контрастність</string>
+    <string name="a11y_high_contrast_hint">Чисті чорний і білий, чіткіший текст і рамки навколо карток і кнопок.</string>
+    <string name="a11y_summary">доступність</string>
+    <string name="a11y_target_reached">Денну мету досягнуто</string>
+    <string name="a11y_balance_plus">Сальдо плюс %1$s</string>
+    <string name="a11y_balance_minus">Сальдо мінус %1$s</string>
+</resources>

@@ -10,6 +10,9 @@ import java.util.UUID
 /** Hell, dunkel oder wie im System eingestellt. */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** Farben für Farbsehschwächen: Standard, Rot-Grün-sicher (Blau/Orange) oder Blau-Gelb-sicher (Türkis/Magenta). */
+enum class ColorVision { STANDARD, RED_GREEN, BLUE_YELLOW }
+
 data class AppSettings(
     val deviceId: String,
     /** Wöchentliche Sollarbeitszeit in Minuten. */
@@ -31,6 +34,10 @@ data class AppSettings(
     val minEntryMinutes: Int = 1,
     /** Benachrichtigen, wenn ein Problem mit einer Verbindung länger als einen Tag besteht. */
     val notifyProblems: Boolean = false,
+    /** Barrierefreiheit: Farben für Farbsehschwächen. */
+    val colorVision: ColorVision = ColorVision.STANDARD,
+    /** Barrierefreiheit: hoher Kontrast (reines Weiß/Schwarz, dunklere Schrift, Rahmen). */
+    val highContrast: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
@@ -59,6 +66,8 @@ class SettingsStore(context: Context) {
             dynamicColors = prefs.getBoolean("dynamic_colors", false),
             minEntryMinutes = prefs.getInt("min_entry_minutes", defaults.minEntryMinutes),
             notifyProblems = prefs.getBoolean("notify_problems", false),
+            colorVision = prefs.getString("color_vision", null)?.let { runCatching { ColorVision.valueOf(it) }.getOrNull() } ?: ColorVision.STANDARD,
+            highContrast = prefs.getBoolean("high_contrast", false),
         )
     }
 
@@ -75,6 +84,8 @@ class SettingsStore(context: Context) {
             .putBoolean("dynamic_colors", next.dynamicColors)
             .putInt("min_entry_minutes", next.minEntryMinutes)
             .putBoolean("notify_problems", next.notifyProblems)
+            .putString("color_vision", next.colorVision.name)
+            .putBoolean("high_contrast", next.highContrast)
             .apply()
         state.value = next
     }

@@ -34,6 +34,7 @@ class TMetricEntryImport(
     private val http: OkHttpClient,
     private val baseUrl: String = TMetricClient.BASE_URL,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val colors: () -> List<Long> = { ProjectColors },
 ) {
     enum class State {
         /** Neu, wird vorausgewählt. */
@@ -143,7 +144,7 @@ class TMetricEntryImport(
         val local = repo.observeProjects().first()
         val candidate = TMetricImport.candidates(listOf(remote.copy(active = true)), local, config.projectMap).single()
         val id = candidate.existingId
-            ?: TMetricImport.apply(repo, listOf(remote), repo.observeClients().first(), ProjectColors, local.size).keys.single()
+            ?: TMetricImport.apply(repo, listOf(remote), repo.observeClients().first(), colors(), local.size).keys.single()
         return id to config.copy(projectMap = config.projectMap + (id to remote.id), excludedProjects = config.excludedProjects - id)
     }
 

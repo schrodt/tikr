@@ -370,7 +370,8 @@ private fun LoginCard(onConnected: (NextcloudAccount) -> Unit, onError: (String)
     }
 
     Card(
-        Modifier.fillMaxWidth(),
+        border = hcBorderStroke(),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -443,7 +444,8 @@ private fun LoginCard(onConnected: (NextcloudAccount) -> Unit, onError: (String)
 @Composable
 private fun AccountCard(account: NextcloudAccount, onDisconnect: () -> Unit) {
     Card(
-        Modifier.fillMaxWidth(),
+        border = hcBorderStroke(),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -466,7 +468,7 @@ private fun FeatureCard(
     subtitle: String,
     content: @Composable () -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), border = hcBorderStroke()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 icon()
