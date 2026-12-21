@@ -3,6 +3,7 @@ package app.tikr.docs
 import app.tikr.i18n.trPlural
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import app.tikr.nextcloud.NextcloudAccount
 import app.tikr.integration.WebhookConfig
 import app.tikr.integration.PayloadJson
@@ -105,7 +106,12 @@ abstract class DocsScreenshotsBase {
     private fun waitForText(text: String, substring: Boolean = false) =
         compose.waitUntil(10_000) { compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun tab(id: Int) = compose.onAllNodesWithText(tr(id)).onLast().performClick()
+    /** Reiter der Navigation (unten im Hochformat, an der Seite im Querformat), nicht gleichlautender Text im Inhalt. */
+    private fun tab(id: Int) {
+        val route = mapOf(R.string.nav_today to "timer", R.string.nav_entries to "entries", R.string.nav_reports to "reports",
+            R.string.nav_projects to "manage", R.string.nav_settings to "settings").getValue(id)
+        compose.onNodeWithTag("nav_$route").performClick()
+    }
 
     private fun shot(name: String) {
         compose.waitForIdle()

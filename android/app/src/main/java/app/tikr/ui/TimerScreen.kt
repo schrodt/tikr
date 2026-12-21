@@ -156,15 +156,9 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
             })
         },
     ) { padding ->
-        Column(
-            Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            // ------------------------------------------------------------ Hauptkarte
+        val wide = isWideLayout()
+        // ------------------------------------------------------------ Hauptkarte
+        val mainCard: @Composable () -> Unit = {
             ElevatedCard(
                 shape = RoundedCornerShape(28.dp),
                 colors = CardDefaults.elevatedCardColors(
@@ -192,7 +186,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                         active = r != null,
                         description = "$ringWorked. $ringStatus",
                     ) {
-                        Text(Fmt.clock(todaySeconds), fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
+                        Text(Fmt.clock(todaySeconds), fontSize = if (isCompactHeight()) 30.sp else 36.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             if (dailyTarget > 0) stringResource(R.string.today_of_target, Fmt.duration(dailyTarget)) else stringResource(R.string.today_day_off),
                             color = MaterialTheme.colorScheme.outline,
@@ -311,7 +305,8 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                     }
                 }
             }
-
+        }
+        val details: @Composable () -> Unit = {
             // ------------------------------------------------------------ Schnellstart / Projekt wechseln
             QuickSwitch(
                 recent = recentIds.mapNotNull { id -> projects.firstOrNull { it.project.id == id && !it.project.archived } }
@@ -363,7 +358,35 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
 
             // ------------------------------------------------------------ Unterstützen (#7)
             SupportHintCard()
-            Spacer(Modifier.height(16.dp))
+        }
+        if (wide) {
+            // Querformat: links Uhr und Stempeln, rechts Schnellstart, Woche und Projekte.
+            Row(
+                Modifier.padding(padding).fillMaxSize().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) { mainCard(); Spacer(Modifier.height(16.dp)) }
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) { details(); Spacer(Modifier.height(16.dp)) }
+            }
+        } else {
+            Column(
+                Modifier
+                    .padding(padding)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                mainCard()
+                details()
+                Spacer(Modifier.height(16.dp))
+            }
         }
     }
 }
@@ -397,7 +420,7 @@ private fun ProgressRing(
     // TalkBack liest den Ring als einen Satz vor; die sekündlich laufende Uhr wird nicht einzeln angesagt.
     val reached = if (target in 1..worked) stringResource(R.string.a11y_target_reached) else null
     val spoken = listOfNotNull(description, reached).joinToString(". ")
-    Box(Modifier.size(240.dp).readAs(spoken), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(if (isCompactHeight()) 200.dp else 240.dp).readAs(spoken), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 18.dp.toPx()
             val inset = stroke / 2
