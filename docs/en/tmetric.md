@@ -49,8 +49,8 @@ tikr shows **projects without a TMetric project** in the TMetric settings and in
 - **don't send** until the project is mapped.
 
 **Projects archived in TMetric:** If a mapped project is archived in TMetric, TMetric rejects all entries on it.
-tikr therefore checks whether the mapped projects can still be booked when sending (at most every six hours) and
-when you open the TMetric settings. If one is archived, a notice appears in the Options overview, and the TMetric
+tikr therefore checks whether the mapped projects can still be booked once a day in the background, when sending
+(at most every six hours) and when you open the TMetric settings. If one is archived, a notice appears in the Options overview, and the TMetric
 settings show a card with two options:
 
 - **Archive in tikr:** the project also disappears from the selection in tikr.
