@@ -4,12 +4,12 @@
     <string name="whats_new_ok">Adelante</string>
     <string name="whats_new_settings">Novedades de la versión %1$s</string>
     <string-array name="whats_new_0_7_0">
-        <item>Accesibilidad: colores para daltonismo rojo-verde y azul-amarillo, alto contraste y vibración al fichar (Opciones → Apariencia).</item>
-        <item>Mejor compatibilidad con TalkBack; tikr respeta el ajuste de Android «Quitar animaciones».</item>
-        <item>Nuevo apartado «Calendarios» en Conexiones: sugerencias de tiempo de trabajo a partir de calendarios del dispositivo y cuentas CalDAV (p. ej. iCloud, mailbox.org).</item>
-        <item>Los calendarios de Nextcloud ahora también se eligen en la página «Calendarios».</item>
-        <item>Tu propio servidor tiene ahora su propio apartado en Conexiones.</item>
-        <item>Búsqueda en la vista de proyectos.</item>
-        <item>TMetric: los proyectos archivados en TMetric se detectan y se indican con claridad.</item>
+        <item>Accesibilidad\nColores para daltonismo rojo-verde y azul-amarillo, alto contraste, vibración al fichar y mejor compatibilidad con TalkBack. Está en Opciones → Apariencia → Accesibilidad.</item>
+        <item>Calendarios\nLas sugerencias de horas de trabajo ahora también llegan de los calendarios del dispositivo y de cuentas CalDAV como iCloud o mailbox.org. Todos los calendarios, también los de Nextcloud, se eligen en Opciones → Conexiones → Calendarios.</item>
+        <item>Servidor propio\nAhora tiene su propio apartado en Conexiones. Sigue siendo posible usar varios servidores.</item>
+        <item>Búsqueda de proyectos\nCampo de búsqueda para proyectos, clientes y etiquetas.</item>
+        <item>Horizontal\nEn horizontal y en tabletas, la navegación pasa al lateral y Hoy muestra dos columnas.</item>
+        <item>TMetric\nLos proyectos archivados en TMetric se detectan y se indican con un mensaje claro.</item>
+        <item>Bueno saber\ntikr solo pide acceso al calendario cuando usas calendarios del dispositivo. Los nuevos ajustes se incluyen en la copia de seguridad.</item>
     </string-array>
 </resources>

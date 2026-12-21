@@ -4,12 +4,12 @@
     <string name="whats_new_ok">C’est parti</string>
     <string name="whats_new_settings">Nouveautés de la version %1$s</string>
     <string-array name="whats_new_0_7_0">
-        <item>Accessibilité : couleurs pour le daltonisme rouge-vert et bleu-jaune, contraste élevé et vibration au pointage (Options → Apparence).</item>
-        <item>Meilleure prise en charge de TalkBack ; tikr respecte le réglage Android « Supprimer les animations ».</item>
-        <item>Nouvelle rubrique « Calendriers » dans Connexions : suggestions de temps de travail à partir des calendriers de l’appareil et de comptes CalDAV (p. ex. iCloud, mailbox.org).</item>
-        <item>Les calendriers Nextcloud se choisissent désormais aussi sur la page « Calendriers ».</item>
-        <item>Votre propre serveur a maintenant sa propre rubrique dans Connexions.</item>
-        <item>Recherche dans la vue Projets.</item>
-        <item>TMetric : les projets archivés dans TMetric sont détectés et signalés clairement.</item>
+        <item>Accessibilité\nCouleurs adaptées au daltonisme rouge-vert et bleu-jaune, contraste élevé, vibration au pointage et meilleure prise en charge de TalkBack. À retrouver dans Options → Apparence → Accessibilité.</item>
+        <item>Calendriers\nLes suggestions de temps de travail proviennent désormais aussi des calendriers de l’appareil et de comptes CalDAV comme iCloud ou mailbox.org. Tous les calendriers, y compris ceux de Nextcloud, se choisissent dans Options → Connexions → Calendriers.</item>
+        <item>Serveur personnel\nDispose désormais de sa propre entrée dans Connexions. Plusieurs serveurs restent possibles.</item>
+        <item>Recherche de projets\nChamp de recherche pour les projets, clients et étiquettes.</item>
+        <item>Paysage\nEn mode paysage et sur tablette, la navigation passe sur le côté et Aujourd’hui s’affiche sur deux colonnes.</item>
+        <item>TMetric\nLes projets archivés dans TMetric sont détectés et signalés clairement.</item>
+        <item>Bon à savoir\ntikr ne demande l’accès au calendrier que si vous utilisez les calendriers de l’appareil. Les nouveaux réglages sont inclus dans la sauvegarde.</item>
     </string-array>
 </resources>

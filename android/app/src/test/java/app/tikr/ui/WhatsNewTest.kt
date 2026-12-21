@@ -78,7 +78,12 @@ class WhatsNewDialogTest {
             }
         }
         compose.onNodeWithText(res.getString(R.string.whats_new_title, "0.7.0")).assertExists()
-        notes.forEach { compose.onNodeWithText(it).assertExists() }
+        notes.forEach { note ->
+            val (head, body) = WhatsNew.split(note)
+            assertNotNull(head)
+            compose.onNodeWithText(head!!, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText(body, useUnmergedTree = true).assertExists()
+        }
         compose.onNodeWithText(res.getString(R.string.whats_new_ok)).performClick()
         compose.waitForIdle()
         assertFalse(open)
