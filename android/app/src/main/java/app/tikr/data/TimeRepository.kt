@@ -1,5 +1,8 @@
 package app.tikr.data
 
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+import app.tikr.data.db.DayOffEntity
 import androidx.room.withTransaction
 import app.tikr.R
 import app.tikr.i18n.tr
@@ -84,6 +87,17 @@ class TimeRepository(
     suspend fun getAll() = entries.getAll()
     suspend fun getEntry(id: String) = entries.getDetails(id)
     fun observeProjects() = catalog.observeProjects()
+
+    // ------------------------------------------------------------ Tage ohne Soll (#64)
+
+    /** Markierte Tage, neuester zuerst. */
+    fun observeDaysOff(): Flow<List<LocalDate>> = catalog.observeDaysOff().map { list -> list.mapNotNull(::parseDay) }
+
+    suspend fun daysOff(): Set<LocalDate> = catalog.daysOff().mapNotNull(::parseDay).toSet()
+
+    suspend fun setDayOff(date: LocalDate, off: Boolean) = catalog.upsertDayOff(DayOffEntity(date.toString(), off, clock()))
+
+    private fun parseDay(text: String) = runCatching { LocalDate.parse(text) }.getOrNull()
     fun observeClients() = catalog.observeClients()
     fun observeTags() = catalog.observeTags()
     fun observeRecentProjectIds(limit: Int = 5) = entries.observeRecentProjectIds(limit)
@@ -328,6 +342,7 @@ class TimeRepository(
             clients = sync.clients(),
             projects = sync.projects(),
             tags = sync.tags(),
+            daysOff = sync.daysOff().sortedBy { it.date },
             entries = sync.entries().map { SyncEntry(it, tagsByEntry[it.id].orEmpty().sorted()) },
             tombstones = sync.tombstones(),
         )
@@ -355,6 +370,7 @@ class TimeRepository(
         sync.deleteProjects(plan.deleteProjects)
         sync.deleteClients(plan.deleteClients)
         sync.deleteTags(plan.deleteTags)
+        sync.upsertDaysOff(plan.upsertDaysOff)
         sync.upsertClients(plan.upsertClients)
         sync.upsertTags(plan.upsertTags)
         sync.upsertProjects(plan.upsertProjects)

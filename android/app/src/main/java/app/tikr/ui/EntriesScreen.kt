@@ -91,6 +91,7 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
                 modifier = Modifier.padding(horizontal = 16.dp)
                     .readAs(pluralStringResource(R.plurals.entries_total, entries.size, Fmt.spoken(total), entries.size)),
             )
+            if (period.from == period.to) DayOffSwitch(period.from, Modifier.padding(horizontal = 16.dp))
             if (entries.isEmpty()) {
                 Text(
                     stringResource(R.string.entries_empty),

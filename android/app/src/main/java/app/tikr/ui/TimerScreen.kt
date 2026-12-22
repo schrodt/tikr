@@ -131,7 +131,8 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
     // Arbeitszeit; Privates (#63) läuft getrennt und zählt nicht zum Soll.
     val todaySeconds = todayEntries.filter { !isPrivate(it) }.sumOf { netSeconds(it, now) }
     val privateSeconds = todayEntries.filter { isPrivate(it) }.sumOf { netSeconds(it, now) }
-    val dailyTarget = Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, today)
+    val daysOff by remember { repo.observeDaysOff() }.collectAsStateWithLifecycle(emptyList())
+    val dailyTarget = Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, today, daysOff.toSet())
     val r = running
     val paused = r?.entry?.pauseStartedAtMs != null
     val snackbar = LocalSnackbar.current
@@ -366,7 +367,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                 week = week,
                 today = today,
                 secondsByDay = weekEntries.filter { !isPrivate(it) }.groupBy { dayOf(it) }.mapValues { (_, l) -> l.sumOf { netSeconds(it, now) } },
-                targetFor = { Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, it) },
+                targetFor = { Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, it, daysOff.toSet()) },
             )
 
             // ------------------------------------------------------------ Projekte heute

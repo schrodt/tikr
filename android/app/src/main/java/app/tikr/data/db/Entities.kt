@@ -132,6 +132,18 @@ class BreakConverters {
 }
 
 /** Merkt sich Löschungen, damit sie beim Gerätesync auf andere Geräte übertragen werden. */
+/**
+ * Tag ohne Soll (#64): [date] als ISO-Datum. Entfernen setzt [off] auf false, damit Geräteabgleich und eine
+ * spätere Vorgabe von außen wissen, dass die Wahl von Hand kam.
+ */
+@Serializable
+@Entity(tableName = "days_off")
+data class DayOffEntity(
+    @PrimaryKey val date: String,
+    val off: Boolean = true,
+    val updatedAt: Long = 0,
+)
+
 @Serializable
 @Entity(tableName = "tombstones")
 data class TombstoneEntity(

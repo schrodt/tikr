@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="day_off_switch">День без норми</string>
+    <string name="days_off_title">Дні без норми</string>
+    <string name="days_off_hint">У ці дні немає денної норми; записаний час рахується як понаднормовий.</string>
+    <string name="days_off_add">Додати день</string>
+    <string name="days_off_remove">Прибрати %1$s</string>
+    <string name="days_off_show_older">Показати давніші дні</string>
+</resources>

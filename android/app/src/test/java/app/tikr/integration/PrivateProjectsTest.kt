@@ -103,6 +103,25 @@ class PrivateProjectsTest {
     }
 
     @Test
+    fun daysWithoutTargetAreKeptAndMerged() = runBlocking {
+        var now = 10L
+        val timed = TimeRepository(db, SettingsStore(ctx), "test", {}, clock = { now })
+        val day = LocalDate.of(2027, 1, 1) // Freitag
+        val workdays = setOf(DayOfWeek.FRIDAY)
+        timed.setDayOff(day, true)
+        assertEquals(setOf(day), timed.daysOff())
+        assertEquals(0L, Reports.dailyTargetSeconds(480, workdays, day, timed.daysOff()))
+        // Ein älterer Stand von einem anderen Gerät hebt die spätere Wahl nicht auf, ein neuerer schon.
+        val remote = timed.exportSnapshot()
+        now = 20L
+        timed.setDayOff(day, false)
+        timed.mergeRemote(remote)
+        assertTrue(timed.daysOff().isEmpty())
+        timed.mergeRemote(remote.copy(daysOff = remote.daysOff.map { it.copy(updatedAt = 30) }))
+        assertEquals(setOf(day), timed.daysOff())
+    }
+
+    @Test
     fun privateTimeGetsNoLegalBreakAndNoTarget() = runBlocking {
         var now = 0L
         val store = SettingsStore(ctx)

@@ -38,6 +38,11 @@ The home screen for your working day.
 breaks) are discarded when you stop or switch projects. You set the minimum duration under *Options →
 Working time*; 0 turns this off. Entries you create by hand are never affected.
 
+**Day without target:** For public holidays, vacation or sickness – tikr does not ask for the reason. Mark days
+under *Options → Working time → Days without target* (also in advance) or under *Entries* in the day view. On these
+days the daily target is zero, logged time counts as extra, and there is no clock-in reminder. The days are part of
+backup and device sync; nothing is sent to any connection.
+
 ## Entries
 
 All tracked times as a list, by **Day**, **Week** or **Month**. Use the arrows to page through.

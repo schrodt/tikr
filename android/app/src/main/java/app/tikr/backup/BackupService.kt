@@ -112,7 +112,11 @@ class BackupService(
             val local = repo.exportSnapshot()
             val target = when (mode) {
                 ImportMode.MERGE -> SyncMerge.merge(local, incoming, now, settings.current.deviceId)
-                ImportMode.REPLACE -> keepRunning(local, incoming)
+                // Ersetzen: Tage, die das Backup nicht kennt, sind danach nicht mehr markiert.
+                ImportMode.REPLACE -> keepRunning(local, incoming).let { t ->
+                    val known = t.daysOff.map { it.date }.toSet()
+                    t.copy(daysOff = t.daysOff + local.daysOff.filter { it.date !in known }.map { it.copy(off = false, updatedAt = now) })
+                }
             }
             val plan = SyncMerge.plan(local, target)
             repo.applySyncPlan(plan)

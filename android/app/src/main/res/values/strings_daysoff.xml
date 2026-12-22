@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="day_off_switch">Day without target</string>
+    <string name="days_off_title">Days without target</string>
+    <string name="days_off_hint">No daily target on these days; time you log counts as extra.</string>
+    <string name="days_off_add">Add day</string>
+    <string name="days_off_remove">Remove %1$s</string>
+    <string name="days_off_show_older">Show older days</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="day_off_switch">Dzień bez normy</string>
+    <string name="days_off_title">Dni bez normy</string>
+    <string name="days_off_hint">W te dni nie ma normy dziennej; zapisany czas liczy się jako nadwyżka.</string>
+    <string name="days_off_add">Dodaj dzień</string>
+    <string name="days_off_remove">Usuń %1$s</string>
+    <string name="days_off_show_older">Pokaż starsze dni</string>
+</resources>

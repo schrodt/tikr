@@ -1,6 +1,7 @@
 package app.tikr.sync
 
 import app.tikr.data.db.ClientEntity
+import app.tikr.data.db.DayOffEntity
 import app.tikr.data.db.ProjectEntity
 import app.tikr.data.db.TagEntity
 import app.tikr.data.db.TimeEntryEntity
@@ -22,6 +23,7 @@ data class Snapshot(
     val tags: List<TagEntity> = emptyList(),
     val entries: List<SyncEntry> = emptyList(),
     val tombstones: List<TombstoneEntity> = emptyList(),
+    val daysOff: List<DayOffEntity> = emptyList(),
 ) {
     companion object {
         const val FORMAT = 1
@@ -77,6 +79,10 @@ object SyncMerge {
                 SyncEntry(entry, e.tagIds.filter { it in tagIds })
             }
 
+        val daysOff = (local.daysOff + remote.daysOff)
+            .groupBy { it.date }
+            .map { (_, list) -> list.maxBy { it.updatedAt } }
+
         // Nur Löschmarker behalten, die noch etwas bewirken oder weiterzugeben sind.
         val alive = (clients.map { it.id } + tags.map { it.id } + projects.map { it.id } + entries.map { it.entry.id })
             .toSet()
@@ -90,6 +96,7 @@ object SyncMerge {
             tags = tags.sortedBy { it.id },
             entries = entries.sortedBy { it.entry.startEpochMs },
             tombstones = keptTombstones.sortedBy { it.id },
+            daysOff = daysOff.sortedBy { it.date },
         )
     }
 
@@ -104,9 +111,10 @@ object SyncMerge {
         val deleteTags: List<String>,
         val deleteEntries: List<String>,
         val tombstones: List<TombstoneEntity>,
+        val upsertDaysOff: List<DayOffEntity> = emptyList(),
     ) {
         val changeCount get() = upsertClients.size + upsertProjects.size + upsertTags.size + upsertEntries.size +
-            deleteClients.size + deleteProjects.size + deleteTags.size + deleteEntries.size
+            deleteClients.size + deleteProjects.size + deleteTags.size + deleteEntries.size + upsertDaysOff.size
     }
 
     fun plan(local: Snapshot, merged: Snapshot): Plan {
@@ -130,6 +138,7 @@ object SyncMerge {
             deleteTags = removed(local.tags, merged.tags) { it.id },
             deleteEntries = removed(local.entries, merged.entries) { it.entry.id },
             tombstones = merged.tombstones,
+            upsertDaysOff = changed(local.daysOff, merged.daysOff) { it.date },
         )
     }
 }
