@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">Projectoverzicht</string>
+    <string name="conn_type_overview_desc">Laadt gedeelde projecten uit een lijst en stuurt alleen hun tijd daarheen.</string>
+    <string name="overview_url">Adres</string>
+    <string name="overview_url_hint">HTTPS; tikr voegt /projects en /events toe</string>
+    <string name="overview_token">Toegangstoken</string>
+    <string name="overview_person">Persoon</string>
+    <string name="overview_person_hint">bijv. je Nextcloud-gebruikersnaam; staat bij elke registratie. Zonder wordt niets verzonden.</string>
+    <string name="overview_error_https">Het projectoverzicht heeft een https://-adres nodig.</string>
+    <string name="overview_error_format">De projectlijst heeft een onbekend formaat.</string>
+    <string name="overview_error_person">Vul een persoon in bij de instellingen van het projectoverzicht.</string>
+    <string name="overview_line">Orderregel</string>
+    <string name="overview_no_line">Geen regel</string>
+    <string name="overview_type">Soort tijd</string>
+    <string name="overview_shared_hint">Gedeeld project uit het projectoverzicht. Naam en klant worden daar beheerd.</string>
+    <string name="overview_shared_label">Gedeeld %1$s</string>
+    <string name="target_kind_overview">Gedeelde projecten</string>
+</resources>

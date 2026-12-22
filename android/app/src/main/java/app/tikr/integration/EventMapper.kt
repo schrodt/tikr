@@ -46,13 +46,15 @@ object EventMapper {
             project = project,
             createdAt = isoAt(e.createdAt, zone),
             updatedAt = isoAt(e.updatedAt, zone),
+            orderLine = e.orderLine,
+            timeType = e.timeType,
             sendToTMetric = e.sendToTMetric,
             breaks = e.breaks.map { BreakDto(isoAt(it.startMs, zone), isoAt(it.endMs, zone)) },
         )
     }
 
     /** Für Löschmeldungen an abgewählte Ziele (#55): ohne Projekt, Notiz und Tags. */
-    fun EntryDto.withoutContent() = copy(project = null, note = "", tags = emptyList())
+    fun EntryDto.withoutContent() = copy(project = null, note = "", tags = emptyList(), orderLine = null, timeType = null)
 
     fun toEvent(
         type: EventType,

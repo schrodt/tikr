@@ -42,6 +42,9 @@ object ConnectorFactory {
                 account = { (context.applicationContext as? app.tikr.TikrApp)?.container?.nextcloudStore?.current?.account },
                 http = sharedHttpClient,
             )
+            ConnectorType.PROJECT_OVERVIEW -> app.tikr.overview.OverviewStore.config(entity).let {
+                app.tikr.overview.OverviewConnector(it, app.tikr.overview.OverviewClient(sharedHttpClient, it))
+            }
             null -> null
         }
 
@@ -49,6 +52,10 @@ object ConnectorFactory {
         if (eventType == EventType.TEST.wire) return true
         // TMetric braucht alle Ereignisse (laufender Timer, Pausen); eine alte Auswahl wird ignoriert.
         if (entity.type == ConnectorType.TMETRIC.name) return true
+        // Die Projektübersicht kennt nur abgeschlossene Einträge.
+        if (entity.type == ConnectorType.PROJECT_OVERVIEW.name) {
+            return eventType !in setOf(EventType.TIMER_STARTED.wire, EventType.PAUSE_STARTED.wire, EventType.PAUSE_ENDED.wire)
+        }
         val filter = entity.eventFilter.split(',').map { it.trim() }.filter { it.isNotEmpty() }
         return filter.isEmpty() || eventType in filter
     }

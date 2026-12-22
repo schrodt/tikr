@@ -58,6 +58,8 @@ import app.tikr.i18n.trPlural
 import app.tikr.integration.BroadcastConfig
 import app.tikr.integration.ConnectorFactory
 import app.tikr.integration.ConnectorType
+import app.tikr.overview.OverviewClient
+import app.tikr.overview.OverviewConfig
 import app.tikr.integration.DeliveryResult
 import app.tikr.integration.EventType
 import app.tikr.integration.PayloadJson
@@ -137,6 +139,11 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
     }
     val tmetric = PayloadJson.decodeFromString(TMetricConfig.serializer(), tmetricJson)
 
+    // Projektübersicht (als JSON gehalten wie TMetric)
+    var overviewJson by rememberSaveable {
+        mutableStateOf(PayloadJson.encodeToString(OverviewConfig.serializer(), OverviewConfig()))
+    }
+    val overview = PayloadJson.decodeFromString(OverviewConfig.serializer(), overviewJson)
     var showSecrets by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
@@ -164,6 +171,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
             }
             ConnectorType.TMETRIC -> tmetricJson = c.configJson
             ConnectorType.NEXTCLOUD_CALENDAR -> Unit // eigener Bildschirm
+            ConnectorType.PROJECT_OVERVIEW -> overviewJson = c.configJson
         }
         loaded = true
     }
@@ -191,6 +199,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
             )
             ConnectorType.TMETRIC -> tmetricJson
             ConnectorType.NEXTCLOUD_CALENDAR -> error("Wird im Nextcloud-Bildschirm eingerichtet")
+            ConnectorType.PROJECT_OVERVIEW -> overviewJson
         }
         return ConnectorEntity(
             id = id, name = name.trim().ifEmpty { type.label }, type = type.name, enabled = enabled,
@@ -203,6 +212,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
         ConnectorType.BROADCAST -> action.isNotBlank()
         ConnectorType.TMETRIC -> tmetric.token.isNotBlank() && tmetric.accountId != 0L
         ConnectorType.NEXTCLOUD_CALENDAR -> false
+        ConnectorType.PROJECT_OVERVIEW -> OverviewClient.allowed(overview.url) && overview.token.isNotBlank()
     }
 
     var pending by remember { mutableStateOf<Triple<ConnectorEntity, ConnectorEntity, List<TargetStep>>?>(null) }
@@ -246,7 +256,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                 Switch(enabled, { enabled = it })
             }
 
-            if (type != ConnectorType.TMETRIC) {
+            if (type != ConnectorType.TMETRIC && type != ConnectorType.PROJECT_OVERVIEW) {
             Text(stringResource(R.string.conn_events_hint), style = MaterialTheme.typography.bodyMedium)
             val selected = events.split(',').filter { it.isNotBlank() }.toSet()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -331,12 +341,22 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                     connectorId = if (isNew) null else id,
                 )
                 ConnectorType.NEXTCLOUD_CALENDAR -> Unit
+                ConnectorType.PROJECT_OVERVIEW -> {
+                    // Nextcloud-Benutzername als Vorschlag für die Person.
+                    val nextcloudUser = container.nextcloudStore.current.account?.loginName
+                    LaunchedEffect(loaded) {
+                        if (isNew && overview.person.isBlank() && !nextcloudUser.isNullOrBlank()) {
+                            overviewJson = PayloadJson.encodeToString(OverviewConfig.serializer(), overview.copy(person = nextcloudUser))
+                        }
+                    }
+                    OverviewSection(overview) { overviewJson = PayloadJson.encodeToString(OverviewConfig.serializer(), it) }
+                }
             }
 
             testResult?.let {
                 Text(it, color = if (it.startsWith("OK")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
             }
-            if (!isNew) ConnectionProjectDefaults(id)
+            if (!isNew && type != ConnectorType.PROJECT_OVERVIEW) ConnectionProjectDefaults(id)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     enabled = valid && !testing,
@@ -370,6 +390,8 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                                 return@launch
                             }
                             repo.saveConnector(built)
+                            // Wartende Einträge (z. B. fehlende Person) gleich noch einmal versuchen.
+                            if (type == ConnectorType.PROJECT_OVERVIEW) repo.retryWaiting(built.id)
                             onDone()
                         }
                     },

@@ -146,10 +146,12 @@ fun ManageScreen() {
                                 title = if (p.project.archived) stringResource(R.string.manage_archived_suffix, p.project.name) else p.project.name,
                                 subtitle = listOfNotNull(
                                     if (p.project.isPrivate) stringResource(R.string.label_private_short) else null,
+                                    app.tikr.overview.overviewNumber(p.project.externalRef)?.let { stringResource(R.string.overview_shared_label, it) },
                                     p.client?.name,
                                     p.project.hourlyRate?.let { Fmt.money(it) + "/h" },
                                     if (p.project.billable) stringResource(R.string.manage_billable_lower) else null,
-                                    p.project.externalRef?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.manage_ref, it) },
+                                    p.project.externalRef?.takeIf { it.isNotBlank() && app.tikr.overview.overviewNumber(it) == null }
+                                        ?.let { stringResource(R.string.manage_ref, it) },
                                 ).joinToString(" · "),
                                 color = p.project.color,
                                 onClick = { editProject = p.project },
@@ -265,6 +267,8 @@ internal fun ProjectDialog(
     val projectId = remember { project.id.ifEmpty { java.util.UUID.randomUUID().toString() } }
     var targetChoices by remember { mutableStateOf(emptyMap<String, Boolean>()) }
     var private by remember { mutableStateOf(project.isPrivate) }
+    // Geteilte Projekte pflegt die Projektübersicht: Name und Kunde sind hier fest.
+    val shared = rememberOverview() != null && app.tikr.overview.overviewNumber(project.externalRef) != null
     val allProjects by container.repository.observeProjects().collectAsStateWithLifecycle(emptyList())
     // Projektangaben, wie sie nach dem Speichern gelten.
     fun edited() = project.copy(id = projectId, isPrivate = private, externalRef = ref.trim().ifEmpty { null })
@@ -319,16 +323,25 @@ internal fun ProjectDialog(
         title = { Text(title ?: stringResource(if (project.id.isEmpty()) R.string.manage_project_new else R.string.manage_project_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.common_name)) }, singleLine = true)
+                if (shared) {
+                    Text(stringResource(R.string.overview_shared_hint), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.outline)
+                }
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.common_name)) }, singleLine = true,
+                    readOnly = shared, enabled = !shared)
                 val clientOptions = listOf<ClientEntity?>(null) + clients.filter { !it.archived || it.id == clientId }
                 val noClient = stringResource(R.string.manage_no_client)
-                SimpleDropdown(
-                    label = stringResource(R.string.common_client),
-                    options = clientOptions,
-                    selected = clients.firstOrNull { it.id == clientId },
-                    optionLabel = { it?.name ?: noClient },
-                    onSelect = { clientId = it?.id },
-                )
+                if (shared) {
+                    Text(stringResource(R.string.common_client) + ": " + (clients.firstOrNull { it.id == clientId }?.name ?: noClient))
+                } else {
+                    SimpleDropdown(
+                        label = stringResource(R.string.common_client),
+                        options = clientOptions,
+                        selected = clients.firstOrNull { it.id == clientId },
+                        optionLabel = { it?.name ?: noClient },
+                        onSelect = { clientId = it?.id },
+                    )
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     projectColors().forEach { c ->
                         Box(
@@ -349,9 +362,9 @@ internal fun ProjectDialog(
                     label = { Text(stringResource(R.string.manage_hourly_rate)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
-                OutlinedTextField(ref, { ref = it }, label = { Text(stringResource(R.string.manage_external_ref)) }, singleLine = true,
+                if (!shared) OutlinedTextField(ref, { ref = it }, label = { Text(stringResource(R.string.manage_external_ref)) }, singleLine = true,
                     supportingText = { Text(stringResource(R.string.manage_external_ref_hint)) })
-                Row(Modifier.fillMaxWidth().toggleable(private, role = androidx.compose.ui.semantics.Role.Switch) { private = it },
+                if (!shared) Row(Modifier.fillMaxWidth().toggleable(private, role = androidx.compose.ui.semantics.Role.Switch) { private = it },
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.project_private))
@@ -392,11 +405,11 @@ internal fun ProjectDialog(
                     Text(stringResource(R.string.common_billable), Modifier.weight(1f))
                     Switch(billable, { billable = it })
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!shared) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.manage_archived), Modifier.weight(1f))
                     Switch(archived, { archived = it })
                 }
-                if (onDelete != null) {
+                if (onDelete != null && !shared) {
                     TextButton(onClick = { confirmDelete = true }) {
                         Text(stringResource(R.string.manage_project_delete), color = MaterialTheme.colorScheme.error)
                     }

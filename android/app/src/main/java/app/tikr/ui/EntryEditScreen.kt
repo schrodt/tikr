@@ -77,6 +77,8 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
     var tags by rememberSaveable { mutableStateOf("") }
     var billable by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var sendToTMetric by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var orderLine by rememberSaveable { mutableStateOf<String?>(null) }
+    var timeType by rememberSaveable { mutableStateOf<String?>(null) }
     val tmetric = rememberTMetricConfig()
     val connectors by repo.observeConnectors().collectAsStateWithLifecycle(emptyList())
     // Eigene Wahl je weiterer Verbindung (außer TMetric), als „id=true“ für rememberSaveable.
@@ -106,6 +108,8 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
             tags = d.tags.joinToString(", ") { it.name }
             billable = d.entry.billable
             sendToTMetric = d.entry.sendToTMetric
+            orderLine = d.entry.orderLine
+            timeType = d.entry.timeType
             targetOverrides = d.entry.targetOverrides.map { "${it.key}=${it.value}" }.toTypedArray()
             loaded = true
         }
@@ -189,7 +193,12 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                     modifier = Modifier.readAs(stringResource(R.string.entry_working_time, Fmt.spoken(netMinutes * 60))),
                 )
             }
-            ProjectDropdown(projects, projectId, { projectId = it; billable = null })
+            ProjectDropdown(projects, projectId, {
+                // Bei Projektwechsel verfallen Position und Art; es gilt wieder die Voreinstellung.
+                if (it != projectId) { orderLine = null; timeType = null }
+                projectId = it
+                billable = null
+            })
             OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.common_note)) }, minLines = 2,
                 modifier = Modifier.fillMaxWidth())
             OutlinedTextField(tags, { tags = it }, label = { Text(stringResource(R.string.entry_tags_hint)) }, singleLine = true,
@@ -214,11 +223,14 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                     }
                 }
             }
+            OverviewFields(projects.firstOrNull { it.project.id == projectId }?.project, orderLine, timeType) { l, t ->
+                orderLine = l
+                timeType = t
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.common_billable), modifier = Modifier.weight(1f))
                 Switch(checked = effectiveBillable, onCheckedChange = { billable = it })
             }
-            val projects by repo.observeProjects().collectAsStateWithLifecycle(emptyList())
             val directory = Targets.directory(projects.map { it.project }, connectors)
             val privateProject = directory[projectId]?.isPrivate == true
             // Private Projekte gehen nie an TMetric, dann gibt es auch nichts zu wählen.
@@ -239,7 +251,7 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                     )
                 }
             }
-            connectors.filter { it.enabled && it.type != ConnectorType.TMETRIC.name }.forEach { c ->
+            connectors.filter { it.enabled && it.type != ConnectorType.TMETRIC.name && !Targets.isOverview(it) }.forEach { c ->
                 val default = Targets.includesProject(c, projectId, directory)
                 val own = overrides()[c.id]
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -283,6 +295,9 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                                     sendToTMetric = sendToTMetric,
                                     setSendToTMetric = true,
                                     targetOverrides = overrides(),
+                                    orderLine = orderLine,
+                                    timeType = timeType,
+                                    setOverview = true,
                                 ),
                             )
                         } catch (e: IllegalArgumentException) {

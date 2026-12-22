@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">Project overview</string>
+    <string name="conn_type_overview_desc">Loads shared projects from a list and sends only their time there.</string>
+    <string name="overview_url">Address</string>
+    <string name="overview_url_hint">HTTPS; tikr appends /projects and /events</string>
+    <string name="overview_token">Access token</string>
+    <string name="overview_person">Person</string>
+    <string name="overview_person_hint">e.g. your Nextcloud user name; sent with every entry. Nothing is sent without it.</string>
+    <string name="overview_error_https">The project overview needs an https:// address.</string>
+    <string name="overview_error_format">The project list has an unknown format.</string>
+    <string name="overview_error_person">Enter a person in the project overview settings.</string>
+    <string name="overview_line">Order line</string>
+    <string name="overview_no_line">No line</string>
+    <string name="overview_type">Type of time</string>
+    <string name="overview_shared_hint">Shared project from the project overview. Name and client are maintained there.</string>
+    <string name="overview_shared_label">Shared %1$s</string>
+    <string name="target_kind_overview">Shared projects</string>
+</resources>

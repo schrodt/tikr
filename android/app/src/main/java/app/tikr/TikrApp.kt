@@ -1,5 +1,8 @@
 package app.tikr
 
+import app.tikr.overview.OverviewRefreshScheduler
+import app.tikr.overview.OverviewSync
+import app.tikr.overview.OverviewStore
 import app.tikr.premium.PremiumStore
 import app.tikr.timer.Reminders
 import app.tikr.update.Updates
@@ -70,12 +73,16 @@ class AppContainer(
     val updates = Updates(app, settings, ConnectorFactory.sharedHttpClient)
     val timerNotifier = TimerNotifier(app)
 
+    val overviewStore = OverviewStore(app)
+
     val repository = TimeRepository(
         db = database,
         settings = settings,
         appVersion = BuildConfig.VERSION_NAME,
         onEventsQueued = { DeliveryScheduler.kick(app) },
+        overviewList = { overviewStore.list.value },
     )
+    val overviewSync = OverviewSync(repository, overviewStore)
 
     val reminders = Reminders(app, settings, repository)
 
@@ -160,6 +167,16 @@ class AppContainer(
                 .map { TMetricProjectRefresh.configFor(it) != null }
                 .distinctUntilChanged()
                 .collect { TMetricProjectRefreshScheduler.update(app, it) }
+        }
+        appScope.launch {
+            repository.observeConnectors()
+                .map { OverviewStore.active(it)?.configJson }
+                .distinctUntilChanged()
+                .collect { config ->
+                    OverviewRefreshScheduler.update(app, config != null)
+                    // Gleich nach dem Einrichten laden; ohne Netz holt es der regelmäßige Abruf nach.
+                    if (config != null) runCatching { overviewSync.refresh() }
+                }
         }
         // Widget auch bei geänderten Einträgen, Projekten oder Kunden neu zeichnen (z. B. gelöschte Einträge
         // von heute), nicht nur beim laufenden Timer. Mehrere Änderungen kurz hintereinander zählen einmal.

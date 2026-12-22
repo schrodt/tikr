@@ -85,7 +85,8 @@ fun TargetChangeDialogs(steps: List<TargetStep>, onCancel: () -> Unit, onDone: (
 @Composable
 fun ProjectTargets(connectors: List<ConnectorEntity>, checked: (ConnectorEntity) -> Boolean, onChange: (ConnectorEntity, Boolean) -> Unit) {
     // Ausgeschaltete Verbindungen werden ausgeblendet; ihre gespeicherte Auswahl bleibt unverändert.
-    val active = connectors.filter { it.enabled }
+    // Die Projektübersicht bekommt immer genau die geteilten Projekte; dort gibt es nichts zu wählen.
+    val active = connectors.filter { it.enabled && !Targets.isOverview(it) }
     if (active.isEmpty()) return
     Column {
         Text(stringResource(R.string.target_title))
@@ -137,6 +138,11 @@ fun ConnectionProjectDefaults(connectorId: String) {
             if (connectors.any { it.enabled && it.type == ConnectorType.TMETRIC.name }) {
                 DefaultSwitch(stringResource(R.string.target_kind_tmetric), Targets.kindDefault(rules, ProjectOrigin.TMETRIC)) { on ->
                     change(Targets.withRules(connector, rules.copy(fromTMetric = on)))
+                }
+            }
+            if (connectors.any { it.enabled && Targets.isOverview(it) }) {
+                DefaultSwitch(stringResource(R.string.target_kind_overview), Targets.kindDefault(rules, ProjectOrigin.OVERVIEW)) { on ->
+                    change(Targets.withRules(connector, rules.copy(fromOverview = on)))
                 }
             }
             DefaultSwitch(stringResource(R.string.target_kind_private), rules.privateProjects) { on ->

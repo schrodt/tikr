@@ -14,6 +14,7 @@ enum class ConnectorType(
     BROADCAST(R.string.conn_type_broadcast, R.string.conn_type_broadcast_desc),
     TMETRIC(R.string.conn_type_tmetric, R.string.conn_type_tmetric_desc),
     NEXTCLOUD_CALENDAR(R.string.conn_type_nextcloud, R.string.conn_type_nextcloud_desc, userCreatable = false),
+    PROJECT_OVERVIEW(R.string.conn_type_overview, R.string.conn_type_overview_desc),
     ;
 
     /** Name in der App-Sprache. */

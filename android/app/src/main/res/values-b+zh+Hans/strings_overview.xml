@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">项目总览</string>
+    <string name="conn_type_overview_desc">从列表加载共享项目，并且只把它们的时间发送到那里。</string>
+    <string name="overview_url">地址</string>
+    <string name="overview_url_hint">HTTPS；tikr 会追加 /projects 和 /events</string>
+    <string name="overview_token">访问令牌</string>
+    <string name="overview_person">人员</string>
+    <string name="overview_person_hint">例如你的 Nextcloud 用户名；随每条记录发送。没有它则不发送任何内容。</string>
+    <string name="overview_error_https">项目总览需要 https:// 地址。</string>
+    <string name="overview_error_format">项目列表的格式未知。</string>
+    <string name="overview_error_person">请在项目总览设置中填写人员。</string>
+    <string name="overview_line">订单项</string>
+    <string name="overview_no_line">无订单项</string>
+    <string name="overview_type">时间类型</string>
+    <string name="overview_shared_hint">来自项目总览的共享项目。名称和客户在那里维护。</string>
+    <string name="overview_shared_label">共享 %1$s</string>
+    <string name="target_kind_overview">共享项目</string>
+</resources>

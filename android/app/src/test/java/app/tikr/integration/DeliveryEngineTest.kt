@@ -46,6 +46,7 @@ private class FakeDao : IntegrationDao {
             lastError = error, updatedAt = now)
     }
     override suspend fun retryFailed(now: Long) {}
+    override suspend fun retryPending(connectorId: String, now: Long) = Unit
     override fun observeStats(): Flow<List<DeliveryStats>> = emptyFlow()
     override suspend fun pruneDelivered(before: Long) {}
 

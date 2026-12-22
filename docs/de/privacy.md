@@ -40,6 +40,7 @@ Nur wenn du eine Verbindung einrichtest, sendet tikr Daten direkt an diesen Dien
 |---|---|---|
 | Nextcloud | Zeiteinträge als Kalendertermine, Berichte als Dateien, Backup und Abgleichsdaten; Abruf der gewählten Kalender | deine Nextcloud |
 | Kalender (CalDAV) | nur Abruf der gewählten Kalender | dein CalDAV-Anbieter |
+| Projektübersicht | Zeiteinträge geteilter Projekte mit Notiz und Personenkennung; Abruf der Projektliste | die von dir eingetragene Adresse |
 | TMetric | Zeiteinträge und laufende Timer; Abruf von Projekten, Einträgen und Timern | TMetric (Devart) |
 | Webhooks und eigener Server | Ereignisse zu Zeiteinträgen samt Projekt, Notiz, Tags und Geräte-ID | die von dir eingetragene Adresse |
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">Visão de projetos</string>
+    <string name="conn_type_overview_desc">Carrega projetos partilhados de uma lista e só envia para lá o tempo deles.</string>
+    <string name="overview_url">Endereço</string>
+    <string name="overview_url_hint">HTTPS; o tikr acrescenta /projects e /events</string>
+    <string name="overview_token">Token de acesso</string>
+    <string name="overview_person">Pessoa</string>
+    <string name="overview_person_hint">p. ex. o seu utilizador Nextcloud; enviado com cada registo. Sem ele nada é enviado.</string>
+    <string name="overview_error_https">A visão de projetos precisa de um endereço https://.</string>
+    <string name="overview_error_format">A lista de projetos tem um formato desconhecido.</string>
+    <string name="overview_error_person">Indique uma pessoa nas definições da visão de projetos.</string>
+    <string name="overview_line">Linha da encomenda</string>
+    <string name="overview_no_line">Sem linha</string>
+    <string name="overview_type">Tipo de tempo</string>
+    <string name="overview_shared_hint">Projeto partilhado da visão de projetos. O nome e o cliente são geridos lá.</string>
+    <string name="overview_shared_label">Partilhado %1$s</string>
+    <string name="target_kind_overview">Projetos partilhados</string>
+</resources>

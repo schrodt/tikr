@@ -15,6 +15,7 @@ tikr besteht aus zwei Teilen:
 | [Erste Schritte](getting-started.md) | App installieren, Arbeitszeit einstellen, erste Zeit erfassen, Updates |
 | [App bedienen](app.md) | Heute, Einträge, Berichte, Projekte, Widget, Optionen, Export und PDF |
 | [Nextcloud](nextcloud.md) | Kalender, Monatsberichte, Backup und Abgleich, Termine als Arbeitszeit |
+| [Projektübersicht](overview.md) | Geteilte Projekte laden, nur deren Zeiten senden, Schnittstellendefinition |
 | [TMetric](tmetric.md) | Zeiten an TMetric senden, Timer und Einträge aus TMetric übernehmen |
 | [Schnittstellen](interfaces.md) | Webhooks, Android-Broadcasts, Steuerung per Intent, Ereignisformat |
 | [Server](server.md) | Installation mit Docker oder TrueNAS, Weboberfläche, Bericht, API |

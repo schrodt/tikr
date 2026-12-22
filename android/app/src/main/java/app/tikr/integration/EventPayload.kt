@@ -55,6 +55,7 @@ data class ProjectDto(
     @SerialName("external_ref") val externalRef: String? = null,
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class EntryDto(
     val id: String,
@@ -79,6 +80,10 @@ data class EntryDto(
     @SerialName("send_to_tmetric") val sendToTMetric: Boolean? = null,
     /** Gestempelte Pausen mit Uhrzeit; ihre Summe ist Teil von [breakSeconds], der Rest hat keine Uhrzeit. */
     val breaks: List<BreakDto> = emptyList(),
+    /** Auftragsposition (#59); nur vorhanden, wenn gewählt. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("order_line") val orderLine: String? = null,
+    /** Art der Zeit (#60), stabile Kennung; nur vorhanden, wenn gewählt. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("time_type") val timeType: String? = null,
 )
 
 /** Eine Pause mit Uhrzeit, ISO-8601 mit Offset wie [EntryDto.start]. */

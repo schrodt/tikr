@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">Огляд проєктів</string>
+    <string name="conn_type_overview_desc">Завантажує спільні проєкти зі списку й надсилає туди лише їхній час.</string>
+    <string name="overview_url">Адреса</string>
+    <string name="overview_url_hint">HTTPS; tikr додає /projects і /events</string>
+    <string name="overview_token">Токен доступу</string>
+    <string name="overview_person">Особа</string>
+    <string name="overview_person_hint">напр. ваше ім’я користувача Nextcloud; надсилається з кожним записом. Без нього нічого не надсилається.</string>
+    <string name="overview_error_https">Огляду проєктів потрібна адреса https://.</string>
+    <string name="overview_error_format">Список проєктів має невідомий формат.</string>
+    <string name="overview_error_person">Вкажіть особу в налаштуваннях огляду проєктів.</string>
+    <string name="overview_line">Позиція замовлення</string>
+    <string name="overview_no_line">Без позиції</string>
+    <string name="overview_type">Вид часу</string>
+    <string name="overview_shared_hint">Спільний проєкт з огляду проєктів. Назву та клієнта ведуть там.</string>
+    <string name="overview_shared_label">Спільний %1$s</string>
+    <string name="target_kind_overview">Спільні проєкти</string>
+</resources>

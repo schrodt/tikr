@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">專案總覽</string>
+    <string name="conn_type_overview_desc">從清單載入共用專案，並且只把它們的時間傳送到那裡。</string>
+    <string name="overview_url">位址</string>
+    <string name="overview_url_hint">HTTPS；tikr 會加上 /projects 和 /events</string>
+    <string name="overview_token">存取權杖</string>
+    <string name="overview_person">人員</string>
+    <string name="overview_person_hint">例如你的 Nextcloud 使用者名稱；隨每筆紀錄傳送。沒有它則不傳送任何內容。</string>
+    <string name="overview_error_https">專案總覽需要 https:// 位址。</string>
+    <string name="overview_error_format">專案清單的格式未知。</string>
+    <string name="overview_error_person">請在專案總覽設定中填寫人員。</string>
+    <string name="overview_line">訂單項目</string>
+    <string name="overview_no_line">無訂單項目</string>
+    <string name="overview_type">時間類型</string>
+    <string name="overview_shared_hint">來自專案總覽的共用專案。名稱和客戶在那裡維護。</string>
+    <string name="overview_shared_label">共用 %1$s</string>
+    <string name="target_kind_overview">共用專案</string>
+</resources>

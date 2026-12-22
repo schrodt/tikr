@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">Proje özeti</string>
+    <string name="conn_type_overview_desc">Paylaşılan projeleri bir listeden yükler ve oraya yalnızca onların süresini gönderir.</string>
+    <string name="overview_url">Adres</string>
+    <string name="overview_url_hint">HTTPS; tikr /projects ve /events ekler</string>
+    <string name="overview_token">Erişim anahtarı</string>
+    <string name="overview_person">Kişi</string>
+    <string name="overview_person_hint">ör. Nextcloud kullanıcı adınız; her kayıtla gönderilir. O olmadan hiçbir şey gönderilmez.</string>
+    <string name="overview_error_https">Proje özeti https:// adresi gerektirir.</string>
+    <string name="overview_error_format">Proje listesinin biçimi bilinmiyor.</string>
+    <string name="overview_error_person">Proje özeti ayarlarında bir kişi girin.</string>
+    <string name="overview_line">Sipariş kalemi</string>
+    <string name="overview_no_line">Kalem yok</string>
+    <string name="overview_type">Süre türü</string>
+    <string name="overview_shared_hint">Proje özetinden paylaşılan proje. Ad ve müşteri orada yönetilir.</string>
+    <string name="overview_shared_label">Paylaşılan %1$s</string>
+    <string name="target_kind_overview">Paylaşılan projeler</string>
+</resources>

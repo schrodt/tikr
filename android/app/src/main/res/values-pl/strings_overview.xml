@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">Przegląd projektów</string>
+    <string name="conn_type_overview_desc">Wczytuje wspólne projekty z listy i wysyła tam tylko ich czas.</string>
+    <string name="overview_url">Adres</string>
+    <string name="overview_url_hint">HTTPS; tikr dodaje /projects i /events</string>
+    <string name="overview_token">Token dostępu</string>
+    <string name="overview_person">Osoba</string>
+    <string name="overview_person_hint">np. nazwa użytkownika Nextcloud; wysyłana z każdym wpisem. Bez niej nic nie jest wysyłane.</string>
+    <string name="overview_error_https">Przegląd projektów wymaga adresu https://.</string>
+    <string name="overview_error_format">Lista projektów ma nieznany format.</string>
+    <string name="overview_error_person">Wpisz osobę w ustawieniach przeglądu projektów.</string>
+    <string name="overview_line">Pozycja zamówienia</string>
+    <string name="overview_no_line">Bez pozycji</string>
+    <string name="overview_type">Rodzaj czasu</string>
+    <string name="overview_shared_hint">Wspólny projekt z przeglądu projektów. Nazwa i klient są tam utrzymywane.</string>
+    <string name="overview_shared_label">Wspólny %1$s</string>
+    <string name="target_kind_overview">Wspólne projekty</string>
+</resources>
