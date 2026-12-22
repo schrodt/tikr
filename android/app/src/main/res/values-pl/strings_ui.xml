@@ -80,7 +80,6 @@
     <string name="manage_tmetric_auto">Automatycznie: %1$s</string>
     <string name="manage_tmetric_no_match_send">Brak dopasowania · wysyłaj bez projektu</string>
     <string name="manage_tmetric_no_match_skip">Brak dopasowania · nie wysyłaj</string>
-    <string name="manage_tmetric_skip">Nie wysyłaj</string>
     <string name="manage_archived">Zarchiwizowany</string>
     <string name="manage_project_delete">Usuń projekt</string>
     <string name="manage_project_delete_title">Usunąć projekt?</string>
@@ -200,4 +199,26 @@
     <string name="update_check_now">Sprawdź teraz</string>
     <string name="settings_decimal_hours">Czas w godzinach dziesiętnych</string>
     <string name="settings_decimal_hours_hint">1,75 h zamiast 1:45 h</string>
+    <string name="target_title">Wysyłaj do</string>
+    <string name="target_send_to">Wysyłaj do %1$s</string>
+    <string name="target_new_projects">Wysyłaj nowe projekty</string>
+    <string name="target_without_project">Wysyłaj wpisy bez projektu</string>
+    <string name="target_remove">Usuń tam</string>
+    <string name="target_keep">Zostaw tam</string>
+    <string name="target_future_only">Tylko przyszłe</string>
+    <string name="target_existing_too">Także istniejące</string>
+    <string name="target_cannot_remove">To połączenie nie odbiera zdarzenia „usunięto”, więc nic nie można tam usunąć.</string>
+    <string name="target_report_only">tikr może tam jedynie zgłosić, że wpisy zostały usunięte.</string>
+    <plurals name="target_remove_text">
+        <item quantity="one">%1$d wpis od %3$s może już być w %2$s.</item>
+        <item quantity="few">Do %1$d wpisów od %3$s może już być w %2$s.</item>
+        <item quantity="many">Do %1$d wpisów od %3$s może już być w %2$s.</item>
+        <item quantity="other">Do %1$d wpisu od %3$s może już być w %2$s.</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="one">Wysłać do %2$s także %1$d istniejący wpis od %3$s?</item>
+        <item quantity="few">Wysłać do %2$s także %1$d istniejące wpisy od %3$s?</item>
+        <item quantity="many">Wysłać do %2$s także %1$d istniejących wpisów od %3$s?</item>
+        <item quantity="other">Wysłać do %2$s także %1$d istniejącego wpisu od %3$s?</item>
+    </plurals>
 </resources>

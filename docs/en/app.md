@@ -81,6 +81,20 @@ Switching tabs clears the search.
 
 <br clear="right">
 
+### Send to
+
+Once connections are set up (TMetric, own server, webhook, broadcast, Nextcloud calendar), the project dialog shows
+**Send to** with one checkbox per connection. Unless you change it, everything goes everywhere.
+
+- **Deselecting:** If entries may already be there, tikr asks: **Remove there** or **Keep there**. tikr no longer
+  touches kept entries there. Webhooks and broadcasts cannot delete anything; tikr only reports to them that the
+  entries were deleted.
+- **Selecting:** **Future ones only** or **Existing ones too**.
+- **Per connection** (on its settings page): whether new projects and entries without a project are sent.
+- **Per entry:** When editing, you can override the project default.
+
+Backup and device sync are not affected and always contain everything.
+
 ## Widget, quick settings tile and notification
 
 <img src="../images/en/widget-large.png" width="300" alt="Widget">

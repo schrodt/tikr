@@ -309,9 +309,15 @@ fun rememberTMetricConfig(): TMetricConfig? {
     val projects by repo.observeProjects().collectAsStateWithLifecycle(emptyList())
     val cacheVersion by TMetricProjectCache.version.collectAsStateWithLifecycle()
     return remember(connectors, projects, cacheVersion) {
-        connectors.firstOrNull { it.enabled && it.type == app.tikr.integration.ConnectorType.TMETRIC.name }?.let {
+        val connector = connectors.firstOrNull { it.enabled && it.type == app.tikr.integration.ConnectorType.TMETRIC.name }
+        connector?.let {
             runCatching { app.tikr.integration.PayloadJson.decodeFromString(TMetricConfig.serializer(), it.configJson) }.getOrNull()
-        }?.let { it.withUnmatched(projects, TMetricProjectCache.get(context, it.accountId)) }
+        }?.let { config ->
+            // Für die Anzeige zählen auch Projekte als ausgeschlossen, die nach der Vorgabe nicht gewählt sind.
+            val off = projects.map { it.project.id }.filter { !app.tikr.integration.Targets.includesProject(connector, it) }
+            config.copy(excludedProjects = config.excludedProjects + off)
+                .withUnmatched(projects, TMetricProjectCache.get(context, config.accountId))
+        }
     }
 }
 

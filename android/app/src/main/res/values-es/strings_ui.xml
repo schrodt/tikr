@@ -79,7 +79,6 @@
     <string name="manage_tmetric_auto">Automático: %1$s</string>
     <string name="manage_tmetric_no_match_send">Sin coincidencia · enviar sin proyecto</string>
     <string name="manage_tmetric_no_match_skip">Sin coincidencia · no enviar</string>
-    <string name="manage_tmetric_skip">No enviar</string>
     <string name="manage_archived">Archivado</string>
     <string name="manage_project_delete">Eliminar proyecto</string>
     <string name="manage_project_delete_title">¿Eliminar proyecto?</string>
@@ -196,4 +195,24 @@
     <string name="update_check_now">Comprobar ahora</string>
     <string name="settings_decimal_hours">Tiempos en horas decimales</string>
     <string name="settings_decimal_hours_hint">1,75 h en lugar de 1:45 h</string>
+    <string name="target_title">Enviar a</string>
+    <string name="target_send_to">Enviar a %1$s</string>
+    <string name="target_new_projects">Enviar proyectos nuevos</string>
+    <string name="target_without_project">Enviar entradas sin proyecto</string>
+    <string name="target_remove">Quitar allí</string>
+    <string name="target_keep">Dejar allí</string>
+    <string name="target_future_only">Solo las futuras</string>
+    <string name="target_existing_too">También las existentes</string>
+    <string name="target_cannot_remove">Esta conexión no recibe «eliminado», así que allí no se puede quitar nada.</string>
+    <string name="target_report_only">Allí tikr solo puede avisar de que las entradas se han eliminado.</string>
+    <plurals name="target_remove_text">
+        <item quantity="one">%1$d entrada desde el %3$s puede estar ya en %2$s.</item>
+        <item quantity="many">Hasta %1$d de entradas desde el %3$s pueden estar ya en %2$s.</item>
+        <item quantity="other">Hasta %1$d entradas desde el %3$s pueden estar ya en %2$s.</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="one">¿Enviar también %1$d entrada existente desde el %3$s a %2$s?</item>
+        <item quantity="many">¿Enviar también %1$d de entradas existentes desde el %3$s a %2$s?</item>
+        <item quantity="other">¿Enviar también %1$d entradas existentes desde el %3$s a %2$s?</item>
+    </plurals>
 </resources>

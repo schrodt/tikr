@@ -77,7 +77,6 @@
     <string name="manage_tmetric_auto">Otomatik: %1$s</string>
     <string name="manage_tmetric_no_match_send">Eşleşme yok · projesiz gönder</string>
     <string name="manage_tmetric_no_match_skip">Eşleşme yok · gönderme</string>
-    <string name="manage_tmetric_skip">Gönderme</string>
     <string name="manage_archived">Arşivlendi</string>
     <string name="manage_project_delete">Projeyi sil</string>
     <string name="manage_project_delete_title">Proje silinsin mi?</string>
@@ -191,4 +190,22 @@
     <string name="update_check_now">Şimdi denetle</string>
     <string name="settings_decimal_hours">Süreler ondalık saat olarak</string>
     <string name="settings_decimal_hours_hint">1:45 h yerine 1,75 h</string>
+    <string name="target_title">Şuraya gönder</string>
+    <string name="target_send_to">%1$s hedefine gönder</string>
+    <string name="target_new_projects">Yeni projeleri gönder</string>
+    <string name="target_without_project">Projesiz kayıtları gönder</string>
+    <string name="target_remove">Oradan kaldır</string>
+    <string name="target_keep">Orada bırak</string>
+    <string name="target_future_only">Yalnızca bundan sonrakiler</string>
+    <string name="target_existing_too">Mevcut olanlar da</string>
+    <string name="target_cannot_remove">Bu bağlantı “silindi” olayını almıyor, orada hiçbir şey kaldırılamaz.</string>
+    <string name="target_report_only">tikr orada yalnızca kayıtların silindiğini bildirebilir.</string>
+    <plurals name="target_remove_text">
+        <item quantity="one">%3$s tarihinden beri %1$d kayıt %2$s içinde olabilir.</item>
+        <item quantity="other">%3$s tarihinden beri en fazla %1$d kayıt %2$s içinde olabilir.</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="one">%3$s tarihinden beri mevcut %1$d kayıt da %2$s hedefine gönderilsin mi?</item>
+        <item quantity="other">%3$s tarihinden beri mevcut %1$d kayıt da %2$s hedefine gönderilsin mi?</item>
+    </plurals>
 </resources>

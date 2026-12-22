@@ -53,6 +53,7 @@ class BackupService(
                         .map { BackupLink(it.entryId, it.dataJson, it.updatedAt) },
                     projectMap = cfg.projectMap,
                     excludedProjects = cfg.excludedProjects,
+                    projectRules = c.projectRules,
                 )
             }
             Quad(data, imports.rules(), imports.decided(), tmetric)
@@ -183,7 +184,13 @@ class BackupService(
             .map { RemoteLinkEntity(connector.id, it.entryId, it.dataJson, it.updatedAt) }
         if (links.isNotEmpty()) integration.upsertLinks(links)
 
-        val cfg = config(connector) ?: return links.size
+        // Projektwahl übernehmen, solange an der Verbindung noch keine eigene getroffen wurde.
+        val withRules = if (connector.projectRules == null && bt.projectRules != null) {
+            connector.copy(projectRules = bt.projectRules).also { integration.upsertConnector(it) }
+        } else {
+            connector
+        }
+        val cfg = config(withRules) ?: return links.size
         val addMap = bt.projectMap.filterKeys { it in projectIds && it !in cfg.projectMap && it !in cfg.excludedProjects }
         val addExcluded = if (cfg.projectMap.isEmpty() && cfg.excludedProjects.isEmpty()) {
             bt.excludedProjects.filter { it in projectIds }.toSet()
@@ -192,7 +199,7 @@ class BackupService(
         }
         if (addMap.isNotEmpty() || addExcluded.isNotEmpty()) {
             val next = cfg.copy(projectMap = cfg.projectMap + addMap, excludedProjects = cfg.excludedProjects + addExcluded)
-            integration.upsertConnector(connector.copy(configJson = PayloadJson.encodeToString(TMetricConfig.serializer(), next)))
+            integration.upsertConnector(withRules.copy(configJson = PayloadJson.encodeToString(TMetricConfig.serializer(), next)))
         }
         return links.size
     }
@@ -235,6 +242,7 @@ class BackupService(
             links = (a.links + b.links).groupBy { it.entryId }.map { (_, l) -> l.maxBy { it.updatedAt } },
             projectMap = b.projectMap + a.projectMap,
             excludedProjects = a.excludedProjects + b.excludedProjects,
+            projectRules = a.projectRules ?: b.projectRules,
         )
     }
 }

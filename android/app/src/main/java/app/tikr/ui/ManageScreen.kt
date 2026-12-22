@@ -2,6 +2,9 @@
 
 package app.tikr.ui
 
+import app.tikr.integration.Targets
+import app.tikr.integration.TargetStep
+import app.tikr.data.db.ConnectorEntity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -250,12 +253,45 @@ internal fun ProjectDialog(
         mutableStateOf<Long?>(
             when {
                 tmetric == null -> TMetricChoiceAuto
-                project.id in tmetric.excludedProjects -> TMetricChoiceSkip
                 else -> tmetric.projectMap[project.id] ?: TMetricChoiceAuto
             },
         )
     }
     val container = LocalContainer.current
+    val connectors by container.repository.observeConnectors().collectAsStateWithLifecycle(emptyList())
+    // Neue Projekte bekommen schon beim Anlegen eine ID, damit die Vorgaben der Verbindungen gelten.
+    val projectId = remember { project.id.ifEmpty { java.util.UUID.randomUUID().toString() } }
+    var targetChoices by remember { mutableStateOf(emptyMap<String, Boolean>()) }
+    var pending by remember { mutableStateOf<Pair<List<ConnectorEntity>, List<TargetStep>>?>(null) }
+    val scope = rememberCoroutineScope()
+    fun checked(c: ConnectorEntity) = targetChoices[c.id] ?: Targets.includesProject(c, projectId)
+
+    fun save(changed: List<ConnectorEntity>, confirmed: List<TargetStep>) {
+        val choice = tmetricChoice
+        val map = tmetric != null && tmetricRemote != null
+        // Im App-Bereich, weil der Dialog gleich geschlossen wird.
+        container.appScope.launch {
+            if (map) container.repository.setTMetricChoice(projectId, choice)
+            // Nach der Zuordnung neu lesen, damit sie nicht überschrieben wird.
+            val fresh = changed.mapNotNull { c ->
+                container.repository.getConnector(c.id)?.let { Targets.withProject(it, projectId, Targets.includesProject(c, projectId)) }
+            }
+            container.repository.applyTargetChange(fresh, confirmed)
+        }
+        onSave(
+            project.copy(
+                id = projectId,
+                name = name.trim(),
+                clientId = clientId,
+                color = color,
+                hourlyRate = rate.replace(',', '.').toDoubleOrNull(),
+                billable = billable,
+                archived = archived,
+                externalRef = ref.trim().ifEmpty { null },
+            ),
+        )
+        onDismiss()
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -301,21 +337,20 @@ internal fun ProjectDialog(
                         ?: stringResource(
                             if (tmetric.sendUnmatched) R.string.manage_tmetric_no_match_send else R.string.manage_tmetric_no_match_skip,
                         )
-                    val skipLabel = stringResource(R.string.manage_tmetric_skip)
                     SimpleDropdown(
                         label = stringResource(R.string.manage_tmetric_project),
-                        options = listOf<Long?>(TMetricChoiceAuto, TMetricChoiceSkip) + tmetricRemote.filter { it.active }.map { it.id },
+                        options = listOf<Long?>(TMetricChoiceAuto) + tmetricRemote.filter { it.active }.map { it.id },
                         selected = tmetricChoice,
                         optionLabel = { c ->
                             when (c) {
                                 TMetricChoiceAuto -> autoLabel
-                                TMetricChoiceSkip -> skipLabel
                                 else -> tmetricRemote.firstOrNull { it.id == c }?.let { listOfNotNull(it.name, it.client).joinToString(" · ") } ?: "?"
                             }
                         },
                         onSelect = { tmetricChoice = it },
                     )
                 }
+                ProjectTargets(connectors, ::checked) { c, on -> targetChoices = targetChoices + (c.id to on) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.common_billable), Modifier.weight(1f))
                     Switch(billable, { billable = it })
@@ -335,28 +370,26 @@ internal fun ProjectDialog(
             TextButton(
                 enabled = name.isNotBlank(),
                 onClick = {
-                    val id = project.id.ifEmpty { java.util.UUID.randomUUID().toString() }
-                    if (tmetric != null && tmetricRemote != null) {
-                        container.appScope.launch { container.repository.setTMetricChoice(id, tmetricChoice) }
+                    scope.launch {
+                        val changed = connectors.mapNotNull { c ->
+                            Targets.withProject(c, projectId, checked(c)).takeIf { it != c }
+                        }
+                        val steps = changed.flatMap { next ->
+                            container.repository.planTargetChange(connectors.first { it.id == next.id }, next)
+                        }
+                        if (steps.isEmpty()) save(changed, emptyList()) else pending = changed to steps
                     }
-                    onSave(
-                        project.copy(
-                            id = id,
-                            name = name.trim(),
-                            clientId = clientId,
-                            color = color,
-                            hourlyRate = rate.replace(',', '.').toDoubleOrNull(),
-                            billable = billable,
-                            archived = archived,
-                            externalRef = ref.trim().ifEmpty { null },
-                        ),
-                    )
-                    onDismiss()
                 },
             ) { Text(confirmLabel) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
+    pending?.let { (changed, steps) ->
+        TargetChangeDialogs(steps, onCancel = { pending = null }) { confirmed ->
+            pending = null
+            save(changed, confirmed)
+        }
+    }
     if (confirmDelete && onDelete != null) {
         ConfirmDialog(
             stringResource(R.string.manage_project_delete_title),
@@ -411,7 +444,6 @@ private fun NameDialog(
 
 /** Auswahl im Projekt-Dialog: TMetric-Projekt-ID oder eine der beiden Sonderwahlen. */
 internal const val TMetricChoiceAuto = -1L
-internal const val TMetricChoiceSkip = -2L
 
 /** TMetric-Projekte aus dem Zwischenspeicher; lädt sie nach, wenn noch keine da sind. */
 @Composable

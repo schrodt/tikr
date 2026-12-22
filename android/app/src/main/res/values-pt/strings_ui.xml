@@ -79,7 +79,6 @@
     <string name="manage_tmetric_auto">Automático: %1$s</string>
     <string name="manage_tmetric_no_match_send">Sem correspondência · enviar sem projeto</string>
     <string name="manage_tmetric_no_match_skip">Sem correspondência · não enviar</string>
-    <string name="manage_tmetric_skip">Não enviar</string>
     <string name="manage_archived">Arquivado</string>
     <string name="manage_project_delete">Excluir projeto</string>
     <string name="manage_project_delete_title">Excluir projeto?</string>
@@ -196,4 +195,24 @@
     <string name="update_check_now">Verificar agora</string>
     <string name="settings_decimal_hours">Tempos em horas decimais</string>
     <string name="settings_decimal_hours_hint">1,75 h em vez de 1:45 h</string>
+    <string name="target_title">Enviar para</string>
+    <string name="target_send_to">Enviar para %1$s</string>
+    <string name="target_new_projects">Enviar novos projetos</string>
+    <string name="target_without_project">Enviar registros sem projeto</string>
+    <string name="target_remove">Remover lá</string>
+    <string name="target_keep">Manter lá</string>
+    <string name="target_future_only">Apenas futuros</string>
+    <string name="target_existing_too">Também os existentes</string>
+    <string name="target_cannot_remove">Esta conexão não recebe “excluído”, por isso nada pode ser removido lá.</string>
+    <string name="target_report_only">Lá o tikr só pode informar que os registros foram excluídos.</string>
+    <plurals name="target_remove_text">
+        <item quantity="one">%1$d registro desde %3$s pode já estar em %2$s.</item>
+        <item quantity="many">Até %1$d de registros desde %3$s podem já estar em %2$s.</item>
+        <item quantity="other">Até %1$d registros desde %3$s podem já estar em %2$s.</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="one">Enviar também %1$d registro existente desde %3$s para %2$s?</item>
+        <item quantity="many">Enviar também %1$d de registros existentes desde %3$s para %2$s?</item>
+        <item quantity="other">Enviar também %1$d registros existentes desde %3$s para %2$s?</item>
+    </plurals>
 </resources>

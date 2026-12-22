@@ -240,6 +240,7 @@ fun ServerEditScreen(serverId: String?, onDone: () -> Unit, onEditAsWebhook: (St
                 }
                 Text(text, color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
             }
+            if (!isNew) ConnectionProjectDefaults(id)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     enabled = valid && !checking,

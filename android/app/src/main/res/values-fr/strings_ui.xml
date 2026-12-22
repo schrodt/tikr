@@ -79,7 +79,6 @@
     <string name="manage_tmetric_auto">Automatique : %1$s</string>
     <string name="manage_tmetric_no_match_send">Aucune correspondance · envoyer sans projet</string>
     <string name="manage_tmetric_no_match_skip">Aucune correspondance · ne pas envoyer</string>
-    <string name="manage_tmetric_skip">Ne pas envoyer</string>
     <string name="manage_archived">Archivé</string>
     <string name="manage_project_delete">Supprimer le projet</string>
     <string name="manage_project_delete_title">Supprimer le projet ?</string>
@@ -196,4 +195,24 @@
     <string name="update_check_now">Vérifier maintenant</string>
     <string name="settings_decimal_hours">Durées en heures décimales</string>
     <string name="settings_decimal_hours_hint">1,75 h au lieu de 1:45 h</string>
+    <string name="target_title">Envoyer à</string>
+    <string name="target_send_to">Envoyer à %1$s</string>
+    <string name="target_new_projects">Envoyer les nouveaux projets</string>
+    <string name="target_without_project">Envoyer les saisies sans projet</string>
+    <string name="target_remove">Supprimer là-bas</string>
+    <string name="target_keep">Conserver là-bas</string>
+    <string name="target_future_only">Seulement les futures</string>
+    <string name="target_existing_too">Les existantes aussi</string>
+    <string name="target_cannot_remove">Cette connexion ne reçoit pas « supprimé » : rien ne peut y être retiré.</string>
+    <string name="target_report_only">tikr peut seulement y signaler que les saisies ont été supprimées.</string>
+    <plurals name="target_remove_text">
+        <item quantity="one">%1$d saisie depuis le %3$s est peut-être déjà dans %2$s.</item>
+        <item quantity="many">Jusqu’à %1$d de saisies depuis le %3$s sont peut-être déjà dans %2$s.</item>
+        <item quantity="other">Jusqu’à %1$d saisies depuis le %3$s sont peut-être déjà dans %2$s.</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="one">Envoyer aussi %1$d saisie existante depuis le %3$s à %2$s ?</item>
+        <item quantity="many">Envoyer aussi %1$d de saisies existantes depuis le %3$s à %2$s ?</item>
+        <item quantity="other">Envoyer aussi %1$d saisies existantes depuis le %3$s à %2$s ?</item>
+    </plurals>
 </resources>

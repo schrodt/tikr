@@ -76,7 +76,6 @@
     <string name="manage_tmetric_auto">Automatisch: %1$s</string>
     <string name="manage_tmetric_no_match_send">Kein Gegenstück · ohne Projekt übertragen</string>
     <string name="manage_tmetric_no_match_skip">Kein Gegenstück · nicht übertragen</string>
-    <string name="manage_tmetric_skip">Nicht übertragen</string>
     <string name="manage_archived">Archiviert</string>
     <string name="manage_project_delete">Projekt löschen</string>
     <string name="manage_project_delete_title">Projekt löschen?</string>
@@ -190,4 +189,22 @@
     <string name="update_check_now">Jetzt prüfen</string>
     <string name="settings_decimal_hours">Zeiten als Dezimalstunden</string>
     <string name="settings_decimal_hours_hint">1,75 h statt 1:45 h</string>
+    <string name="target_title">Übertragen an</string>
+    <string name="target_send_to">An %1$s senden</string>
+    <string name="target_new_projects">Neue Projekte übertragen</string>
+    <string name="target_without_project">Einträge ohne Projekt übertragen</string>
+    <string name="target_remove">Dort entfernen</string>
+    <string name="target_keep">Dort belassen</string>
+    <string name="target_future_only">Nur künftige</string>
+    <string name="target_existing_too">Auch vorhandene</string>
+    <string name="target_cannot_remove">Diese Verbindung hat „gelöscht“ abbestellt, dort lässt sich nichts entfernen.</string>
+    <string name="target_report_only">tikr kann dort nur melden, dass die Einträge gelöscht wurden.</string>
+    <plurals name="target_remove_text">
+        <item quantity="one">%1$d Eintrag seit %3$s ist möglicherweise schon in %2$s.</item>
+        <item quantity="other">Bis zu %1$d Einträge seit %3$s sind möglicherweise schon in %2$s.</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="one">Auch %1$d vorhandenen Eintrag seit %3$s an %2$s übertragen?</item>
+        <item quantity="other">Auch %1$d vorhandene Einträge seit %3$s an %2$s übertragen?</item>
+    </plurals>
 </resources>

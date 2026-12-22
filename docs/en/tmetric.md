@@ -64,12 +64,13 @@ tikr does not create projects or clients in TMetric. In many company accounts, o
 ## What gets sent
 
 - Entries with note, tags (TMetric creates missing tags) and “billable”.
-- In the project mapping, each project can be set to **Don't send**.
+- Which projects go to TMetric is set per project under [Send to](app.md#send-to), or in the project mapping with
+  **Don't send**.
 - When you edit an entry, **Send to TMetric** overrides this. If the switch is set back to the project default,
   the entry follows the default again. Entries that are not sent show a cloud icon in the lists.
-- **Afterwards:** If an entry that was already sent is excluded, tikr deletes it in TMetric; if it is included,
-  tikr sends it. After you change the project defaults, this applies to the entries of the affected projects from
-  the last 30 days.
+- **Afterwards:** If you exclude a single entry (or move it into a deselected project), tikr deletes it in TMetric.
+  If you deselect or select a whole project, tikr asks first.
+- tikr never deletes entries imported from TMetric there when you deselect a project.
 - **Send entries from the last 30 days** (under *Advanced*) sends existing entries afterwards.
 
 **Times:** TMetric stores times to the minute in the time zone of your TMetric profile; tikr converts them. TMetric

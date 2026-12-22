@@ -2,6 +2,8 @@
 
 package app.tikr.ui
 
+import app.tikr.integration.Targets
+import app.tikr.integration.TargetStep
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -202,6 +204,25 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
         ConnectorType.NEXTCLOUD_CALENDAR -> false
     }
 
+    var pending by remember { mutableStateOf<Triple<ConnectorEntity, ConnectorEntity, List<TargetStep>>?>(null) }
+
+    suspend fun finishTMetric(old: ConnectorEntity, next: ConnectorEntity, confirmed: List<TargetStep>) {
+        repo.applyTargetChange(listOf(next), confirmed)
+        // Geänderte Zuordnungen auch auf vorhandene Einträge anwenden. An- und Abgewählte sind schon erledigt.
+        val before = PayloadJson.decodeFromString(TMetricConfig.serializer(), old.configJson)
+        val after = PayloadJson.decodeFromString(TMetricConfig.serializer(), next.configJson)
+        val changed = after.changedProjects(before).filter { Targets.includesProject(old, it) == Targets.includesProject(next, it) }
+        val n = repo.resendProjects(next.id, changed.toSet(), System.currentTimeMillis() - 30L * 24 * 3600 * 1000)
+        if (n > 0) container.appScope.launch { snackbar.showSnackbar(trPlural(R.plurals.tm_resync_entries, n)) }
+        onDone()
+    }
+    pending?.let { (old, next, steps) ->
+        TargetChangeDialogs(steps, onCancel = { pending = null }) { confirmed ->
+            pending = null
+            scope.launch { finishTMetric(old, next, confirmed) }
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -314,6 +335,7 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
             testResult?.let {
                 Text(it, color = if (it.startsWith("OK")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
             }
+            if (!isNew) ConnectionProjectDefaults(id)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     enabled = valid && !testing,
@@ -338,16 +360,15 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
                     enabled = valid && loaded,
                     onClick = {
                         scope.launch {
-                            val entity = build()
-                            val old = repo.getConnector(entity.id)
-                            repo.saveConnector(entity)
+                            val built = build()
+                            val old = repo.getConnector(built.id)
                             if (type == ConnectorType.TMETRIC && old != null) {
-                                // Geänderte Projektvorgaben auch auf vorhandene Einträge anwenden.
-                                val changed = PayloadJson.decodeFromString(TMetricConfig.serializer(), entity.configJson)
-                                    .changedProjects(PayloadJson.decodeFromString(TMetricConfig.serializer(), old.configJson))
-                                val n = repo.resendProjects(entity.id, changed, System.currentTimeMillis() - 30L * 24 * 3600 * 1000)
-                                if (n > 0) container.appScope.launch { snackbar.showSnackbar(trPlural(R.plurals.tm_resync_entries, n)) }
+                                val next = Targets.reconcile(old, built.copy(projectRules = old.projectRules))
+                                val steps = repo.planTargetChange(old, next)
+                                if (steps.isEmpty()) finishTMetric(old, next, emptyList()) else pending = Triple(old, next, steps)
+                                return@launch
                             }
+                            repo.saveConnector(built)
                             onDone()
                         }
                     },

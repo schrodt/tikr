@@ -109,6 +109,19 @@ interface IntegrationDao {
     @Query("DELETE FROM remote_links WHERE connectorId = :connectorId AND entryId = :entryId")
     suspend fun deleteLink(connectorId: String, entryId: String)
 
+    /** Zustellungen an eine Verbindung, die noch nicht angekommen sind. */
+    @Query(
+        "SELECT DISTINCT e.entryId FROM outbox_events e JOIN deliveries d ON d.eventId = e.eventId " +
+            "WHERE d.connectorId = :connectorId AND d.status != 'DONE' AND e.entryId IS NOT NULL",
+    )
+    suspend fun openEntryIds(connectorId: String): List<String>
+
+    @Query(
+        "DELETE FROM deliveries WHERE connectorId = :connectorId AND status != 'DONE' AND eventId IN " +
+            "(SELECT eventId FROM outbox_events WHERE entryId IN (:entryIds))",
+    )
+    suspend fun dropOpenDeliveries(connectorId: String, entryIds: List<String>)
+
     @Query("SELECT entryId FROM remote_links WHERE connectorId = :connectorId")
     suspend fun linkedEntryIds(connectorId: String): List<String>
 

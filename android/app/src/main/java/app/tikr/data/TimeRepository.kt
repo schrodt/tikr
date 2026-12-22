@@ -23,6 +23,10 @@ import app.tikr.sync.SyncMerge
 import app.tikr.integration.ConnectorFactory
 import app.tikr.integration.EventMapper
 import app.tikr.integration.EventType
+import app.tikr.integration.OwnServer
+import app.tikr.integration.TargetStep
+import app.tikr.integration.Targets
+import app.tikr.integration.ConnectorType
 import app.tikr.integration.PayloadJson
 import app.tikr.integration.EventDto
 import kotlinx.coroutines.flow.first
@@ -49,6 +53,8 @@ data class EntryDraft(
     val setSendToTMetric: Boolean = false,
     /** Pausen mit Uhrzeit; null = die des bestehenden Eintrags behalten, soweit sie noch passen. */
     val breaks: List<BreakPeriod>? = null,
+    /** Abweichungen je Verbindung außer TMetric; null = bisherige behalten. */
+    val targetOverrides: Map<String, Boolean>? = null,
 )
 
 /**
@@ -246,6 +252,7 @@ class TimeRepository(
                         draft.breaks ?: existing?.breaks.orEmpty(), draft.startEpochMs, draft.endEpochMs,
                         draft.breakSeconds.coerceAtLeast(0),
                     ),
+                    targetOverrides = draft.targetOverrides ?: existing?.targetOverrides.orEmpty(),
                 ),
             )
             setTags(id, draft.tagNames)
@@ -255,7 +262,7 @@ class TimeRepository(
                 existing.endEpochMs == null && draft.endEpochMs != null -> EventType.TIMER_STOPPED
                 else -> EventType.ENTRY_UPDATED
             }
-            enqueueInTx(type, id, now) || q
+            enqueueInTx(type, id, now, previous = existing) || q
         }
         if (queued) onEventsQueued()
         return id
@@ -367,9 +374,63 @@ class TimeRepository(
     var connectorSaved: (suspend (ConnectorEntity) -> Unit)? = null
 
     suspend fun saveConnector(connector: ConnectorEntity) {
-        integration.upsertConnector(connector)
-        connectorSaved?.invoke(connector)
+        // Wer die Verbindung neu aufbaut (Einstellungen, Nextcloud), kennt die Projektwahl nicht: behalten.
+        val keep = connector.projectRules ?: integration.getConnector(connector.id)?.projectRules
+        val next = connector.copy(projectRules = keep)
+        integration.upsertConnector(next)
+        connectorSaved?.invoke(next)
         onEventsQueued()
+    }
+
+    // ------------------------------------------------------------ Ziele je Projekt (#55)
+
+    /**
+     * Was eine Änderung der Verbindung von [old] zu [new] für vorhandene Einträge bedeutet: was dort schon
+     * liegen kann und wegfällt, und was neu dazukommt. Leer = keine Rückfrage nötig.
+     */
+    suspend fun planTargetChange(old: ConnectorEntity, new: ConnectorEntity): List<TargetStep> {
+        val all = entries.getAll().map { it.entry }
+        var removed = all.filter { Targets.sends(old, it) && !Targets.sends(new, it) }
+        if (old.type == ConnectorType.TMETRIC.name) {
+            // TMetric merkt sich, was dort liegt. Von dort Übernommenes bleibt unangetastet.
+            val links = integration.getLinks(old.id).associateBy { it.entryId }
+            val open = integration.openEntryIds(old.id).toSet()
+            removed = removed.filter { e ->
+                val link = links[e.id]
+                (link != null || e.id in open) && link?.dataJson?.contains("\"imported\":true") != true
+            }
+        }
+        val added = if (!new.enabled) emptyList()
+        else all.filter { it.endEpochMs != null && !Targets.sends(old, it) && Targets.sends(new, it) }
+        val reportOnly = new.type == ConnectorType.BROADCAST.name ||
+            (new.type == ConnectorType.WEBHOOK.name && !OwnServer.isOwnServer(new))
+        fun step(list: List<TimeEntryEntity>, remove: Boolean) = TargetStep(
+            new.id, new.name, remove, list.map { it.id }, list.minOf { it.startEpochMs }, reportOnly,
+            canRemove = ConnectorFactory.accepts(new, EventType.ENTRY_DELETED.wire),
+        )
+        return listOfNotNull(
+            removed.takeIf { it.isNotEmpty() }?.let { step(it, remove = true) },
+            added.takeIf { it.isNotEmpty() }?.let { step(it, remove = false) },
+        )
+    }
+
+    /**
+     * Speichert die geänderten Verbindungen. [confirmed] sind die Rückfragen, die bejaht wurden: dort
+     * entfernen bzw. vorhandene Einträge nachliefern. Alles andere bleibt im Ziel unangetastet.
+     */
+    suspend fun applyTargetChange(connectors: List<ConnectorEntity>, confirmed: List<TargetStep> = emptyList()) {
+        connectors.forEach { saveConnector(it) }
+        for (step in confirmed) {
+            val ids = step.entryIds.toSet()
+            val list = entries.getAll().filter { it.entry.id in ids }
+            if (step.remove) {
+                // Noch nicht Zugestelltes darf den Eintrag nicht nachträglich wieder anlegen.
+                db.withTransaction { ids.chunked(500).forEach { integration.dropOpenDeliveries(step.connectorId, it) } }
+                queue(step.connectorId, list, EventType.ENTRY_DELETED)
+            } else {
+                queue(step.connectorId, list, EventType.ENTRY_UPDATED)
+            }
+        }
     }
 
     suspend fun deleteConnector(connector: ConnectorEntity) = db.withTransaction {
@@ -400,18 +461,23 @@ class TimeRepository(
     }
 
     private suspend fun resend(connectorId: String, list: List<EntryWithDetails>): Int {
+        val c = integration.getConnector(connectorId) ?: return 0
+        return queue(connectorId, list.filter { Targets.sends(c, it.entry) }, EventType.ENTRY_UPDATED)
+    }
+
+    private suspend fun queue(connectorId: String, list: List<EntryWithDetails>, type: EventType): Int {
         val now = clock()
         db.withTransaction {
             for (details in list) {
                 val eventId = UUID.randomUUID().toString()
                 val event = EventMapper.toEvent(
-                    EventType.ENTRY_UPDATED, eventId, EventMapper.toEntryDto(details), now,
+                    type, eventId, EventMapper.toEntryDto(details), now,
                     settings.current.deviceId, appVersion,
                 )
                 integration.insertEvent(
                     OutboxEventEntity(
                         eventId = eventId,
-                        type = EventType.ENTRY_UPDATED.wire,
+                        type = type.wire,
                         entryId = details.entry.id,
                         payloadJson = PayloadJson.encodeToString(EventDto.serializer(), event),
                         createdAt = now,
@@ -428,20 +494,18 @@ class TimeRepository(
     suspend fun getConnector(id: String) = integration.getConnector(id)
 
     /**
-     * TMetric-Zuordnung eines Projekts festlegen (aus dem Projekt-Dialog): [choice] ist eine TMetric-Projekt-ID,
-     * -1 für „automatisch“ oder -2 für „nicht übertragen“. Gilt für alle TMetric-Schnittstellen; vorhandene
-     * Einträge des Projekts werden bei einer Änderung nachgezogen.
+     * TMetric-Zuordnung eines Projekts festlegen (aus dem Projekt-Dialog): [choice] ist eine TMetric-Projekt-ID
+     * oder -1 für „automatisch“. Ob das Projekt übertragen wird, regelt „Übertragen an“ ([Targets]).
+     * Gilt für alle TMetric-Schnittstellen; vorhandene Einträge des Projekts werden nachgezogen.
      */
     suspend fun setTMetricChoice(projectId: String, choice: Long?) {
         val json = app.tikr.integration.PayloadJson
         val serializer = app.tikr.tmetric.TMetricConfig.serializer()
-        for (c in integration.observeConnectors().first().filter { it.type == app.tikr.integration.ConnectorType.TMETRIC.name }) {
+        for (c in integration.observeConnectors().first().filter { it.type == ConnectorType.TMETRIC.name }) {
             val old = runCatching { json.decodeFromString(serializer, c.configJson) }.getOrNull() ?: continue
-            val next = when (choice) {
-                -2L -> old.copy(projectMap = old.projectMap - projectId, excludedProjects = old.excludedProjects + projectId)
-                null, -1L -> old.copy(projectMap = old.projectMap - projectId, excludedProjects = old.excludedProjects - projectId)
-                else -> old.copy(projectMap = old.projectMap + (projectId to choice), excludedProjects = old.excludedProjects - projectId)
-            }
+            val next = old.copy(
+                projectMap = if (choice == null || choice < 0) old.projectMap - projectId else old.projectMap + (projectId to choice),
+            )
             if (next == old) continue
             saveConnector(c.copy(configJson = json.encodeToString(serializer, next)))
             resendProjects(c.id, setOf(projectId), clock() - 30L * 24 * 3600 * 1000)
@@ -490,27 +554,38 @@ class TimeRepository(
         entryId: String,
         now: Long,
         preloaded: EntryWithDetails? = null,
+        /** Stand vor der Änderung, um Verbindungen zu erkennen, die den Eintrag jetzt nicht mehr bekommen. */
+        previous: TimeEntryEntity? = null,
     ): Boolean {
-        val connectors = integration.getEnabledConnectors().filter { ConnectorFactory.accepts(it, type.wire) }
-        if (connectors.isEmpty()) return false
+        val enabled = integration.getEnabledConnectors()
+        if (enabled.isEmpty()) return false
         val details = preloaded ?: entries.getDetails(entryId) ?: return false
-        val eventId = UUID.randomUUID().toString()
-        val event = EventMapper.toEvent(
-            type, eventId, EventMapper.toEntryDto(details), now, settings.current.deviceId, appVersion,
-        )
-        integration.insertEvent(
-            OutboxEventEntity(
-                eventId = eventId,
-                type = type.wire,
-                entryId = entryId,
-                payloadJson = PayloadJson.encodeToString(EventDto.serializer(), event),
-                createdAt = now,
-            ),
-        )
-        integration.insertDeliveries(
-            connectors.map { DeliveryEntity(eventId = eventId, connectorId = it.id, nextAttemptAt = now, updatedAt = now) },
-        )
-        return true
+        val receivers = enabled.filter { Targets.sends(it, details.entry) && ConnectorFactory.accepts(it, type.wire) }
+        // Durch Projektwechsel oder eigene Wahl herausgefallen: dort entfernen.
+        val dropped = if (previous == null) emptyList() else enabled.filter {
+            Targets.sends(it, previous) && !Targets.sends(it, details.entry) &&
+                ConnectorFactory.accepts(it, EventType.ENTRY_DELETED.wire)
+        }
+        for ((eventType, connectors) in listOf(type to receivers, EventType.ENTRY_DELETED to dropped)) {
+            if (connectors.isEmpty()) continue
+            val eventId = UUID.randomUUID().toString()
+            val event = EventMapper.toEvent(
+                eventType, eventId, EventMapper.toEntryDto(details), now, settings.current.deviceId, appVersion,
+            )
+            integration.insertEvent(
+                OutboxEventEntity(
+                    eventId = eventId,
+                    type = eventType.wire,
+                    entryId = entryId,
+                    payloadJson = PayloadJson.encodeToString(EventDto.serializer(), event),
+                    createdAt = now,
+                ),
+            )
+            integration.insertDeliveries(
+                connectors.map { DeliveryEntity(eventId = eventId, connectorId = it.id, nextAttemptAt = now, updatedAt = now) },
+            )
+        }
+        return receivers.isNotEmpty() || dropped.isNotEmpty()
     }
 
     companion object {

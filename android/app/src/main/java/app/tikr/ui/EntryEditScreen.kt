@@ -2,6 +2,8 @@
 
 package app.tikr.ui
 
+import app.tikr.integration.Targets
+import app.tikr.integration.ConnectorType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -76,6 +78,10 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
     var billable by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var sendToTMetric by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val tmetric = rememberTMetricConfig()
+    val connectors by repo.observeConnectors().collectAsStateWithLifecycle(emptyList())
+    // Eigene Wahl je weiterer Verbindung (außer TMetric), als „id=true“ für rememberSaveable.
+    var targetOverrides by rememberSaveable { mutableStateOf(arrayOf<String>()) }
+    fun overrides() = targetOverrides.associate { it.substringBeforeLast('=') to it.substringAfterLast('=').toBoolean() }
     var picker by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -100,6 +106,7 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
             tags = d.tags.joinToString(", ") { it.name }
             billable = d.entry.billable
             sendToTMetric = d.entry.sendToTMetric
+            targetOverrides = d.entry.targetOverrides.map { "${it.key}=${it.value}" }.toTypedArray()
             loaded = true
         }
     }
@@ -228,6 +235,26 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                     )
                 }
             }
+            connectors.filter { it.enabled && it.type != ConnectorType.TMETRIC.name }.forEach { c ->
+                val default = Targets.includesProject(c, projectId)
+                val own = overrides()[c.id]
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.target_send_to, c.name))
+                        Text(
+                            stringResource(if (own == null) R.string.entry_tmetric_project_default else R.string.entry_tmetric_override),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                        )
+                    }
+                    Switch(
+                        checked = own ?: default,
+                        onCheckedChange = { on ->
+                            val next = if (on == default) overrides() - c.id else overrides() + (c.id to on)
+                            targetOverrides = next.map { "${it.key}=${it.value}" }.toTypedArray()
+                        },
+                    )
+                }
+            }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(
                 onClick = {
@@ -251,6 +278,7 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                                     billable = effectiveBillable,
                                     sendToTMetric = sendToTMetric,
                                     setSendToTMetric = true,
+                                    targetOverrides = overrides(),
                                 ),
                             )
                         } catch (e: IllegalArgumentException) {
