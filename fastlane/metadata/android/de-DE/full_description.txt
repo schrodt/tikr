@@ -5,9 +5,13 @@ tikr erfasst deine Arbeitszeit mit einem Tipp, funktioniert komplett offline und
 • Tagessoll, Wochensaldo und gesetzliche Mindestpausen
 • Projekte, Kunden und Tags mit Stundensätzen, Projekt wechseln mit einem Tipp
 • Einträge nachtragen und bearbeiten, Pausen mit Uhrzeit
+• Private Projekte, z. B. für Haus oder Ehrenamt, die nicht zur Arbeitszeit zählen
+• Tage ohne Soll, auch im Voraus markiert
+• Erinnerungen, wenn du das Ein- oder Ausstempeln vergisst
 
 <b>Auswertung und Export</b>
 • Berichte je Woche, Monat oder Jahr mit Soll, Ist, Saldo und abrechenbarem Betrag
+• Zeiten auf Wunsch als Dezimalstunden
 • PDF-Stundenzettel sowie Export als CSV, JSON oder iCal
 • Lokales Backup als Datei
 
@@ -15,8 +19,10 @@ tikr erfasst deine Arbeitszeit mit einem Tipp, funktioniert komplett offline und
 • Nextcloud: Einträge im Kalender, Monatsberichte als Dateien, Backup und Abgleich zwischen Geräten
 • Kalender: Termine aus Nextcloud, Gerätekalendern und CalDAV-Konten als Arbeitszeit vorschlagen, mit Regeln für Projekte
 • TMetric: Einträge und laufende Timer übertragen, Projekte und Einträge übernehmen
+• Projektübersicht für Teams: geteilte Projekte laden und nur deren Zeiten zurücksenden
 • Webhooks mit eigenen Vorlagen und Signatur, Android-Broadcasts und Steuerung per Tasker
 • Optionaler eigener Server mit Weboberfläche und Bericht zum Drucken
+• Je Projekt wählen, welche Verbindungen seine Zeiten bekommen
 
 <b>Für alle</b>
 • Barrierefreiheit: Farben für Rot-Grün- und Blau-Gelb-Schwäche, hoher Kontrast, Vibration, TalkBack
