@@ -19,7 +19,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(application = TestApp::class)
+@Config(application = TestApp::class, sdk = [34])
 class RemindersTest {
     private val app = ApplicationProvider.getApplicationContext<TikrApp>()
     private val manager = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
