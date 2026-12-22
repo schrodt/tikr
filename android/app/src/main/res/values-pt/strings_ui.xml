@@ -194,4 +194,6 @@
     <string name="update_never_checked">Ainda não verificado</string>
     <string name="update_last_checked">Última verificação: %1$s</string>
     <string name="update_check_now">Verificar agora</string>
+    <string name="settings_decimal_hours">Tempos em horas decimais</string>
+    <string name="settings_decimal_hours_hint">1,75 h em vez de 1:45 h</string>
 </resources>

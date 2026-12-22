@@ -11,7 +11,6 @@ import app.tikr.i18n.tr
 import app.tikr.ui.Fmt
 import java.io.ByteArrayOutputStream
 import java.time.LocalDate
-import kotlin.math.abs
 
 /** Zeichnet einen [Timesheet] als A4-PDF (Stundenzettel). */
 object PdfReport {
@@ -27,10 +26,7 @@ object PdfReport {
         this.color = color
     }
 
-    private fun hm(seconds: Long): String {
-        val s = abs(seconds)
-        return (if (seconds < 0) "−" else "") + "%d:%02d".format(s / 3600, (s % 3600) / 60)
-    }
+    private fun hm(seconds: Long): String = app.tikr.domain.DurationStyle.format(seconds, app.tikr.i18n.Lang.locale())
 
     // Spalten: Tag | Kommen | Gehen | Pause | Arbeitszeit | Projekt / Notiz
     private val cols = floatArrayOf(M, M + 70, M + 115, M + 160, M + 205, M + 265)

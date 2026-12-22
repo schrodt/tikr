@@ -189,4 +189,6 @@
     <string name="update_never_checked">Henüz denetlenmedi</string>
     <string name="update_last_checked">Son denetim: %1$s</string>
     <string name="update_check_now">Şimdi denetle</string>
+    <string name="settings_decimal_hours">Süreler ondalık saat olarak</string>
+    <string name="settings_decimal_hours_hint">1:45 h yerine 1,75 h</string>
 </resources>

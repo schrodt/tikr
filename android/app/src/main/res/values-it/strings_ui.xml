@@ -194,4 +194,6 @@
     <string name="update_never_checked">Non ancora controllato</string>
     <string name="update_last_checked">Ultimo controllo: %1$s</string>
     <string name="update_check_now">Controlla ora</string>
+    <string name="settings_decimal_hours">Tempi in ore decimali</string>
+    <string name="settings_decimal_hours_hint">1,75 h invece di 1:45 h</string>
 </resources>

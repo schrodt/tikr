@@ -82,6 +82,7 @@ class BackupService(
                 vibrate = s.vibrate,
                 checkUpdates = s.checkUpdates,
                 updatePrereleases = s.updatePrereleases,
+                decimalHours = s.decimalHours,
             ),
             tmetric = withPending,
         )
@@ -150,6 +151,7 @@ class BackupService(
                     vibrate = s.vibrate ?: it.vibrate,
                     checkUpdates = s.checkUpdates ?: it.checkUpdates,
                     updatePrereleases = s.updatePrereleases ?: it.updatePrereleases,
+                    decimalHours = s.decimalHours ?: it.decimalHours,
                 )
             }
             if (s.language != getLanguage()) {

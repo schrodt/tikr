@@ -104,7 +104,7 @@ The overview shows one line per section with its current state.
 |---|---|
 | **Working time** | Target hours per week, workdays, add statutory breaks (German Working Hours Act (ArbZG § 4)), minimum duration for timer entries |
 | **Connections** | Nextcloud, TMetric, calendars, own server, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
-| **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer, accessibility |
+| **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer, decimal hours, accessibility |
 | **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports, [local backup](#local-backup) |
 | **About tikr** | “Support tikr” (Ko-fi, GitHub Sponsors), “New in version …”, license, source code, version and device ID |
 
@@ -142,6 +142,11 @@ disappears on its own.
 **Notify about lasting problems** (under *Connections*, off by default): tikr checks every three hours and shows
 an Android notification when a connection problem has lasted more than a day. You get only one notification per
 problem; tapping it opens Options.
+
+**Decimal hours:** Under *Options → Appearance* you can show times as 1.75 h instead of 1:45 h (off by default).
+This applies to Today, entries, reports, widget, quick settings tile and PDF. Totals are calculated from the exact
+times and rounded afterwards, so rounded single values do not always add up exactly to the total. The running clock
+and time input stay unchanged. CSV always contains decimal hours.
 
 **Language:** tikr is available in German, English, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish,
 Ukrainian and Chinese (Simplified and Traditional). “System default” follows the system language. On Android 13

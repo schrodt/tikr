@@ -15,6 +15,7 @@ import android.widget.RemoteViews
 import app.tikr.R
 import app.tikr.i18n.tr
 import app.tikr.TikrApp
+import app.tikr.domain.DurationStyle
 import app.tikr.data.ThemeMode
 import app.tikr.data.db.EntryWithDetails
 import app.tikr.data.db.ProjectWithClient
@@ -89,7 +90,10 @@ object QuickControls {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    fun hm(seconds: Long) = "%d:%02d".format(seconds / 3600, seconds / 60 % 60)
+    fun hm(seconds: Long) = DurationStyle.format(seconds, app.tikr.i18n.Lang.locale())
+
+    /** Für Stellen ohne „h“ im Text: Dezimalstunden brauchen die Einheit, sonst sind sie missverständlich. */
+    fun hmWithUnit(seconds: Long) = if (DurationStyle.decimal) "${hm(seconds)} h" else hm(seconds)
 }
 
 /** Schnellkachel: Tippen stempelt ein bzw. aus. */
@@ -106,7 +110,7 @@ class TimerTileService : TileService() {
                 s.paused -> tr(R.string.timer_break)
                 else -> tr(R.string.timer_clocked_in)
             }
-            if (android.os.Build.VERSION.SDK_INT >= 29) tile.subtitle = s.running?.let { "${s.title} · ${QuickControls.hm(it.entry.netSeconds(s.now))}" } ?: tr(R.string.timer_clocked_out)
+            if (android.os.Build.VERSION.SDK_INT >= 29) tile.subtitle = s.running?.let { "${s.title} · ${QuickControls.hmWithUnit(it.entry.netSeconds(s.now))}" } ?: tr(R.string.timer_clocked_out)
             tile.state = if (s.running == null) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
             tile.updateTile()
         }
