@@ -12,4 +12,13 @@
         <item>TMetric\nIn TMetric gearchiveerde projecten worden herkend en duidelijk gemeld.</item>
         <item>Goed om te weten\ntikr vraagt pas om agendatoegang als je apparaatagenda’s gebruikt. De nieuwe instellingen gaan mee in de back-up.</item>
     </string-array>
+    <string-array name="whats_new_0_8_0">
+        <item>Verzenden naar\nKies per project welke verbindingen de tijden ervan krijgen. Losse items kunnen afwijken.</item>
+        <item>Privéprojecten\nVoor huis, tuin of vrijwilligerswerk. Privétijd telt niet mee voor je doel en verschijnt onder Vandaag als eigen ring.</item>
+        <item>Dagen zonder doel\nMarkeer vrije dagen, ook vooraf. Op die dagen geldt geen dagdoel.</item>
+        <item>Herinneringen\nAls je vergeet in of uit te klokken, of al lang aan het werk bent. Standaard uit, onder Opties → Werktijd.</item>
+        <item>Decimale uren\nToon tijden als 1,75 h in plaats van 1:45 h, onder Opties → Weergave.</item>
+        <item>Projectoverzicht\nNieuwe verbinding voor teams: laadt gedeelde projecten en stuurt alleen hun tijd terug.</item>
+        <item>Goed om te weten\nBij sommige webhook-omleidingen gingen tijden verloren. tikr meldt dit nu als fout. Kijk na de update onder Opties → Verbindingen.</item>
+    </string-array>
 </resources>

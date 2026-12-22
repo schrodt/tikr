@@ -12,4 +12,13 @@
         <item>TMetric\nLos proyectos archivados en TMetric se detectan y se indican con un mensaje claro.</item>
         <item>Bueno saber\ntikr solo pide acceso al calendario cuando usas calendarios del dispositivo. Los nuevos ajustes se incluyen en la copia de seguridad.</item>
     </string-array>
+    <string-array name="whats_new_0_8_0">
+        <item>Enviar a\nElige en cada proyecto qué conexiones reciben sus tiempos. En entradas concretas puedes elegir otra cosa.</item>
+        <item>Proyectos privados\nPara la casa, el jardín o el voluntariado. El tiempo privado no cuenta para el objetivo y aparece en Hoy como un anillo propio.</item>
+        <item>Días sin objetivo\nMarca los días libres, también por adelantado. En ellos no hay objetivo diario.</item>
+        <item>Recordatorios\nSi olvidas fichar la entrada o la salida, o si llevas mucho tiempo trabajando. Desactivados por defecto, en Opciones → Jornada laboral.</item>
+        <item>Horas decimales\nMuestra los tiempos como 1,75 h en lugar de 1:45 h, en Opciones → Apariencia.</item>
+        <item>Resumen de proyectos\nNueva conexión para equipos: carga proyectos compartidos y solo devuelve su tiempo.</item>
+        <item>Bueno saber\nAlgunas redirecciones de webhooks hacían perder tiempos. Ahora tikr muestra un error. Revisa Opciones → Conexiones después de actualizar.</item>
+    </string-array>
 </resources>

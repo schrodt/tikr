@@ -40,6 +40,8 @@ class WhatsNewTest {
         assertFalse(WhatsNew.pending("0.7.0", null, existingUser = false))
         assertFalse(WhatsNew.pending("0.7.0", "0.7.0-rc1", existingUser = true))
         assertFalse(WhatsNew.pending("0.6.2", "0.6.1", existingUser = true))
+        assertTrue(WhatsNew.pending("0.8.0-rc1", "0.7.1", existingUser = true))
+        assertFalse(WhatsNew.pending("0.8.0", "0.8.0-rc1", existingUser = true))
     }
 
     @Test
@@ -85,7 +87,7 @@ class WhatsNewTest {
     }
 }
 
-/** Darstellung des Dialogs für 0.7.0 (die Test-App hat Version 0.1.0). */
+/** Darstellung des Dialogs für 0.8.0 (die Test-App hat Version 0.1.0). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = TestApp::class, sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
@@ -96,15 +98,15 @@ class WhatsNewDialogTest {
     @Test
     fun showsAllNotesAndCloses() {
         val res = compose.activity.resources
-        val notes = res.getStringArray(R.array.whats_new_0_7_0)
+        val notes = res.getStringArray(R.array.whats_new_0_8_0)
         assertEquals(7, notes.size)
         var open by androidx.compose.runtime.mutableStateOf(true)
         compose.setContent {
             androidx.compose.runtime.CompositionLocalProvider(LocalContainer provides app.container) {
-                TikrTheme { if (open) WhatsNewDialog("0.7.0") { open = false } }
+                TikrTheme { if (open) WhatsNewDialog("0.8.0") { open = false } }
             }
         }
-        compose.onNodeWithText(res.getString(R.string.whats_new_title, "0.7.0")).assertExists()
+        compose.onNodeWithText(res.getString(R.string.whats_new_title, "0.8.0")).assertExists()
         notes.forEach { note ->
             val (head, body) = WhatsNew.split(note)
             assertNotNull(head)
