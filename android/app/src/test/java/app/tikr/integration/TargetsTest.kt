@@ -13,6 +13,7 @@ import app.tikr.data.db.TimeEntryEntity
 import app.tikr.tmetric.TMetricConfig
 import app.tikr.tmetric.TMetricLink
 import app.tikr.ui.TestApp
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -94,6 +95,25 @@ class TargetsTest {
 
     private suspend fun finished(projectId: String?, start: Long) =
         repo.saveEntry(EntryDraft(projectId = projectId, startEpochMs = start, endEpochMs = start + 3_600_000))
+
+    @Test
+    fun checkingAProjectWithoutCounterpartSendsIt() = runBlocking {
+        val p = repo.findOrCreateProject("Garten")
+        repo.saveConnector(tmetric(TMetricConfig("t", 1, "Test", sendUnmatched = false)))
+        val id = finished(p.id, 1000)
+        val old = repo.getConnector("tm")!!
+        val local = repo.observeProjects().first()
+        fun config(c: ConnectorEntity) =
+            PayloadJson.decodeFromString(TMetricConfig.serializer(), c.configJson).withUnmatched(local, emptyList())
+        assertFalse(config(old).shouldSend(p.id, null))
+
+        val next = Targets.withoutCounterpart(old, p.id, true)
+        assertTrue(config(next).shouldSend(p.id, null))
+        val step = repo.planTargetChange(old, next).single()
+        assertFalse(step.remove)
+        assertEquals(listOf(id), step.entryIds)
+        assertTrue(Targets.withoutCounterpart(next, p.id, false).let { !config(it).shouldSend(p.id, null) })
+    }
 
     @Test
     fun excludedProjectIsNotSentAndSettingsKeepRules() = runBlocking {

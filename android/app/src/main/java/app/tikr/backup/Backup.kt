@@ -35,7 +35,7 @@ data class BackupFile(
     companion object {
         const val KIND = "tikr-backup"
         const val FORMAT = 1
-        const val FORMAT_MINOR = 6 // 6: Ziele je Projekt (#55), 5: Erinnerungen (#24), 4: Dezimalstunden (#21), 2: Pausen mit Uhrzeit an Einträgen (#45), 3: Update-Einstellungen (#47)
+        const val FORMAT_MINOR = 7 // 7: angehakte Projekte ohne Gegenstück, 6: Ziele je Projekt (#55), 5: Erinnerungen (#24), 4: Dezimalstunden (#21), 2: Pausen mit Uhrzeit an Einträgen (#45), 3: Update-Einstellungen (#47)
 
         val json = Json {
             ignoreUnknownKeys = true
@@ -90,6 +90,8 @@ data class BackupTMetric(
     val excludedProjects: Set<String> = emptySet(),
     /** Seit Format 1.6: Projektwahl der Verbindung. */
     val projectRules: String? = null,
+    /** Seit Format 1.7: trotz fehlendem Gegenstück angehakte Projekte. */
+    val includedUnmatched: Set<String> = emptySet(),
 )
 
 @Serializable

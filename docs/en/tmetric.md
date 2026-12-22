@@ -46,7 +46,8 @@ tikr shows **projects without a TMetric project** in the TMetric settings and in
 *Advanced* you decide what happens to their entries:
 
 - **send without project** (default): the project name is put at the start of the note, or
-- **don't send** until the project is mapped.
+- **don't send** until the project is mapped. tikr still sends single projects if you check them in the project under
+  [Send to](app.md#send-to).
 
 **Projects archived in TMetric:** If a mapped project is archived in TMetric, TMetric rejects all entries on it.
 tikr therefore checks whether the mapped projects can still be booked once a day in the background, when sending
