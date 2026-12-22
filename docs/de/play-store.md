@@ -10,7 +10,7 @@ Einrichten in der Play Console zu prüfen**: Google ändert Anforderungen und Be
 | Was | Wo |
 |---|---|
 | Build-Variante `play` (gleiche Paket-ID `app.tikr`, ohne Ko-fi/Sponsors) | `android/app/build.gradle.kts` |
-| App Bundle (`.aab`) bei jedem Release, signiert mit dem Release-Schlüssel | Artefakt `tikr-<version>-play` des Release-Laufs im öffentlichen Repository |
+| App Bundle (`.aab`) bei jedem Release, signiert mit dem Release-Schlüssel (= Upload-Schlüssel) | Artefakt `tikr-<version>-play` des Release-Laufs im öffentlichen Repository |
 | Store-Texte Deutsch und Englisch | `fastlane/metadata/android/<sprache>/` (`title.txt`, `short_description.txt`, `full_description.txt`) |
 | Screenshots 1080 × 1920, Feature-Grafik 1024 × 500, Icon 512 × 512 | `fastlane/metadata/android/<sprache>/images/` |
 | Datenschutzerklärung | [`docs/de/privacy.md`](privacy.md), [`docs/en/privacy.md`](../en/privacy.md) |
@@ -40,18 +40,22 @@ Bilder neu erzeugen: siehe `docs/tools/update-store-screenshots.py` und `docs/to
 
 ## 3. App-Signatur
 
-Google Play signiert Apps selbst („Play App Signing“). Du lädst mit dem **Upload-Schlüssel** hoch; das ist der
-vorhandene Release-Schlüssel, mit dem auch die GitHub-APKs signiert sind.
+Google Play signiert Apps selbst („Play App Signing“). Dabei gibt es zwei Schlüssel:
 
-Zwei Möglichkeiten für den **App-Signaturschlüssel** bei Google:
+- **App-Signaturschlüssel:** damit sind die bei Nutzern installierten APKs signiert. **Google erzeugt ihn
+  (entschieden).** Er ist damit ein anderer als der Schlüssel der GitHub-APKs.
+- **Upload-Schlüssel:** damit lädst du das App Bundle hoch. Das ist der vorhandene Release-Schlüssel, mit dem der
+  Release-Lauf signiert. Geht er verloren oder in fremde Hände, lässt er sich bei Google zurücksetzen.
 
-1. **Eigenen Schlüssel hochladen** (Empfehlung): Den vorhandenen Release-Schlüssel mit dem PEPK-Werkzeug der Play
-   Console exportieren und hochladen. Dann haben GitHub- und Play-Version **dieselbe Signatur**; ein Wechsel
-   zwischen beiden ist ein normales Update ohne Deinstallation.
-2. **Schlüssel von Google erzeugen lassen:** Einfacher, aber GitHub- und Play-Version sind dann verschieden
-   signiert. Ein Wechsel geht nur über Deinstallation und das lokale Backup.
+In der Play Console beim ersten Hochladen die Voreinstellung **„Von Google generierter Schlüssel“** beibehalten und
+keinen eigenen Schlüssel hochladen. Die Wahl lässt sich nachträglich nicht ändern.
 
-Die Wahl lässt sich nachträglich nicht ändern.
+**Folge für Nutzer:** GitHub-/F-Droid-Version und Play-Version haben dieselbe Paket-ID, aber verschiedene
+Signaturen. Android installiert die eine nicht über die andere. Wechseln geht so: in tikr ein lokales Backup
+erstellen, tikr deinstallieren, die andere Version installieren, Backup einspielen.
+
+Gründe für getrennte Schlüssel: Der Play Store ersetzt keine von GitHub installierte Version durch die
+Play-Version, und ein abhandengekommener GitHub-Schlüssel betrifft die Play-Version nicht.
 
 ## 4. Erste Version hochladen
 
