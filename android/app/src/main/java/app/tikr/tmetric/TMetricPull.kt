@@ -18,6 +18,7 @@ import app.tikr.data.db.RemoteLinkEntity
 import app.tikr.data.db.TimeEntryEntity
 import app.tikr.integration.ConnectorType
 import app.tikr.integration.PayloadJson
+import app.tikr.integration.Targets
 import app.tikr.ui.ProjectColors
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -91,8 +92,10 @@ class TMetricTimerPull(
                 val id = UUID.randomUUID().toString()
                 val start = Slot.of(remote.start, remote.start).start
                 // Verknüpfung zuerst, damit die Übertragung den Timer in TMetric wiedererkennt statt neu anzulegen.
-                saveLink(connector.id, id, TMetricLink(running = start))
-                val excluded = !config.shouldSend(projectId, null)
+                saveLink(connector.id, id, TMetricLink(running = start, imported = true))
+                val excluded = !Targets.includesProject(
+                    connector.copy(configJson = PayloadJson.encodeToString(TMetricConfig.serializer(), config)), projectId,
+                )
                 repo.startTimer(
                     projectId = projectId,
                     note = noteFor(remote, projectId),
@@ -146,6 +149,11 @@ class TMetricTimerPull(
                 id = local.id, projectId = projectId, startEpochMs = local.startEpochMs, endEpochMs = null,
                 breakSeconds = local.breakSeconds, note = note, tagNames = details.tags.map { it.name },
                 billable = local.billable,
+                // In TMetric umgehängt: bleibt verknüpft, auch wenn das neue Projekt sonst ausgenommen ist.
+                sendToTMetric = true,
+                setSendToTMetric = !Targets.includesProject(
+                    connector.copy(configJson = PayloadJson.encodeToString(TMetricConfig.serializer(), cfg)), projectId,
+                ),
             ),
         )
         return Action.UPDATED

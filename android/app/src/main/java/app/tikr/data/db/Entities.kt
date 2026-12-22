@@ -9,6 +9,7 @@ import androidx.room.Junction
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.serializer
 
 @Serializable
 @Entity(tableName = "clients")
@@ -89,6 +90,11 @@ data class TimeEntryEntity(
      * (nachgetragene oder gesetzliche Pause) hat keine Uhrzeit.
      */
     @ColumnInfo(defaultValue = "[]") val breaks: List<BreakPeriod> = emptyList(),
+    /**
+     * Abweichungen von der Projektvorgabe je Verbindung (#55), außer TMetric ([sendToTMetric]):
+     * Verbindungs-ID → übertragen.
+     */
+    @ColumnInfo(defaultValue = "{}") val targetOverrides: Map<String, Boolean> = emptyMap(),
 )
 
 /** Eine Pause mit Uhrzeit (Epoch-Millisekunden). */
@@ -110,6 +116,17 @@ class BreakConverters {
         if (text.isNullOrBlank()) emptyList()
         else runCatching { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(BreakPeriod.serializer()), text) }
             .getOrDefault(emptyList())
+
+    private val targets = kotlinx.serialization.builtins.MapSerializer(
+        String.serializer(), Boolean.serializer(),
+    )
+
+    @androidx.room.TypeConverter
+    fun fromTargets(map: Map<String, Boolean>): String = json.encodeToString(targets, map)
+
+    @androidx.room.TypeConverter
+    fun toTargets(text: String?): Map<String, Boolean> =
+        if (text.isNullOrBlank()) emptyMap() else runCatching { json.decodeFromString(targets, text) }.getOrDefault(emptyMap())
 }
 
 /** Merkt sich Löschungen, damit sie beim Gerätesync auf andere Geräte übertragen werden. */
@@ -159,6 +176,8 @@ data class ConnectorEntity(
     /** Kommagetrennte Ereignistypen; leer = alle. */
     val eventFilter: String = "",
     val createdAt: Long,
+    /** Welche Projekte an diese Verbindung gehen ([app.tikr.integration.ProjectRules] als JSON); null = alle. */
+    @ColumnInfo(defaultValue = "NULL") val projectRules: String? = null,
 )
 
 /** Transaktionaler Ausgang: jedes Ereignis wird zusammen mit der Datenänderung gespeichert. */

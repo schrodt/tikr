@@ -77,7 +77,6 @@
     <string name="manage_tmetric_auto">Automatic: %1$s</string>
     <string name="manage_tmetric_no_match_send">No match · send without project</string>
     <string name="manage_tmetric_no_match_skip">No match · don\'t send</string>
-    <string name="manage_tmetric_skip">Don\'t send</string>
     <string name="manage_archived">Archived</string>
     <string name="manage_project_delete">Delete project</string>
     <string name="manage_project_delete_title">Delete project?</string>
@@ -203,6 +202,24 @@
     <string name="update_check_now">Check now</string>
     <string name="settings_decimal_hours">Times as decimal hours</string>
     <string name="settings_decimal_hours_hint">1.75 h instead of 1:45 h</string>
+    <string name="target_title">Send to</string>
+    <string name="target_send_to">Send to %1$s</string>
+    <string name="target_new_projects">Send new projects</string>
+    <string name="target_without_project">Send entries without a project</string>
+    <string name="target_remove">Remove there</string>
+    <string name="target_keep">Keep there</string>
+    <string name="target_future_only">Future ones only</string>
+    <string name="target_existing_too">Existing ones too</string>
+    <string name="target_cannot_remove">This connection has unsubscribed from “deleted”, so nothing can be removed there.</string>
+    <string name="target_report_only">tikr can only report there that the entries were deleted.</string>
+    <plurals name="target_remove_text">
+        <item quantity="one">%1$d entry since %3$s may already be in %2$s.</item>
+        <item quantity="other">Up to %1$d entries since %3$s may already be in %2$s.</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="one">Also send %1$d existing entry since %3$s to %2$s?</item>
+        <item quantity="other">Also send %1$d existing entries since %3$s to %2$s?</item>
+    </plurals>
     <string name="remind_title">Reminders</string>
     <string name="remind_long">Still clocked in after a long time</string>
     <string name="remind_after">After</string>

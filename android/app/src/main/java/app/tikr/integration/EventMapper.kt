@@ -51,6 +51,9 @@ object EventMapper {
         )
     }
 
+    /** Für Löschmeldungen an abgewählte Ziele (#55): ohne Projekt, Notiz und Tags. */
+    fun EntryDto.withoutContent() = copy(project = null, note = "", tags = emptyList())
+
     fun toEvent(
         type: EventType,
         eventId: String,

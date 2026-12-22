@@ -81,7 +81,6 @@
     <string name="manage_tmetric_auto">Автоматично: %1$s</string>
     <string name="manage_tmetric_no_match_send">Немає збігу · надсилати без проєкту</string>
     <string name="manage_tmetric_no_match_skip">Немає збігу · не надсилати</string>
-    <string name="manage_tmetric_skip">Не надсилати</string>
     <string name="manage_archived">В архіві</string>
     <string name="manage_project_delete">Видалити проєкт</string>
     <string name="manage_project_delete_title">Видалити проєкт?</string>
@@ -201,6 +200,28 @@
     <string name="update_check_now">Перевірити зараз</string>
     <string name="settings_decimal_hours">Час у десяткових годинах</string>
     <string name="settings_decimal_hours_hint">1,75 h замість 1:45 h</string>
+    <string name="target_title">Надсилати до</string>
+    <string name="target_send_to">Надсилати до %1$s</string>
+    <string name="target_new_projects">Надсилати нові проєкти</string>
+    <string name="target_without_project">Надсилати записи без проєкту</string>
+    <string name="target_remove">Видалити там</string>
+    <string name="target_keep">Залишити там</string>
+    <string name="target_future_only">Лише майбутні</string>
+    <string name="target_existing_too">Також наявні</string>
+    <string name="target_cannot_remove">Це підключення не отримує подію «видалено», тому там нічого не можна видалити.</string>
+    <string name="target_report_only">tikr може лише повідомити туди, що записи видалено.</string>
+    <plurals name="target_remove_text">
+        <item quantity="one">%1$d запис з %3$s може вже бути в %2$s.</item>
+        <item quantity="few">До %1$d записів з %3$s можуть уже бути в %2$s.</item>
+        <item quantity="many">До %1$d записів з %3$s можуть уже бути в %2$s.</item>
+        <item quantity="other">До %1$d запису з %3$s може вже бути в %2$s.</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="one">Надіслати до %2$s також %1$d наявний запис з %3$s?</item>
+        <item quantity="few">Надіслати до %2$s також %1$d наявні записи з %3$s?</item>
+        <item quantity="many">Надіслати до %2$s також %1$d наявних записів з %3$s?</item>
+        <item quantity="other">Надіслати до %2$s також %1$d наявного запису з %3$s?</item>
+    </plurals>
     <string name="remind_title">Нагадування</string>
     <string name="remind_long">Досі відмічено після тривалого часу</string>
     <string name="remind_after">Через</string>

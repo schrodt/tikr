@@ -75,7 +75,6 @@
     <string name="manage_tmetric_auto">自動：%1$s</string>
     <string name="manage_tmetric_no_match_send">無相符項目 · 以無專案方式傳送</string>
     <string name="manage_tmetric_no_match_skip">無相符項目 · 不傳送</string>
-    <string name="manage_tmetric_skip">不傳送</string>
     <string name="manage_archived">已封存</string>
     <string name="manage_project_delete">刪除專案</string>
     <string name="manage_project_delete_title">要刪除專案嗎？</string>
@@ -186,6 +185,22 @@
     <string name="update_check_now">立即檢查</string>
     <string name="settings_decimal_hours">以小數小時顯示時間</string>
     <string name="settings_decimal_hours_hint">顯示為 1.75 h，而非 1:45 h</string>
+    <string name="target_title">傳送到</string>
+    <string name="target_send_to">傳送到 %1$s</string>
+    <string name="target_new_projects">傳送新專案</string>
+    <string name="target_without_project">傳送無專案的紀錄</string>
+    <string name="target_remove">從那裡刪除</string>
+    <string name="target_keep">保留在那裡</string>
+    <string name="target_future_only">僅之後的紀錄</string>
+    <string name="target_existing_too">包括現有紀錄</string>
+    <string name="target_cannot_remove">此連線未訂閱「已刪除」事件，無法從那裡刪除。</string>
+    <string name="target_report_only">tikr 只能向那裡回報紀錄已刪除。</string>
+    <plurals name="target_remove_text">
+        <item quantity="other">自 %3$s 起最多有 %1$d 筆紀錄可能已在 %2$s 中。</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="other">是否也將自 %3$s 起的 %1$d 筆現有紀錄傳送到 %2$s？</item>
+    </plurals>
     <string name="remind_title">提醒</string>
     <string name="remind_long">長時間後仍未下班打卡</string>
     <string name="remind_after">時長</string>

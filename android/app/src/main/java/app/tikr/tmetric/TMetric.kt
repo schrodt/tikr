@@ -150,6 +150,8 @@ data class TMetricLink(
     val pieces: List<Slot> = emptyList(),
     /** Beginn des Timers, der gerade in TMetric läuft (lokale Zeit in der TMetric-Zeitzone). */
     val running: String? = null,
+    /** Aus TMetric übernommen: wird dort beim Abwählen eines Projekts nie gelöscht (#55). */
+    val imported: Boolean = false,
     /**
      * Inhalt (Projekt, Notiz, Tags, abrechenbar), mit dem [slots] zuletzt geschrieben wurden; siehe
      * [TMetricConnector.fingerprint]. Stimmen Zeiträume und Inhalt überein, wird nichts erneut gesendet –
@@ -410,8 +412,6 @@ class TMetricConnector(
                 event.event == EventType.TEST.wire -> client.user()
                 entry == null -> Unit
                 event.event == EventType.ENTRY_DELETED.wire -> remove(entry.id)
-                // Ausgeschlossen (Projektvorgabe oder eigene Einstellung): ggf. schon Übertragenes wieder entfernen.
-                !config.shouldSend(entry.project?.id, entry.sendToTMetric) -> remove(entry.id)
                 // Projekt ohne Gegenstück in TMetric und „nicht übertragen“ eingestellt (Eintrag ohne eigene Einstellung).
                 entry.project != null && entry.sendToTMetric == null && !config.sendUnmatched &&
                     resolveProject(entry) == null -> remove(entry.id)
@@ -539,7 +539,7 @@ class TMetricConnector(
         for (slot in slots) {
             client.create(config.accountId, slot, note, projectId, tags(entry), entry.billable)
         }
-        save(entry.id, TMetricLink(slots = slots, sent = fp))
+        save(entry.id, TMetricLink(slots = slots, sent = fp, imported = link.imported))
     }
 
     /** Löscht in TMetric alles, was vollständig in den angegebenen Zeiträumen liegt. */

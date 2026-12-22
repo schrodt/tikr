@@ -76,7 +76,6 @@
     <string name="manage_tmetric_auto">Automatisch: %1$s</string>
     <string name="manage_tmetric_no_match_send">Geen match · zonder project verzenden</string>
     <string name="manage_tmetric_no_match_skip">Geen match · niet verzenden</string>
-    <string name="manage_tmetric_skip">Niet verzenden</string>
     <string name="manage_archived">Gearchiveerd</string>
     <string name="manage_project_delete">Project verwijderen</string>
     <string name="manage_project_delete_title">Project verwijderen?</string>
@@ -190,6 +189,24 @@
     <string name="update_check_now">Nu controleren</string>
     <string name="settings_decimal_hours">Tijden in decimale uren</string>
     <string name="settings_decimal_hours_hint">1,75 h in plaats van 1:45 h</string>
+    <string name="target_title">Verzenden naar</string>
+    <string name="target_send_to">Naar %1$s verzenden</string>
+    <string name="target_new_projects">Nieuwe projecten verzenden</string>
+    <string name="target_without_project">Items zonder project verzenden</string>
+    <string name="target_remove">Daar verwijderen</string>
+    <string name="target_keep">Daar laten staan</string>
+    <string name="target_future_only">Alleen toekomstige</string>
+    <string name="target_existing_too">Ook bestaande</string>
+    <string name="target_cannot_remove">Deze koppeling ontvangt ‘verwijderd’ niet, daar kan niets worden verwijderd.</string>
+    <string name="target_report_only">tikr kan daar alleen melden dat de items zijn verwijderd.</string>
+    <plurals name="target_remove_text">
+        <item quantity="one">%1$d item sinds %3$s staat mogelijk al in %2$s.</item>
+        <item quantity="other">Tot %1$d items sinds %3$s staan mogelijk al in %2$s.</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="one">Ook %1$d bestaand item sinds %3$s naar %2$s verzenden?</item>
+        <item quantity="other">Ook %1$d bestaande items sinds %3$s naar %2$s verzenden?</item>
+    </plurals>
     <string name="remind_title">Herinneringen</string>
     <string name="remind_long">Na lange tijd nog ingeklokt</string>
     <string name="remind_after">Na</string>

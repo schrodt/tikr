@@ -28,6 +28,8 @@ private class FakeDao : IntegrationDao {
     override suspend fun upsertLink(link: app.tikr.data.db.RemoteLinkEntity) = Unit
     override suspend fun deleteLink(connectorId: String, entryId: String) = Unit
     override suspend fun deleteLinks(connectorId: String) = Unit
+    override suspend fun openEntryIds(connectorId: String) = emptyList<String>()
+    override suspend fun dropOpenDeliveries(connectorId: String, entryIds: List<String>) = Unit
     override suspend fun linkedEntryIds(connectorId: String) = emptyList<String>()
     override suspend fun getLinks(connectorId: String) = emptyList<app.tikr.data.db.RemoteLinkEntity>()
     override suspend fun upsertLinks(links: List<app.tikr.data.db.RemoteLinkEntity>) = Unit

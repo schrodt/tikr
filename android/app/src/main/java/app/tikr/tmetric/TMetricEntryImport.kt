@@ -8,6 +8,7 @@ import app.tikr.data.db.IntegrationDao
 import app.tikr.data.db.RemoteLinkEntity
 import app.tikr.i18n.tr
 import app.tikr.integration.PayloadJson
+import app.tikr.integration.Targets
 import app.tikr.ui.ProjectColors
 import java.time.Duration
 import java.time.LocalDate
@@ -112,12 +113,14 @@ class TMetricEntryImport(
                     connector.id, id,
                     json.encodeToString(
                         TMetricLink.serializer(),
-                        TMetricLink(slots = listOf(slot), sent = TMetricConnector.fingerprint(e.project?.id, e.note, tags, e.billable)),
+                        TMetricLink(slots = listOf(slot), sent = TMetricConnector.fingerprint(e.project?.id, e.note, tags, e.billable), imported = true),
                     ),
                     clock(),
                 ),
             )
-            val excluded = !cfg.shouldSend(projectId, null)
+            val excluded = !Targets.includesProject(
+                connector.copy(configJson = PayloadJson.encodeToString(TMetricConfig.serializer(), cfg)), projectId,
+            )
             repo.saveEntry(
                 EntryDraft(
                     id = id,

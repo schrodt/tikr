@@ -79,7 +79,6 @@
     <string name="manage_tmetric_auto">Automatico: %1$s</string>
     <string name="manage_tmetric_no_match_send">Nessuna corrispondenza · invia senza progetto</string>
     <string name="manage_tmetric_no_match_skip">Nessuna corrispondenza · non inviare</string>
-    <string name="manage_tmetric_skip">Non inviare</string>
     <string name="manage_archived">Archiviato</string>
     <string name="manage_project_delete">Elimina progetto</string>
     <string name="manage_project_delete_title">Eliminare il progetto?</string>
@@ -196,6 +195,26 @@
     <string name="update_check_now">Controlla ora</string>
     <string name="settings_decimal_hours">Tempi in ore decimali</string>
     <string name="settings_decimal_hours_hint">1,75 h invece di 1:45 h</string>
+    <string name="target_title">Invia a</string>
+    <string name="target_send_to">Invia a %1$s</string>
+    <string name="target_new_projects">Invia i nuovi progetti</string>
+    <string name="target_without_project">Invia le voci senza progetto</string>
+    <string name="target_remove">Rimuovi lì</string>
+    <string name="target_keep">Lascia lì</string>
+    <string name="target_future_only">Solo quelle future</string>
+    <string name="target_existing_too">Anche quelle esistenti</string>
+    <string name="target_cannot_remove">Questa connessione non riceve «eliminato», quindi lì non si può rimuovere nulla.</string>
+    <string name="target_report_only">Lì tikr può solo segnalare che le voci sono state eliminate.</string>
+    <plurals name="target_remove_text">
+        <item quantity="one">%1$d voce dal %3$s potrebbe essere già in %2$s.</item>
+        <item quantity="many">Fino a %1$d di voci dal %3$s potrebbero essere già in %2$s.</item>
+        <item quantity="other">Fino a %1$d voci dal %3$s potrebbero essere già in %2$s.</item>
+    </plurals>
+    <plurals name="target_add_text">
+        <item quantity="one">Inviare a %2$s anche %1$d voce esistente dal %3$s?</item>
+        <item quantity="many">Inviare a %2$s anche %1$d di voci esistenti dal %3$s?</item>
+        <item quantity="other">Inviare a %2$s anche %1$d voci esistenti dal %3$s?</item>
+    </plurals>
     <string name="remind_title">Promemoria</string>
     <string name="remind_long">Ancora timbrato dopo molto tempo</string>
     <string name="remind_after">Dopo</string>

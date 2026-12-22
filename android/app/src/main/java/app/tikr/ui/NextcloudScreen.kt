@@ -170,6 +170,7 @@ fun NextcloudScreen(onBack: () -> Unit, onOpenSuggestions: () -> Unit = {}, onOp
                                 Text(s.lastError, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                             }
                         }
+                        ConnectionProjectDefaults(app.tikr.nextcloud.CalendarConnector.ID)
                     }
                 }
 

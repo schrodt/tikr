@@ -64,13 +64,14 @@ tikr legt in TMetric keine Projekte oder Kunden an. In vielen Firmenkonten dürf
 ## Was übertragen wird
 
 - Einträge mit Notiz, Tags (fehlende Tags legt TMetric an) und „abrechenbar“.
-- In der Projektzuordnung kann jedes Projekt auf **Nicht übertragen** stehen.
+- Welche Projekte an TMetric gehen, legst du je Projekt unter [Übertragen an](app.md#übertragen-an) fest, oder in
+  der Projektzuordnung mit **Nicht übertragen**.
 - Beim Bearbeiten eines Eintrags weicht **An TMetric senden** davon ab. Steht der Schalter wieder auf dem Wert der
   Projektvorgabe, folgt der Eintrag wieder der Vorgabe. Nicht übertragene Einträge tragen in den Listen ein
   Wolken-Symbol.
-- **Nachträglich:** Wird ein schon übertragener Eintrag ausgeschlossen, löscht tikr ihn in TMetric; wird er
-  eingeschlossen, überträgt tikr ihn. Nach einer Änderung der Projektvorgaben gilt das für die Einträge der
-  betroffenen Projekte der letzten 30 Tage.
+- **Nachträglich:** Schließt du einen einzelnen Eintrag aus (oder verschiebst ihn in ein abgewähltes Projekt),
+  löscht tikr ihn in TMetric. Wählst du ein ganzes Projekt ab oder an, fragt tikr nach.
+- Aus TMetric übernommene Einträge löscht tikr dort beim Abwählen eines Projekts nie.
 - **Einträge der letzten 30 Tage übertragen** (unter *Erweitert*) schickt vorhandene Einträge nachträglich.
 
 **Zeiten:** TMetric speichert Zeiten minutengenau in der Zeitzone deines TMetric-Profils; tikr rechnet um. TMetric kennt

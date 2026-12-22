@@ -81,6 +81,20 @@ alle vorkommen. Beim Wechsel des Reiters wird die Suche geleert.
 
 <br clear="right">
 
+### Übertragen an
+
+Sind Verbindungen eingerichtet (TMetric, eigener Server, Webhook, Broadcast, Nextcloud-Kalender), steht im
+Projekt-Dialog **Übertragen an** mit einem Haken je Verbindung. Ohne Änderung geht alles an alle.
+
+- **Abwählen:** Liegen dort möglicherweise schon Einträge, fragt tikr: **Dort entfernen** oder **Dort belassen**.
+  Belassene Einträge fasst tikr dort nicht mehr an. Webhooks und Broadcasts können nichts löschen; tikr meldet
+  dorthin nur, dass die Einträge gelöscht wurden.
+- **Anwählen:** **Nur künftige** oder **Auch vorhandene**.
+- **Je Verbindung** (auf ihrer Einstellungsseite): ob neue Projekte und Einträge ohne Projekt übertragen werden.
+- **Je Eintrag:** Beim Bearbeiten kannst du von der Projektvorgabe abweichen.
+
+Backup und Geräteabgleich sind davon nicht betroffen und bleiben vollständig.
+
 ## Widget, Schnellkachel und Benachrichtigung
 
 <img src="../images/de/widget-large.png" width="300" alt="Widget">

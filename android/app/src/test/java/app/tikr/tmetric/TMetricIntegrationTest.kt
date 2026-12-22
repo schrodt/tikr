@@ -8,6 +8,7 @@ import app.tikr.integration.ConnectorFactory
 import app.tikr.integration.ConnectorType
 import app.tikr.integration.DeliveryEngine
 import app.tikr.integration.PayloadJson
+import app.tikr.integration.Targets
 import app.tikr.integration.EntryDto
 import app.tikr.integration.EventDto
 import app.tikr.integration.EventType
@@ -144,6 +145,14 @@ class TMetricIntegrationTest {
         assertTrue(remote(days[3]).isEmpty())
     }
 
+    /** Wie in den Einstellungen: speichern und jede Rückfrage bejahen (dort entfernen bzw. auch vorhandene). */
+    private suspend fun changeConfig(config: TMetricConfig) {
+        val repo = app.container.repository
+        val old = repo.getConnector("tm")!!
+        val next = Targets.reconcile(old, old.copy(configJson = PayloadJson.encodeToString(TMetricConfig.serializer(), config)))
+        repo.applyTargetChange(listOf(next), repo.planTargetChange(old, next))
+    }
+
     private suspend fun saveConfig(config: TMetricConfig) = app.container.repository.saveConnector(
         ConnectorEntity(
             id = "tm", name = "TMetric", type = ConnectorType.TMETRIC.name,
@@ -190,9 +199,8 @@ class TMetricIntegrationTest {
         val e = repo.saveEntry(draft(null, work.id, "2025-11-07T09:00:00", "2025-11-07T10:00:00", "E Arbeit"))
         val old = config
         config = base.copy(excludedProjects = emptySet(), sendWithoutProject = true)
-        saveConfig(config)
         assertEquals(setOf(private.id, null), config.changedProjects(old))
-        repo.resendProjects("tm", config.changedProjects(old), fromMs = 0)
+        changeConfig(config)
         drain()
         assertEquals(listOf("10:00-11:00 tikr privat: B privat", "12:00-13:00 C ohne Projekt"), remote(d6))
         assertEquals(listOf("09:00-10:00 E Arbeit"), remote(d7))
@@ -200,8 +208,8 @@ class TMetricIntegrationTest {
         // Arbeitsprojekt ausschließen → bereits Übertragenes verschwindet, eigene Ausnahmen bleiben
         val before = config
         config = base.copy(excludedProjects = setOf(work.id))
-        saveConfig(config)
-        repo.resendProjects("tm", config.changedProjects(before), fromMs = System.currentTimeMillis())
+        assertEquals(setOf(work.id), config.changedProjects(before))
+        changeConfig(config)
         drain()
         assertTrue(remote(d7).isEmpty())
         assertEquals(listOf("10:00-11:00 tikr privat: B privat", "12:00-13:00 C ohne Projekt"), remote(d6))
