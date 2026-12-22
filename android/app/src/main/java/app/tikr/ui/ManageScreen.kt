@@ -264,7 +264,20 @@ internal fun ProjectDialog(
     var targetChoices by remember { mutableStateOf(emptyMap<String, Boolean>()) }
     var pending by remember { mutableStateOf<Pair<List<ConnectorEntity>, List<TargetStep>>?>(null) }
     val scope = rememberCoroutineScope()
-    fun checked(c: ConnectorEntity) = targetChoices[c.id] ?: Targets.includesProject(c, projectId)
+    // Projekt ohne Gegenstück in TMetric, während solche nicht übertragen werden: Haken leer, bis man ihn setzt.
+    val noCounterpart = tmetric != null && tmetricRemote != null && !tmetric.sendUnmatched &&
+        tmetricChoice == TMetricChoiceAuto && projectId !in tmetric.includedUnmatched &&
+        app.tikr.tmetric.TMetricConnector.matchProject(name, clients.firstOrNull { it.id == clientId }?.name, tmetricRemote) == null &&
+        ref.trim().removePrefix("tmetric:").toLongOrNull() == null
+    fun isTMetric(c: ConnectorEntity) = c.type == app.tikr.integration.ConnectorType.TMETRIC.name
+    fun checked(c: ConnectorEntity) =
+        targetChoices[c.id] ?: (Targets.includesProject(c, projectId) && !(noCounterpart && isTMetric(c)))
+    // Die bewusste Wahl merkt sich auch, dass trotz fehlendem Gegenstück gesendet werden soll.
+    fun chosen(c: ConnectorEntity): ConnectorEntity {
+        val next = Targets.withProject(c, projectId, checked(c))
+        val own = targetChoices[c.id] ?: return next
+        return Targets.withoutCounterpart(next, projectId, own && tmetric?.sendUnmatched == false)
+    }
 
     fun save(changed: List<ConnectorEntity>, confirmed: List<TargetStep>) {
         val choice = tmetricChoice
@@ -273,9 +286,7 @@ internal fun ProjectDialog(
         container.appScope.launch {
             if (map) container.repository.setTMetricChoice(projectId, choice)
             // Nach der Zuordnung neu lesen, damit sie nicht überschrieben wird.
-            val fresh = changed.mapNotNull { c ->
-                container.repository.getConnector(c.id)?.let { Targets.withProject(it, projectId, Targets.includesProject(c, projectId)) }
-            }
+            val fresh = changed.mapNotNull { c -> container.repository.getConnector(c.id)?.let { chosen(it) } }
             container.repository.applyTargetChange(fresh, confirmed)
         }
         onSave(
@@ -335,7 +346,11 @@ internal fun ProjectDialog(
                     val auto = app.tikr.tmetric.TMetricConnector.matchProject(name, clientName, tmetricRemote)
                     val autoLabel = auto?.let { stringResource(R.string.manage_tmetric_auto, it.name) }
                         ?: stringResource(
-                            if (tmetric.sendUnmatched) R.string.manage_tmetric_no_match_send else R.string.manage_tmetric_no_match_skip,
+                            if (tmetric.sendUnmatched || connectors.any { isTMetric(it) && checked(it) }) {
+                                R.string.manage_tmetric_no_match_send
+                            } else {
+                                R.string.manage_tmetric_no_match_skip
+                            },
                         )
                     SimpleDropdown(
                         label = stringResource(R.string.manage_tmetric_project),
@@ -371,9 +386,7 @@ internal fun ProjectDialog(
                 enabled = name.isNotBlank(),
                 onClick = {
                     scope.launch {
-                        val changed = connectors.mapNotNull { c ->
-                            Targets.withProject(c, projectId, checked(c)).takeIf { it != c }
-                        }
+                        val changed = connectors.mapNotNull { c -> chosen(c).takeIf { it != c } }
                         val steps = changed.flatMap { next ->
                             container.repository.planTargetChange(connectors.first { it.id == next.id }, next)
                         }

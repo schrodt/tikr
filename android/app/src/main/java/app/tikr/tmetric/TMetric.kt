@@ -62,6 +62,8 @@ data class TMetricConfig(
      * der Notiz). Aus: Sie bleiben nur in tikr, bis das Projekt zugeordnet ist.
      */
     val sendUnmatched: Boolean = true,
+    /** Projekte ohne Gegenstück, die trotz ausgeschaltetem [sendUnmatched] bewusst angehakt wurden. */
+    val includedUnmatched: Set<String> = emptySet(),
     /** tikr-Projekte ohne Gegenstück in TMetric. Wird zur Anzeige aus dem Projekt-Cache ergänzt, nicht gespeichert. */
     @kotlinx.serialization.Transient val unmatched: Set<String> = emptySet(),
 ) {
@@ -80,7 +82,7 @@ data class TMetricConfig(
     fun withUnmatched(local: List<app.tikr.data.db.ProjectWithClient>, remote: List<TMetricProject>?): TMetricConfig {
         if (remote == null) return this
         return copy(
-            unmatched = local.filter { !it.project.archived && it.project.id !in excludedProjects }
+            unmatched = local.filter { !it.project.archived && it.project.id !in excludedProjects && it.project.id !in includedUnmatched }
                 .filter { !hasCounterpart(it.project.id, it.project.name, it.client?.name, it.project.externalRef, remote) }
                 .map { it.project.id }.toSet(),
         )

@@ -54,6 +54,7 @@ class BackupService(
                     projectMap = cfg.projectMap,
                     excludedProjects = cfg.excludedProjects,
                     projectRules = c.projectRules,
+                    includedUnmatched = cfg.includedUnmatched,
                 )
             }
             Quad(data, imports.rules(), imports.decided(), tmetric)
@@ -209,8 +210,12 @@ class BackupService(
         } else {
             emptySet()
         }
-        if (addMap.isNotEmpty() || addExcluded.isNotEmpty()) {
-            val next = cfg.copy(projectMap = cfg.projectMap + addMap, excludedProjects = cfg.excludedProjects + addExcluded)
+        val addIncluded = bt.includedUnmatched.filter { it in projectIds && it !in cfg.includedUnmatched }.toSet()
+        if (addMap.isNotEmpty() || addExcluded.isNotEmpty() || addIncluded.isNotEmpty()) {
+            val next = cfg.copy(
+                projectMap = cfg.projectMap + addMap, excludedProjects = cfg.excludedProjects + addExcluded,
+                includedUnmatched = cfg.includedUnmatched + addIncluded,
+            )
             integration.upsertConnector(withRules.copy(configJson = PayloadJson.encodeToString(TMetricConfig.serializer(), next)))
         }
         return links.size
@@ -255,6 +260,7 @@ class BackupService(
             projectMap = b.projectMap + a.projectMap,
             excludedProjects = a.excludedProjects + b.excludedProjects,
             projectRules = a.projectRules ?: b.projectRules,
+            includedUnmatched = a.includedUnmatched + b.includedUnmatched,
         )
     }
 }

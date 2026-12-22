@@ -66,6 +66,22 @@ object Targets {
         else withTMetric(next, tm.copy(excludedProjects = if (on) tm.excludedProjects - projectId else tm.excludedProjects + projectId))
     }
 
+    /**
+     * Haken eines TMetric-Projekts ohne Gegenstück, wenn solche sonst nicht übertragen werden: merkt sich,
+     * dass es trotzdem gesendet werden soll. Andere Verbindungen bleiben unverändert.
+     */
+    fun withoutCounterpart(c: ConnectorEntity, projectId: String, on: Boolean): ConnectorEntity {
+        val tm = tmetric(c) ?: return c
+        val next = if (on) tm.includedUnmatched + projectId else tm.includedUnmatched - projectId
+        return if (next == tm.includedUnmatched) c else withTMetric(c, tm.copy(includedUnmatched = next))
+    }
+
+    /** Projekte, die durch die Änderung trotz fehlendem Gegenstück neu übertragen werden. */
+    fun newlyForced(old: ConnectorEntity, next: ConnectorEntity): Set<String> {
+        val after = tmetric(next)?.takeIf { !it.sendUnmatched } ?: return emptySet()
+        return after.includedUnmatched - tmetric(old)?.includedUnmatched.orEmpty()
+    }
+
     /** Ändert die Vorgabe für neue Projekte; vorhandene ([existing]) behalten ihren Stand. */
     fun withNewProjects(c: ConnectorEntity, on: Boolean, existing: Collection<String>): ConnectorEntity {
         val rules = rules(c)

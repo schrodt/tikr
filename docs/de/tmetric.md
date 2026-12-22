@@ -46,7 +46,8 @@ Jedes tikr-Projekt wird einem TMetric-Projekt zugeordnet, und zwar in dieser Rei
 *Erweitert* legst du fest, was mit ihren Einträgen passiert:
 
 - **ohne Projekt übertragen** (Voreinstellung): Der Projektname steht vorn in der Notiz, oder
-- **nicht übertragen**, bis das Projekt zugeordnet ist.
+- **nicht übertragen**, bis das Projekt zugeordnet ist. Einzelne Projekte sendet tikr trotzdem, wenn du sie im Projekt
+  unter [Übertragen an](app.md#übertragen-an) anhakst.
 
 **In TMetric archivierte Projekte:** Wird ein zugeordnetes Projekt in TMetric archiviert, lehnt TMetric alle Einträge
 darauf ab. tikr prüft deshalb einmal täglich im Hintergrund, beim Übertragen (höchstens alle sechs Stunden) und beim Öffnen

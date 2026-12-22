@@ -401,8 +401,12 @@ class TimeRepository(
                 (link != null || e.id in open) && link?.dataJson?.contains("\"imported\":true") != true
             }
         }
+        val forced = Targets.newlyForced(old, new)
         val added = if (!new.enabled) emptyList()
-        else all.filter { it.endEpochMs != null && !Targets.sends(old, it) && Targets.sends(new, it) }
+        else all.filter {
+            it.endEpochMs != null && Targets.sends(new, it) &&
+                (!Targets.sends(old, it) || (it.projectId in forced && it.sendToTMetric == null))
+        }
         val reportOnly = new.type == ConnectorType.BROADCAST.name ||
             (new.type == ConnectorType.WEBHOOK.name && !OwnServer.isOwnServer(new))
         fun step(list: List<TimeEntryEntity>, remove: Boolean) = TargetStep(
