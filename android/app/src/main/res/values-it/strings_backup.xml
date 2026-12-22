@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Backup</string>
-    <string name="backup_hint">Salva voci, progetti, regole e impostazioni in un file, ad es. per un nuovo telefono o per passare alla versione Play Store. Credenziali e un timer in corso non sono inclusi.</string>
+    <string name="backup_hint">Salva voci, progetti, regole e impostazioni in un file, ad es. per un nuovo telefono o per passare alla versione Play Store. Un timer in corso non è incluso.</string>
     <string name="backup_create">Crea backup</string>
     <string name="backup_restore">Ripristina backup</string>
     <string name="backup_running_hint">C’è un timer in corso. Non è incluso nel backup; fermalo prima se deve farne parte.</string>
@@ -43,5 +43,33 @@
         <item quantity="one">Backup ripristinato: %d modifica.</item>
         <item quantity="many">Backup ripristinato: %d modifiche.</item>
         <item quantity="other">Backup ripristinato: %d modifiche.</item>
+    </plurals>
+    <string name="backup_secure_option">Includi connessioni e credenziali</string>
+    <string name="backup_secure_option_desc">Cifrate con una password. Sul nuovo dispositivo non dovrai riconfigurare quasi nulla.</string>
+    <string name="backup_password_title">Password per le connessioni</string>
+    <string name="backup_password_hint">Senza questa password le connessioni non possono essere ripristinate. tikr non la salva. Voci e progetti nel file restano non cifrati.</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password_repeat">Ripeti password</string>
+    <string name="backup_password_min">Almeno %1$d caratteri</string>
+    <string name="backup_password_mismatch">Le password non coincidono</string>
+    <string name="backup_password_show">Mostra password</string>
+    <string name="backup_encrypting">Cifratura in corso …</string>
+    <string name="backup_decrypting">Decifratura in corso …</string>
+    <string name="backup_secure_found">Il file contiene connessioni cifrate. Senza password vengono ripristinati solo gli altri dati.</string>
+    <string name="backup_unlock">Decifra</string>
+    <string name="backup_password_wrong">Password errata o file danneggiato</string>
+    <string name="backup_secure_unsupported">Questa versione di tikr non può decifrare le connessioni; vengono saltate.</string>
+    <string name="backup_connections">Ripristina connessioni</string>
+    <string name="backup_connections_check">Controlla gli indirizzi: tikr invia lì i tuoi tempi.</string>
+    <string name="backup_connection_exists">Già presente, resta invariata</string>
+    <string name="backup_connections_both">Se continui a usare il vecchio dispositivo, entrambi inviano con le stesse credenziali.</string>
+    <string name="backup_command_token">Token per i comandi di altre app</string>
+    <string name="settings_token_missing">Dopo un ripristino manca il token. tikr rifiuta i comandi finché non inserisci un nuovo token o consenti comandi senza token.</string>
+    <string name="settings_token_missing_short">Token mancante, comandi rifiutati</string>
+    <string name="settings_token_none">Consenti senza token</string>
+    <plurals name="backup_connections_done">
+        <item quantity="one">%d connessione ripristinata.</item>
+        <item quantity="many">%d di connessioni ripristinate.</item>
+        <item quantity="other">%d connessioni ripristinate.</item>
     </plurals>
 </resources>

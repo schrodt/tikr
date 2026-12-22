@@ -65,11 +65,12 @@ address and that the request comes from tikr; no data from the app is sent. You 
 ## Files, export and backup
 
 tikr only creates PDF, CSV, JSON, iCal and backup files when you ask it to, and saves or shares them where you choose
-in the Android dialog. Backups contain no credentials.
+in the Android dialog. Backups only contain credentials if you explicitly choose so, and then encrypted with your
+password.
 
 If Android backup is on, Android saves tikr's data to your Google account. Passwords, tokens, HMAC secrets and custom
-headers are excluded; enter them again after a restore. Webhook addresses are included, even if they contain a key, as is the
-token for commands from other apps, which is only valid on the device.
+headers are excluded; enter them again after a restore. Webhook addresses are included, even if they
+contain a key.
 
 ## Links to other sites
 

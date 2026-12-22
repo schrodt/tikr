@@ -13,7 +13,8 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Lokales Backup als Datei. Enthält Daten, Regeln, Entscheidungen zu Kalendervorschlägen, Einstellungen
- * und die Verknüpfungen zu TMetric – aber keine Zugangsdaten, keine Geräte-ID und keinen laufenden Timer.
+ * und die Verknüpfungen zu TMetric – aber keine Geräte-ID und keinen laufenden Timer. Verbindungen samt
+ * Zugangsdaten sind nur auf Wunsch dabei und dann verschlüsselt ([secure]).
  *
  * Versionierung: [format] steigt nur bei inkompatiblen Änderungen; solche Dateien werden abgelehnt.
  * [formatMinor] steigt bei Ergänzungen, die ältere App-Versionen gefahrlos überspringen können.
@@ -31,11 +32,13 @@ data class BackupFile(
     val suggestions: List<CalendarSuggestionEntity> = emptyList(),
     val settings: BackupSettings? = null,
     val tmetric: List<BackupTMetric> = emptyList(),
+    /** Seit Format 1.11: [BackupConnections], mit einem Passwort verschlüsselt. */
+    val secure: SecureBlock? = null,
 ) {
     companion object {
         const val KIND = "tikr-backup"
         const val FORMAT = 1
-        const val FORMAT_MINOR = 10 // 10: Position und Art an Einträgen (#59, #60), 9: Tage ohne Soll (#64), 8: private Projekte (#63), 7: angehakte Projekte ohne Gegenstück, 6: Ziele je Projekt (#55), 5: Erinnerungen (#24), 4: Dezimalstunden (#21), 2: Pausen mit Uhrzeit an Einträgen (#45), 3: Update-Einstellungen (#47)
+        const val FORMAT_MINOR = 11 // 11: verschlüsselte Verbindungen (#78), 10: Position und Art an Einträgen (#59, #60), 9: Tage ohne Soll (#64), 8: private Projekte (#63), 7: angehakte Projekte ohne Gegenstück, 6: Ziele je Projekt (#55), 5: Erinnerungen (#24), 4: Dezimalstunden (#21), 2: Pausen mit Uhrzeit an Einträgen (#45), 3: Update-Einstellungen (#47)
 
         val json = Json {
             ignoreUnknownKeys = true

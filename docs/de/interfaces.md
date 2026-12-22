@@ -188,6 +188,7 @@ adb shell am broadcast -a app.tikr.action.ADD_ENTRY -p app.tikr \
 
 Das Token für Befehle legst du unter *Optionen → Verbindungen → Steuerung durch andere Apps* fest („Token erzeugen“).
 Ist es leer, nimmt tikr Befehle von jeder App auf dem Gerät an; ein Token ist deshalb empfohlen.
+Fehlt es nach einer Wiederherstellung aus dem Android-Backup, lehnt tikr Befehle ab, bis du es neu einträgst.
 
 ## Export
 

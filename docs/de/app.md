@@ -254,8 +254,8 @@ Kalender gewählt werden; mehrere Quellen lassen sich kombinieren:
 **Für alle Kalender** gelten derselbe Zeitraum, dieselben Ausschluss-Stichwörter und derselbe Abrufabstand. Fällt eine Quelle aus, z. B. weil ein Server nicht erreichbar ist, kommen die Vorschläge der übrigen
 trotzdem; der Fehler erscheint im Hinweis. In den Vorschlägen steht, aus welchem Kalender ein Termin stammt.
 
-Die Auswahl der Geräte- und CalDAV-Kalender und die CalDAV-Passwörter bleiben auf dem Gerät; im lokalen Backup sind
-sie nicht enthalten.
+Die Auswahl der Gerätekalender bleibt auf dem Gerät. CalDAV-Konten samt Passwort kommen nur auf Wunsch und
+[verschlüsselt](#verbindungen-im-backup) ins lokale Backup.
 
 <img src="../images/de/calendars.png" width="240" alt="Seite Kalender">
 
@@ -281,10 +281,11 @@ auf ein neues Handy mit oder wechselst zwischen der GitHub- und einer späteren 
 
 | Im Backup | Nicht im Backup |
 |---|---|
-| Kunden, Projekte, Tags, Einträge, Löschungen, Tage ohne Soll | Zugangsdaten (TMetric-Token, Nextcloud-App-Passwort, Webhook- und Befehls-Token) |
+| Kunden, Projekte, Tags, Einträge, Löschungen, Tage ohne Soll | Gerätekalender: ihre Auswahl gilt nur auf dem jeweiligen Handy |
 | Zuordnungsregeln, übernommene und verworfene Terminvorschläge | ein laufender Timer – das Backup kann ja auch Wochen später eingespielt werden |
-| Einstellungen (siehe oben) | Verbindungen selbst: Nextcloud, TMetric, Projektübersicht und Webhooks richtest du neu ein |
-| Verknüpfungen zu TMetric und die TMetric-Projektzuordnung | Geräte-ID, Warteschlange der Übertragungen |
+| Einstellungen (siehe oben) | Geräte-ID, Warteschlange der Übertragungen |
+| Verknüpfungen zu TMetric und die TMetric-Projektzuordnung | |
+| **auf Wunsch, verschlüsselt:** [Verbindungen und Zugangsdaten](#verbindungen-im-backup) | |
 
 **Keine doppelten Einträge:** Eingespielte Einträge werden nicht an TMetric, Webhooks oder den Kalender gesendet.
 tikr merkt sich außerdem, welcher TMetric-Eintrag zu welchem tikr-Eintrag gehört. Sobald du in der neuen App dasselbe
@@ -296,7 +297,24 @@ angelegt. Kalendertermine und Webhooks erkennen ihre Einträge ohnehin an der Ei
 grundlegend geändert hat; Daten, die die ältere Version noch nicht kennt, werden dann übersprungen, und die Vorschau
 weist darauf hin. Ist das Format nicht lesbar, lehnt tikr die Datei mit einem Hinweis ab, statt sie halb einzulesen.
 
-Die Datei ist nicht verschlüsselt. Bewahre sie so auf wie andere persönliche Daten.
+### Verbindungen im Backup
+
+Mit dem Haken **Verbindungen und Zugangsdaten mitsichern** (standardmäßig aus, sichtbar sobald eine Verbindung
+eingerichtet ist) kommen auch Nextcloud, TMetric, Projektübersicht, eigene Server, Webhooks, Broadcasts, CalDAV-Konten
+und das Token für Befehle anderer Apps in die Datei, samt Passwörtern und Tokens.
+
+- **Erstellen:** Du vergibst ein Passwort mit mindestens 12 Zeichen. **tikr speichert es nicht.** Ohne das Passwort
+  lassen sich die Verbindungen nicht wiederherstellen, die übrigen Daten schon.
+- **Einspielen:** Passwort eingeben und auf **Entschlüsseln** tippen. tikr zeigt jede Verbindung mit ihrer Adresse.
+  Prüfe sie, denn dorthin werden deine Zeiten gesendet, und wähle ab, was du nicht brauchst. Verbindungen, die es auf
+  dem Gerät schon gibt, bleiben unverändert.
+- **Altes Gerät weiter benutzen:** Dann senden beide mit denselben Zugangsdaten. Widerrufst du sie, betrifft das beide.
+
+Verschlüsselt wird mit AES-256-GCM, der Schlüssel entsteht aus dem Passwort (PBKDF2-HMAC-SHA256, 600.000 Runden). Wer
+die Datei hat, kann beliebig oft raten; nimm deshalb ein langes Passwort, das du nirgends sonst verwendest.
+
+**Alles andere in der Datei ist nicht verschlüsselt**, auch Kunden, Projekte und Notizen. Bewahre sie so auf wie andere
+persönliche Daten.
 
 ## Updates
 

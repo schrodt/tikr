@@ -10,6 +10,7 @@ import app.tikr.calendars.CalendarSourcesStore
 import app.tikr.calendars.DeviceCalendars
 import app.tikr.ui.projectColorsFor
 import app.tikr.backup.BackupService
+import app.tikr.backup.ConnectionsBackup
 import app.tikr.backup.PendingLinksStore
 import app.tikr.health.HealthFlags
 import app.tikr.i18n.Lang
@@ -101,6 +102,7 @@ class AppContainer(
 
     val nextcloudStore = NextcloudStore(app)
     val calendarSources = CalendarSourcesStore(app)
+    val connectionsBackup = ConnectionsBackup(database, settings, nextcloudStore, calendarSources) { backup.attachPending(it) }
     val calendarImport = CalendarImporter(
         nextcloudStore, database, repository, ConnectorFactory.sharedHttpClient, health = healthFlags,
         calendarSources = calendarSources, resolver = app.contentResolver,

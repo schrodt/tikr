@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="backup_title">Cópia de segurança</string>
-    <string name="backup_hint">Guarda entradas, projetos, regras e definições num ficheiro, p. ex. para um telemóvel novo ou para passar à versão da Play Store. Credenciais e um temporizador em curso não são incluídos.</string>
+    <string name="backup_hint">Guarda entradas, projetos, regras e definições num ficheiro, p. ex. para um telemóvel novo ou para passar à versão da Play Store. Um temporizador em curso não é incluído.</string>
     <string name="backup_create">Criar cópia</string>
     <string name="backup_restore">Restaurar cópia</string>
     <string name="backup_running_hint">Há um temporizador em curso. Não está incluído na cópia; para-o antes se deve fazer parte dela.</string>
@@ -43,5 +43,33 @@
         <item quantity="one">Cópia restaurada: %d alteração.</item>
         <item quantity="many">Cópia restaurada: %d alterações.</item>
         <item quantity="other">Cópia restaurada: %d alterações.</item>
+    </plurals>
+    <string name="backup_secure_option">Incluir ligações e credenciais</string>
+    <string name="backup_secure_option_desc">Encriptadas com uma palavra-passe. Assim, quase não terá de voltar a configurar nada no novo dispositivo.</string>
+    <string name="backup_password_title">Palavra-passe para as ligações</string>
+    <string name="backup_password_hint">Sem esta palavra-passe não é possível repor as ligações. O tikr não a guarda. As entradas e os projetos no ficheiro ficam por encriptar.</string>
+    <string name="backup_password">Palavra-passe</string>
+    <string name="backup_password_repeat">Repetir palavra-passe</string>
+    <string name="backup_password_min">Pelo menos %1$d caracteres</string>
+    <string name="backup_password_mismatch">As palavras-passe não coincidem</string>
+    <string name="backup_password_show">Mostrar palavra-passe</string>
+    <string name="backup_encrypting">A encriptar …</string>
+    <string name="backup_decrypting">A desencriptar …</string>
+    <string name="backup_secure_found">O ficheiro contém ligações encriptadas. Sem palavra-passe, só são repostos os restantes dados.</string>
+    <string name="backup_unlock">Desencriptar</string>
+    <string name="backup_password_wrong">Palavra-passe errada ou ficheiro danificado</string>
+    <string name="backup_secure_unsupported">Esta versão do tikr não consegue desencriptar as ligações; são ignoradas.</string>
+    <string name="backup_connections">Repor ligações</string>
+    <string name="backup_connections_check">Verifique os endereços: é para lá que o tikr envia os seus tempos.</string>
+    <string name="backup_connection_exists">Já existe, fica inalterada</string>
+    <string name="backup_connections_both">Se continuar a usar o dispositivo antigo, ambos enviam com as mesmas credenciais.</string>
+    <string name="backup_command_token">Token para comandos de outras apps</string>
+    <string name="settings_token_missing">O token falta após uma reposição. O tikr rejeita comandos até introduzir um novo token ou permitir comandos sem token.</string>
+    <string name="settings_token_missing_short">Token em falta, comandos rejeitados</string>
+    <string name="settings_token_none">Permitir sem token</string>
+    <plurals name="backup_connections_done">
+        <item quantity="one">%d ligação reposta.</item>
+        <item quantity="many">%d de ligações repostas.</item>
+        <item quantity="other">%d ligações repostas.</item>
     </plurals>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">備份</string>
-    <string name="backup_hint">將記錄、專案、規則和設定儲存到檔案中，例如換新手機或改用 Play 商店版本時使用。不包含登入憑證和正在執行的計時器。</string>
+    <string name="backup_hint">將記錄、專案、規則和設定儲存到檔案中，例如換新手機或改用 Play 商店版本時使用。不包含正在執行的計時器。</string>
     <string name="backup_create">建立備份</string>
     <string name="backup_restore">還原備份</string>
     <string name="backup_running_hint">有計時器正在執行。它不會包含在備份中；如需包含，請先停止。</string>
@@ -35,5 +35,31 @@
     </plurals>
     <plurals name="backup_done">
         <item quantity="other">備份已還原：%d 項變更。</item>
+    </plurals>
+    <string name="backup_secure_option">同時備份連線和登入憑證</string>
+    <string name="backup_secure_option_desc">使用密碼加密。這樣在新裝置上幾乎無需重新設定。</string>
+    <string name="backup_password_title">連線的密碼</string>
+    <string name="backup_password_hint">沒有此密碼就無法還原連線。tikr 不會儲存密碼。檔案中的記錄和專案不加密。</string>
+    <string name="backup_password">密碼</string>
+    <string name="backup_password_repeat">重複密碼</string>
+    <string name="backup_password_min">至少 %1$d 個字元</string>
+    <string name="backup_password_mismatch">兩次輸入的密碼不一致</string>
+    <string name="backup_password_show">顯示密碼</string>
+    <string name="backup_encrypting">正在加密…</string>
+    <string name="backup_decrypting">正在解密…</string>
+    <string name="backup_secure_found">檔案包含加密的連線。沒有密碼時只還原其他資料。</string>
+    <string name="backup_unlock">解密</string>
+    <string name="backup_password_wrong">密碼錯誤或檔案已損毀</string>
+    <string name="backup_secure_unsupported">此版本的 tikr 無法解密這些連線，將略過。</string>
+    <string name="backup_connections">還原連線</string>
+    <string name="backup_connections_check">請檢查地址：tikr 會將您的時間傳送到這些地址。</string>
+    <string name="backup_connection_exists">已存在，保持不變</string>
+    <string name="backup_connections_both">如果繼續使用舊裝置，兩部裝置將使用相同的憑證傳送。</string>
+    <string name="backup_command_token">其他應用程式命令的權杖</string>
+    <string name="settings_token_missing">還原後缺少權杖。在您輸入新權杖或允許無權杖命令之前，tikr 會拒絕命令。</string>
+    <string name="settings_token_missing_short">缺少權杖，命令遭拒絕</string>
+    <string name="settings_token_none">允許無權杖命令</string>
+    <plurals name="backup_connections_done">
+        <item quantity="other">已還原 %d 個連線。</item>
     </plurals>
 </resources>

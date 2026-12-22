@@ -577,7 +577,13 @@ fun SettingsSectionScreen(
                     if (others.isEmpty() && stats.none { it.failed > 0 }) HorizontalDivider(Modifier.padding(top = 8.dp))
                     SettingsRow(
                         Icons.Default.SettingsRemote, stringResource(R.string.settings_adv_control),
-                        stringResource(if (settings.commandToken.isNotEmpty()) R.string.settings_adv_token else R.string.settings_control_no_token),
+                        stringResource(
+                            when {
+                                settings.commandTokenMissing -> R.string.settings_token_missing_short
+                                settings.commandToken.isNotEmpty() -> R.string.settings_adv_token
+                                else -> R.string.settings_control_no_token
+                            },
+                        ),
                         inset = 0.dp,
                     ) { onOpenSection(SettingsSection.CONTROL) }
                     HorizontalDivider()
@@ -652,7 +658,7 @@ fun SettingsSectionScreen(
                             onValueChange = { v -> store.update { it.copy(commandToken = v.trim()) } },
                             label = { Text(stringResource(R.string.settings_token)) },
                             supportingText = if (settings.commandToken.isNotEmpty()) null else {
-                                { Text(stringResource(R.string.settings_control_open), color = MaterialTheme.colorScheme.error) }
+                                { Text(stringResource(if (settings.commandTokenMissing) R.string.settings_token_missing else R.string.settings_control_open), color = MaterialTheme.colorScheme.error) }
                             },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
@@ -663,6 +669,11 @@ fun SettingsSectionScreen(
                                 val token = bytes.joinToString("") { "%02x".format(it) }
                                 store.update { it.copy(commandToken = token) }
                             }) { Text(stringResource(R.string.settings_token_generate)) }
+                            if (settings.commandTokenMissing) {
+                                TextButton(onClick = { store.update { it.copy(commandTokenMissing = false) } }) {
+                                    Text(stringResource(R.string.settings_token_none))
+                                }
+                            }
                             if (settings.commandToken.isNotEmpty()) {
                                 TextButton(onClick = {
                                     clipboard.setText(AnnotatedString(settings.commandToken))

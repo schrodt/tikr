@@ -19,6 +19,7 @@
         <item>Reminders\nIf you forget to clock in or out, or have been working for a long time. Off by default, under Options → Working time.</item>
         <item>Decimal hours\nShow times as 1.75 h instead of 1:45 h, under Options → Appearance.</item>
         <item>Project overview\nNew connection for teams: loads shared projects and sends back only their time.</item>
+        <item>Connections in the backup\nIf you like, the local backup also saves connections and credentials, encrypted with a password.</item>
         <item>Good to know\nSome webhook redirects used to lose times. tikr now reports an error. Check Options → Connections after the update.</item>
     </string-array>
 </resources>

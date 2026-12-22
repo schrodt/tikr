@@ -31,6 +31,10 @@ class CommandReceiver : BroadcastReceiver() {
         val app = context.applicationContext as TikrApp
         val container = app.container
         val expected = container.settings.current.commandToken
+        if (container.settings.current.commandTokenMissing) {
+            Log.w(TAG, "Befehl ${intent.action} abgelehnt: Token fehlt nach einer Wiederherstellung")
+            return
+        }
         if (expected.isNotEmpty()) {
             val given = intent.getStringExtra("token").orEmpty()
             if (!MessageDigest.isEqual(given.toByteArray(), expected.toByteArray())) {

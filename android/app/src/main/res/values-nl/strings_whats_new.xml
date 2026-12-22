@@ -19,6 +19,7 @@
         <item>Herinneringen\nAls je vergeet in of uit te klokken, of al lang aan het werk bent. Standaard uit, onder Opties → Werktijd.</item>
         <item>Decimale uren\nToon tijden als 1,75 h in plaats van 1:45 h, onder Opties → Weergave.</item>
         <item>Projectoverzicht\nNieuwe verbinding voor teams: laadt gedeelde projecten en stuurt alleen hun tijd terug.</item>
+        <item>Verbindingen in de back-up\nDe lokale back-up bewaart op verzoek ook verbindingen en inloggegevens, versleuteld met een wachtwoord.</item>
         <item>Goed om te weten\nBij sommige webhook-omleidingen gingen tijden verloren. tikr meldt dit nu als fout. Kijk na de update onder Opties → Verbindingen.</item>
     </string-array>
 </resources>

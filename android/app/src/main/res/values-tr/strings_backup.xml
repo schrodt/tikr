@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Yedek</string>
-    <string name="backup_hint">Kayıtları, projeleri, kuralları ve ayarları bir dosyaya kaydeder; örn. yeni bir telefon ya da Play Store sürümüne geçiş için. Erişim bilgileri ve çalışan bir zamanlayıcı dahil değildir.</string>
+    <string name="backup_hint">Kayıtları, projeleri, kuralları ve ayarları bir dosyaya kaydeder; örn. yeni bir telefon ya da Play Store sürümüne geçiş için. Çalışan bir zamanlayıcı dahil değildir.</string>
     <string name="backup_create">Yedek oluştur</string>
     <string name="backup_restore">Yedeği geri yükle</string>
     <string name="backup_running_hint">Bir zamanlayıcı çalışıyor. Yedeğe dahil değildir; dahil olması gerekiyorsa önce durdur.</string>
@@ -39,5 +39,32 @@
     <plurals name="backup_done">
         <item quantity="one">Yedek geri yüklendi: %d değişiklik.</item>
         <item quantity="other">Yedek geri yüklendi: %d değişiklik.</item>
+    </plurals>
+    <string name="backup_secure_option">Bağlantıları ve erişim bilgilerini ekle</string>
+    <string name="backup_secure_option_desc">Bir parolayla şifrelenir. Böylece yeni cihazda neredeyse hiçbir şeyi yeniden ayarlaman gerekmez.</string>
+    <string name="backup_password_title">Bağlantılar için parola</string>
+    <string name="backup_password_hint">Bu parola olmadan bağlantılar geri yüklenemez. tikr parolayı saklamaz. Dosyadaki kayıtlar ve projeler şifrelenmez.</string>
+    <string name="backup_password">Parola</string>
+    <string name="backup_password_repeat">Parolayı tekrarla</string>
+    <string name="backup_password_min">En az %1$d karakter</string>
+    <string name="backup_password_mismatch">Parolalar eşleşmiyor</string>
+    <string name="backup_password_show">Parolayı göster</string>
+    <string name="backup_encrypting">Şifreleniyor …</string>
+    <string name="backup_decrypting">Şifre çözülüyor …</string>
+    <string name="backup_secure_found">Dosya şifreli bağlantılar içeriyor. Parola olmadan yalnızca diğer veriler geri yüklenir.</string>
+    <string name="backup_unlock">Şifreyi çöz</string>
+    <string name="backup_password_wrong">Parola yanlış veya dosya bozuk</string>
+    <string name="backup_secure_unsupported">Bu tikr sürümü bağlantıların şifresini çözemiyor; bağlantılar atlanır.</string>
+    <string name="backup_connections">Bağlantıları geri yükle</string>
+    <string name="backup_connections_check">Adresleri kontrol et: tikr sürelerini oraya gönderir.</string>
+    <string name="backup_connection_exists">Zaten var, değişmeden kalır</string>
+    <string name="backup_connections_both">Eski cihazı kullanmaya devam edersen ikisi de aynı erişim bilgileriyle gönderir.</string>
+    <string name="backup_command_token">Diğer uygulamaların komutları için belirteç</string>
+    <string name="settings_token_missing">Geri yüklemeden sonra belirteç eksik. Yeni bir belirteç girene veya belirteçsiz komutlara izin verene kadar tikr komutları reddeder.</string>
+    <string name="settings_token_missing_short">Belirteç eksik, komutlar reddediliyor</string>
+    <string name="settings_token_none">Belirteçsiz izin ver</string>
+    <plurals name="backup_connections_done">
+        <item quantity="one">%d bağlantı geri yüklendi.</item>
+        <item quantity="other">%d bağlantı geri yüklendi.</item>
     </plurals>
 </resources>
