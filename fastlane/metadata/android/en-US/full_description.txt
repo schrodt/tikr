@@ -5,9 +5,13 @@ tikr tracks your working time with one tap, works completely offline and passes 
 • Daily target, weekly balance and statutory minimum breaks
 • Projects, clients and tags with hourly rates, switch projects with one tap
 • Add and edit entries afterwards, breaks with their times
+• Private projects, e.g. for home or volunteering, that do not count as working time
+• Days without target, also marked in advance
+• Reminders if you forget to clock in or out
 
 <b>Reports and export</b>
 • Reports per week, month or year with target, actual, balance and billable amount
+• Times as decimal hours if you like
 • PDF timesheet and export as CSV, JSON or iCal
 • Local backup as a file
 
@@ -15,8 +19,10 @@ tikr tracks your working time with one tap, works completely offline and passes 
 • Nextcloud: entries in your calendar, monthly reports as files, backup and sync between devices
 • Calendars: suggest events from Nextcloud, device calendars and CalDAV accounts as working time, with rules for projects
 • TMetric: send entries and running timers, take over projects and entries
+• Project overview for teams: load shared projects and send back only their time
 • Webhooks with your own templates and signature, Android broadcasts and control via Tasker
 • Optional own server with a web interface and a printable report
+• Choose per project which connections receive its times
 
 <b>For everyone</b>
 • Accessibility: colors for red-green and blue-yellow color blindness, high contrast, vibration, TalkBack
