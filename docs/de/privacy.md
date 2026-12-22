@@ -9,10 +9,9 @@ F-Droid. Der optionale tikr-Server wird von dir selbst betrieben und ist nicht T
 
 ## Verantwortlich
 
-<!-- Vor der Veröffentlichung ausfüllen -->
-[Name]
-[Anschrift]
-E-Mail: [E-Mail-Adresse]
+Alexander Schrodt
+Universitätsplatz 12, 34130 Kassel, Deutschland
+E-Mail: tikr@alexschrodt.de
 
 ## Kurz gesagt
 
