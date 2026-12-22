@@ -5,7 +5,7 @@ private Projekte erfährt sie nie.
 
 ## Einrichten
 
-*Optionen → Verbindungen → Schnittstelle hinzufügen → Projektübersicht*
+*Optionen → Verbindungen → Verbindung hinzufügen → Projektübersicht*
 
 | Feld | Bedeutung |
 |---|---|

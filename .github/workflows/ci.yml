@@ -63,7 +63,11 @@ jobs:
           echo "::warning::Nextcloud nicht bereit – deren Tests werden übersprungen"
       - name: Tests
         working-directory: android
-        run: ./gradlew --no-daemon testFossDebugUnitTest lintFossDebug compilePlayReleaseKotlin
+        # Mit der neuesten Version aus WhatsNew.kt, damit die Tests wie beim Release laufen.
+        run: |
+          version=$(sed -n 's/^ *"\([0-9.]*\)" to R\.array.*/\1/p' app/src/main/java/app/tikr/ui/WhatsNew.kt | tail -1)
+          test -n "$version"
+          ./gradlew --no-daemon testFossDebugUnitTest lintFossDebug compilePlayReleaseKotlin -PappVersion="$version"
       - name: Testberichte
         if: always()
         # Ältere Gitea-Versionen kennen upload-artifact v4 nicht; die Berichte sind nur eine Hilfe.
