@@ -104,7 +104,7 @@ Die Übersicht zeigt zu jedem Bereich eine Zeile mit dem aktuellen Stand.
 |---|---|
 | **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen ergänzen (ArbZG § 4), Mindestdauer für Timer-Einträge |
 | **Verbindungen** | Nextcloud, TMetric, Kalender, eigener Server, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
-| **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung für den laufenden Timer, Barrierefreiheit |
+| **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung für den laufenden Timer, Dezimalstunden, Barrierefreiheit |
 | **Daten & Export** | alle Daten exportieren (CSV, JSON, iCal, PDF), Name auf Berichten, [lokales Backup](#lokales-backup) |
 | **Über tikr** | „tikr unterstützen“ (Ko-fi, GitHub Sponsors), „Neu in Version …“, Lizenz, Quellcode, Version und Geräte-ID |
 
@@ -142,6 +142,11 @@ verschwindet es von selbst.
 **Benachrichtigung bei anhaltenden Problemen** (unter *Verbindungen*, standardmäßig aus): tikr prüft alle drei
 Stunden und meldet sich per Android-Benachrichtigung, wenn ein Verbindungsproblem länger als einen Tag besteht. Für
 dasselbe Problem kommt nur eine Benachrichtigung; ein Tipp darauf öffnet die Optionen.
+
+**Dezimalstunden:** Unter *Optionen → Darstellung* lassen sich Zeiten als 1,75 h statt 1:45 h anzeigen
+(standardmäßig aus). Das gilt für „Heute“, Einträge, Berichte, Widget, Schnellkachel und PDF. Summen werden aus den
+genauen Zeiten berechnet und erst dann gerundet; gerundete Einzelwerte ergeben addiert deshalb nicht immer genau die
+Summe. Die laufende Uhr und die Eingabe von Zeiten bleiben unverändert. CSV enthält Stunden immer dezimal.
 
 **Sprache:** tikr gibt es auf Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch,
 Portugiesisch, Türkisch, Ukrainisch und Chinesisch (vereinfacht und traditionell). „Wie das Gerät“ folgt der

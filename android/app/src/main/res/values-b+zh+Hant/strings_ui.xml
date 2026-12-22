@@ -184,4 +184,6 @@
     <string name="update_never_checked">尚未檢查</string>
     <string name="update_last_checked">上次檢查：%1$s</string>
     <string name="update_check_now">立即檢查</string>
+    <string name="settings_decimal_hours">以小數小時顯示時間</string>
+    <string name="settings_decimal_hours_hint">顯示為 1.75 h，而非 1:45 h</string>
 </resources>

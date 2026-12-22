@@ -168,8 +168,8 @@ class AppContainer(
             widgetDirty.debounce(500).collect { QuickControls.refresh(app) }
         }
         appScope.launch {
-            repository.observeRunning().combine(settings.settings) { running, s -> running to s.showTimerNotification }
-                .collect { (running, enabled) ->
+            repository.observeRunning().combine(settings.settings) { running, s -> Triple(running, s.showTimerNotification, s.decimalHours) }
+                .collect { (running, enabled, _) ->
                     timerNotifier.update(running, enabled)
                     QuickControls.refresh(app)
                 }

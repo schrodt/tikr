@@ -198,4 +198,6 @@
     <string name="update_never_checked">Jeszcze nie sprawdzono</string>
     <string name="update_last_checked">Ostatnie sprawdzenie: %1$s</string>
     <string name="update_check_now">Sprawdź teraz</string>
+    <string name="settings_decimal_hours">Czas w godzinach dziesiętnych</string>
+    <string name="settings_decimal_hours_hint">1,75 h zamiast 1:45 h</string>
 </resources>

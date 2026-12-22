@@ -199,4 +199,6 @@
     <string name="update_never_checked">Ще не перевірено</string>
     <string name="update_last_checked">Остання перевірка: %1$s</string>
     <string name="update_check_now">Перевірити зараз</string>
+    <string name="settings_decimal_hours">Час у десяткових годинах</string>
+    <string name="settings_decimal_hours_hint">1,75 h замість 1:45 h</string>
 </resources>

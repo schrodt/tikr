@@ -201,4 +201,6 @@
     <string name="update_never_checked">Not checked yet</string>
     <string name="update_last_checked">Last checked: %1$s</string>
     <string name="update_check_now">Check now</string>
+    <string name="settings_decimal_hours">Times as decimal hours</string>
+    <string name="settings_decimal_hours_hint">1.75 h instead of 1:45 h</string>
 </resources>
