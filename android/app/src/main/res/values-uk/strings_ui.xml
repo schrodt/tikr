@@ -188,4 +188,15 @@
     <string name="premium_badge">Premium</string>
     <string name="premium_title">Функція Premium</string>
     <string name="premium_locked_text">Ця функція належить до tikr Premium. Розблокувати її можна буде в одній із наступних версій.</string>
+    <string name="update_available">Доступна версія tikr %1$s</string>
+    <string name="update_download">Завантажити</string>
+    <string name="update_hide">Сховати</string>
+    <string name="update_check_label">Шукати оновлення</string>
+    <string name="update_prereleases_label">Повідомляти й про попередні версії</string>
+    <string name="update_checking">Перевірка …</string>
+    <string name="update_failed">Не вдалося перевірити. Чи є з’єднання з мережею?</string>
+    <string name="update_current">tikr оновлено до останньої версії</string>
+    <string name="update_never_checked">Ще не перевірено</string>
+    <string name="update_last_checked">Остання перевірка: %1$s</string>
+    <string name="update_check_now">Перевірити зараз</string>
 </resources>

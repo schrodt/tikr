@@ -173,4 +173,15 @@
     <string name="premium_badge">高级版</string>
     <string name="premium_title">高级版功能</string>
     <string name="premium_locked_text">此功能属于 tikr 高级版，将在后续版本中开放解锁。</string>
+    <string name="update_available">tikr %1$s 现已可用</string>
+    <string name="update_download">下载</string>
+    <string name="update_hide">隐藏</string>
+    <string name="update_check_label">检查更新</string>
+    <string name="update_prereleases_label">同时提示预发布版本</string>
+    <string name="update_checking">正在检查…</string>
+    <string name="update_failed">检查失败。是否已连接网络？</string>
+    <string name="update_current">tikr 已是最新版本</string>
+    <string name="update_never_checked">尚未检查</string>
+    <string name="update_last_checked">上次检查：%1$s</string>
+    <string name="update_check_now">立即检查</string>
 </resources>

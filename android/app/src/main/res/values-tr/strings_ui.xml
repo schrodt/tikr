@@ -178,4 +178,15 @@
     <string name="premium_badge">Premium</string>
     <string name="premium_title">Premium özelliği</string>
     <string name="premium_locked_text">Bu özellik tikr Premium’a aittir. Gelecek bir sürümde kilidini açabileceksin.</string>
+    <string name="update_available">tikr %1$s kullanılabilir</string>
+    <string name="update_download">İndir</string>
+    <string name="update_hide">Gizle</string>
+    <string name="update_check_label">Güncellemeleri denetle</string>
+    <string name="update_prereleases_label">Ön sürümleri de bildir</string>
+    <string name="update_checking">Denetleniyor …</string>
+    <string name="update_failed">Denetleme başarısız oldu. Ağ bağlantısı var mı?</string>
+    <string name="update_current">tikr güncel</string>
+    <string name="update_never_checked">Henüz denetlenmedi</string>
+    <string name="update_last_checked">Son denetim: %1$s</string>
+    <string name="update_check_now">Şimdi denetle</string>
 </resources>

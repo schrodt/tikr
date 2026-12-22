@@ -1,6 +1,7 @@
 package app.tikr
 
 import app.tikr.premium.PremiumStore
+import app.tikr.update.Updates
 import app.tikr.calendars.CalendarSourcesStore
 import app.tikr.calendars.DeviceCalendars
 import app.tikr.ui.projectColorsFor
@@ -65,6 +66,7 @@ class AppContainer(
     val settings = SettingsStore(app)
     val healthFlags = HealthFlags(app)
     val premium = PremiumStore(app)
+    val updates = Updates(app, settings, ConnectorFactory.sharedHttpClient)
     val timerNotifier = TimerNotifier(app)
 
     val repository = TimeRepository(
@@ -130,6 +132,10 @@ class AppContainer(
             }
                 .distinctUntilChanged()
                 .collect { (enabled, minutes) -> CalendarImportScheduler.update(app, enabled, minutes) }
+        }
+        appScope.launch {
+            settings.settings.map { it.checkUpdates }.distinctUntilChanged()
+                .collect { updates.schedule(it) }
         }
         appScope.launch {
             settings.settings.map { it.notifyProblems }.distinctUntilChanged()

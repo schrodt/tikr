@@ -177,4 +177,15 @@
     <string name="premium_badge">Premium</string>
     <string name="premium_title">Premium-functie</string>
     <string name="premium_locked_text">Deze functie hoort bij tikr Premium. Je kunt hem in een volgende versie ontgrendelen.</string>
+    <string name="update_available">tikr %1$s is beschikbaar</string>
+    <string name="update_download">Downloaden</string>
+    <string name="update_hide">Verbergen</string>
+    <string name="update_check_label">Naar updates zoeken</string>
+    <string name="update_prereleases_label">Ook voorlopige versies melden</string>
+    <string name="update_checking">Zoeken …</string>
+    <string name="update_failed">Zoeken is mislukt. Is er een netwerkverbinding?</string>
+    <string name="update_current">tikr is actueel</string>
+    <string name="update_never_checked">Nog niet gecontroleerd</string>
+    <string name="update_last_checked">Laatst gecontroleerd: %1$s</string>
+    <string name="update_check_now">Nu controleren</string>
 </resources>

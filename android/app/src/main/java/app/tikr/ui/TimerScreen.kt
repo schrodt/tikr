@@ -307,6 +307,9 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
             }
         }
         val details: @Composable () -> Unit = {
+            // ------------------------------------------------------------ Neue Version (#47)
+            UpdateCard()
+
             // ------------------------------------------------------------ Schnellstart / Projekt wechseln
             QuickSwitch(
                 recent = recentIds.mapNotNull { id -> projects.firstOrNull { it.project.id == id && !it.project.archived } }

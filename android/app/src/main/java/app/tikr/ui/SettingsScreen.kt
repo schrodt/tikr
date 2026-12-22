@@ -653,6 +653,8 @@ fun SettingsSectionScreen(
                 SettingsSection.INFO -> {
                     Spacer(Modifier.height(16.dp))
                     AboutSection(settings.deviceId)
+                    Spacer(Modifier.height(12.dp))
+                    UpdateSettings()
                 }
             }
             Spacer(Modifier.height(32.dp))

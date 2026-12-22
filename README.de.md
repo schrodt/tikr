@@ -47,6 +47,9 @@ Weboberfläche.
 2. Öffnen und die Installation erlauben (Android 8.0 oder neuer).
 3. Unter *Optionen → Arbeitszeit* die Sollstunden einstellen und auf **Heute** mit **Kommen** loslegen.
 
+tikr zeigt auf **Heute** an, wenn es ein neues Release gibt. Für automatische Updates in
+[Obtainium](https://github.com/ImranR98/Obtainium) die Adresse `https://github.com/schrodt/tikr` hinzufügen.
+
 Mehr dazu: [Erste Schritte](docs/de/getting-started.md)
 
 ### Server (optional)
