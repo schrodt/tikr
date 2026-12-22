@@ -238,6 +238,20 @@ weist darauf hin. Ist das Format nicht lesbar, lehnt tikr die Datei mit einem Hi
 
 Die Datei ist nicht verschlüsselt. Bewahre sie so auf wie andere persönliche Daten.
 
+## Updates
+
+F-Droid und Google Play melden neue Versionen selbst. Hast du die APK von GitHub installiert, sucht tikr einmal
+täglich nach einem neuen Release. Ist eines da, erscheint auf **Heute** ein Hinweis mit **Herunterladen** (öffnet die
+Release-Seite im Browser) und **Ausblenden** (gilt nur für diese Version). Sind die Benachrichtigungen für Hinweise
+eingeschaltet, kommt zusätzlich eine Benachrichtigung.
+
+Unter **Optionen → Über tikr** siehst du den Stand der letzten Prüfung und kannst sofort prüfen, die Suche abschalten
+oder auch Vorabversionen melden lassen. tikr fragt dabei nur die öffentliche Release-Liste bei GitHub ab. GitHub
+sieht deine IP-Adresse, aber keine Daten aus tikr. Die APK wird nicht selbst heruntergeladen oder installiert.
+
+Wurde tikr über einen Store oder [Obtainium](https://github.com/ImranR98/Obtainium) installiert, sucht tikr nicht
+selbst.
+
 ## Offline zuerst
 
 tikr speichert alles in einer Datenbank auf dem Handy und braucht kein Konto. Jede Änderung wird für die

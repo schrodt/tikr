@@ -58,11 +58,13 @@ android {
             isDefault = true
             buildConfigField("String", "DISTRIBUTION", "\"foss\"")
             buildConfigField("boolean", "SUPPORT_LINKS", "true")
+            buildConfigField("boolean", "UPDATE_CHECK", "true")
         }
         create("play") {
             dimension = "distribution"
             buildConfigField("String", "DISTRIBUTION", "\"play\"")
             buildConfigField("boolean", "SUPPORT_LINKS", "false")
+            buildConfigField("boolean", "UPDATE_CHECK", "false")
         }
     }
 

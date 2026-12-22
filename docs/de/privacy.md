@@ -2,7 +2,7 @@
 
 # Datenschutzerklärung für tikr
 
-Stand: 21.12.2026
+Stand: 22.12.2026
 
 tikr ist eine Zeiterfassungs-App für Android. Diese Erklärung gilt für die App aus Google Play, von GitHub und aus
 F-Droid. Der optionale tikr-Server wird von dir selbst betrieben und ist nicht Teil dieser Erklärung.
@@ -46,6 +46,12 @@ Nur wenn du eine Verbindung einrichtest, sendet tikr Daten direkt an diesen Dien
 Für die Verarbeitung bei diesen Diensten gelten deren eigene Datenschutzbestimmungen. tikr überträgt
 verschlüsselt (HTTPS), außer du trägst selbst eine unverschlüsselte Adresse (http://) ein, z. B. für einen Server
 im Heimnetz.
+
+## Suche nach neuen Versionen (nur GitHub-APK)
+
+Die APK von GitHub fragt einmal täglich die öffentliche Release-Liste bei GitHub ab (`api.github.com`). Dabei
+erfährt GitHub deine IP-Adresse und dass die Anfrage von tikr kommt; Daten aus der App werden nicht gesendet. Die
+Suche lässt sich unter **Optionen → Über tikr** abschalten. Die Version aus Google Play sucht nicht selbst.
 
 ## Berechtigungen
 

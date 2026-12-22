@@ -40,6 +40,10 @@ data class AppSettings(
     val highContrast: Boolean = false,
     /** Barrierefreiheit: Vibration beim Kommen, Gehen, bei Pause und Projektwechsel. */
     val vibrate: Boolean = false,
+    /** Täglich nach einer neuen Version der GitHub-APK suchen. */
+    val checkUpdates: Boolean = true,
+    /** Auch Vorabversionen (rc, beta, alpha) melden. */
+    val updatePrereleases: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
@@ -71,6 +75,8 @@ class SettingsStore(context: Context) {
             colorVision = prefs.getString("color_vision", null)?.let { runCatching { ColorVision.valueOf(it) }.getOrNull() } ?: ColorVision.STANDARD,
             highContrast = prefs.getBoolean("high_contrast", false),
             vibrate = prefs.getBoolean("vibrate", false),
+            checkUpdates = prefs.getBoolean("check_updates", true),
+            updatePrereleases = prefs.getBoolean("update_prereleases", false),
         )
     }
 
@@ -90,6 +96,8 @@ class SettingsStore(context: Context) {
             .putString("color_vision", next.colorVision.name)
             .putBoolean("high_contrast", next.highContrast)
             .putBoolean("vibrate", next.vibrate)
+            .putBoolean("check_updates", next.checkUpdates)
+            .putBoolean("update_prereleases", next.updatePrereleases)
             .apply()
         state.value = next
     }

@@ -46,6 +46,9 @@ to your Nextcloud, to TMetric, via webhook to any tool, or to a small server of 
 2. Open it and allow the installation (Android 8.0 or newer).
 3. Set your target hours under *Options → Working time*, then start on **Today** with **Clock in**.
 
+tikr tells you on **Today** when a new release is out. For automatic updates, add
+`https://github.com/schrodt/tikr` in [Obtainium](https://github.com/ImranR98/Obtainium).
+
 More: [Getting started](docs/en/getting-started.md)
 
 ### Server (optional)

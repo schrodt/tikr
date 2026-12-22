@@ -183,4 +183,15 @@
     <string name="premium_badge">Premium</string>
     <string name="premium_title">Fonction Premium</string>
     <string name="premium_locked_text">Cette fonction fait partie de tikr Premium. Elle pourra être débloquée dans une prochaine version.</string>
+    <string name="update_available">tikr %1$s est disponible</string>
+    <string name="update_download">Télécharger</string>
+    <string name="update_hide">Masquer</string>
+    <string name="update_check_label">Rechercher les mises à jour</string>
+    <string name="update_prereleases_label">Signaler aussi les préversions</string>
+    <string name="update_checking">Recherche …</string>
+    <string name="update_failed">La recherche a échoué. Y a-t-il une connexion réseau ?</string>
+    <string name="update_current">tikr est à jour</string>
+    <string name="update_never_checked">Pas encore vérifié</string>
+    <string name="update_last_checked">Dernière vérification : %1$s</string>
+    <string name="update_check_now">Vérifier maintenant</string>
 </resources>

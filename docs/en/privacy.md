@@ -2,7 +2,7 @@
 
 # Privacy policy for tikr
 
-Last updated: 21 Dec 2026
+Last updated: 22 Dec 2026
 
 tikr is a time tracking app for Android. This policy applies to the app from Google Play, GitHub and F-Droid. The
 optional tikr server is operated by you and is not covered by this policy.
@@ -45,6 +45,12 @@ Only when you set up a connection does tikr send data directly to that service:
 
 Processing by these services is governed by their own privacy policies. tikr transfers data encrypted (HTTPS)
 unless you enter an unencrypted address (http://) yourself, e.g. for a server in your home network.
+
+## Checking for new versions (GitHub APK only)
+
+The APK from GitHub reads the public release list on GitHub (`api.github.com`) once a day. GitHub learns your IP
+address and that the request comes from tikr; no data from the app is sent. You can turn the check off under
+**Options → About tikr**. The Google Play version does not check itself.
 
 ## Permissions
 

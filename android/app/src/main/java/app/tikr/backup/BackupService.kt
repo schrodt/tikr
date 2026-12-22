@@ -80,6 +80,8 @@ class BackupService(
                 colorVision = s.colorVision.name,
                 highContrast = s.highContrast,
                 vibrate = s.vibrate,
+                checkUpdates = s.checkUpdates,
+                updatePrereleases = s.updatePrereleases,
             ),
             tmetric = withPending,
         )
@@ -146,6 +148,8 @@ class BackupService(
                     colorVision = s.colorVision?.let { v -> runCatching { ColorVision.valueOf(v) }.getOrNull() } ?: it.colorVision,
                     highContrast = s.highContrast ?: it.highContrast,
                     vibrate = s.vibrate ?: it.vibrate,
+                    checkUpdates = s.checkUpdates ?: it.checkUpdates,
+                    updatePrereleases = s.updatePrereleases ?: it.updatePrereleases,
                 )
             }
             if (s.language != getLanguage()) {

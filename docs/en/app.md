@@ -237,6 +237,18 @@ cannot be read, tikr rejects the file with a message instead of reading it halfw
 
 The file is not encrypted. Keep it as safe as other personal data.
 
+## Updates
+
+F-Droid and Google Play report new versions themselves. If you installed the APK from GitHub, tikr looks for a new
+release once a day. If there is one, a hint appears on **Today** with **Download** (opens the release page in the
+browser) and **Hide** (applies to this version only). If notifications for hints are on, you also get a notification.
+
+Under **Options → About tikr** you can see the result of the last check, check right away, turn the check off or
+also report pre-releases. tikr only reads the public release list on GitHub. GitHub sees your IP address, but no data
+from tikr. tikr does not download or install the APK itself.
+
+If tikr was installed by a store or by [Obtainium](https://github.com/ImranR98/Obtainium), it does not check itself.
+
 ## Offline first
 
 tikr stores everything in a database on your phone and needs no account. Every change is put in a queue for the
