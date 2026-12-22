@@ -143,6 +143,17 @@ disappears on its own.
 an Android notification when a connection problem has lasted more than a day. You get only one notification per
 problem; tapping it opens Options.
 
+**Reminders:** Under *Options → Working time*, all off by default:
+
+- *Still clocked in after a long time:* after 4 to 16 hours of presence (breaks and project switches count).
+- *Forgot to clock out:* at a set time if you are still clocked in. If you clock in after that time, you are
+  reminded the next day.
+- *Forgot to clock in:* on workdays at a set time if nothing has been tracked that day. tikr does not know about
+  vacation or public holidays.
+
+The notification offers *Clock out* and *Continue* (remind again in one hour), or *Clock in*. It has its own channel
+in the Android settings. Android may delay reminders by a few minutes, longer in battery saver mode.
+
 **Language:** tikr is available in German, English, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish,
 Ukrainian and Chinese (Simplified and Traditional). “System default” follows the system language. On Android 13
 and later, you can also choose the language in the app's Android settings. Date and number formats, PDF and

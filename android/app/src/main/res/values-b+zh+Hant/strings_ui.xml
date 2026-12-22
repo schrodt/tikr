@@ -184,4 +184,16 @@
     <string name="update_never_checked">尚未檢查</string>
     <string name="update_last_checked">上次檢查：%1$s</string>
     <string name="update_check_now">立即檢查</string>
+    <string name="remind_title">提醒</string>
+    <string name="remind_long">長時間後仍未下班打卡</string>
+    <string name="remind_after">時長</string>
+    <string name="remind_out">忘記下班打卡</string>
+    <string name="remind_in">忘記上班打卡（工作日）</string>
+    <string name="remind_time">時間：%1$s</string>
+    <string name="remind_hint">Android 可能會將提醒延遲幾分鐘。</string>
+    <string name="remind_notif_out_title">還在工作嗎？</string>
+    <string name="remind_notif_out_text">自 %1$s 起已打卡</string>
+    <string name="remind_notif_in_title">忘記上班打卡了嗎？</string>
+    <string name="remind_notif_in_text">今天還沒有記錄時間。</string>
+    <string name="remind_continue">繼續</string>
 </resources>

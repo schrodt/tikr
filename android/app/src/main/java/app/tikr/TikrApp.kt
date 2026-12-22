@@ -1,6 +1,7 @@
 package app.tikr
 
 import app.tikr.premium.PremiumStore
+import app.tikr.timer.Reminders
 import app.tikr.update.Updates
 import app.tikr.calendars.CalendarSourcesStore
 import app.tikr.calendars.DeviceCalendars
@@ -76,6 +77,8 @@ class AppContainer(
         onEventsQueued = { DeliveryScheduler.kick(app) },
     )
 
+    val reminders = Reminders(app, settings, repository)
+
     val exporter = ExportService(repository, settings)
 
     val backup = BackupService(
@@ -138,6 +141,11 @@ class AppContainer(
                 .collect { updates.schedule(it) }
         }
         appScope.launch {
+            settings.settings.map {
+                listOf(it.remindLong, it.remindLongHours, it.remindClockOut, it.remindClockOutMinute, it.remindClockIn, it.remindClockInMinute, it.workdays)
+            }.distinctUntilChanged().collect { reminders.refresh() }
+        }
+        appScope.launch {
             settings.settings.map { it.notifyProblems }.distinctUntilChanged()
                 .collect { ProblemCheckScheduler.update(app, it) }
         }
@@ -165,7 +173,11 @@ class AppContainer(
         )
         appScope.launch {
             @OptIn(kotlinx.coroutines.FlowPreview::class)
-            widgetDirty.debounce(500).collect { QuickControls.refresh(app) }
+            widgetDirty.debounce(500).collect {
+                QuickControls.refresh(app)
+                // Auch nachgetragene oder geänderte Einträge ändern, woran zu erinnern ist.
+                reminders.refresh()
+            }
         }
         appScope.launch {
             repository.observeRunning().combine(settings.settings) { running, s -> running to s.showTimerNotification }

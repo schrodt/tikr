@@ -194,4 +194,16 @@
     <string name="update_never_checked">Non ancora controllato</string>
     <string name="update_last_checked">Ultimo controllo: %1$s</string>
     <string name="update_check_now">Controlla ora</string>
+    <string name="remind_title">Promemoria</string>
+    <string name="remind_long">Ancora timbrato dopo molto tempo</string>
+    <string name="remind_after">Dopo</string>
+    <string name="remind_out">Uscita non timbrata</string>
+    <string name="remind_in">Entrata non timbrata (giorni lavorativi)</string>
+    <string name="remind_time">Ora: %1$s</string>
+    <string name="remind_hint">Android può ritardare i promemoria di qualche minuto.</string>
+    <string name="remind_notif_out_title">Sei ancora timbrato?</string>
+    <string name="remind_notif_out_text">Timbrato dalle %1$s</string>
+    <string name="remind_notif_in_title">Hai dimenticato di timbrare?</string>
+    <string name="remind_notif_in_text">Oggi non è ancora stato registrato tempo.</string>
+    <string name="remind_continue">Continua</string>
 </resources>

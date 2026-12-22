@@ -198,4 +198,16 @@
     <string name="update_never_checked">Jeszcze nie sprawdzono</string>
     <string name="update_last_checked">Ostatnie sprawdzenie: %1$s</string>
     <string name="update_check_now">Sprawdź teraz</string>
+    <string name="remind_title">Przypomnienia</string>
+    <string name="remind_long">Nadal zalogowany po długim czasie</string>
+    <string name="remind_after">Po</string>
+    <string name="remind_out">Niezakończona praca</string>
+    <string name="remind_in">Nierozpoczęta praca (dni robocze)</string>
+    <string name="remind_time">Godzina: %1$s</string>
+    <string name="remind_hint">Android może opóźnić przypomnienia o kilka minut.</string>
+    <string name="remind_notif_out_title">Nadal pracujesz?</string>
+    <string name="remind_notif_out_text">Praca trwa od %1$s</string>
+    <string name="remind_notif_in_title">Zapomniano rozpocząć pracę?</string>
+    <string name="remind_notif_in_text">Dziś nie zapisano jeszcze czasu.</string>
+    <string name="remind_continue">Kontynuuj</string>
 </resources>

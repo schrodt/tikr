@@ -199,4 +199,16 @@
     <string name="update_never_checked">Ще не перевірено</string>
     <string name="update_last_checked">Остання перевірка: %1$s</string>
     <string name="update_check_now">Перевірити зараз</string>
+    <string name="remind_title">Нагадування</string>
+    <string name="remind_long">Досі відмічено після тривалого часу</string>
+    <string name="remind_after">Через</string>
+    <string name="remind_out">Забуто відмітити вихід</string>
+    <string name="remind_in">Забуто відмітити прихід (робочі дні)</string>
+    <string name="remind_time">Час: %1$s</string>
+    <string name="remind_hint">Android може затримувати нагадування на кілька хвилин.</string>
+    <string name="remind_notif_out_title">Досі працюєте?</string>
+    <string name="remind_notif_out_text">Відмічено з %1$s</string>
+    <string name="remind_notif_in_title">Забули відмітити прихід?</string>
+    <string name="remind_notif_in_text">Сьогодні ще не записано жодного часу.</string>
+    <string name="remind_continue">Продовжити</string>
 </resources>

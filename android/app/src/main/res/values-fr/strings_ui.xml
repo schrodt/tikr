@@ -194,4 +194,16 @@
     <string name="update_never_checked">Pas encore vérifié</string>
     <string name="update_last_checked">Dernière vérification : %1$s</string>
     <string name="update_check_now">Vérifier maintenant</string>
+    <string name="remind_title">Rappels</string>
+    <string name="remind_long">Toujours pointé après une longue durée</string>
+    <string name="remind_after">Après</string>
+    <string name="remind_out">Oubli de pointer la sortie</string>
+    <string name="remind_in">Oubli de pointer l’arrivée (jours travaillés)</string>
+    <string name="remind_time">Heure : %1$s</string>
+    <string name="remind_hint">Android peut retarder les rappels de quelques minutes.</string>
+    <string name="remind_notif_out_title">Toujours pointé ?</string>
+    <string name="remind_notif_out_text">Pointé depuis %1$s</string>
+    <string name="remind_notif_in_title">Oublié de pointer ?</string>
+    <string name="remind_notif_in_text">Aucun temps saisi aujourd’hui.</string>
+    <string name="remind_continue">Continuer</string>
 </resources>

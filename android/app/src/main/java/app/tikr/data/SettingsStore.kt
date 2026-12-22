@@ -44,6 +44,15 @@ data class AppSettings(
     val checkUpdates: Boolean = true,
     /** Auch Vorabversionen (rc, beta, alpha) melden. */
     val updatePrereleases: Boolean = false,
+    /** Erinnerung „Noch eingestempelt?“ nach dieser Anwesenheit. */
+    val remindLong: Boolean = false,
+    val remindLongHours: Int = 10,
+    /** Erinnerung zu einer Uhrzeit, wenn noch eingestempelt (Minuten seit Mitternacht). */
+    val remindClockOut: Boolean = false,
+    val remindClockOutMinute: Int = 18 * 60,
+    /** Erinnerung an Arbeitstagen, wenn noch nichts erfasst ist. */
+    val remindClockIn: Boolean = false,
+    val remindClockInMinute: Int = 9 * 60,
 )
 
 class SettingsStore(context: Context) {
@@ -77,6 +86,12 @@ class SettingsStore(context: Context) {
             vibrate = prefs.getBoolean("vibrate", false),
             checkUpdates = prefs.getBoolean("check_updates", true),
             updatePrereleases = prefs.getBoolean("update_prereleases", false),
+            remindLong = prefs.getBoolean("remind_long", false),
+            remindLongHours = prefs.getInt("remind_long_hours", defaults.remindLongHours),
+            remindClockOut = prefs.getBoolean("remind_clock_out", false),
+            remindClockOutMinute = prefs.getInt("remind_clock_out_minute", defaults.remindClockOutMinute),
+            remindClockIn = prefs.getBoolean("remind_clock_in", false),
+            remindClockInMinute = prefs.getInt("remind_clock_in_minute", defaults.remindClockInMinute),
         )
     }
 
@@ -98,6 +113,12 @@ class SettingsStore(context: Context) {
             .putBoolean("vibrate", next.vibrate)
             .putBoolean("check_updates", next.checkUpdates)
             .putBoolean("update_prereleases", next.updatePrereleases)
+            .putBoolean("remind_long", next.remindLong)
+            .putInt("remind_long_hours", next.remindLongHours)
+            .putBoolean("remind_clock_out", next.remindClockOut)
+            .putInt("remind_clock_out_minute", next.remindClockOutMinute)
+            .putBoolean("remind_clock_in", next.remindClockIn)
+            .putInt("remind_clock_in_minute", next.remindClockInMinute)
             .apply()
         state.value = next
     }

@@ -194,4 +194,16 @@
     <string name="update_never_checked">Aún no se ha comprobado</string>
     <string name="update_last_checked">Última comprobación: %1$s</string>
     <string name="update_check_now">Comprobar ahora</string>
+    <string name="remind_title">Recordatorios</string>
+    <string name="remind_long">Sigues fichado tras mucho tiempo</string>
+    <string name="remind_after">Después de</string>
+    <string name="remind_out">Olvido de fichar la salida</string>
+    <string name="remind_in">Olvido de fichar la entrada (días laborables)</string>
+    <string name="remind_time">Hora: %1$s</string>
+    <string name="remind_hint">Android puede retrasar los recordatorios unos minutos.</string>
+    <string name="remind_notif_out_title">¿Sigues fichado?</string>
+    <string name="remind_notif_out_text">Fichado desde las %1$s</string>
+    <string name="remind_notif_in_title">¿Olvidaste fichar la entrada?</string>
+    <string name="remind_notif_in_text">Hoy aún no hay tiempo registrado.</string>
+    <string name="remind_continue">Continuar</string>
 </resources>
