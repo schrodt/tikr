@@ -82,7 +82,7 @@ fun AboutSection(deviceId: String, showSupport: Boolean = BuildConfig.SUPPORT_LI
                     }
                     HorizontalDivider(color = cs.outlineVariant)
                 }
-                LinkRow(stringResource(R.string.about_license), "Apache 2.0") { open(LICENSE_URL) }
+                LinkRow(stringResource(R.string.about_license), "MIT") { open(LICENSE_URL) }
                 HorizontalDivider(color = cs.outlineVariant)
                 LinkRow(stringResource(R.string.about_source_code), "github.com/schrodt/tikr") { open(SOURCE_URL) }
                 HorizontalDivider(color = cs.outlineVariant)

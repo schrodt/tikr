@@ -26,4 +26,4 @@ tikr tracks your working time with one tap, works completely offline and passes 
 <b>Your data stays with you</b>
 tikr needs no account and contains no ads and no tracking. All data stays on your phone and only goes to the services you set up yourself.
 
-tikr is open source (Apache 2.0). Source code and documentation: https://github.com/schrodt/tikr
+tikr is open source (MIT). Source code and documentation: https://github.com/schrodt/tikr
