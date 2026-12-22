@@ -8,12 +8,12 @@ The app has three ways out and one way in:
 |---|---|---|
 | out | **Webhook / REST** | Every event via HTTP to a URL: your own server, n8n, Make, Zapier, Home Assistant, tool APIs |
 | out | **Android broadcast** | Events to apps on the device (Tasker, Automate, MacroDroid) |
-| out | **Nextcloud, TMetric** | separate pages: [Nextcloud](nextcloud.md), [TMetric](tmetric.md) |
+| out | **Nextcloud, TMetric, project overview** | separate pages: [Nextcloud](nextcloud.md), [TMetric](tmetric.md), [project overview](overview.md) |
 | out | **Export** | CSV, JSON or iCal via the share menu or as a file |
 | in | **Command intents** | Other apps start or stop the timer or create entries |
 
 You set up webhooks and broadcasts under *Options → Connections → Add connection*. Any number of them can be active at the same time,
-each with its own event filter. Set up the [tikr server](server.md) under *Options → Connections → Own server*.
+each with its own event filter and its own [choice of projects](app.md#send-to). Set up the [tikr server](server.md) under *Options → Connections → Own server*.
 
 ## Reliability
 
@@ -76,7 +76,8 @@ Every change to an entry writes an event to an outbox in the same database trans
   (topped up to the statutory minimum break when clocking out, if enabled).
 - `breaks` lists the stamped breaks with start and end. Breaks without a time (entered by hand or topped up to the
   statutory minimum) only count in `break_seconds`, so the list can be shorter or empty.
-- For `entry.deleted`, `entry` contains the last state before deletion.
+- For `entry.deleted`, `entry` contains the last state before deletion. The event is also sent if the entry still
+  exists in tikr but should no longer go to this destination; project, note and tags are then missing.
 - `duration_seconds` is the net time (without breaks); `null` while the timer is running (`end` is then `null`).
 - `updated_at` is suitable for “last state wins” in case events arrive in a different order.
 - `project.external_ref` is a free-form field per project, e.g. ticket number, cost center or the

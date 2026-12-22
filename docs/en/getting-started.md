@@ -20,7 +20,7 @@ want to verify the download.
 
 ## Updates
 
-Download the new APK and install it over the existing app. Your data is kept.
+When there is a new version, tikr shows a hint on **Today**. Download the new APK and install it over the existing app. Your data is kept.
 
 - **Versions with a hyphen** such as `0.6.0-rc1` are pre-releases for testing.
 - **Upgrading from 0.4.1 or older:** These versions had a different package ID. That is why tikr 0.4.2 and newer
@@ -33,7 +33,7 @@ At the start, it is worth taking a look at these sections under **Options** (bot
 
 | Section | What you set |
 |---|---|
-| **Working time** | Target hours per week, workdays, statutory breaks, minimum duration for timer entries |
+| **Working time** | Target hours per week, workdays, statutory breaks, minimum duration for timer entries, reminders, days without target |
 | **Connections** | Link Nextcloud, TMetric and other services (optional) |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification |
 | **Data & export** | Name on reports (shown on the PDF timesheet) |
@@ -49,6 +49,9 @@ You only need projects if you want to assign or bill your time.
 2. If needed, first create a client under **Clients**.
 3. Under **Projects**, tap **+** to create a project: name, color, client, hourly rate and whether it is billable.
 
+With the **Private** switch, a project's time does not count as work time. Once connections are set up, you choose
+under [Send to](app.md#send-to) where its times go.
+
 If you work with TMetric, you can also [import the projects from TMetric](tmetric.md#import-projects).
 
 ## Track time
@@ -63,4 +66,4 @@ If you work with TMetric, you can also [import the projects from TMetric](tmetri
 You can add forgotten times under **Entries** with **+**.
 
 What comes next is described in [Using the app](app.md). To connect other services, see
-[Nextcloud](nextcloud.md), [TMetric](tmetric.md), [Integrations](interfaces.md) and [Server](server.md).
+[Nextcloud](nextcloud.md), [TMetric](tmetric.md), [Project overview](overview.md), [Integrations](interfaces.md) and [Server](server.md).

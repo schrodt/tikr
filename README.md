@@ -23,6 +23,7 @@ to your Nextcloud, to TMetric, via webhook to any tool, or to a small server of 
 
 - **Clock in and out** with breaks, daily target, weekly balance and statutory minimum breaks
 - **Projects, clients and tags** with hourly rates; switch projects with one tap
+- **Private projects and days without target:** don't count towards the daily target; **reminders** to clock in and out
 - **Add and edit entries** afterwards, **reports** per week, month or year
 - **PDF timesheets** and export as CSV, JSON or iCal; **local backup** as a file
 - **Widget** in three sizes, **quick settings tile** and a notification with the running time
@@ -31,11 +32,13 @@ to your Nextcloud, to TMetric, via webhook to any tool, or to a small server of 
 - **Calendars:** suggest events from device calendars (Google, Outlook, DAVx⁵) and CalDAV accounts (e.g. iCloud,
   mailbox.org) as work time
 - **TMetric:** send entries and running timers, import projects, entries and timers
+- **Project overview:** load a team's shared projects and send back only their time
+- **Choose per project where times are sent**, with exceptions for single entries
 - **Integrations:** webhooks with custom templates and signatures, Android broadcasts, control via Tasker
 - **Issues in one place:** connection problems at the top of Options and as a number on the tab, optionally as a
   notification
 - **Server (optional):** web interface with filters, printable report, REST API, Docker image
-- **12 languages**, light and dark theme, system colors
+- **12 languages**, light and dark theme, system colors, colors for color vision deficiency, high contrast, TalkBack
 - **Offline first:** no sign-up, all data on your phone, transfers are caught up later
 
 ## Quick start
@@ -80,6 +83,7 @@ More, including TrueNAS: [Server](docs/en/server.md)
 | [Using the app](docs/en/app.md) | All screens, widget and options |
 | [Nextcloud](docs/en/nextcloud.md) | Calendar, reports, backup, events as work time |
 | [TMetric](docs/en/tmetric.md) | Sending, project mapping, importing |
+| [Project overview](docs/en/overview.md) | Shared team projects, interface definition |
 | [Integrations](docs/en/interfaces.md) | Webhooks, broadcasts, intents, event format |
 | [Server](docs/en/server.md) | Installation, web interface, report, API |
 | [FAQ](docs/en/troubleshooting.md) | Common problems and solutions |

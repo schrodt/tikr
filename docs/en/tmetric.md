@@ -45,8 +45,9 @@ Each tikr project is mapped to a TMetric project, in this order:
 tikr shows **projects without a TMetric project** in the TMetric settings and in the Options overview. Under
 *Advanced* you decide what happens to their entries:
 
-- **send without project** (default): the project name is put at the start of the note, or
-- **don't send** until the project is mapped. tikr still sends single projects if you check them in the project under
+- **send without project** (default for connections set up before 0.8.0): the project name is put at the start of the
+  note, or
+- **don't send** until the project is mapped (default for new connections). tikr still sends single projects if you check them in the project under
   [Send to](app.md#send-to).
 
 **Projects archived in TMetric:** If a mapped project is archived in TMetric, TMetric rejects all entries on it.
@@ -67,6 +68,8 @@ tikr does not create projects or clients in TMetric. In many company accounts, o
 - Entries with note, tags (TMetric creates missing tags) and “billable”.
 - Which projects go to TMetric is set per project under [Send to](app.md#send-to), or in the project mapping with
   **Don't send**.
+- [Private projects](app.md#private-projects) never go to TMetric, shared projects from the
+  [project overview](overview.md) only if you check them.
 - When you edit an entry, **Send to TMetric** overrides this. If the switch is set back to the project default,
   the entry follows the default again. Entries that are not sent show a cloud icon in the lists.
 - **Afterwards:** If you exclude a single entry (or move it into a deselected project), tikr deletes it in TMetric.

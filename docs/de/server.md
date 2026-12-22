@@ -86,7 +86,8 @@ ZE_API_TOKEN=geheim uvicorn app.main:app --host 0.0.0.0 --port 8000
 4. **Verbindung testen** tippen: Die App prüft, ob unter der Adresse ein tikr-Server antwortet und ob er das Token annimmt,
    und zeigt die Server-Version. Dabei wird nichts gespeichert. Dann **Speichern**.
 
-Du kannst mehrere Server eintragen, z. B. einen für die Arbeit und einen privaten; jeder bekommt alle Ereignisse.
+Du kannst mehrere Server eintragen, z. B. einen für die Arbeit und einen privaten; jeder bekommt zunächst alle Projekte außer den
+privaten. Welche es sein sollen, wählst du beim Server oder [je Projekt](app.md#übertragen-an).
 **Weboberfläche öffnen** öffnet die Seite des Servers im Browser. Ereignisfilter, HMAC-Signatur und eigene Header
 stellst du bei einem gespeicherten Server unter **Als Webhook bearbeiten** ein. Webhooks, die schon vorher auf
 `…/api/v1/events` zeigten, erscheinen automatisch unter *Eigener Server*.

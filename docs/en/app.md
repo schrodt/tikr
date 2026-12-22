@@ -107,6 +107,8 @@ Backup and device sync are not affected and always contain everything.
 
 ### Private projects
 
+<img src="../images/en/today-private.png" width="240" align="right" alt="Today with private time">
+
 The **Private** switch in the project dialog makes a project private, e.g. for house, garden or volunteering.
 
 - Private time does **not** count towards the daily target, overtime or legal breaks.
@@ -117,6 +119,8 @@ The **Private** switch in the project dialog makes a project private, e.g. for h
   connection or the project.
 - When a project becomes private, its previous checkboxes are dropped. If entries are already at a destination, tikr
   asks: **Remove there** or **Keep there**.
+
+<br clear="right">
 
 ## Widget, quick settings tile and notification
 
@@ -139,11 +143,11 @@ The overview shows one line per section with its current state.
 
 | Section | Contents |
 |---|---|
-| **Working time** | Target hours per week, workdays, add statutory breaks (German Working Hours Act (ArbZG § 4)), minimum duration for timer entries |
-| **Connections** | Nextcloud, TMetric, calendars, own server, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
+| **Working time** | Target hours per week, workdays, add statutory breaks (German Working Hours Act (ArbZG § 4)), minimum duration for timer entries, reminders, days without target |
+| **Connections** | Nextcloud, TMetric, calendars, own server, project overview, webhooks and broadcasts, control by other apps, “Add connection”, notification about lasting problems |
 | **Appearance** | Theme (System, Light, Dark), system colors, language, notification for the running timer, decimal hours, accessibility |
 | **Data & export** | Export all data (CSV, JSON, iCal, PDF), name on reports, [local backup](#local-backup) |
-| **About tikr** | “Support tikr” (Ko-fi, GitHub Sponsors), “New in version …”, license, source code, version and device ID |
+| **About tikr** | “Support tikr” (Ko-fi, GitHub Sponsors), “New in version …”, license, source code, version and device ID, [update check](#updates) |
 
 **Connections** lists every link to another service:
 
@@ -153,9 +157,10 @@ The overview shows one line per section with its current state.
 | **TMetric** | Connection, project mapping, import timers and entries → [TMetric](tmetric.md) |
 | **Calendars** | Events as work time from device calendars, CalDAV accounts and Nextcloud → [Calendars](#calendars) |
 | **Own server** | One or more [tikr servers](server.md) with address and token, connection test, open web interface |
+| **Project overview** | Load shared projects and send their time, one at most → [Project overview](overview.md) |
 | **Webhooks and broadcasts** | Each integration with its switch and status, resend failed transfers → [Integrations](interfaces.md) |
 | **Control by other apps** | Command list and token for Tasker and similar apps → [Integrations](interfaces.md#command-intents-in) |
-| **Add connection** | Choice of Nextcloud, TMetric, calendars, own server, Webhook / REST, Android broadcast |
+| **Add connection** | Choice of Nextcloud, TMetric, calendars, own server, Webhook / REST, Android broadcast, project overview |
 
 Nextcloud and TMetric each have a collapsed **Advanced** section for rarely used settings.
 
@@ -190,8 +195,8 @@ and time input stay unchanged. CSV always contains decimal hours.
 - *Still clocked in after a long time:* after 4 to 16 hours of presence (breaks and project switches count).
 - *Forgot to clock out:* at a set time if you are still clocked in. If you clock in after that time, you are
   reminded the next day.
-- *Forgot to clock in:* on workdays at a set time if nothing has been tracked that day. tikr does not know about
-  vacation or public holidays.
+- *Forgot to clock in:* on workdays at a set time if nothing has been tracked that day. There is no reminder on
+  [days without target](#today).
 
 The notification offers *Clock out* and *Continue* (remind again in one hour), or *Clock in*. It has its own channel
 in the Android settings. Android may delay reminders by a few minutes, longer in battery saver mode.
@@ -217,7 +222,7 @@ colors from your wallpaper instead of the tikr colors.
 - **Symbols:** Regardless of these settings, tikr always shows the meaning as a symbol as well, e.g. ✓ in the
   ring when the daily target is reached and ▲/▼ for the balance.
 
-Both settings are included in the local backup.
+These settings are included in the local backup.
 
 **Screen reader (TalkBack):** tikr reads times as words (“7 hours 5 minutes” instead of “7:05 h”), reads rows as
 one sentence (e.g. project, time range, note and duration of an entry), marks headings for quick navigation and
@@ -268,14 +273,14 @@ to a new phone or to switch between the GitHub version and a later Play Store ve
   - **Replace:** Entries, projects, clients and assignment rules on the device are deleted first (with a
     confirmation). A timer that is currently running is kept. If [Nextcloud sync](nextcloud.md#backup-and-sync) is
     on, deleted data may come back from there.
-  - **Apply settings** (checkbox, on by default): target hours, workdays, break rules, minimum duration, theme,
-    language and name on reports.
+  - **Apply settings** (checkbox, on by default): target hours, workdays, break rules, minimum duration,
+    reminders, appearance including accessibility, language, update check and name on reports.
 
 | In the backup | Not in the backup |
 |---|---|
-| Clients, projects, tags, entries, deletions | Credentials (TMetric token, Nextcloud app password, webhook and command tokens) |
+| Clients, projects, tags, entries, deletions, days without target | Credentials (TMetric token, Nextcloud app password, webhook and command tokens) |
 | Assignment rules, accepted and dismissed event suggestions | A running timer – the backup might be restored weeks later |
-| Settings (see above) | The connections themselves: you set up Nextcloud, TMetric and webhooks again |
+| Settings (see above) | The connections themselves: you set up Nextcloud, TMetric, the project overview and webhooks again |
 | Links to TMetric and the TMetric project mapping | Device ID, delivery queue |
 
 **No duplicate entries:** Restored entries are not sent to TMetric, webhooks or the calendar. tikr also remembers

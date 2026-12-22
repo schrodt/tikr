@@ -24,6 +24,7 @@ Weboberfläche.
 
 - **Ein- und Ausstempeln** mit Pausen, Tagessoll, Wochensaldo und gesetzlichen Mindestpausen
 - **Projekte, Kunden und Tags** mit Stundensätzen; Projekt wechseln mit einem Tipp
+- **Private Projekte und Tage ohne Soll:** zählen nicht zum Tagessoll; **Erinnerungen** ans Ein- und Ausstempeln
 - **Einträge** nachtragen und bearbeiten, **Berichte** je Woche, Monat oder Jahr
 - **PDF-Stundenzettel** und Export als CSV, JSON oder iCal; **lokales Backup** als Datei
 - **Widget** in drei Größen, **Schnellkachel** und Benachrichtigung mit der laufenden Zeit
@@ -32,11 +33,13 @@ Weboberfläche.
 - **Kalender:** Termine aus Gerätekalendern (Google, Outlook, DAVx⁵) und CalDAV-Konten (z. B. iCloud, mailbox.org)
   als Arbeitszeit vorschlagen
 - **TMetric:** Einträge und laufende Timer übertragen, Projekte, Einträge und Timer übernehmen
+- **Projektübersicht:** geteilte Projekte eines Teams laden und nur deren Zeiten zurücksenden
+- **Je Projekt wählen, wohin übertragen wird**, bei einzelnen Einträgen abweichen
 - **Schnittstellen:** Webhooks mit eigenen Vorlagen und Signatur, Android-Broadcasts, Steuerung per Tasker
 - **Hinweise an einer Stelle:** Probleme mit Verbindungen oben in den Optionen und als Zahl am Reiter, auf Wunsch
   als Benachrichtigung
 - **Server (optional):** Weboberfläche mit Filtern, Bericht zum Drucken, REST-API, Docker-Image
-- **12 Sprachen**, helles und dunkles Design, Systemfarben
+- **12 Sprachen**, helles und dunkles Design, Systemfarben, Farben bei Farbsehschwäche, hoher Kontrast, TalkBack
 - **Offline zuerst:** keine Anmeldung, alle Daten auf dem Handy, Übertragungen werden nachgeholt
 
 ## Schnellstart
@@ -81,6 +84,7 @@ Mehr dazu, auch für TrueNAS: [Server](docs/de/server.md)
 | [App bedienen](docs/de/app.md) | Alle Bildschirme, Widget und Optionen |
 | [Nextcloud](docs/de/nextcloud.md) | Kalender, Berichte, Backup, Termine als Arbeitszeit |
 | [TMetric](docs/de/tmetric.md) | Übertragung, Projektzuordnung, Übernahme |
+| [Projektübersicht](docs/de/overview.md) | Geteilte Projekte im Team, Schnittstellendefinition |
 | [Schnittstellen](docs/de/interfaces.md) | Webhooks, Broadcasts, Intents, Ereignisformat |
 | [Server](docs/de/server.md) | Installation, Weboberfläche, Bericht, API |
 | [Häufige Fragen](docs/de/troubleshooting.md) | Typische Probleme und Lösungen |

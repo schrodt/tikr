@@ -260,6 +260,18 @@ abstract class DocsScreenshotsBase {
         tab(R.string.nav_today)
         waitForText(demo.running)
         shot("today-dark")
+        // Erst am Ende, damit die übrigen Bilder ohne private Zeit bleiben.
+        app.container.settings.update { it.copy(themeMode = ThemeMode.LIGHT) }
+        val garden = if (lang == "de") "Garten" else "Garden"
+        runBlocking {
+            val repo = app.container.repository
+            repo.saveProject(ProjectEntity("p4", garden, color = 0xFF8D6E63, billable = false, isPrivate = true))
+            val day = LocalDate.now().atStartOfDay(ZoneId.systemDefault())
+            repo.saveEntry(EntryDraft(projectId = "p4", startEpochMs = day.plusMinutes(390).toInstant().toEpochMilli(),
+                endEpochMs = day.plusMinutes(480).toInstant().toEpochMilli()))
+        }
+        waitForText(garden)
+        shot("today-private")
     }
 }
 

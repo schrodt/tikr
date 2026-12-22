@@ -31,6 +31,7 @@ flowchart LR
     App["Android-App<br/>lokale Datenbank, funktioniert offline"]
     App --> NC["Nextcloud<br/>Kalender, Dateien, Backup, Termine"]
     App --> TM["TMetric<br/>Zeiteinträge"]
+    App <--> OV["Projektübersicht<br/>geteilte Projekte im Team"]
     App --> WH["Webhooks und Broadcasts<br/>n8n, Home Assistant, Tasker …"]
     App --> SRV["tikr-Server<br/>Datenbank, Weboberfläche, Bericht"]
 ```
