@@ -147,11 +147,16 @@ Actions* als `PUBLIC_REPO_TOKEN` speichern. Läuft das Token ab, schlägt „Ver
 
 `main` in `tikr-dev` ist das, was beim nächsten Release veröffentlicht wird, und soll deshalb jederzeit veröffentlichbar sein.
 
-- **Größere Funktionen und Umbauten** entstehen auf einem eigenen Branch, z. B. `feature/<thema>`, und kommen per Pull Request nach `main`. Die Tests laufen bei jedem Pull Request; zusammengeführt wird erst, wenn sie grün sind und die Änderung abgenommen ist.
+- **Größere Funktionen und Umbauten** entstehen auf einem eigenen Branch, z. B. `feature/<thema>`, und kommen per Pull Request nach `main`. Die Tests laufen bei jedem Pull Request, der App oder Server ändert (nicht bei reinen Doku- oder Store-Änderungen); zusammengeführt wird erst, wenn sie grün sind und die Änderung abgenommen ist.
 - **Kleine Korrekturen** (Tippfehler, Doku, CI) dürfen direkt auf `main`.
 - **Pull Requests immer gegen `main`**, nicht gegen einen anderen Feature-Branch. Hängt einer von einem anderen ab,
   steht das in der Beschreibung; nach dem Zusammenführen des ersten zeigt GitHub beim zweiten nur noch dessen
   eigene Änderungen. (Gestapelte Pull Requests landen sonst in ihrem Vorgänger-Branch statt in `main`.)
+
+**Freiminuten sparen:** GitHub Actions kostet in privaten Repositories Freiminuten. Auf `main` laufen die Tests in
+`tikr-dev` deshalb nur einmal pro Woche und nicht nach jedem Zusammenführen. Vor einem Release mit mehreren zusammengeführten
+Pull Requests lohnt sich ein Lauf von Hand: *Actions → Tests → Run workflow*. Beim Veröffentlichen laufen sie im
+öffentlichen Repository ohnehin noch einmal, bevor die APK gebaut wird. Testberichte gibt es nur bei Fehlern, für 3 Tage.
 
 ## Neue Version veröffentlichen
 

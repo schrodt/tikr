@@ -147,11 +147,16 @@ as `PUBLIC_REPO_TOKEN`. When the token expires, “Veröffentlichen” fails wit
 
 `main` in `tikr-dev` is what the next release publishes, so it should be releasable at any time.
 
-- **Larger features and refactorings** are built on their own branch, e.g. `feature/<topic>`, and reach `main` through a pull request. Tests run on every pull request; it is merged only once they pass and the change has been approved.
+- **Larger features and refactorings** are built on their own branch, e.g. `feature/<topic>`, and reach `main` through a pull request. Tests run on every pull request that changes the app or the server (not for docs or store changes only); it is merged only once they pass and the change has been approved.
 - **Small fixes** (typos, docs, CI) may go straight to `main`.
 - **Pull requests always target `main`**, never another feature branch. If one depends on another, the
   description says so; once the first is merged, GitHub shows only the second one's own changes. (Stacked pull
   requests otherwise end up in their predecessor's branch instead of `main`.)
+
+**Saving free minutes:** GitHub Actions uses up free minutes in private repositories. On `main` in `tikr-dev`, tests
+therefore run only once a week and not after every merge. Before a release with several merged pull requests, a manual
+run is worthwhile: *Actions → Tests → Run workflow*. When publishing, they run again in the public repository anyway
+before the APK is built. Test reports are only kept for failures, for 3 days.
 
 ## Publishing a new version
 

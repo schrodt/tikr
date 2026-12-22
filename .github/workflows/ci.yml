@@ -1,16 +1,41 @@
-# Tests bei jedem Push auf main und für Pull Requests: App (inkl. Tests gegen eine echte Nextcloud) und Server.
+# Tests der App, auch gegen eine echte Nextcloud. Server: server-tests.yml.
+#
+# Private Repositories haben bei GitHub nur begrenzte Freiminuten, öffentliche nicht. Im Entwicklungs-Repository
+# (schrodt/tikr-dev) laufen die Tests deshalb für Pull Requests und einmal pro Woche auf main, aber nicht noch einmal nach
+# jedem Zusammenführen. Der wöchentliche Lauf hält auch den Gradle-Cache aktuell, den die Pull Requests mitbenutzen.
+# Im öffentlichen Repository (schrodt/tikr) und auf Gitea laufen sie bei jedem Push auf main.
 name: Tests
 
 on:
   push:
     branches: [main]
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+      - "fastlane/**"
+      - "server/**"
+      - "LICENSE"
+      - ".github/FUNDING.yml"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/server-*.yml"
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# Neuer Push in denselben Pull Request: den überholten Lauf abbrechen.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   android:
+    if: >-
+      (github.event_name != 'push' || github.repository != 'schrodt/tikr-dev') &&
+      (github.event_name != 'schedule' || github.repository == 'schrodt/tikr-dev')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:
@@ -69,7 +94,7 @@ jobs:
           test -n "$version"
           ./gradlew --no-daemon testFossDebugUnitTest lintFossDebug compilePlayReleaseKotlin -PappVersion="$version"
       - name: Testberichte
-        if: always()
+        if: failure()
         # Ältere Gitea-Versionen kennen upload-artifact v4 nicht; die Berichte sind nur eine Hilfe.
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -78,26 +103,4 @@ jobs:
           path: |
             android/app/build/reports/
             android/app/build/screenshots/
-
-  server:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: server
-    steps:
-      # Klonen per git statt actions/checkout: das Repository nutzt SHA-256-Objekte, und git clone
-      # erkennt das Format selbst. Die Server-Adresse kommt aus dem Kontext (GitHub oder Gitea).
-      - name: Code holen
-        working-directory: .
-        env:
-          TOKEN: ${{ github.token }}
-          SERVER: ${{ github.server_url }}
-        run: |
-          git clone --depth 1 "${SERVER/:\/\//://x-access-token:${TOKEN}@}/${{ github.repository }}.git" src
-          git -C src fetch --depth 1 origin "${{ github.sha }}" && git -C src checkout --quiet "${{ github.sha }}"
-          shopt -s dotglob && mv src/* . && rmdir src
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.13"
-      - run: pip install -r requirements-dev.txt
-      - run: pytest -q
+          retention-days: 3
