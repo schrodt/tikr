@@ -84,7 +84,7 @@ Switching tabs clears the search.
 ### Send to
 
 Once connections are set up (TMetric, own server, webhook, broadcast, Nextcloud calendar), the project dialog shows
-**Send to** with one checkbox per connection. Unless you change it, everything goes everywhere.
+**Send to** with one checkbox per enabled connection. Unless you change it, everything goes everywhere.
 
 - **Deselecting:** If entries may already be there, tikr asks: **Remove there** or **Keep there**. tikr no longer
   touches kept entries there. Webhooks and broadcasts cannot delete anything; tikr only reports to them that the
