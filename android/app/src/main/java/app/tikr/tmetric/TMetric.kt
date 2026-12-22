@@ -426,7 +426,7 @@ class TMetricConnector(
             if (e.code == 401) health?.mark(app.tikr.health.HealthFlags.TMETRIC_AUTH)
             // Projekt wurde in TMetric archiviert: Liste neu laden, damit der Hinweis erscheint.
             if (e.projectInactive) runCatching { loadProjects() }
-            if (e.temporary) DeliveryResult.Retry(e.message ?: tr(R.string.common_error)) else DeliveryResult.Fatal(e.message ?: tr(R.string.common_error))
+            if (e.temporary) DeliveryResult.retry(e.code, e.message ?: tr(R.string.common_error)) else DeliveryResult.Fatal(e.message ?: tr(R.string.common_error))
         }
     }
 

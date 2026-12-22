@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.Flow
 import app.tikr.data.db.BreakPeriod
 import app.tikr.domain.validBreaks
+import app.tikr.overview.OverviewStore
 import java.time.ZoneId
 import java.util.UUID
 
@@ -411,20 +412,20 @@ class TimeRepository(
      * das Gerät, auf dem die Änderung entstand, hat sie bereits gemeldet.
      */
     suspend fun applySyncPlan(plan: SyncMerge.Plan) = db.withTransaction {
-        sync.deleteEntries(plan.deleteEntries)
-        sync.deleteProjects(plan.deleteProjects)
-        sync.deleteClients(plan.deleteClients)
-        sync.deleteTags(plan.deleteTags)
+        plan.deleteEntries.chunked(SQL_CHUNK).forEach { sync.deleteEntries(it) }
+        plan.deleteProjects.chunked(SQL_CHUNK).forEach { sync.deleteProjects(it) }
+        plan.deleteClients.chunked(SQL_CHUNK).forEach { sync.deleteClients(it) }
+        plan.deleteTags.chunked(SQL_CHUNK).forEach { sync.deleteTags(it) }
         sync.upsertDaysOff(plan.upsertDaysOff)
         sync.upsertClients(plan.upsertClients)
         sync.upsertTags(plan.upsertTags)
         sync.upsertProjects(plan.upsertProjects)
         sync.upsertEntries(plan.upsertEntries.map { it.entry })
         val ids = plan.upsertEntries.map { it.entry.id }
-        if (ids.isNotEmpty()) sync.clearEntryTags(ids)
+        ids.chunked(SQL_CHUNK).forEach { sync.clearEntryTags(it) }
         sync.insertEntryTags(plan.upsertEntries.flatMap { e -> e.tagIds.map { EntryTagCrossRef(e.entry.id, it) } })
         val keep = plan.tombstones.map { it.id }.toSet()
-        sync.deleteTombstones(sync.tombstones().map { it.id }.filter { it !in keep })
+        sync.tombstones().map { it.id }.filter { it !in keep }.chunked(SQL_CHUNK).forEach { sync.deleteTombstones(it) }
         sync.upsertTombstones(plan.tombstones)
     }
     suspend fun findProject(idOrName: String) = catalog.findProject(idOrName)
@@ -507,7 +508,7 @@ class TimeRepository(
             val list = entries.getAll().filter { it.entry.id in ids }
             if (step.remove) {
                 // Noch nicht Zugestelltes darf den Eintrag nicht nachträglich wieder anlegen.
-                db.withTransaction { ids.chunked(500).forEach { integration.dropOpenDeliveries(step.connectorId, it) } }
+                db.withTransaction { ids.chunked(SQL_CHUNK).forEach { integration.dropOpenDeliveries(step.connectorId, it) } }
                 queue(step.connectorId, list, EventType.ENTRY_DELETED)
             } else {
                 queue(step.connectorId, list, EventType.ENTRY_UPDATED)
@@ -544,6 +545,7 @@ class TimeRepository(
 
     private suspend fun resend(connectorId: String, list: List<EntryWithDetails>): Int {
         val c = integration.getConnector(connectorId) ?: return 0
+        if (Targets.isOverview(c) && OverviewStore.active(integration.getEnabledConnectors())?.id != c.id) return 0
         val projects = projectDirectory()
         return queue(connectorId, list.filter { Targets.sends(c, it.entry, projects) }, EventType.ENTRY_UPDATED)
     }
@@ -646,7 +648,11 @@ class TimeRepository(
         /** Stand vor der Änderung, um Verbindungen zu erkennen, die den Eintrag jetzt nicht mehr bekommen. */
         previous: TimeEntryEntity? = null,
     ): Boolean {
-        val enabled = integration.getEnabledConnectors()
+        val enabled = integration.getEnabledConnectors().let { all ->
+            // Geteilte Zeiten gehen nur an die Projektübersicht, von der auch die Liste stammt.
+            val overview = OverviewStore.active(all)?.id
+            all.filter { !Targets.isOverview(it) || it.id == overview }
+        }
         if (enabled.isEmpty()) return false
         val details = preloaded ?: entries.getDetails(entryId) ?: return false
         val projects = projectDirectory()
@@ -681,6 +687,8 @@ class TimeRepository(
         return receivers.isNotEmpty() || dropped.isNotEmpty()
     }
 
-    companion object {
+    private companion object {
+        /** SQLite erlaubt je Abfrage nur begrenzt viele Werte (bis Android 11: 999). */
+        const val SQL_CHUNK = 500
     }
 }

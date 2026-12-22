@@ -605,6 +605,7 @@ fun SettingsSectionScreen(
                         AddConnectionDialog(
                             nextcloudConnected = nc.connected,
                             tmetricSetUp = tmSetUp,
+                            overviewSetUp = connectors.any { it.type == ConnectorType.PROJECT_OVERVIEW.name },
                             onDismiss = { showAdd = false },
                             onPick = { choice ->
                                 showAdd = false
@@ -752,6 +753,7 @@ const val SERVER_NEW = "server-new"
 private fun AddConnectionDialog(
     nextcloudConnected: Boolean,
     tmetricSetUp: Boolean,
+    overviewSetUp: Boolean,
     onDismiss: () -> Unit,
     onPick: (AddChoice?) -> Unit,
 ) {
@@ -772,7 +774,7 @@ private fun AddConnectionDialog(
                 option(stringResource(R.string.cal_title), stringResource(R.string.cal_add_desc)) { onPick(AddChoice.Calendar) }
                 option(stringResource(R.string.srv_title), stringResource(R.string.srv_add_desc)) { onPick(AddChoice.Server) }
                 ConnectorType.entries
-                    .filter { it.userCreatable && it != ConnectorType.TMETRIC }
+                    .filter { it.userCreatable && it != ConnectorType.TMETRIC && !(overviewSetUp && it == ConnectorType.PROJECT_OVERVIEW) }
                     .forEach { t -> option(t.label, t.description) { onPick(AddChoice.Type(t)) } }
             }
         },

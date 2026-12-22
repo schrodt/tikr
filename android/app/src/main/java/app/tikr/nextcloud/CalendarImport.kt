@@ -224,7 +224,7 @@ class CalendarImporter(
                 if (changes.isNotEmpty()) dao.upsert(changes)
                 // Offene Vorschläge, deren Termin gelöscht, abgesagt oder ausgeschlossen wurde, verschwinden.
                 val gone = known.values.filter { it.status == SuggestionStatus.OPEN && it.id !in seen }.map { it.id }
-                if (gone.isNotEmpty()) dao.delete(gone)
+                gone.chunked(500).forEach { dao.delete(it) }
             }
         }
         lastNextcloudError = failures.firstOrNull { it.nextcloud }?.error

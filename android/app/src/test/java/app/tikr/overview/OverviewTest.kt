@@ -189,4 +189,37 @@ class OverviewTest {
         assertTrue(connector.deliver(event) is DeliveryResult.Retry)
         assertFalse(OverviewClient.allowed("http://example.invalid/api"))
     }
+
+    @Test
+    fun unexpectedAnswersAndRedirectsKeepTheProjects() = runBlocking {
+        load()
+        for (response in listOf(
+            MockResponse().setBody("""{"error":"maintenance"}"""),
+            MockResponse().setResponseCode(302).setHeader("Location", "/login"),
+        )) {
+            server.enqueue(response)
+            assertTrue(runCatching { sync.refresh() }.exceptionOrNull() is OverviewException)
+            assertFalse(project("26P9999").project.archived)
+            assertEquals(2, store.list.value!!.projects.size)
+        }
+        repo.saveEntry(EntryDraft(projectId = project("26P9999").project.id, startEpochMs = 0, endEpochMs = 120_000))
+        server.enqueue(MockResponse().setResponseCode(301).setHeader("Location", "/neu"))
+        val result = OverviewConnector(config(), OverviewClient(OkHttpClient(), config())).deliver(queued("ov").single())
+        assertTrue(result is DeliveryResult.Fatal && result.message.contains("/neu"))
+        // Ausdrücklich leer heißt: keine geteilten Projekte mehr.
+        server.enqueue(MockResponse().setBody("""{"projects":[]}"""))
+        sync.refresh()
+        assertTrue(project("26P9999").project.archived)
+    }
+
+    @Test
+    fun onlyTheOverviewThatProvidesTheListGetsTimes() = runBlocking {
+        load()
+        repo.saveConnector(overview().copy(id = "ov2", name = "A second one", createdAt = 1))
+        val id = repo.saveEntry(EntryDraft(projectId = project("26P9999").project.id, startEpochMs = 0, endEpochMs = 120_000))
+        assertEquals(listOf(id), queued("ov").map { it.entry!!.id })
+        assertTrue(queued("ov2").isEmpty())
+        assertEquals(0, repo.resendEntries("ov2", 0))
+        assertEquals(1, repo.resendEntries("ov", 0))
+    }
 }

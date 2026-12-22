@@ -70,4 +70,25 @@ class WebhookConnectorTest {
         val r = WebhookConnector(WebhookConfig(url = "kein-url"), OkHttpClient()).deliver(Fixtures.event())
         assertTrue(r is DeliveryResult.Fatal)
     }
+
+    @Test
+    fun redirectThatDropsTheBodyIsAnError() = runBlocking {
+        fun redirect(code: Int) {
+            server.enqueue(MockResponse().setResponseCode(code).setHeader("Location", "/neu?key=geheim"))
+            server.enqueue(MockResponse().setResponseCode(200).setBody("<html>"))
+        }
+        for (code in listOf(301, 302)) {
+            redirect(code)
+            val lost = connector(WebhookConfig()).deliver(Fixtures.event())
+            assertTrue("$code: $lost", lost is DeliveryResult.Fatal && lost.message.contains("/neu") && !lost.message.contains("geheim"))
+        }
+        // 303: verarbeitet, Antwort liegt woanders. 307/308: Inhalt kommt am Ziel an.
+        for (code in listOf(303, 307, 308)) {
+            redirect(code)
+            assertEquals("$code", DeliveryResult.Success, connector(WebhookConfig()).deliver(Fixtures.event()))
+        }
+        // Ein reiner Abruf verliert nichts.
+        redirect(301)
+        assertEquals(DeliveryResult.Success, connector(WebhookConfig(method = "GET")).deliver(Fixtures.event()))
+    }
 }

@@ -53,6 +53,7 @@ All requests carry `Authorization: Bearer <access token>`.
 
 | Field | Required | Meaning |
 |---|---|---|
+| `projects` | yes | If missing, tikr keeps the last list. An empty list `[]` archives all shared projects. |
 | `projects[].number`, `name` | yes | The number is the stable identifier. |
 | `projects[].client`, `active`, `lines`, `defaultType` | no | `active` defaults to `true`. `defaultType` overrides for this project. |
 | `types[]` | no | `labels` per language (`de`, `en` …); otherwise English, otherwise the `id`. |
@@ -93,3 +94,4 @@ One event per request, `Content-Type: application/json`, with `Idempotency-Key` 
 - The same event may arrive again (same `id` and `updatedAt`).
 - `2xx` counts as delivered. On `408`, `425`, `429`, `5xx` and without network, tikr retries later, in the original
   order. Other errors (e.g. `401`) are permanent; later events continue.
+- tikr does not follow redirects (`3xx`) but reports them as an error.

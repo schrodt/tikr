@@ -1,5 +1,6 @@
 # Baut bei jeder neuen Version das Docker-Image des Empfangs-Servers und veröffentlicht es als
-# ghcr.io/<besitzer>/tikr-server mit den Tags <version> (ohne "v") und latest.
+# ghcr.io/<besitzer>/tikr-server mit dem Tag <version> (ohne "v");
+# fertige Versionen (ohne Bindestrich, also nicht 0.8.0-rc1) zusätzlich als latest.
 #
 # Auslöser wie beim App-Release: Tag-Push, veröffentlichtes Release oder manuell für einen vorhandenen Tag.
 # Läuft nur auf GitHub (GitHub Container Registry); auf Gitea wird der Job übersprungen.
@@ -55,8 +56,16 @@ jobs:
             exit 1
           fi
           owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/$owner/tikr-server"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "image=ghcr.io/$owner/tikr-server" >> "$GITHUB_OUTPUT"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          # Vorabversionen bekommen kein latest, sonst laden es Server mit pull_policy: always.
+          {
+            echo "tags<<EOF"
+            echo "$image:$version"
+            if [[ "$version" != *-* ]]; then echo "$image:latest"; fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
           echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           echo "revision=$(git -C src rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -79,9 +88,7 @@ jobs:
           provenance: false
           build-args: |
             TIKR_VERSION=${{ steps.meta.outputs.version }}
-          tags: |
-            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
-            ${{ steps.meta.outputs.image }}:latest
+          tags: ${{ steps.meta.outputs.tags }}
           labels: |
             org.opencontainers.image.title=tikr-server
             org.opencontainers.image.licenses=MIT
@@ -96,5 +103,5 @@ jobs:
           {
             echo "### Server-Image veröffentlicht"
             echo
-            echo "\`${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}\` (auch als \`latest\`)"
+            echo '${{ steps.meta.outputs.tags }}'
           } >> "$GITHUB_STEP_SUMMARY"

@@ -14,7 +14,8 @@ data class OverviewConfig(
 /** Antwort von GET /projects. Unbekannte Felder werden überlesen. */
 @Serializable
 data class OverviewList(
-    val projects: List<OverviewProject> = emptyList(),
+    /** Pflicht: Sonst gälte eine Fehlermeldung mit Status 200 als leere Liste und archivierte alle Projekte. */
+    val projects: List<OverviewProject>,
     /** Arten der Zeit (#60). */
     val types: List<OverviewType> = emptyList(),
     val defaultType: String? = null,

@@ -53,6 +53,7 @@ Alle Anfragen tragen `Authorization: Bearer <Zugangsschlüssel>`.
 
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
+| `projects` | ja | Fehlt es, behält tikr die letzte Liste. Eine leere Liste `[]` archiviert alle geteilten Projekte. |
 | `projects[].number`, `name` | ja | Die Nummer ist die feste Kennung. |
 | `projects[].client`, `active`, `lines`, `defaultType` | nein | `active` ist ohne Angabe `true`. `defaultType` weicht für dieses Projekt ab. |
 | `types[]` | nein | `labels` je Sprache (`de`, `en` …); sonst Englisch, sonst die `id`. |
@@ -93,3 +94,4 @@ Ein Ereignis je Anfrage, `Content-Type: application/json`, dazu `Idempotency-Key
 - Dasselbe Ereignis kann erneut ankommen (gleiche `id` und `updatedAt`).
 - `2xx` gilt als zugestellt. Bei `408`, `425`, `429`, `5xx` und ohne Netz versucht tikr es später erneut, in der
   ursprünglichen Reihenfolge. Andere Fehler (z. B. `401`) gelten als dauerhaft; spätere Ereignisse laufen weiter.
+- Weiterleitungen (`3xx`) folgt tikr nicht, sondern meldet sie als Fehler.

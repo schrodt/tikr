@@ -154,6 +154,7 @@
     <!-- Integrations: delivery and notices -->
     <string name="conn_error_unreadable">Nie można odczytać zdarzenia</string>
     <string name="conn_error_invalid_config">Nieprawidłowa konfiguracja: %1$s</string>
+    <string name="conn_error_redirect">Serwer przekierowuje na %1$s, dlatego czasy nie dotarły. Wpisz zamiast tego ten adres.</string>
     <string name="conn_cleartext_unknown">Bez szyfrowania (http). Token i godziny mogą odczytać inni.</string>
     <string name="conn_cleartext_local">Bez szyfrowania (http) – używaj tylko we własnej sieci lub przez VPN.</string>
     <string name="conn_cleartext_internet">Bez szyfrowania (http) przez internet: token i godziny mogą odczytać inni. Lepiej użyj https://.</string>

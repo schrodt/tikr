@@ -31,8 +31,9 @@ class OverviewStore(context: Context) {
         fun config(c: ConnectorEntity): OverviewConfig =
             runCatching { PayloadJson.decodeFromString(OverviewConfig.serializer(), c.configJson) }.getOrDefault(OverviewConfig())
 
-        /** Die eingeschaltete Projektübersicht; es zählt die erste. */
+        /** Die eingeschaltete Projektübersicht. Es gibt nur eine; bei mehreren zählt die zuerst eingerichtete. */
         fun active(connectors: List<ConnectorEntity>): ConnectorEntity? =
-            connectors.firstOrNull { it.enabled && it.type == ConnectorType.PROJECT_OVERVIEW.name }
+            connectors.filter { it.enabled && it.type == ConnectorType.PROJECT_OVERVIEW.name }
+                .minWithOrNull(compareBy({ it.createdAt }, { it.id }))
     }
 }

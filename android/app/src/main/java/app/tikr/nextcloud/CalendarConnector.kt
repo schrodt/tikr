@@ -38,7 +38,7 @@ class CalendarConnector(
             }
             DeliveryResult.Success
         } catch (e: NextcloudException) {
-            if (e.temporary) DeliveryResult.Retry(e.message ?: tr(R.string.common_error))
+            if (e.temporary) DeliveryResult.retry(e.code, e.message ?: tr(R.string.common_error))
             else DeliveryResult.Fatal(e.message ?: tr(R.string.common_error))
 
         }

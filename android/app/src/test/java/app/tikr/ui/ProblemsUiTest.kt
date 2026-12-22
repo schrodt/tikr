@@ -80,6 +80,18 @@ class ProblemsUiTest {
         compose.onNodeWithText("Verbindung hinzufügen").performScrollTo().performClick()
         waitForText("Webhook / REST")
         shot("62_verbindung_hinzufuegen")
+        compose.onNodeWithText("Lädt geteilte Projekte", substring = true).assertExists()
+        compose.onNodeWithText("Abbrechen").performClick()
+        // Es gibt nur eine Projektübersicht: eingerichtet lässt sie sich nicht noch einmal hinzufügen.
+        runBlocking {
+            app.container.repository.saveConnector(
+                ConnectorEntity("ov", "Team", ConnectorType.PROJECT_OVERVIEW.name, enabled = false, configJson = "{}", createdAt = 0),
+            )
+        }
+        waitForText("Team")
+        compose.onNodeWithText("Verbindung hinzufügen").performScrollTo().performClick()
+        waitForText("Webhook / REST")
+        compose.onNodeWithText("Lädt geteilte Projekte", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Abbrechen").performClick()
         compose.onNodeWithContentDescription("Zurück").performClick()
         waitForText("1 Hinweis")

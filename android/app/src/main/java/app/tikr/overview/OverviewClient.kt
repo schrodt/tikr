@@ -21,10 +21,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-class OverviewException(message: String, val temporary: Boolean) : Exception(message)
+class OverviewException(message: String, val temporary: Boolean, val code: Int = 0) : Exception(message)
 
 /** Abruf der Projektliste und Übertragung der Zeiten, nur mit Zugangsschlüssel und über HTTPS. */
-class OverviewClient(private val http: OkHttpClient, private val config: OverviewConfig) {
+class OverviewClient(http: OkHttpClient, private val config: OverviewConfig) {
+    /** Weiterleitungen nie folgen: Zeiten gingen verloren oder unverschlüsselt an eine andere Adresse. */
+    private val http = http.newBuilder().followRedirects(false).followSslRedirects(false).build()
 
     private fun request(path: String): Request.Builder {
         val base = config.url.trim().trimEnd('/')
@@ -41,9 +43,14 @@ class OverviewClient(private val http: OkHttpClient, private val config: Overvie
             val body = response.body.string()
             if (!response.isSuccessful) {
                 val code = response.code
+                if (code in 300..399) {
+                    val target = response.header("Location")?.let { request.url.resolve(it) }?.newBuilder()?.query(null)?.build()
+                    throw OverviewException(tr(R.string.conn_error_redirect, target?.toString() ?: "HTTP $code"), temporary = false, code)
+                }
                 throw OverviewException(
                     "HTTP $code ${body.take(200).replace('\n', ' ')}",
                     temporary = code == 408 || code == 425 || code == 429 || code >= 500,
+                    code = code,
                 )
             }
             body
@@ -124,6 +131,6 @@ class OverviewConnector(private val config: OverviewConfig, private val client: 
         block()
         DeliveryResult.Success
     } catch (e: OverviewException) {
-        if (e.temporary) DeliveryResult.Retry(e.message.orEmpty()) else DeliveryResult.Fatal(e.message.orEmpty())
+        if (e.temporary) DeliveryResult.retry(e.code, e.message.orEmpty()) else DeliveryResult.Fatal(e.message.orEmpty())
     }
 }

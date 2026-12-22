@@ -143,6 +143,7 @@
     <!-- Schnittstellen: Zustellung und Hinweise -->
     <string name="conn_error_unreadable">Event not readable</string>
     <string name="conn_error_invalid_config">Invalid configuration: %1$s</string>
+    <string name="conn_error_redirect">The server redirects to %1$s, so the times did not arrive. Enter that address instead.</string>
     <string name="conn_cleartext_unknown">Unencrypted (http). Token and times can be read by others.</string>
     <string name="conn_cleartext_local">Unencrypted (http) – only use on your own network or via VPN.</string>
     <string name="conn_cleartext_internet">Unencrypted (http) over the internet: token and times can be read by others. Better use https://.</string>
