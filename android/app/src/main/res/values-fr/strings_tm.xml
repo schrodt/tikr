@@ -149,6 +149,7 @@
     <!-- Integrations: delivery and notes -->
     <string name="conn_error_unreadable">Événement illisible</string>
     <string name="conn_error_invalid_config">Configuration invalide : %1$s</string>
+    <string name="conn_error_redirect">Le serveur redirige vers %1$s, les temps ne sont donc pas arrivés. Saisissez plutôt cette adresse.</string>
     <string name="conn_cleartext_unknown">Non chiffré (http). Le jeton et les heures peuvent être lus par des tiers.</string>
     <string name="conn_cleartext_local">Non chiffré (http) – à utiliser uniquement sur votre propre réseau ou via VPN.</string>
     <string name="conn_cleartext_internet">Non chiffré (http) via Internet : le jeton et les heures peuvent être lus par des tiers. Utilisez plutôt https://.</string>

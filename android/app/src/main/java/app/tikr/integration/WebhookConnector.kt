@@ -13,6 +13,7 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 
 class WebhookConnector(
     private val config: WebhookConfig,
@@ -77,15 +78,26 @@ class WebhookConnector(
             client.newCall(request).execute().use { response ->
                 val code = response.code
                 when {
+                    lostByRedirect(request, response) ->
+                        DeliveryResult.Fatal(tr(R.string.conn_error_redirect, response.request.url.newBuilder().query(null).build().toString()))
                     response.isSuccessful -> DeliveryResult.Success
                     code == 408 || code == 425 || code == 429 || code >= 500 ->
-                        DeliveryResult.Retry("HTTP $code ${snippet(response.body.string())}")
+                        DeliveryResult.retry(code, "HTTP $code ${snippet(response.body.string())}")
                     else -> DeliveryResult.Fatal("HTTP $code ${snippet(response.body.string())}")
                 }
             }
         } catch (e: IOException) {
             DeliveryResult.Retry(e.message ?: e.javaClass.simpleName)
         }
+    }
+
+    /**
+     * Bei 301/302 wird aus dem Senden ein leerer Abruf, die Zeiten kommen also nicht an. 303 heißt dagegen
+     * „verarbeitet, Antwort steht dort“; Google Apps Script antwortet in diesem Fall mit 302.
+     */
+    private fun lostByRedirect(sent: Request, response: Response): Boolean {
+        if (response.request.method == sent.method || sent.url.host == "script.google.com") return false
+        return generateSequence(response.priorResponse) { it.priorResponse }.any { it.code == 301 || it.code == 302 }
     }
 
     private fun snippet(text: String?) = text?.take(200)?.replace('\n', ' ') ?: ""

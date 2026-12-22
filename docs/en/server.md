@@ -16,7 +16,8 @@ You still edit in the app; the server is a copy of your times.
 
 ## Installation with Docker
 
-Every release publishes a ready-made image: `ghcr.io/schrodt/tikr-server:<version>` and `:latest`,
+Every release publishes a ready-made image: `ghcr.io/schrodt/tikr-server:<version>`, for final versions
+(not for pre-releases such as `0.8.0-rc1`) also as `:latest`,
 for amd64 and arm64.
 
 1. Generate a token, e.g. with `openssl rand -hex 32`.

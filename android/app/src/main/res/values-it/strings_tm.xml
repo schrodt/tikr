@@ -149,6 +149,7 @@
     <!-- Schnittstellen: Zustellung und Hinweise -->
     <string name="conn_error_unreadable">Evento non leggibile</string>
     <string name="conn_error_invalid_config">Configurazione non valida: %1$s</string>
+    <string name="conn_error_redirect">Il server reindirizza a %1$s, quindi i tempi non sono arrivati. Inserisci invece questo indirizzo.</string>
     <string name="conn_cleartext_unknown">Non cifrato (http). Token e orari possono essere letti da altri.</string>
     <string name="conn_cleartext_local">Non cifrato (http) – usalo solo nella tua rete o tramite VPN.</string>
     <string name="conn_cleartext_internet">Non cifrato (http) via internet: token e orari possono essere letti da altri. Meglio usare https://.</string>

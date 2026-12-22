@@ -137,6 +137,7 @@
     <!-- Schnittstellen: Zustellung und Hinweise -->
     <string name="conn_error_unreadable">無法讀取事件</string>
     <string name="conn_error_invalid_config">設定無效：%1$s</string>
+    <string name="conn_error_redirect">伺服器重新導向至 %1$s，因此時間未送達。請改為填寫該位址。</string>
     <string name="conn_cleartext_unknown">未加密（http）。權杖和時間可能被他人讀取。</string>
     <string name="conn_cleartext_local">未加密（http）：請僅在自己的網路中或透過 VPN 使用。</string>
     <string name="conn_cleartext_internet">透過網際網路未加密傳輸（http）：權杖和時間可能被他人讀取。建議改用 https://。</string>

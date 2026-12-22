@@ -22,7 +22,10 @@ Jede Änderung an einem Eintrag schreibt in derselben Datenbanktransaktion ein E
 
 - Pro Schnittstelle in Entstehungsreihenfolge. Hängt ein Ereignis, warten die späteren dahinter.
 - Vorübergehende Fehler (Netzwerk, HTTP 408/425/429/5xx) werden mit wachsendem Abstand wiederholt
-  (30 s, 1 min, 2 min … höchstens 6 h), insgesamt bis zu 25 Versuche.
+  (30 s, 1 min, 2 min … höchstens 6 h). Ist der Empfänger nicht erreichbar, wartet das Ereignis beliebig lange.
+  Antwortet er immer wieder mit einem Serverfehler wie 500, gibt tikr nach 25 Versuchen auf.
+- Weiterleitungen: Bei 301 und 302 käme beim Ziel nur ein leerer Abruf an. tikr meldet das als dauerhaften Fehler und
+  nennt die neue Adresse (Ausnahme: Google Apps Script). 307 und 308 funktionieren.
 - Dauerhafte Fehler (andere 4xx, z. B. 400/401/404) werden als *fehlgeschlagen* markiert und lassen sich in
   den Einstellungen erneut senden.
 - Jedes Ereignis hat eine feste `event_id` (auch als Header `Idempotency-Key`). Empfänger sollten doppelte

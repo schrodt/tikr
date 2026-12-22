@@ -50,10 +50,18 @@ data class BroadcastConfig(
 
 sealed interface DeliveryResult {
     data object Success : DeliveryResult
-    /** Vorübergehender Fehler, später erneut versuchen. */
-    data class Retry(val message: String) : DeliveryResult
+    /**
+     * Vorübergehender Fehler, später erneut versuchen.
+     * @param giveUp nach vielen Versuchen aufgeben: Der Empfänger ist erreichbar, scheitert aber an diesem Ereignis.
+     */
+    data class Retry(val message: String, val giveUp: Boolean = false) : DeliveryResult
     /** Dauerhafter Fehler (z. B. 400/401/404), nicht automatisch wiederholen. */
     data class Fatal(val message: String) : DeliveryResult
+
+    companion object {
+        /** Vorübergehender HTTP-Fehler [code] (0 = kein Netz). 502–504 heißt: Server gerade nicht da, also weiter warten. */
+        fun retry(code: Int, message: String) = Retry(message, giveUp = code >= 500 && code !in 502..504)
+    }
 }
 
 interface Connector {

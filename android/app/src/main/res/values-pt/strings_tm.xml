@@ -149,6 +149,7 @@
     <!-- Schnittstellen: Zustellung und Hinweise -->
     <string name="conn_error_unreadable">Evento ilegível</string>
     <string name="conn_error_invalid_config">Configuração inválida: %1$s</string>
+    <string name="conn_error_redirect">O servidor redireciona para %1$s, por isso os tempos não chegaram. Introduza antes esse endereço.</string>
     <string name="conn_cleartext_unknown">Sem criptografia (http). O token e os horários podem ser lidos por terceiros.</string>
     <string name="conn_cleartext_local">Sem criptografia (http) – use apenas na sua própria rede ou via VPN.</string>
     <string name="conn_cleartext_internet">Sem criptografia (http) pela internet: o token e os horários podem ser lidos por terceiros. Prefira https://.</string>

@@ -143,6 +143,7 @@
     <!-- Schnittstellen: Zustellung und Hinweise -->
     <string name="conn_error_unreadable">Olay okunamıyor</string>
     <string name="conn_error_invalid_config">Geçersiz yapılandırma: %1$s</string>
+    <string name="conn_error_redirect">Sunucu %1$s adresine yönlendiriyor, bu yüzden süreler ulaşmadı. Bunun yerine bu adresi girin.</string>
     <string name="conn_cleartext_unknown">Şifrelenmemiş (http). Token ve saatler başkaları tarafından okunabilir.</string>
     <string name="conn_cleartext_local">Şifrelenmemiş (http) – yalnızca kendi ağında veya VPN üzerinden kullan.</string>
     <string name="conn_cleartext_internet">İnternet üzerinden şifrelenmemiş (http): token ve saatler başkaları tarafından okunabilir. https:// kullanman daha iyi olur.</string>

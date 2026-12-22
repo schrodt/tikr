@@ -5,6 +5,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import app.tikr.data.db.AppDatabase
+import app.tikr.data.db.TimeEntryEntity
 import app.tikr.data.db.BreakPeriod
 import app.tikr.sync.SyncMerge
 import app.tikr.data.db.ClientEntity
@@ -281,5 +282,23 @@ class RepositoryTest {
             assertEquals(600, c.getLong(1))
             assertEquals("[]", c.getString(2))
         }
+    }
+
+    @Test
+    fun largeSyncPlansStayBelowTheSqliteLimit() = runBlocking {
+        val (r, db) = repo { 0L }
+        val ids = List(33_000) { "id$it" }
+        val entry = TimeEntryEntity(id = "", projectId = null, startEpochMs = 0, endEpochMs = 60_000, zoneId = "UTC", createdAt = 0, updatedAt = 0)
+        val plan = app.tikr.sync.SyncMerge.Plan(
+            emptyList(), emptyList(), emptyList(), ids.map { app.tikr.sync.SyncEntry(entry.copy(id = it), emptyList()) },
+            emptyList(), emptyList(), emptyList(), emptyList(), ids.map { app.tikr.data.db.TombstoneEntity(it, "tag", 0) },
+        )
+        r.applySyncPlan(plan)
+        assertEquals(ids.size, r.getAll().size)
+        r.applySyncPlan(
+            plan.copy(upsertEntries = emptyList(), deleteEntries = ids, deleteProjects = ids, deleteClients = ids, deleteTags = ids, tombstones = emptyList()),
+        )
+        assertEquals(0, r.getAll().size)
+        assertEquals(0, db.syncDao().tombstones().size)
     }
 }

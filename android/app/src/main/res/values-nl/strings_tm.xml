@@ -142,6 +142,7 @@
     <!-- Schnittstellen: Zustellung und Hinweise -->
     <string name="conn_error_unreadable">Gebeurtenis niet leesbaar</string>
     <string name="conn_error_invalid_config">Ongeldige configuratie: %1$s</string>
+    <string name="conn_error_redirect">De server stuurt door naar %1$s, daarom zijn de tijden niet aangekomen. Vul in plaats daarvan dat adres in.</string>
     <string name="conn_cleartext_unknown">Onversleuteld (http). Token en tijden zijn door anderen te lezen.</string>
     <string name="conn_cleartext_local">Onversleuteld (http) – alleen gebruiken in je eigen netwerk of via VPN.</string>
     <string name="conn_cleartext_internet">Onversleuteld (http) via internet: token en tijden zijn door anderen te lezen. Gebruik liever https://.</string>

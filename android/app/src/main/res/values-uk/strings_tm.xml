@@ -155,6 +155,7 @@
     <!-- Schnittstellen: Zustellung und Hinweise -->
     <string name="conn_error_unreadable">Не вдається прочитати подію</string>
     <string name="conn_error_invalid_config">Неправильна конфігурація: %1$s</string>
+    <string name="conn_error_redirect">Сервер переспрямовує на %1$s, тому час не надійшов. Вкажіть натомість цю адресу.</string>
     <string name="conn_cleartext_unknown">Без шифрування (http). Токен і час можуть прочитати інші.</string>
     <string name="conn_cleartext_local">Без шифрування (http) – використовуй лише у власній мережі або через VPN.</string>
     <string name="conn_cleartext_internet">Без шифрування (http) через інтернет: токен і час можуть прочитати інші. Краще використовуй https://.</string>

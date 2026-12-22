@@ -193,3 +193,11 @@ def test_csv_english(client):
     r, lines = _csv_lines(client, "?lang=en")
     assert ";1.83;" in r.text and ";0.25;" in r.text
     assert sorted(l.rsplit(";", 1)[1] for l in lines[1:]) == ["no", "yes"]
+
+
+def test_group_amounts_are_rounded_only_at_the_end(client):
+    project = {"id": "p1", "name": "Website", "hourly_rate": 80.0}
+    for _ in range(200):
+        client.post("/api/v1/events", json=event(duration_seconds=100, project=project), headers=AUTH)
+    r = client.get("/api/v1/reports/summary", headers=AUTH).json()
+    assert r["total_amount"] == r["groups"][0]["amount"] == 444.44

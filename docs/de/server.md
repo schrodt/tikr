@@ -16,8 +16,8 @@ Bearbeitet wird weiterhin in der App; der Server ist eine Kopie deiner Zeiten.
 
 ## Installation mit Docker
 
-Bei jedem Release wird ein fertiges Image veröffentlicht: `ghcr.io/schrodt/tikr-server:<version>` und `:latest`,
-für amd64 und arm64.
+Bei jedem Release wird ein fertiges Image veröffentlicht: `ghcr.io/schrodt/tikr-server:<version>`, für fertige Versionen
+(nicht für Vorabversionen wie `0.8.0-rc1`) auch als `:latest`, für amd64 und arm64.
 
 1. Ein Token erzeugen, z. B. mit `openssl rand -hex 32`.
 2. Eine `docker-compose.yml` anlegen:

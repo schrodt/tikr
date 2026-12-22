@@ -17,6 +17,7 @@ import app.tikr.data.db.DeliveryStatus
 import app.tikr.data.db.IntegrationDao
 import app.tikr.i18n.tr
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -25,7 +26,8 @@ import kotlinx.coroutines.sync.withLock
  *
  * - Pro Schnittstelle in Entstehungsreihenfolge: schlägt ein Ereignis vorübergehend fehl,
  *   werden spätere Ereignisse dieser Schnittstelle zurückgehalten.
- * - Vorübergehende Fehler: exponentielles Backoff (30 s bis 6 h), nach [MAX_ATTEMPTS] Versuchen FAILED.
+ * - Vorübergehende Fehler: exponentielles Backoff (30 s bis 6 h). Ist der Empfänger nicht da oder fehlt eine Angabe,
+ *   wartet das Ereignis beliebig lange; scheitert der Empfänger daran, ist es nach [MAX_ATTEMPTS] Versuchen FAILED.
  * - Dauerhafte Fehler (z. B. HTTP 400/401/404): sofort FAILED, lässt sich in den Einstellungen erneut anstoßen.
  */
 class DeliveryEngine(
@@ -66,7 +68,10 @@ class DeliveryEngine(
                 DeliveryResult.Fatal(tr(R.string.conn_error_unreadable))
             } else {
                 runCatching { resolved.second.deliver(event) }
-                    .getOrElse { DeliveryResult.Retry(it.message ?: it.javaClass.simpleName) }
+                    .getOrElse {
+                        if (it is CancellationException) throw it
+                        DeliveryResult.Retry(it.message ?: it.javaClass.simpleName, giveUp = true)
+                    }
             }
             val attempts = d.attempts + 1
             val t = clock()
@@ -77,11 +82,13 @@ class DeliveryEngine(
                     dao.updateDelivery(d.eventId, d.connectorId, DeliveryStatus.FAILED, attempts, t, result.message, t)
                 is DeliveryResult.Retry -> {
                     blocked += d.connectorId
-                    if (attempts >= MAX_ATTEMPTS) {
+                    if (result.giveUp && attempts >= MAX_ATTEMPTS) {
                         dao.updateDelivery(d.eventId, d.connectorId, DeliveryStatus.FAILED, attempts, t, result.message, t)
                     } else {
                         val next = t + backoffMs(attempts)
-                        dao.updateDelivery(d.eventId, d.connectorId, DeliveryStatus.PENDING, attempts, next, result.message, t)
+                        // Reines Warten verbraucht keine Versuche; gezählt wird nur bis zum größten Abstand.
+                        val counted = if (result.giveUp) attempts else minOf(attempts, WAIT_ATTEMPTS)
+                        dao.updateDelivery(d.eventId, d.connectorId, DeliveryStatus.PENDING, counted, next, result.message, t)
                         due(next)
                     }
                 }
@@ -93,6 +100,7 @@ class DeliveryEngine(
 
     companion object {
         const val MAX_ATTEMPTS = 25
+        private const val WAIT_ATTEMPTS = 11
 
         /**
          * Nie zwei Zustellläufe gleichzeitig: sonst könnte ein älteres Ereignis (z. B. „geändert“)

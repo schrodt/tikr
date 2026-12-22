@@ -111,4 +111,22 @@ class DeliveryEngineTest {
         assertEquals(60_000L, DeliveryEngine.backoffMs(2))
         assertEquals(6 * 3_600_000L, DeliveryEngine.backoffMs(20))
     }
+
+    @Test
+    fun waitsWithoutLimitWhileTheReceiverIsAwayButGivesUpOnServerErrors() = runBlocking {
+        suspend fun after(result: DeliveryResult, rounds: Int, dao: FakeDao = FakeDao()): DeliveryEntity {
+            if (dao.deliveries.isEmpty()) { dao.connectors["a"] = connector("a"); dao.add("1", "a", 1) }
+            var now = dao.deliveries.single().nextAttemptAt
+            val engine = DeliveryEngine(dao, { object : Connector { override suspend fun deliver(event: EventDto) = result } }, clock = { now })
+            repeat(rounds) { engine.runOnce(); now = dao.deliveries.single().nextAttemptAt }
+            return dao.deliveries.single()
+        }
+        for (code in listOf(0, 429, 503)) assertEquals("$code", DeliveryStatus.PENDING, after(DeliveryResult.retry(code, "x"), 200).status)
+        assertEquals(DeliveryStatus.PENDING, after(DeliveryResult.retry(500, "x"), DeliveryEngine.MAX_ATTEMPTS - 1).status)
+        assertEquals(DeliveryStatus.FAILED, after(DeliveryResult.retry(500, "x"), DeliveryEngine.MAX_ATTEMPTS).status)
+        // Langes Warten zählt nicht: Ein einzelner Serverfehler danach beendet nichts.
+        val dao = FakeDao()
+        after(DeliveryResult.retry(0, "x"), 100, dao)
+        assertEquals(DeliveryStatus.PENDING, after(DeliveryResult.retry(500, "x"), 1, dao).status)
+    }
 }

@@ -384,7 +384,7 @@ def summary(
     def add(key: str, seconds: int, amount: float) -> None:
         g = groups.setdefault(key, {"key": key, "seconds": 0, "amount": 0.0, "entries": 0})
         g["seconds"] += seconds
-        g["amount"] = round(g["amount"] + amount, 2)
+        g["amount"] += amount
         g["entries"] += 1
 
     for r in rows:
@@ -406,6 +406,7 @@ def summary(
     items = sorted(groups.values(), key=lambda g: g["key"] if group_by == "day" else -g["seconds"])
     for g in items:
         g["hours"] = round(g["seconds"] / 3600, 2)
+        g["amount"] = round(g["amount"], 2)
     return {
         "from": date_from,
         "to": date_to,

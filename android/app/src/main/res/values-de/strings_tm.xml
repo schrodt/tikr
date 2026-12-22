@@ -142,6 +142,7 @@
     <!-- Schnittstellen: Zustellung und Hinweise -->
     <string name="conn_error_unreadable">Ereignis nicht lesbar</string>
     <string name="conn_error_invalid_config">Ungültige Konfiguration: %1$s</string>
+    <string name="conn_error_redirect">Der Server leitet weiter nach %1$s, die Zeiten kamen deshalb nicht an. Trage stattdessen diese Adresse ein.</string>
     <string name="conn_cleartext_unknown">Unverschlüsselt (http). Token und Zeiten sind mitlesbar.</string>
     <string name="conn_cleartext_local">Unverschlüsselt (http) – nur im eigenen Netz oder über VPN verwenden.</string>
     <string name="conn_cleartext_internet">Unverschlüsselt (http) über das Internet: Token und Zeiten sind mitlesbar. Besser https:// verwenden.</string>

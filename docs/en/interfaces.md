@@ -22,7 +22,10 @@ Every change to an entry writes an event to an outbox in the same database trans
 
 - Per integration, in the order the events were created. If one event gets stuck, the later ones wait behind it.
 - Temporary errors (network, HTTP 408/425/429/5xx) are retried with increasing delays
-  (30 s, 1 min, 2 min … at most 6 h), up to 25 attempts in total.
+  (30 s, 1 min, 2 min … at most 6 h). If the receiver cannot be reached, the event waits as long as needed.
+  If it keeps answering with a server error such as 500, tikr gives up after 25 attempts.
+- Redirects: with 301 and 302, only an empty request would reach the target. tikr reports this as a permanent error and
+  names the new address (exception: Google Apps Script). 307 and 308 work.
 - Permanent errors (other 4xx, e.g. 400/401/404) are marked as *failed* and can be resent in
   the settings.
 - Every event has a fixed `event_id` (also sent as the `Idempotency-Key` header). Receivers should use it to

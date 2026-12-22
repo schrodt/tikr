@@ -137,6 +137,7 @@
     <!-- Schnittstellen: Zustellung und Hinweise -->
     <string name="conn_error_unreadable">无法读取事件</string>
     <string name="conn_error_invalid_config">配置无效：%1$s</string>
+    <string name="conn_error_redirect">服务器重定向到 %1$s，因此时间未送达。请改为填写该地址。</string>
     <string name="conn_cleartext_unknown">未加密（http）。令牌和时间可能被他人读取。</string>
     <string name="conn_cleartext_local">未加密（http）– 仅在你自己的网络中或通过 VPN 使用。</string>
     <string name="conn_cleartext_internet">通过互联网未加密传输（http）：令牌和时间可能被他人读取。建议使用 https://。</string>
