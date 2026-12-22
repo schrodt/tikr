@@ -83,10 +83,12 @@ fun TargetChangeDialogs(steps: List<TargetStep>, onCancel: () -> Unit, onDone: (
 /** Abschnitt „Übertragen an“ im Projekt-Dialog: ein Haken je Verbindung. */
 @Composable
 fun ProjectTargets(connectors: List<ConnectorEntity>, checked: (ConnectorEntity) -> Boolean, onChange: (ConnectorEntity, Boolean) -> Unit) {
-    if (connectors.isEmpty()) return
+    // Ausgeschaltete Verbindungen werden ausgeblendet; ihre gespeicherte Auswahl bleibt unverändert.
+    val active = connectors.filter { it.enabled }
+    if (active.isEmpty()) return
     Column {
         Text(stringResource(R.string.target_title))
-        connectors.forEach { c ->
+        active.forEach { c ->
             Row(
                 Modifier.fillMaxWidth().toggleable(checked(c), role = Role.Checkbox) { onChange(c, it) }.padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,

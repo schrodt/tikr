@@ -47,6 +47,22 @@ class ProjectTargetsUiTest {
     }
 
     @Test
+    fun disabledConnectionsAreHidden() {
+        val on = ConnectorEntity("hook", "Mein Webhook", "WEBHOOK", configJson = "{}", createdAt = 0)
+        val off = on.copy(id = "alt", name = "Alter Webhook", enabled = false)
+        compose.setContent { MaterialTheme { ProjectTargets(listOf(on, off), { true }) { _, _ -> } } }
+        compose.onNodeWithText("Mein Webhook").assertExists()
+        compose.onNodeWithText("Alter Webhook").assertDoesNotExist()
+    }
+
+    @Test
+    fun sectionIsGoneWhenAllConnectionsAreDisabled() {
+        val off = ConnectorEntity("alt", "Alter Webhook", "WEBHOOK", enabled = false, configJson = "{}", createdAt = 0)
+        compose.setContent { MaterialTheme { ProjectTargets(listOf(off), { true }) { _, _ -> } } }
+        compose.onNodeWithText("Übertragen an").assertDoesNotExist()
+    }
+
+    @Test
     fun checkboxReportsTheChange() {
         var change: Pair<String, Boolean>? = null
         val hook = ConnectorEntity("hook", "Mein Webhook", "WEBHOOK", configJson = "{}", createdAt = 0)
