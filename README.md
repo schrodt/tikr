@@ -10,7 +10,7 @@
 **Time tracking for Android that takes your data where you need it.**
 
 [![Version](https://img.shields.io/github/v/release/schrodt/tikr?include_prereleases&label=Version&color=5FFF00&labelColor=141414)](https://github.com/schrodt/tikr/releases/latest)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-5FFF00?labelColor=141414)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-5FFF00?labelColor=141414)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-5FFF00?logo=githubsponsors&logoColor=white&labelColor=141414)](https://github.com/sponsors/schrodt)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-%E2%98%95-5FFF00?logo=kofi&logoColor=white&labelColor=141414)](https://ko-fi.com/schrodt)
 
@@ -100,5 +100,5 @@ tikr is free and has no ads. If you like the app, you can support its developmen
 
 ## License
 
-tikr is licensed under the [Apache License 2.0](LICENSE). Attribution notices are in [NOTICE](NOTICE).
-The license does not allow you to use the name and logo “tikr” as your own trademark (section 6 of the license).
+tikr is licensed under the [MIT License](LICENSE).
+The name and logo “tikr” are not part of it: please do not use them for your own product.

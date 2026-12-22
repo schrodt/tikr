@@ -42,7 +42,7 @@ class AboutSectionTest {
         openAbout()
         compose.onNodeWithText("tikr unterstützen").assertIsDisplayed()
         compose.onNodeWithText("Lizenz").assertIsDisplayed()
-        compose.onNodeWithText("Apache 2.0").assertIsDisplayed()
+        compose.onNodeWithText("MIT").assertIsDisplayed()
         compose.onNodeWithText("Quellcode").assertIsDisplayed()
         compose.onNodeWithText("Geräte-ID", substring = true).assertIsDisplayed()
         compose.waitForIdle()
@@ -92,7 +92,7 @@ class PlayDistributionTest {
                 }
             }
         }
-        compose.onNodeWithText("Apache 2.0", substring = true).assertExists()
+        compose.onNodeWithText("MIT").assertExists()
         assertEquals(0, compose.onAllNodesWithText("tikr unterstützen").fetchSemanticsNodes().size)
         assertEquals(0, compose.onAllNodesWithText("Ko-fi").fetchSemanticsNodes().size)
         assertEquals(0, compose.onAllNodesWithText("Gefällt dir tikr", substring = true).fetchSemanticsNodes().size)
