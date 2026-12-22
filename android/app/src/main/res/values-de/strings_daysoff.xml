@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="day_off_switch">Tag ohne Soll</string>
+    <string name="days_off_title">Tage ohne Soll</string>
+    <string name="days_off_hint">An diesen Tagen gilt kein Tagessoll; erfasste Zeit zählt als Plus.</string>
+    <string name="days_off_add">Tag hinzufügen</string>
+    <string name="days_off_remove">%1$s entfernen</string>
+    <string name="days_off_show_older">Ältere Tage zeigen</string>
+</resources>

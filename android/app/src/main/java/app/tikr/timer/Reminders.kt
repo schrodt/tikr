@@ -55,7 +55,7 @@ class Reminders(
     /** Prüft den Stand: zeigt Fälliges, entfernt Erledigtes und stellt den nächsten Alarm. */
     suspend fun refresh(now: Long = System.currentTimeMillis()): Unit = mutex.withLock {
         val s = settings.current
-        val config = config(s)
+        val config = config(s).copy(daysOff = repository.daysOff())
         if (config.longHours == null && config.clockOutAt == null && config.clockInAt == null) {
             cancelShown()
             schedule(null)

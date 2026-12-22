@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="day_off_switch">Dag zonder doel</string>
+    <string name="days_off_title">Dagen zonder doel</string>
+    <string name="days_off_hint">Op deze dagen geldt geen dagdoel; geregistreerde tijd telt als plus.</string>
+    <string name="days_off_add">Dag toevoegen</string>
+    <string name="days_off_remove">%1$s verwijderen</string>
+    <string name="days_off_show_older">Oudere dagen tonen</string>
+</resources>

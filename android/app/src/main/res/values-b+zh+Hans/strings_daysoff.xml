@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="day_off_switch">无目标日</string>
+    <string name="days_off_title">无目标日</string>
+    <string name="days_off_hint">这些日子没有每日目标；记录的时间计为超出。</string>
+    <string name="days_off_add">添加日期</string>
+    <string name="days_off_remove">移除 %1$s</string>
+    <string name="days_off_show_older">显示更早的日期</string>
+</resources>

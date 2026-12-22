@@ -27,6 +27,8 @@ object ReminderRules {
         val clockOutAt: LocalTime? = null,
         val clockInAt: LocalTime? = null,
         val workdays: Set<DayOfWeek> = emptySet(),
+        /** Tage ohne Soll (#64): keine Erinnerung ans Kommen. */
+        val daysOff: Set<java.time.LocalDate> = emptySet(),
     )
 
     /** Beginn der laufenden Anwesenheit: direkt aneinander anschließende Einträge zählen zusammen. */
@@ -72,7 +74,7 @@ object ReminderRules {
             val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
             for (offset in 0L..7L) {
                 val day = today.plusDays(offset)
-                if (day.dayOfWeek !in config.workdays) continue
+                if (day.dayOfWeek !in config.workdays || day in config.daysOff) continue
                 val at = day.atTime(time).atZone(zone).toInstant().toEpochMilli()
                 val key = "${Type.CLOCK_IN}:$day"
                 if (key in fired || (offset == 0L && (trackedToday || now > at + CLOCK_IN_WINDOW_MS))) continue

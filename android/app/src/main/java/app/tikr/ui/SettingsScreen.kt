@@ -340,6 +340,7 @@ fun SettingsSectionScreen(
                             }
                             Switch(settings.autoLegalBreaks, { on -> store.update { it.copy(autoLegalBreaks = on) } })
                         }
+                        DaysOffSetting()
                         OutlinedTextField(
                             value = minEntry,
                             onValueChange = { v ->

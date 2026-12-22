@@ -11,6 +11,14 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CatalogDao {
+    @Query("SELECT date FROM days_off WHERE off = 1 ORDER BY date DESC")
+    fun observeDaysOff(): Flow<List<String>>
+
+    @Query("SELECT date FROM days_off WHERE off = 1")
+    suspend fun daysOff(): List<String>
+
+    @Upsert suspend fun upsertDayOff(item: DayOffEntity)
+
     @Query("SELECT * FROM clients ORDER BY archived, name COLLATE NOCASE")
     fun observeClients(): Flow<List<ClientEntity>>
 
@@ -195,6 +203,8 @@ interface IntegrationDao {
 /** Vollständiger Datenbestand für Backup und Gerätesync. */
 @Dao
 interface SyncDao {
+    @Query("SELECT * FROM days_off") suspend fun daysOff(): List<DayOffEntity>
+    @Upsert suspend fun upsertDaysOff(items: List<DayOffEntity>)
     @Query("SELECT * FROM clients") suspend fun clients(): List<ClientEntity>
     @Query("SELECT * FROM projects") suspend fun projects(): List<ProjectEntity>
     @Query("SELECT * FROM tags") suspend fun tags(): List<TagEntity>

@@ -38,6 +38,11 @@ Der Startbildschirm für den Arbeitstag.
 Pause), werden beim Stoppen oder Projektwechsel verworfen. Die Mindestdauer stellst du unter *Optionen →
 Arbeitszeit* ein, 0 schaltet das ab. Von Hand angelegte Einträge sind nie betroffen.
 
+**Tag ohne Soll:** Für Feiertage, Urlaub oder Krankheit – tikr fragt nicht nach dem Grund. Markiere Tage unter
+*Optionen → Arbeitszeit → Tage ohne Soll* (auch im Voraus) oder unter *Einträge* in der Tagesansicht. An diesen
+Tagen ist das Tagessoll null, erfasste Zeit zählt als Plus, und es kommt keine Erinnerung ans Kommen. Die Tage sind
+im Backup und im Geräteabgleich enthalten; an Verbindungen wird nichts gesendet.
+
 ## Einträge
 
 Alle erfassten Zeiten als Liste, wahlweise je **Tag**, **Woche** oder **Monat**. Mit den Pfeilen blätterst du.

@@ -96,8 +96,8 @@ private class Acc(val label: String, val color: Long?) {
 
 object Reports {
 
-    fun dailyTargetSeconds(weeklyTargetMinutes: Int, workdays: Set<DayOfWeek>, date: LocalDate): Long =
-        if (workdays.isEmpty() || date.dayOfWeek !in workdays) 0 else weeklyTargetMinutes * 60L / workdays.size
+    fun dailyTargetSeconds(weeklyTargetMinutes: Int, workdays: Set<DayOfWeek>, date: LocalDate, daysOff: Set<LocalDate> = emptySet()): Long =
+        if (workdays.isEmpty() || date.dayOfWeek !in workdays || date in daysOff) 0 else weeklyTargetMinutes * 60L / workdays.size
 
     fun build(
         items: List<ReportItem>,
@@ -108,6 +108,7 @@ object Reports {
         nowMs: Long,
         /** Private Zeit in Summen und Gruppen zeigen; Soll und Saldo bleiben reine Arbeitszeit. */
         includePrivate: Boolean = false,
+        daysOff: Set<LocalDate> = emptySet(),
     ): Report {
         val perDay = mutableMapOf<LocalDate, Long>()
         val projects = linkedMapOf<String, Acc>()
@@ -149,7 +150,7 @@ object Reports {
         }
 
         val days = generateSequence(period.from) { it.plusDays(1) }.takeWhile { it <= period.to }.toList()
-        val byDay = days.map { DayTotal(it, perDay[it] ?: 0L, dailyTargetSeconds(weeklyTargetMinutes, workdays, it)) }
+        val byDay = days.map { DayTotal(it, perDay[it] ?: 0L, dailyTargetSeconds(weeklyTargetMinutes, workdays, it, daysOff)) }
         val target = byDay.sumOf { it.targetSeconds }
         val toDate = byDay.filter { it.date <= today }
         val targetToDate = toDate.sumOf { it.targetSeconds }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="day_off_switch">Giorno senza obiettivo</string>
+    <string name="days_off_title">Giorni senza obiettivo</string>
+    <string name="days_off_hint">In questi giorni non c’è obiettivo; il tempo registrato conta come extra.</string>
+    <string name="days_off_add">Aggiungi giorno</string>
+    <string name="days_off_remove">Rimuovi %1$s</string>
+    <string name="days_off_show_older">Mostra giorni precedenti</string>
+</resources>

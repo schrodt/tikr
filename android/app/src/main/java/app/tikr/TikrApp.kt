@@ -167,7 +167,7 @@ class AppContainer(
             extraBufferCapacity = 1, onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
         )
         database.invalidationTracker.addObserver(
-            object : androidx.room.InvalidationTracker.Observer(arrayOf("time_entries", "projects", "clients")) {
+            object : androidx.room.InvalidationTracker.Observer(arrayOf("time_entries", "projects", "clients", "days_off")) {
                 override fun onInvalidated(tables: Set<String>) { widgetDirty.tryEmit(Unit) }
             },
         )

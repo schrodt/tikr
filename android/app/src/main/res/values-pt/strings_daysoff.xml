@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="day_off_switch">Dia sem meta</string>
+    <string name="days_off_title">Dias sem meta</string>
+    <string name="days_off_hint">Nestes dias não há meta diária; o tempo registado conta como extra.</string>
+    <string name="days_off_add">Adicionar dia</string>
+    <string name="days_off_remove">Remover %1$s</string>
+    <string name="days_off_show_older">Mostrar dias anteriores</string>
+</resources>

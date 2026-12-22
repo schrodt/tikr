@@ -76,6 +76,8 @@ fun ReportsScreen() {
     val entries by remember(period) { repo.observeRange(period.startMs(zone), period.endMs(zone)) }
         .collectAsStateWithLifecycle(emptyList())
 
+    val daysOff by remember { repo.observeDaysOff() }.collectAsStateWithLifecycle(emptyList())
+
     val report = Reports.build(
         items = entries.map {
             ReportItem(
@@ -99,6 +101,7 @@ fun ReportsScreen() {
         today = LocalDate.now(zone),
         nowMs = System.currentTimeMillis(),
         includePrivate = includePrivate,
+        daysOff = daysOff.toSet(),
     )
 
     var pendingSave by remember { mutableStateOf<Pair<ExportFormat, ByteArray>?>(null) }

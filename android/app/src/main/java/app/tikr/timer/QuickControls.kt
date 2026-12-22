@@ -62,7 +62,7 @@ data class QuickState(
             val done = today.filter { it.entry.endEpochMs != null && it.project?.project?.isPrivate != true }
                 .sumOf { it.entry.netSeconds(now) }
             val settings = (context.applicationContext as TikrApp).container.settings.current
-            val target = Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, LocalDate.now(zone))
+            val target = Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, LocalDate.now(zone), repo.daysOff())
             val projects = repo.observeProjects().first()
             val recent = repo.observeRecentProjectIds(8).first()
                 .mapNotNull { id -> projects.firstOrNull { it.project.id == id && !it.project.archived } }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="day_off_switch">Hedefsiz gün</string>
+    <string name="days_off_title">Hedefsiz günler</string>
+    <string name="days_off_hint">Bu günlerde günlük hedef yoktur; kaydedilen süre artı sayılır.</string>
+    <string name="days_off_add">Gün ekle</string>
+    <string name="days_off_remove">%1$s gününü kaldır</string>
+    <string name="days_off_show_older">Eski günleri göster</string>
+</resources>

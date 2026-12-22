@@ -39,7 +39,7 @@ class ExportService(private val repo: TimeRepository, private val settings: Sett
                 val end = to ?: dates.maxOrNull() ?: start
                 val s = settings.current
                 val privateIds = details.filter { it.project?.project?.isPrivate == true }.map { it.entry.id }.toSet()
-                val sheet = Timesheet.build(entries, start, end, s.weeklyTargetMinutes, s.workdays, privateIds = privateIds)
+                val sheet = Timesheet.build(entries, start, end, s.weeklyTargetMinutes, s.workdays, privateIds = privateIds, daysOff = repo.daysOff())
                 PdfReport.render(sheet, s.reportName, title(start, end))
             }
             else -> Exporters.export(format, entries).toByteArray(Charsets.UTF_8)

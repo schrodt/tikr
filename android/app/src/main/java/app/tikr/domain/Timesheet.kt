@@ -63,6 +63,7 @@ data class Timesheet(
             includeEmptyWorkdays: Boolean = true,
             /** Private Einträge (#63): als Zeile aufgeführt, zählen aber nicht in Summen, Soll und Betrag. */
             privateIds: Set<String> = emptySet(),
+            daysOff: Set<LocalDate> = emptySet(),
         ): Timesheet {
             val byDay = entries
                 .filter { !it.running && it.durationSeconds != null }
@@ -70,7 +71,7 @@ data class Timesheet(
             val days = generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.mapNotNull { date ->
                 val list = byDay[date].orEmpty().sortedBy { it.start }
                 val work = list.filter { it.id !in privateIds }
-                val target = Reports.dailyTargetSeconds(weeklyTargetMinutes, workdays, date)
+                val target = Reports.dailyTargetSeconds(weeklyTargetMinutes, workdays, date, daysOff)
                 if (list.isEmpty() && (!includeEmptyWorkdays || target == 0L)) return@mapNotNull null
                 Day(
                     date = date,
@@ -100,7 +101,7 @@ data class Timesheet(
                 totalSeconds = days.sumOf { it.seconds },
                 totalBreakSeconds = days.sumOf { it.breakSeconds },
                 targetSeconds = generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }
-                    .sumOf { Reports.dailyTargetSeconds(weeklyTargetMinutes, workdays, it) },
+                    .sumOf { Reports.dailyTargetSeconds(weeklyTargetMinutes, workdays, it, daysOff) },
                 amount = all.sumOf { e ->
                     val rate = e.project?.hourlyRate
                     if (e.billable && rate != null) (e.durationSeconds ?: 0) / 3600.0 * rate else 0.0
