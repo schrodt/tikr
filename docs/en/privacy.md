@@ -9,10 +9,9 @@ optional tikr server is operated by you and is not covered by this policy.
 
 ## Controller
 
-<!-- Fill in before publishing -->
-[Name]
-[Address]
-Email: [email address]
+Alexander Schrodt
+Universitätsplatz 12, 34130 Kassel, Germany
+Email: tikr@alexschrodt.de
 
 ## In short
 
