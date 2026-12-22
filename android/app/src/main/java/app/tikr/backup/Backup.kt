@@ -35,7 +35,7 @@ data class BackupFile(
     companion object {
         const val KIND = "tikr-backup"
         const val FORMAT = 1
-        const val FORMAT_MINOR = 6 // 6: Ziele je Projekt (#55), 4: Dezimalstunden (#21), 2: Pausen mit Uhrzeit an Einträgen (#45), 3: Update-Einstellungen (#47)
+        const val FORMAT_MINOR = 6 // 6: Ziele je Projekt (#55), 5: Erinnerungen (#24), 4: Dezimalstunden (#21), 2: Pausen mit Uhrzeit an Einträgen (#45), 3: Update-Einstellungen (#47)
 
         val json = Json {
             ignoreUnknownKeys = true
@@ -71,6 +71,13 @@ data class BackupSettings(
     val updatePrereleases: Boolean? = null,
     /** Seit Format 1.4. */
     val decimalHours: Boolean? = null,
+    /** Seit Format 1.5: Erinnerungen. */
+    val remindLong: Boolean? = null,
+    val remindLongHours: Int? = null,
+    val remindClockOut: Boolean? = null,
+    val remindClockOutMinute: Int? = null,
+    val remindClockIn: Boolean? = null,
+    val remindClockInMinute: Int? = null,
 )
 
 /** Verknüpfungen und Zuordnungen eines TMetric-Kontos – ohne Token. */

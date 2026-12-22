@@ -220,4 +220,16 @@
         <item quantity="one">Also send %1$d existing entry since %3$s to %2$s?</item>
         <item quantity="other">Also send %1$d existing entries since %3$s to %2$s?</item>
     </plurals>
+    <string name="remind_title">Reminders</string>
+    <string name="remind_long">Still clocked in after a long time</string>
+    <string name="remind_after">After</string>
+    <string name="remind_out">Forgot to clock out</string>
+    <string name="remind_in">Forgot to clock in (workdays)</string>
+    <string name="remind_time">Time: %1$s</string>
+    <string name="remind_hint">Android may delay reminders by a few minutes.</string>
+    <string name="remind_notif_out_title">Still clocked in?</string>
+    <string name="remind_notif_out_text">Clocked in since %1$s</string>
+    <string name="remind_notif_in_title">Forgot to clock in?</string>
+    <string name="remind_notif_in_text">No time tracked today yet.</string>
+    <string name="remind_continue">Continue</string>
 </resources>

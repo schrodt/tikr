@@ -56,7 +56,9 @@ Suche lässt sich unter **Optionen → Über tikr** abschalten. Die Version aus 
 ## Berechtigungen
 
 - **Internet und Netzwerkstatus:** für die Verbindungen oben.
-- **Benachrichtigungen:** laufender Timer und, falls eingeschaltet, Hinweise zu Verbindungsproblemen.
+- **Benachrichtigungen:** laufender Timer und, falls eingeschaltet, Hinweise zu Verbindungsproblemen und
+  Erinnerungen ans Ein- und Ausstempeln.
+- **Beim Systemstart ausführen:** um eingeschaltete Erinnerungen nach einem Neustart wieder zu planen.
 - **Kalender lesen:** nur wenn du Gerätekalender für Arbeitszeit-Vorschläge auswählst. tikr liest nur die gewählten
   Kalender und verändert sie nicht.
 - **Vibration:** nur wenn du sie unter Barrierefreiheit einschaltest.

@@ -201,4 +201,16 @@
     <plurals name="target_add_text">
         <item quantity="other">是否也将自 %3$s 起的 %1$d 条现有记录发送到 %2$s？</item>
     </plurals>
+    <string name="remind_title">提醒</string>
+    <string name="remind_long">长时间后仍未下班打卡</string>
+    <string name="remind_after">时长</string>
+    <string name="remind_out">忘记下班打卡</string>
+    <string name="remind_in">忘记上班打卡（工作日）</string>
+    <string name="remind_time">时间：%1$s</string>
+    <string name="remind_hint">Android 可能会将提醒延迟几分钟。</string>
+    <string name="remind_notif_out_title">还在工作吗？</string>
+    <string name="remind_notif_out_text">自 %1$s 起已打卡</string>
+    <string name="remind_notif_in_title">忘记上班打卡了吗？</string>
+    <string name="remind_notif_in_text">今天还没有记录时间。</string>
+    <string name="remind_continue">继续</string>
 </resources>

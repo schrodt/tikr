@@ -366,6 +366,7 @@ fun SettingsSectionScreen(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         )
+                        ReminderSettings()
                 }
 
                 SettingsSection.LOOK -> {

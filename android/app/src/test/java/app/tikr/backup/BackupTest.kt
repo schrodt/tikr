@@ -77,7 +77,8 @@ class BackupTest {
         val c = a.tmetric("tmA", 42, TMetricConfig(token = "geheim-token", accountName = "Firma", projectMap = mapOf("p1" to 7L)))
         a.db.integrationDao().upsertLink(RemoteLinkEntity(c.id, e1, """{"slots":[]}""", now))
         a.settings.update { it.copy(weeklyTargetMinutes = 30 * 60, commandToken = "befehl-geheim", themeMode = ThemeMode.DARK, reportName = "A. Muster",
-            colorVision = app.tikr.data.ColorVision.RED_GREEN, highContrast = true, decimalHours = true) }
+            colorVision = app.tikr.data.ColorVision.RED_GREEN, highContrast = true, decimalHours = true,
+            remindClockOut = true, remindClockOutMinute = 1050) }
         a.language = "fr"
         return a to listOf(e1, e2)
     }
@@ -122,6 +123,8 @@ class BackupTest {
         assertEquals(app.tikr.data.ColorVision.RED_GREEN, b.settings.current.colorVision)
         assertTrue(b.settings.current.highContrast)
         assertTrue(b.settings.current.decimalHours)
+        assertTrue(b.settings.current.remindClockOut)
+        assertEquals(1050, b.settings.current.remindClockOutMinute)
         assertTrue(result.languageChanged)
         assertEquals("fr", b.language)
 
