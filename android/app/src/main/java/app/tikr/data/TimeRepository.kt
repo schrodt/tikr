@@ -468,8 +468,9 @@ class TimeRepository(
     ): List<TargetStep> {
         val all = entries.getAll().map { it.entry }
         val before = projectDirectory()
-        val then = after ?: before
-        var removed = all.filter { Targets.sends(old, it, before) && !Targets.sends(new, it, then) }
+        val oldRules = Targets.Rules(old, before)
+        val newRules = Targets.Rules(new, after ?: before)
+        var removed = all.filter { oldRules.sends(it) && !newRules.sends(it) }
         if (old.type == ConnectorType.TMETRIC.name) {
             // TMetric merkt sich, was dort liegt. Von dort Übernommenes bleibt unangetastet.
             val links = integration.getLinks(old.id).associateBy { it.entryId }
@@ -482,8 +483,8 @@ class TimeRepository(
         val forced = Targets.newlyForced(old, new)
         val added = if (!new.enabled) emptyList()
         else all.filter {
-            it.endEpochMs != null && Targets.sends(new, it, then) &&
-                (!Targets.sends(old, it, before) || (it.projectId in forced && it.sendToTMetric == null))
+            it.endEpochMs != null && newRules.sends(it) &&
+                (!oldRules.sends(it) || (it.projectId in forced && it.sendToTMetric == null))
         }
         val reportOnly = new.type == ConnectorType.BROADCAST.name ||
             (new.type == ConnectorType.WEBHOOK.name && !OwnServer.isOwnServer(new))
@@ -546,36 +547,41 @@ class TimeRepository(
     private suspend fun resend(connectorId: String, list: List<EntryWithDetails>): Int {
         val c = integration.getConnector(connectorId) ?: return 0
         if (Targets.isOverview(c) && OverviewStore.active(integration.getEnabledConnectors())?.id != c.id) return 0
-        val projects = projectDirectory()
-        return queue(connectorId, list.filter { Targets.sends(c, it.entry, projects) }, EventType.ENTRY_UPDATED)
+        val rules = Targets.Rules(c, projectDirectory())
+        return queue(connectorId, list.filter { rules.sends(it.entry) }, EventType.ENTRY_UPDATED)
     }
 
     private suspend fun queue(connectorId: String, list: List<EntryWithDetails>, type: EventType): Int {
         val now = clock()
         db.withTransaction {
-            for (details in list) {
-                val eventId = UUID.randomUUID().toString()
-                val event = EventMapper.toEvent(
-                    type, eventId, EventMapper.toEntryDto(details).let { if (type == EventType.ENTRY_DELETED) it.withoutContent() else it }, now,
-                    settings.current.deviceId, appVersion,
-                )
-                integration.insertEvent(
-                    OutboxEventEntity(
-                        eventId = eventId,
-                        type = type.wire,
-                        entryId = details.entry.id,
-                        payloadJson = PayloadJson.encodeToString(EventDto.serializer(), event),
-                        createdAt = now,
-                    ),
-                )
-                integration.insertDeliveries(
-                    listOf(DeliveryEntity(eventId = eventId, connectorId = connectorId, nextAttemptAt = now, updatedAt = now)),
-                )
-            }
+            // Bei einer Löschung zählt nur, welcher Eintrag weg ist.
+            list.forEach { insertEvent(type, it, listOf(connectorId), now, withoutContent = type == EventType.ENTRY_DELETED) }
         }
         if (list.isNotEmpty()) onEventsQueued()
         return list.size
     }
+
+    /** Ein Ereignis im Ausgang anlegen, mit einer Zustellung je Verbindung. */
+    private suspend fun insertEvent(
+        type: EventType, details: EntryWithDetails, connectorIds: List<String>, now: Long, withoutContent: Boolean,
+    ) {
+        val eventId = UUID.randomUUID().toString()
+        val dto = EventMapper.toEntryDto(details).let { if (withoutContent) it.withoutContent() else it }
+        val event = EventMapper.toEvent(type, eventId, dto, now, settings.current.deviceId, appVersion)
+        integration.insertEvent(
+            OutboxEventEntity(
+                eventId = eventId,
+                type = type.wire,
+                entryId = details.entry.id,
+                payloadJson = PayloadJson.encodeToString(EventDto.serializer(), event),
+                createdAt = now,
+            ),
+        )
+        integration.insertDeliveries(
+            connectorIds.map { DeliveryEntity(eventId = eventId, connectorId = it, nextAttemptAt = now, updatedAt = now) },
+        )
+    }
+
     /** Wartende Zustellungen sofort erneut versuchen, z. B. nachdem die Einrichtung ergänzt wurde. */
     suspend fun retryWaiting(connectorId: String) {
         integration.retryPending(connectorId, clock())
@@ -662,28 +668,9 @@ class TimeRepository(
             Targets.sends(it, previous, projects) && !Targets.sends(it, details.entry, projects) &&
                 ConnectorFactory.accepts(it, EventType.ENTRY_DELETED.wire)
         }
-        for ((eventType, connectors) in listOf(type to receivers, EventType.ENTRY_DELETED to dropped)) {
-            if (connectors.isEmpty()) continue
-            val eventId = UUID.randomUUID().toString()
-            val dto = EventMapper.toEntryDto(details)
-            val event = EventMapper.toEvent(
-                // Herausgefallene Ziele erfahren nur, welcher Eintrag weg ist, nicht seinen neuen Inhalt.
-                eventType, eventId, if (connectors === dropped) dto.withoutContent() else dto, now,
-                settings.current.deviceId, appVersion,
-            )
-            integration.insertEvent(
-                OutboxEventEntity(
-                    eventId = eventId,
-                    type = eventType.wire,
-                    entryId = entryId,
-                    payloadJson = PayloadJson.encodeToString(EventDto.serializer(), event),
-                    createdAt = now,
-                ),
-            )
-            integration.insertDeliveries(
-                connectors.map { DeliveryEntity(eventId = eventId, connectorId = it.id, nextAttemptAt = now, updatedAt = now) },
-            )
-        }
+        if (receivers.isNotEmpty()) insertEvent(type, details, receivers.map { it.id }, now, withoutContent = false)
+        // Herausgefallene Ziele erfahren nur, welcher Eintrag weg ist, nicht seinen neuen Inhalt.
+        if (dropped.isNotEmpty()) insertEvent(EventType.ENTRY_DELETED, details, dropped.map { it.id }, now, withoutContent = true)
         return receivers.isNotEmpty() || dropped.isNotEmpty()
     }
 

@@ -22,6 +22,7 @@
     <string name="conn_add_title">Verbinding toevoegen</string>
     <string name="conn_section_other">Webhooks en broadcasts</string>
     <string name="settings_control_no_token">Opdrachten zonder token</string>
+    <string name="settings_control_open">Zonder token kan elke app op dit apparaat de timer bedienen en items aanmaken. Genereer een token en vul het in je automatiseringen in.</string>
     <string name="settings_notify_problems">Melden bij aanhoudende problemen</string>
     <string name="settings_notify_problems_hint">Toont een melding als een verbinding al meer dan een dag niet werkt.</string>
     <string name="notif_problems_channel">Verbindingsproblemen</string>

@@ -186,7 +186,7 @@ adb shell am broadcast -a app.tikr.action.ADD_ENTRY -p app.tikr \
 ```
 
 You set the token for commands under *Options → Connections → Control by other apps* (“Generate token”).
-If it is empty, tikr accepts commands from any app.
+If it is empty, tikr accepts commands from any app on the device, so a token is recommended.
 
 ## Export
 

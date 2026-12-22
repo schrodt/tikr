@@ -651,6 +651,9 @@ fun SettingsSectionScreen(
                             value = settings.commandToken,
                             onValueChange = { v -> store.update { it.copy(commandToken = v.trim()) } },
                             label = { Text(stringResource(R.string.settings_token)) },
+                            supportingText = if (settings.commandToken.isNotEmpty()) null else {
+                                { Text(stringResource(R.string.settings_control_open), color = MaterialTheme.colorScheme.error) }
+                            },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )

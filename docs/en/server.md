@@ -160,3 +160,6 @@ After the update, `/health` shows the new version. Your data is kept.
   network, via a VPN (e.g. WireGuard or Tailscale) or behind a reverse proxy with HTTPS (e.g. Caddy or Traefik).
 - Do not expose the port to the internet without protection.
 - Use a long, random token.
+- The server runs without root privileges: as the owner of the data folder or, if that is root, as user 10001. In that
+  case it takes ownership of the folder and the database at startup. If this is not possible, it keeps running as root
+  and logs a note.

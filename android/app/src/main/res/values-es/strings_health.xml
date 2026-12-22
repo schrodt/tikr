@@ -25,6 +25,7 @@
     <string name="conn_add_title">Añadir conexión</string>
     <string name="conn_section_other">Webhooks y broadcasts</string>
     <string name="settings_control_no_token">Comandos sin token</string>
+    <string name="settings_control_open">Sin token, cualquier aplicación de este dispositivo puede controlar el temporizador y crear entradas. Genera un token y añádelo a tus automatizaciones.</string>
     <string name="settings_notify_problems">Avisar de problemas persistentes</string>
     <string name="settings_notify_problems_hint">Muestra una notificación cuando una conexión lleva más de un día sin funcionar.</string>
     <string name="notif_problems_channel">Problemas de conexión</string>

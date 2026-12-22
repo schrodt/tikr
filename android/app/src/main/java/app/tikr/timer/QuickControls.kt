@@ -57,8 +57,8 @@ data class QuickState(
             val zone = ZoneId.systemDefault()
             val dayStart = LocalDate.now(zone).atStartOfDay(zone).toInstant().toEpochMilli()
             val today = repo.getRange(dayStart, now + 1)
+            // Ein laufender Eintrag ist auch dann dabei, wenn er vor heute begonnen hat.
             val running = today.lastOrNull { it.entry.endEpochMs == null }
-                ?: repo.getRange(0, now + 1).lastOrNull { it.entry.endEpochMs == null }
             val done = today.filter { it.entry.endEpochMs != null && it.project?.project?.isPrivate != true }
                 .sumOf { it.entry.netSeconds(now) }
             val settings = (context.applicationContext as TikrApp).container.settings.current

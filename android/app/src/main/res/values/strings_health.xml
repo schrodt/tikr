@@ -21,6 +21,7 @@
     <string name="conn_add_title">Add connection</string>
     <string name="conn_section_other">Webhooks and broadcasts</string>
     <string name="settings_control_no_token">Commands without token</string>
+    <string name="settings_control_open">Without a token, any app on this device can control the timer and create entries. Generate a token and add it to your automations.</string>
     <string name="settings_notify_problems">Notify about lasting problems</string>
     <string name="settings_notify_problems_hint">Shows a notification when a connection has not been working for more than a day.</string>
 

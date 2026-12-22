@@ -25,6 +25,7 @@
     <string name="conn_add_title">Aggiungi connessione</string>
     <string name="conn_section_other">Webhook e broadcast</string>
     <string name="settings_control_no_token">Comandi senza token</string>
+    <string name="settings_control_open">Senza token, qualsiasi app su questo dispositivo può controllare il timer e creare voci. Genera un token e inseriscilo nelle tue automazioni.</string>
     <string name="settings_notify_problems">Notifica in caso di problemi persistenti</string>
     <string name="settings_notify_problems_hint">Mostra una notifica quando una connessione non funziona da più di un giorno.</string>
     <string name="notif_problems_channel">Problemi di connessione</string>

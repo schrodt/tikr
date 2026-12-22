@@ -28,6 +28,7 @@
     <string name="conn_add_title">Додати підключення</string>
     <string name="conn_section_other">Вебхуки й трансляції</string>
     <string name="settings_control_no_token">Команди без токена</string>
+    <string name="settings_control_open">Без токена будь-яка програма на цьому пристрої може керувати таймером і створювати записи. Створіть токен і додайте його до своїх автоматизацій.</string>
     <string name="settings_notify_problems">Сповіщати про тривалі проблеми</string>
     <string name="settings_notify_problems_hint">Показує сповіщення, якщо підключення не працює понад добу.</string>
     <string name="notif_problems_channel">Проблеми з підключеннями</string>

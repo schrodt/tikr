@@ -22,6 +22,7 @@
     <string name="conn_add_title">Bağlantı ekle</string>
     <string name="conn_section_other">Webhook ve yayınlar</string>
     <string name="settings_control_no_token">Belirteçsiz komutlar</string>
+    <string name="settings_control_open">Token olmadan bu cihazdaki her uygulama zamanlayıcıyı kontrol edebilir ve kayıt oluşturabilir. Bir token oluşturup otomasyonlarınıza ekleyin.</string>
     <string name="settings_notify_problems">Süren sorunlarda bildir</string>
     <string name="settings_notify_problems_hint">Bir bağlantı bir günden uzun süredir çalışmıyorsa bildirim gösterir.</string>
     <string name="notif_problems_channel">Bağlantı sorunları</string>

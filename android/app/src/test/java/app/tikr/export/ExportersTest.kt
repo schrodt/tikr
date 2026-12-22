@@ -37,4 +37,12 @@ class ExportersTest {
     fun jsonIsArray() {
         assertTrue(Exporters.json(listOf(Fixtures.entry())).startsWith("[{\"id\":\"e1\""))
     }
+
+    @Test
+    fun csvTextIsNeverAFormula() {
+        val e = app.tikr.integration.Fixtures.event().entry!!
+        for (note in listOf("=1+1", "+49", "-2", "@SUM(A1)")) assertTrue(note, Exporters.csv(listOf(e.copy(note = note))).contains(";'$note;"))
+        val csv = Exporters.csv(listOf(e.copy(note = "a=b", tags = listOf("=x"))))
+        assertTrue(csv, csv.contains(";'=x;a=b;"))
+    }
 }

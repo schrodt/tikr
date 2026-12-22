@@ -28,6 +28,7 @@
     <string name="conn_add_title">Dodaj połączenie</string>
     <string name="conn_section_other">Webhooki i broadcasty</string>
     <string name="settings_control_no_token">Polecenia bez tokenu</string>
+    <string name="settings_control_open">Bez tokenu każda aplikacja na tym urządzeniu może sterować stoperem i tworzyć wpisy. Wygeneruj token i dodaj go do swoich automatyzacji.</string>
     <string name="settings_notify_problems">Powiadamiaj o trwałych problemach</string>
     <string name="settings_notify_problems_hint">Pokazuje powiadomienie, gdy połączenie nie działa od ponad doby.</string>
     <string name="notif_problems_channel">Problemy z połączeniami</string>
