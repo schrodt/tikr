@@ -157,3 +157,6 @@ Nach dem Update zeigt `/health` die neue Version. Die Daten bleiben erhalten.
   VPN (z. B. WireGuard oder Tailscale) oder hinter einem Reverse-Proxy mit HTTPS (z. B. Caddy oder Traefik).
 - Öffne den Port nicht ungeschützt ins Internet.
 - Ein langes, zufälliges Token verwenden.
+- Der Server läuft ohne root-Rechte: als Besitzer des Datenordners oder, wenn dieser root gehört, als Benutzer 10001.
+  In diesem Fall übereignet er sich Ordner und Datenbank beim Start selbst. Geht das nicht, läuft er als root weiter
+  und schreibt einen Hinweis ins Protokoll.

@@ -42,6 +42,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -131,6 +132,7 @@ class AppContainer(
     fun start() {
         // Vor allem anderen prüfen, solange noch nichts für diesen Start gespeichert wurde.
         checkWhatsNew()
+        appScope.launch { database.moveSecrets() }
         timerNotifier.createChannel()
         DeliveryScheduler.ensurePeriodic(app)
         DeliveryScheduler.kick(app)
@@ -205,7 +207,6 @@ class AppContainer(
         }
     }
 
-    /** Nach Erteilen der Benachrichtigungsberechtigung erneut anzeigen. */
     private var lastOpenImport = 0L
 
     /**
@@ -222,10 +223,10 @@ class AppContainer(
         }
     }
 
+    /** Nach Erteilen der Benachrichtigungsberechtigung erneut anzeigen. */
     fun refreshNotification() {
         appScope.launch {
-            repository.getRange(0, Long.MAX_VALUE).lastOrNull { it.entry.endEpochMs == null }
-                .let { timerNotifier.update(it, settings.current.showTimerNotification) }
+            timerNotifier.update(repository.observeRunning().first(), settings.current.showTimerNotification)
         }
     }
 }

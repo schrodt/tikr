@@ -51,10 +51,10 @@ object Exporters {
                 e.end?.substring(11, 16) ?: "",
                 (e.breakSeconds / 60).toString(),
                 hours?.let { decimal(it) } ?: "",
-                e.project?.name ?: "",
-                e.project?.client?.name ?: "",
-                e.tags.joinToString(", "),
-                e.note,
+                csvText(e.project?.name ?: ""),
+                csvText(e.project?.client?.name ?: ""),
+                csvText(e.tags.joinToString(", ")),
+                csvText(e.note),
                 if (e.billable) tr(R.string.csv_yes) else tr(R.string.csv_no),
                 rate?.let { decimal(it) } ?: "",
                 amount?.let { decimal(it) } ?: "",
@@ -104,6 +104,9 @@ object Exporters {
     private fun utc(t: OffsetDateTime) = t.withOffsetSameInstant(ZoneOffset.UTC).format(utcFormat)
 
     private fun decimal(v: Double) = String.format(Lang.locale(), "%.2f", v)
+
+    /** Freitext, den eine Tabellenkalkulation sonst als Formel ausführen würde, mit `'` als Text kennzeichnen. */
+    private fun csvText(v: String) = if (v.firstOrNull() in setOf('=', '+', '-', '@', '\t', '\r')) "'$v" else v
 
     private fun csvField(v: String): String =
         if (v.any { it == ';' || it == '"' || it == '\n' || it == '\r' }) "\"" + v.replace("\"", "\"\"") + "\"" else v

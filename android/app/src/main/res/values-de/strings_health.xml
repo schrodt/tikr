@@ -21,6 +21,7 @@
     <string name="conn_add_title">Verbindung hinzufügen</string>
     <string name="conn_section_other">Webhooks und Broadcasts</string>
     <string name="settings_control_no_token">Befehle ohne Token</string>
+    <string name="settings_control_open">Ohne Token kann jede App auf diesem Gerät den Timer steuern und Einträge anlegen. Erzeuge ein Token und trage es in deinen Abläufen ein.</string>
     <string name="settings_notify_problems">Bei anhaltenden Problemen benachrichtigen</string>
     <string name="settings_notify_problems_hint">Zeigt eine Benachrichtigung, wenn eine Verbindung seit über einem Tag nicht funktioniert.</string>
 

@@ -19,6 +19,7 @@
     <string name="conn_add_title">添加连接</string>
     <string name="conn_section_other">Webhook 和广播</string>
     <string name="settings_control_no_token">无令牌的命令</string>
+    <string name="settings_control_open">没有令牌时，此设备上的任何应用都可以控制计时器并创建记录。请生成令牌并填入你的自动化流程。</string>
     <string name="settings_notify_problems">问题持续时发送通知</string>
     <string name="settings_notify_problems_hint">当某个连接超过一天无法正常工作时显示通知。</string>
     <string name="notif_problems_channel">连接问题</string>

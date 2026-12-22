@@ -72,38 +72,48 @@ object Targets {
     private fun withTMetric(c: ConnectorEntity, config: TMetricConfig) =
         c.copy(configJson = PayloadJson.encodeToString(TMetricConfig.serializer(), config))
 
-    /** Vorgabe der Verbindung für ein Projekt (null = ohne Projekt). */
-    fun includesProject(c: ConnectorEntity, projectId: String?, projects: ProjectDirectory = emptyMap()): Boolean {
-        val rules = rules(c)
-        val tm = tmetric(c)
-        val info = projectId?.let { projects[it] }
-        if (isOverview(c)) return info != null && !info.isPrivate && info.origin == ProjectOrigin.OVERVIEW
-        return when {
-            info?.isPrivate == true -> !neverPrivate(c) && (rules.choices[projectId] ?: rules.privateProjects)
-            tm != null && projectId == null -> tm.sendWithoutProject
-            // Geteilte Projekte gehen nur an TMetric, wenn die Person es anhakt, auch bei gleichem Namen.
-            tm != null && info?.origin == ProjectOrigin.OVERVIEW -> rules.choices[projectId] == true
-            tm != null -> projectId !in tm.excludedProjects &&
-                (rules.newProjects || rules.choices[projectId] == true || projectId in tm.projectMap)
-            projectId == null -> rules.withoutProject
-            else -> rules.choices[projectId] ?: kindDefault(rules, info?.origin ?: ProjectOrigin.OWN)
+    /** Regeln einer Verbindung, einmal eingelesen: für Prüfungen über viele Einträge. */
+    class Rules(private val c: ConnectorEntity, private val projects: ProjectDirectory) {
+        private val rules = rules(c)
+        private val tm = tmetric(c)
+
+        /** Vorgabe der Verbindung für ein Projekt (null = ohne Projekt). */
+        fun includesProject(projectId: String?): Boolean {
+            val info = projectId?.let { projects[it] }
+            if (isOverview(c)) return info != null && !info.isPrivate && info.origin == ProjectOrigin.OVERVIEW
+            return when {
+                info?.isPrivate == true -> !neverPrivate(c) && (rules.choices[projectId] ?: rules.privateProjects)
+                tm != null && projectId == null -> tm.sendWithoutProject
+                // Geteilte Projekte gehen nur an TMetric, wenn die Person es anhakt, auch bei gleichem Namen.
+                tm != null && info?.origin == ProjectOrigin.OVERVIEW -> rules.choices[projectId] == true
+                tm != null -> projectId !in tm.excludedProjects &&
+                    (rules.newProjects || rules.choices[projectId] == true || projectId in tm.projectMap)
+                projectId == null -> rules.withoutProject
+                else -> rules.choices[projectId] ?: kindDefault(rules, info?.origin ?: ProjectOrigin.OWN)
+            }
+        }
+
+        /** Ob dieser Eintrag an die Verbindung geht: eigene Wahl des Eintrags, sonst die Vorgabe seines Projekts. */
+        fun sends(entry: TimeEntryEntity): Boolean {
+            if (neverPrivate(c) && entry.projectId?.let { projects[it] }?.isPrivate == true) return false
+            // Ohne Projekt nur Zeiten, deren Art das erlaubt (nur dann ist eine gesetzt).
+            if (isOverview(c)) return if (entry.projectId == null) entry.timeType != null else includesProject(entry.projectId)
+            val override = if (c.type == ConnectorType.TMETRIC.name) entry.sendToTMetric else entry.targetOverrides[c.id]
+            return override ?: includesProject(entry.projectId)
         }
     }
+
+    fun includesProject(c: ConnectorEntity, projectId: String?, projects: ProjectDirectory = emptyMap()) =
+        Rules(c, projects).includesProject(projectId)
+
+    fun sends(c: ConnectorEntity, entry: TimeEntryEntity, projects: ProjectDirectory = emptyMap()) =
+        Rules(c, projects).sends(entry)
 
     /** Vorgabe einer Ablage für eine Projektart. */
     fun kindDefault(rules: ProjectRules, origin: ProjectOrigin): Boolean = when (origin) {
         ProjectOrigin.OWN -> rules.own ?: rules.newProjects
         ProjectOrigin.TMETRIC -> rules.fromTMetric ?: rules.newProjects
         ProjectOrigin.OVERVIEW -> rules.fromOverview ?: rules.newProjects
-    }
-
-    /** Ob dieser Eintrag an die Verbindung geht: eigene Wahl des Eintrags, sonst die Vorgabe seines Projekts. */
-    fun sends(c: ConnectorEntity, entry: TimeEntryEntity, projects: ProjectDirectory = emptyMap()): Boolean {
-        if (neverPrivate(c) && entry.projectId?.let { projects[it] }?.isPrivate == true) return false
-        // Ohne Projekt nur Zeiten, deren Art das erlaubt (nur dann ist eine gesetzt).
-        if (isOverview(c)) return if (entry.projectId == null) entry.timeType != null else includesProject(c, entry.projectId, projects)
-        val override = if (c.type == ConnectorType.TMETRIC.name) entry.sendToTMetric else entry.targetOverrides[c.id]
-        return override ?: includesProject(c, entry.projectId, projects)
     }
 
     /** Vergisst die ausdrückliche Wahl für ein Projekt, z. B. wenn es privat wird. */

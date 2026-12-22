@@ -201,3 +201,24 @@ def test_group_amounts_are_rounded_only_at_the_end(client):
         client.post("/api/v1/events", json=event(duration_seconds=100, project=project), headers=AUTH)
     r = client.get("/api/v1/reports/summary", headers=AUTH).json()
     assert r["total_amount"] == r["groups"][0]["amount"] == 444.44
+
+
+def test_csv_text_is_never_a_formula(client):
+    client.post("/api/v1/events", json=event(note="=1+1", tags=["@x"], project={"id": "p", "name": "-P"}), headers=AUTH)
+    _, lines = _csv_lines(client)
+    assert ";'-P;;'@x;'=1+1;ja" in lines[1]
+
+
+def test_large_requests_are_rejected(client):
+    assert client.post("/api/v1/events", json=event(note="a" * 1_100_000), headers=AUTH).status_code == 413
+    assert client.post("/api/v1/events", json=event(note="a" * 900_000), headers=AUTH).status_code == 200
+
+
+def test_simultaneous_duplicates(client):
+    from concurrent.futures import ThreadPoolExecutor
+
+    e = event()
+    with ThreadPoolExecutor(8) as pool:
+        results = list(pool.map(lambda _: client.post("/api/v1/events", json=e, headers=AUTH), range(8)))
+    assert [r.status_code for r in results] == [200] * 8
+    assert sorted(r.json()["status"] for r in results) == ["duplicate"] * 7 + ["stored"]

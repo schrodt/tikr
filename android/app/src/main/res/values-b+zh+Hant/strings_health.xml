@@ -19,6 +19,7 @@
     <string name="conn_add_title">新增連線</string>
     <string name="conn_section_other">Webhook 與廣播</string>
     <string name="settings_control_no_token">無權杖的指令</string>
+    <string name="settings_control_open">沒有權杖時，此裝置上的任何應用程式都可以控制計時器並建立記錄。請產生權杖並填入你的自動化流程。</string>
     <string name="settings_notify_problems">問題持續時傳送通知</string>
     <string name="settings_notify_problems_hint">當某個連線超過一天無法正常運作時顯示通知。</string>
     <string name="notif_problems_channel">連線問題</string>

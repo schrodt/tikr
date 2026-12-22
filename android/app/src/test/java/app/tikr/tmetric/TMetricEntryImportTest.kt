@@ -35,7 +35,8 @@ class TMetricEntryImportTest {
     private val token = System.getenv("TMETRIC_TOKEN") ?: "proxy-injected"
     private val client = TMetricClient(ConnectorFactory.sharedHttpClient, token)
     private val zone = ZoneId.of("Europe/Berlin")
-    private val days = (3..7).map { LocalDate.of(2025, 11, it) }
+    /** Andere Tage als in [TMetricIntegrationTest]: Beide räumen im selben Testkonto auf und laufen teils gleichzeitig. */
+    private val days = (10..14).map { LocalDate.of(2025, 11, it) }
     private var accountId = 0L
 
     @Before fun requireAccount() {
@@ -74,14 +75,14 @@ class TMetricEntryImportTest {
         )
 
         // In TMetric erfasst
-        client.create(accountId, Slot("2025-11-03T09:00:00", "2025-11-03T10:00:00"), "imp-A", tmProject.id, listOf("tikr-test"), true)
-        client.create(accountId, Slot("2025-11-03T11:00:00", "2025-11-03T12:00:00"), "imp-B", null, emptyList(), false)
-        client.create(accountId, Slot("2025-11-04T09:00:00", "2025-11-04T10:30:00"), "imp-C", tmProject.id, emptyList(), true)
+        client.create(accountId, Slot("2025-11-10T09:00:00", "2025-11-10T10:00:00"), "imp-A", tmProject.id, listOf("tikr-test"), true)
+        client.create(accountId, Slot("2025-11-10T11:00:00", "2025-11-10T12:00:00"), "imp-B", null, emptyList(), false)
+        client.create(accountId, Slot("2025-11-11T09:00:00", "2025-11-11T10:30:00"), "imp-C", tmProject.id, emptyList(), true)
         // In tikr erfasst und übertragen: kennt tikr schon
-        repo.saveEntry(EntryDraft(startEpochMs = ms("2025-11-05T08:00:00"), endEpochMs = ms("2025-11-05T09:00:00"), note = "aus tikr"))
+        repo.saveEntry(EntryDraft(startEpochMs = ms("2025-11-12T08:00:00"), endEpochMs = ms("2025-11-12T09:00:00"), note = "aus tikr"))
         // Nur in tikr (nicht übertragen), überschneidet sich mit C
         repo.saveEntry(
-            EntryDraft(startEpochMs = ms("2025-11-04T10:00:00"), endEpochMs = ms("2025-11-04T11:00:00"), note = "nur lokal",
+            EntryDraft(startEpochMs = ms("2025-11-11T10:00:00"), endEpochMs = ms("2025-11-11T11:00:00"), note = "nur lokal",
                 sendToTMetric = false, setSendToTMetric = true),
         )
         drain()
@@ -102,10 +103,10 @@ class TMetricEntryImportTest {
         // Projekt angelegt und zugeordnet
         val project = repo.observeProjects().first().single { it.project.name == tmProject.name }
         assertEquals(tmProject.id, cfg.projectMap[project.project.id])
-        val local = repo.getRange(ms("2025-11-03T00:00:00"), ms("2025-11-08T00:00:00")).associateBy { it.entry.note }
+        val local = repo.getRange(ms("2025-11-10T00:00:00"), ms("2025-11-15T00:00:00")).associateBy { it.entry.note }
         val a = local.getValue("imp-A")
         assertEquals(project.project.id, a.entry.projectId)
-        assertEquals(ms("2025-11-03T09:00:00"), a.entry.startEpochMs)
+        assertEquals(ms("2025-11-10T09:00:00"), a.entry.startEpochMs)
         assertEquals(listOf("tikr-test"), a.tags.map { it.name })
         assertTrue(a.entry.billable)
         assertEquals(null, local.getValue("imp-B").entry.projectId)

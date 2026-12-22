@@ -26,6 +26,8 @@ from fastapi.responses import FileResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
 SCHEMA_VERSION = 1
+# Ein Ereignis ist wenige Kilobyte groß; alles darüber wird abgelehnt.
+MAX_BODY = 1024 * 1024
 # Version des Servers: im Release-Image gesetzt (TIKR_VERSION), sonst "dev".
 VERSION = os.environ.get("TIKR_VERSION", "").strip() or "dev"
 
@@ -227,7 +229,12 @@ async def receive_event(
     x_ze_timestamp: str = Header(default=""),
     x_ze_signature: str = Header(default=""),
 ) -> dict:
-    body = await request.body()
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_BODY:
+            raise HTTPException(413, "Anfrage ist zu groß")
+    body = bytes(body)
     verify_signature(body, x_ze_timestamp, x_ze_signature)
     try:
         event = Event.model_validate_json(body)
@@ -241,11 +248,9 @@ async def receive_event(
 def _store(event: Event, raw: str) -> dict:
     now = _utc(datetime.now(timezone.utc))
     with db() as conn:
-        exists = conn.execute("SELECT 1 FROM events WHERE event_id = ?", (event.event_id,)).fetchone()
-        if exists:
-            return {"status": "duplicate", "event_id": event.event_id}
-        conn.execute(
-            "INSERT INTO events VALUES (?,?,?,?,?,?,?)",
+        # In einem Schritt, damit auch zwei gleichzeitige Zustellungen als doppelt erkannt werden.
+        inserted = conn.execute(
+            "INSERT OR IGNORE INTO events VALUES (?,?,?,?,?,?,?)",
             (
                 event.event_id,
                 event.event,
@@ -256,6 +261,8 @@ def _store(event: Event, raw: str) -> dict:
                 raw,
             ),
         )
+        if inserted.rowcount == 0:
+            return {"status": "duplicate", "event_id": event.event_id}
         applied = False
         if event.entry is not None and event.event != "test":
             applied = _apply_entry(conn, event)
@@ -430,6 +437,11 @@ CSV_TEXT = {
 }
 
 
+def _csv_text(value: str) -> str:
+    """Freitext, den eine Tabellenkalkulation sonst als Formel ausführen würde, als Text kennzeichnen."""
+    return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
+
+
 @app.get("/api/v1/export.csv", dependencies=[Depends(require_token)], response_class=PlainTextResponse)
 def export_csv(
     date_from: Optional[date] = Query(default=None, alias="from"),
@@ -452,8 +464,8 @@ def export_csv(
             r["id"], r["local_date"], r["start_utc"], r["end_utc"] or "",
             r["break_seconds"] // 60,
             f"{dur / 3600:.2f}".replace(".", text["decimal"]) if dur is not None else "",
-            r["project_name"] or "", r["client_name"] or "",
-            ", ".join(json.loads(r["tags"])), r["note"], text["yes"] if r["billable"] else text["no"],
+            _csv_text(r["project_name"] or ""), _csv_text(r["client_name"] or ""),
+            _csv_text(", ".join(json.loads(r["tags"]))), _csv_text(r["note"]), text["yes"] if r["billable"] else text["no"],
         ])
     return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{text["filename"]}"'})

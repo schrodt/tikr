@@ -25,6 +25,7 @@
     <string name="conn_add_title">Ajouter une connexion</string>
     <string name="conn_section_other">Webhooks et broadcasts</string>
     <string name="settings_control_no_token">Commandes sans jeton</string>
+    <string name="settings_control_open">Sans jeton, toute application de cet appareil peut commander le minuteur et créer des entrées. Générez un jeton et ajoutez-le à vos automatisations.</string>
     <string name="settings_notify_problems">Notifier en cas de problème persistant</string>
     <string name="settings_notify_problems_hint">Affiche une notification lorsqu’une connexion ne fonctionne plus depuis plus d’un jour.</string>
     <string name="notif_problems_channel">Problèmes de connexion</string>

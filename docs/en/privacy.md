@@ -68,6 +68,10 @@ address and that the request comes from tikr; no data from the app is sent. You 
 tikr only creates PDF, CSV, JSON, iCal and backup files when you ask it to, and saves or shares them where you choose
 in the Android dialog. Backups contain no credentials.
 
+If Android backup is on, Android saves tikr's data to your Google account. Passwords, tokens, HMAC secrets and custom
+headers are excluded; enter them again after a restore. Webhook addresses are included, even if they contain a key, as is the
+token for commands from other apps, which is only valid on the device.
+
 ## Links to other sites
 
 Under “About tikr”, links lead to GitHub (license, source code) and, in the GitHub and F-Droid version, to Ko-fi and
