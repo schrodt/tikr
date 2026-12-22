@@ -5,7 +5,7 @@ own or private projects.
 
 ## Setting it up
 
-*Options → Connections → Add interface → Project overview*
+*Options → Connections → Add connection → Project overview*
 
 | Field | Meaning |
 |---|---|

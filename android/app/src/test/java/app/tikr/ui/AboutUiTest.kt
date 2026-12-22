@@ -86,9 +86,13 @@ class PlayDistributionTest {
     fun playHidesSupportLinksAndHint() {
         compose.setContent {
             androidx.compose.material3.MaterialTheme {
-                androidx.compose.foundation.layout.Column {
-                    SupportHintCard(nowMs = { Long.MAX_VALUE / 2 }, enabled = false)
-                    AboutSection(deviceId = "abc", showSupport = false)
+                // „Neu in Version …“ braucht den Container, sobald es zur gebauten Version Hinweise gibt.
+                val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<TestApp>()
+                androidx.compose.runtime.CompositionLocalProvider(LocalContainer provides app.container) {
+                    androidx.compose.foundation.layout.Column {
+                        SupportHintCard(nowMs = { Long.MAX_VALUE / 2 }, enabled = false)
+                        AboutSection(deviceId = "abc", showSupport = false)
+                    }
                 }
             }
         }
