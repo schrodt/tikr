@@ -60,7 +60,7 @@ object OwnServer {
         val version = try {
             http.newCall(Request.Builder().url("$root/health").get().build()).execute().use { r ->
                 if (!r.isSuccessful) return@withContext Check.NotTikr
-                val json = runCatching { JSONObject(r.body?.string().orEmpty()) }.getOrNull()
+                val json = runCatching { JSONObject(r.body.string().orEmpty()) }.getOrNull()
                     ?: return@withContext Check.NotTikr
                 if (json.optString("status") != "ok") return@withContext Check.NotTikr
                 json.optString("version").ifEmpty { "?" }

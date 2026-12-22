@@ -259,7 +259,7 @@ class TMetricClient(
                 throw TMetricException(0, tr(R.string.tm_error_unreachable, e.message.orEmpty()))
             }
             resp.use {
-                val text = it.body?.string().orEmpty()
+                val text = it.body.string().orEmpty()
                 if (!it.isSuccessful) throw TMetricException(it.code, describe(it.code, text), projectInactive(it.code, text))
                 if (text.isBlank()) null else json.parseToJsonElement(text)
             }

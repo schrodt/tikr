@@ -13,7 +13,7 @@ docs/      Dokumentation (de, en), Bilder, Markenzeichen
 
 ## App bauen
 
-Voraussetzungen: Android Studio (Ladybug oder neuer) oder JDK 17+ mit Android SDK (Plattform 35).
+Voraussetzungen: Android Studio (Ladybug oder neuer) oder JDK 17+ mit Android SDK (Plattform 37.2).
 
 ```bash
 cd android

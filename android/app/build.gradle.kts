@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
@@ -38,12 +37,14 @@ val keystoreFile = setting("TIKR_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.
 
 android {
     namespace = "app.tikr"
-    compileSdk = 35
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "app.tikr"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = versionCodeOf(appVersion).coerceAtLeast(3)
         versionName = appVersion
     }
@@ -88,13 +89,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     sourceSets {
         // Exportierte Room-Schemas für Migrationstests
         // (Robolectric liest Assets aus dem Debug-Build; im Release sind sie nicht enthalten.)
-        getByName("debug").assets.srcDir("$projectDir/schemas")
+        getByName("debug").assets.directories.add("$projectDir/schemas")
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
@@ -109,6 +107,12 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

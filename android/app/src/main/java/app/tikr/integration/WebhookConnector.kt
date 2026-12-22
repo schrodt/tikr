@@ -79,8 +79,8 @@ class WebhookConnector(
                 when {
                     response.isSuccessful -> DeliveryResult.Success
                     code == 408 || code == 425 || code == 429 || code >= 500 ->
-                        DeliveryResult.Retry("HTTP $code ${snippet(response.body?.string())}")
-                    else -> DeliveryResult.Fatal("HTTP $code ${snippet(response.body?.string())}")
+                        DeliveryResult.Retry("HTTP $code ${snippet(response.body.string())}")
+                    else -> DeliveryResult.Fatal("HTTP $code ${snippet(response.body.string())}")
                 }
             }
         } catch (e: IOException) {

@@ -28,8 +28,8 @@ Bilder neu erzeugen: siehe `docs/tools/update-store-screenshots.py` und `docs/to
       E-Mail und Telefon öffentlich. Dafür die geschäftlichen Freelancer-Kontaktdaten verwenden.
 - [ ] **Testpflicht für neue private Konten:** Vor der Veröffentlichung ist ein geschlossener Test nötig, zuletzt
       mit mindestens 12 Testern über 14 Tage. Tester früh suchen.
-- [ ] **Ziel-SDK prüfen:** Google verlangt für neue Apps und Updates ein aktuelles `targetSdk`. tikr nutzt 35;
-      ob das reicht, steht in der Play Console unter „Richtlinienstatus“ bzw. in der Google-Hilfe „Target API level
+- [ ] **Ziel-SDK prüfen:** Google verlangt für neue Apps und Updates ein aktuelles `targetSdk`. tikr nutzt 36;
+      ob das noch reicht, steht in der Play Console unter „Richtlinienstatus“ bzw. in der Google-Hilfe „Target API level
       requirements“.
 
 ## 2. App anlegen

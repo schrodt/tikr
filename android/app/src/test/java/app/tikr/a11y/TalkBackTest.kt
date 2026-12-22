@@ -79,7 +79,10 @@ class TalkBackTest {
             fun at(d: LocalDate, h: Int) = d.atTime(LocalTime.of(h, 0)).atZone(zone).toInstant().toEpochMilli()
             val y = LocalDate.now(zone).minusDays(1)
             repo.saveEntry(EntryDraft(projectId = "p1", startEpochMs = at(y, 8), endEpochMs = at(y, 12), note = "Startseite", tagNames = listOf("Design")))
-            repo.startTimer(projectId = "p1", note = "Navigation", startAtMs = System.currentTimeMillis() - 3600_000)
+            // Höchstens eine Stunde zurück, aber nie vor Mitternacht – sonst fehlt „Projekte heute“.
+            val nowMs = System.currentTimeMillis()
+            val sinceMidnight = nowMs - LocalDate.now(zone).atStartOfDay(zone).toInstant().toEpochMilli()
+            repo.startTimer(projectId = "p1", note = "Navigation", startAtMs = nowMs - minOf(3600_000L, sinceMidnight / 2))
         }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Gehen").fetchSemanticsNodes().isNotEmpty() }
         dump("1_heute")
