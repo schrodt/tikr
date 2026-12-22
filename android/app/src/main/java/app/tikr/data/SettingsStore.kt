@@ -1,6 +1,7 @@
 package app.tikr.data
 
 import android.content.Context
+import app.tikr.domain.DurationStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,6 +45,8 @@ data class AppSettings(
     val checkUpdates: Boolean = true,
     /** Auch Vorabversionen (rc, beta, alpha) melden. */
     val updatePrereleases: Boolean = false,
+    /** Dauern als Dezimalstunden (1,75 h) statt Stunden:Minuten (1:45 h). */
+    val decimalHours: Boolean = false,
     /** Erinnerung „Noch eingestempelt?“ nach dieser Anwesenheit. */
     val remindLong: Boolean = false,
     val remindLongHours: Int = 10,
@@ -57,7 +60,7 @@ data class AppSettings(
 
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-    private val state = MutableStateFlow(load())
+    private val state = MutableStateFlow(load().also { DurationStyle.decimal = it.decimalHours })
     val settings: StateFlow<AppSettings> = state.asStateFlow()
 
     val current: AppSettings get() = state.value
@@ -86,6 +89,7 @@ class SettingsStore(context: Context) {
             vibrate = prefs.getBoolean("vibrate", false),
             checkUpdates = prefs.getBoolean("check_updates", true),
             updatePrereleases = prefs.getBoolean("update_prereleases", false),
+            decimalHours = prefs.getBoolean("decimal_hours", false),
             remindLong = prefs.getBoolean("remind_long", false),
             remindLongHours = prefs.getInt("remind_long_hours", defaults.remindLongHours),
             remindClockOut = prefs.getBoolean("remind_clock_out", false),
@@ -113,6 +117,7 @@ class SettingsStore(context: Context) {
             .putBoolean("vibrate", next.vibrate)
             .putBoolean("check_updates", next.checkUpdates)
             .putBoolean("update_prereleases", next.updatePrereleases)
+            .putBoolean("decimal_hours", next.decimalHours)
             .putBoolean("remind_long", next.remindLong)
             .putInt("remind_long_hours", next.remindLongHours)
             .putBoolean("remind_clock_out", next.remindClockOut)
@@ -120,6 +125,7 @@ class SettingsStore(context: Context) {
             .putBoolean("remind_clock_in", next.remindClockIn)
             .putInt("remind_clock_in_minute", next.remindClockInMinute)
             .apply()
+        DurationStyle.decimal = next.decimalHours
         state.value = next
     }
 }

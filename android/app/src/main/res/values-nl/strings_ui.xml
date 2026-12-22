@@ -188,6 +188,8 @@
     <string name="update_never_checked">Nog niet gecontroleerd</string>
     <string name="update_last_checked">Laatst gecontroleerd: %1$s</string>
     <string name="update_check_now">Nu controleren</string>
+    <string name="settings_decimal_hours">Tijden in decimale uren</string>
+    <string name="settings_decimal_hours_hint">1,75 h in plaats van 1:45 h</string>
     <string name="remind_title">Herinneringen</string>
     <string name="remind_long">Na lange tijd nog ingeklokt</string>
     <string name="remind_after">Na</string>

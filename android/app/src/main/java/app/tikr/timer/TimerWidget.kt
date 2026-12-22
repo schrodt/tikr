@@ -161,7 +161,7 @@ class TimerWidget : AppWidgetProvider() {
                 v.setChronometer(R.id.w_time, SystemClock.elapsedRealtime() - shown * 1000, null, true)
             } else {
                 v.setChronometer(R.id.w_time, SystemClock.elapsedRealtime(), null, false)
-                v.setTextViewText(R.id.w_time_static, QuickControls.hm(shown))
+                v.setTextViewText(R.id.w_time_static, QuickControls.hmWithUnit(shown))
             }
             v.setViewVisibility(R.id.w_time, if (ticking) View.VISIBLE else View.GONE)
             v.setViewVisibility(R.id.w_time_static, if (ticking) View.GONE else View.VISIBLE)

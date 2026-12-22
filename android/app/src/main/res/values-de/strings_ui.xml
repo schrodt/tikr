@@ -188,6 +188,8 @@
     <string name="update_never_checked">Noch nicht geprüft</string>
     <string name="update_last_checked">Zuletzt geprüft: %1$s</string>
     <string name="update_check_now">Jetzt prüfen</string>
+    <string name="settings_decimal_hours">Zeiten als Dezimalstunden</string>
+    <string name="settings_decimal_hours_hint">1,75 h statt 1:45 h</string>
     <string name="remind_title">Erinnerungen</string>
     <string name="remind_long">Noch eingestempelt nach langer Zeit</string>
     <string name="remind_after">Nach</string>

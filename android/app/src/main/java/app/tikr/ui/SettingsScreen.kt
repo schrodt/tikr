@@ -411,6 +411,23 @@ fun SettingsSectionScreen(
                             Switch(settings.showTimerNotification, { on -> store.update { it.copy(showTimerNotification = on) } })
                         }
 
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .toggleable(settings.decimalHours, role = Role.Switch) { on -> store.update { it.copy(decimalHours = on) } }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.settings_decimal_hours))
+                                Text(
+                                    stringResource(R.string.settings_decimal_hours_hint),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Switch(settings.decimalHours, onCheckedChange = null)
+                        }
+
                         LanguageSetting()
 
                         AccessibilitySetting(settings.colorVision, settings.highContrast, settings.vibrate,

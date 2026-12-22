@@ -151,12 +151,8 @@ object Fmt {
     fun weekdayShort(d: java.time.DayOfWeek): String =
         d.getDisplayName(java.time.format.TextStyle.SHORT, f.locale).removeSuffix(".")
 
-    /** 7:05 h */
-    fun duration(seconds: Long): String {
-        val s = abs(seconds)
-        val sign = if (seconds < 0) "−" else ""
-        return "%s%d:%02d h".format(sign, s / 3600, (s % 3600) / 60)
-    }
+    /** 7:05 h bzw. als Dezimalstunden 7,08 h, je nach Einstellung. */
+    fun duration(seconds: Long): String = app.tikr.domain.DurationStyle.format(seconds, f.locale) + " h"
 
     /**
      * Dauer zum Vorlesen (TalkBack), z. B. „7 Stunden 5 Minuten“ statt „7:05 h“. Vorzeichen bleibt beim
