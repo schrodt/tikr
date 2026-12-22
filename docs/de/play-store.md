@@ -12,7 +12,7 @@ Einrichten in der Play Console zu prüfen**: Google ändert Anforderungen und Be
 | Build-Variante `play` (gleiche Paket-ID `app.tikr`, ohne Ko-fi/Sponsors) | `android/app/build.gradle.kts` |
 | App Bundle (`.aab`) bei jedem Release, signiert mit dem Release-Schlüssel (= Upload-Schlüssel) | Artefakt `tikr-<version>-play` des Release-Laufs im öffentlichen Repository |
 | Store-Texte Deutsch und Englisch | `fastlane/metadata/android/<sprache>/` (`title.txt`, `short_description.txt`, `full_description.txt`) |
-| Screenshots 1080 × 1920, Feature-Grafik 1024 × 500, Icon 512 × 512 | `fastlane/metadata/android/<sprache>/images/` |
+| Screenshots (Smartphone 1080 × 1920, Tablets 1350 × 2400 und 2560 × 1440), Feature-Grafik 1024 × 500, Icon 512 × 512 | `fastlane/metadata/android/<sprache>/images/` |
 | Datenschutzerklärung | [`docs/de/privacy.md`](privacy.md), [`docs/en/privacy.md`](../en/privacy.md) |
 | Premium-Sperre (noch ohne Kauf) | `app.tikr.premium`, siehe [Entwicklung](development.md#build-varianten-und-premium) |
 
@@ -76,7 +76,8 @@ Unter **Wachsen → Store-Präsenz → Haupteintrag im Play Store** aus `fastlan
 
 - [ ] App-Name, Kurzbeschreibung (höchstens 80 Zeichen), Beschreibung (höchstens 4000 Zeichen)
 - [ ] App-Symbol `images/icon.png`, Feature-Grafik `images/featureGraphic.png`
-- [ ] Smartphone-Screenshots `images/phoneScreenshots/` (7 Stück)
+- [ ] Smartphone-Screenshots `images/phoneScreenshots/` (8 Stück)
+- [ ] Tablet-Screenshots `images/sevenInchScreenshots/` und `images/tenInchScreenshots/` (je 5 Stück)
 - [ ] Übersetzung **Englisch (en-US)** mit den Texten und Bildern aus `en-US/` hinzufügen
 
 ## 6. App-Inhalte (Richtlinien)

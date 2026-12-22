@@ -256,6 +256,12 @@ abstract class DocsScreenshotsBase {
         shot("options-issues")
         widget("widget-large", WidgetStage.LARGE)
         widget("widget-small", WidgetStage.SMALL)
+        // Ab hier wieder ohne Hinweis auf eine fehlgeschlagene Übertragung.
+        app.container.database.openHelper.writableDatabase.execSQL("DELETE FROM deliveries WHERE status = 'FAILED'")
+        app.container.database.invalidationTracker.refreshVersionsAsync()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText(trPlural(R.plurals.problems_title, 1)).fetchSemanticsNodes().isEmpty()
+        }
         app.container.settings.update { it.copy(themeMode = ThemeMode.DARK) }
         tab(R.string.nav_today)
         waitForText(demo.running)
@@ -289,7 +295,7 @@ class DocsScreenshotsEnglishTest : DocsScreenshotsBase() {
     override val lang = "en"
 }
 
-/** Bilder für Google Play: 1080 × 1920 (9:16), Übernahme mit docs/tools/update-store-screenshots.sh. */
+/** Bilder für Google Play: 1080 × 1920 (9:16), Übernahme mit docs/tools/update-store-screenshots.py. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = TestApp::class, sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
@@ -304,4 +310,42 @@ class StoreScreenshotsGermanTest : DocsScreenshotsBase() {
 class StoreScreenshotsEnglishTest : DocsScreenshotsBase() {
     override val lang = "en"
     override val outDir = "store-screenshots"
+}
+
+/** Tablet-Bilder für Google Play, nur auf Wunsch (Umgebungsvariable TIKR_STORE_TABLETS=1), sonst übersprungen. */
+abstract class StoreTabletBase : DocsScreenshotsBase() {
+    @org.junit.Before
+    fun onlyOnRequest() = org.junit.Assume.assumeTrue(System.getenv("TIKR_STORE_TABLETS") == "1")
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestApp::class, sdk = [34], qualifiers = "w675dp-h1200dp-xhdpi")
+class StoreSevenInchGermanTest : StoreTabletBase() {
+    override val lang = "de"
+    override val outDir = "store-tablet7"
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestAppEnglish::class, sdk = [34], qualifiers = "w675dp-h1200dp-xhdpi")
+class StoreSevenInchEnglishTest : StoreTabletBase() {
+    override val lang = "en"
+    override val outDir = "store-tablet7"
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestApp::class, sdk = [34], qualifiers = "w1280dp-h720dp-land-xhdpi")
+class StoreTenInchGermanTest : StoreTabletBase() {
+    override val lang = "de"
+    override val outDir = "store-tablet10"
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestAppEnglish::class, sdk = [34], qualifiers = "w1280dp-h720dp-land-xhdpi")
+class StoreTenInchEnglishTest : StoreTabletBase() {
+    override val lang = "en"
+    override val outDir = "store-tablet10"
 }
