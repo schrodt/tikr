@@ -160,7 +160,7 @@ jobs:
         if: steps.check.outputs.done != 'true' && steps.signing.outputs.signed == 'true'
         # Ältere Gitea-Versionen kennen upload-artifact v4 nicht; das Bundle ist dort optional.
         continue-on-error: true
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: tikr-${{ steps.version.outputs.version }}-play
           path: dist-play/*.aab
