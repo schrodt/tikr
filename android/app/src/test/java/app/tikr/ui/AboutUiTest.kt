@@ -65,6 +65,15 @@ class AboutSectionTest {
         assertEquals(LICENSE_URL, openedUrl())
         compose.onNodeWithText("Quellcode").performClick()
         assertEquals(SOURCE_URL, openedUrl())
+        compose.onNodeWithText("Datenschutzerklärung").performScrollTo().performClick()
+        assertEquals("https://github.com/schrodt/tikr/blob/main/docs/de/privacy.md", openedUrl())
+    }
+
+    @Test
+    fun privacyPolicyIsEnglishForOtherLanguages() {
+        listOf("en", "fr", "zh").forEach {
+            assertEquals("https://github.com/schrodt/tikr/blob/main/docs/en/privacy.md", privacyUrl(it))
+        }
     }
 }
 
@@ -84,7 +93,14 @@ class PlayDistributionTest {
 
     @Test
     fun playHidesSupportLinksAndHint() {
+        // Texte aus derselben Sprache wie die Oberfläche; feste deutsche Texte würden hier nie gefunden.
+        var privacy = ""
+        var support = ""
+        var hint = ""
         compose.setContent {
+            privacy = androidx.compose.ui.res.stringResource(app.tikr.R.string.about_privacy)
+            support = androidx.compose.ui.res.stringResource(app.tikr.R.string.about_support_title)
+            hint = androidx.compose.ui.res.stringResource(app.tikr.R.string.support_hint_title)
             androidx.compose.material3.MaterialTheme {
                 // „Neu in Version …“ braucht den Container, sobald es zur gebauten Version Hinweise gibt.
                 val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<TestApp>()
@@ -97,8 +113,10 @@ class PlayDistributionTest {
             }
         }
         compose.onNodeWithText("MIT").assertExists()
-        assertEquals(0, compose.onAllNodesWithText("tikr unterstützen").fetchSemanticsNodes().size)
+        // Google Play verlangt die Datenschutzerklärung auch in der App.
+        compose.onNodeWithText(privacy).assertExists()
+        assertEquals(0, compose.onAllNodesWithText(support).fetchSemanticsNodes().size)
         assertEquals(0, compose.onAllNodesWithText("Ko-fi").fetchSemanticsNodes().size)
-        assertEquals(0, compose.onAllNodesWithText("Gefällt dir tikr", substring = true).fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodesWithText(hint).fetchSemanticsNodes().size)
     }
 }

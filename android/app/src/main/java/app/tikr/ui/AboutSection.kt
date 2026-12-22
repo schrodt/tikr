@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,8 +36,12 @@ const val KOFI_URL = "https://ko-fi.com/schrodt"
 const val SOURCE_URL = "https://github.com/schrodt/tikr"
 const val LICENSE_URL = "https://github.com/schrodt/tikr/blob/main/LICENSE"
 
+/** Datenschutzerklärung: gibt es auf Deutsch und Englisch, alle anderen Sprachen bekommen die englische. */
+fun privacyUrl(language: String) =
+    "https://github.com/schrodt/tikr/blob/main/docs/${if (language == "de") "de" else "en"}/privacy.md"
+
 /**
- * Inhalt von „Über tikr“: Unterstützen (Ko-fi, GitHub Sponsors), Lizenz, Quellcode, Version und Geräte-ID.
+ * Inhalt von „Über tikr“: Unterstützen (Ko-fi, GitHub Sponsors), Lizenz, Quellcode, Datenschutz, Version und Geräte-ID.
  * In der Play-Version entfällt „Unterstützen“ ([showSupport] = false), weil Google Play keine Links zu
  * anderen Bezahlwegen erlaubt.
  */
@@ -44,6 +49,7 @@ const val LICENSE_URL = "https://github.com/schrodt/tikr/blob/main/LICENSE"
 fun AboutSection(deviceId: String, showSupport: Boolean = BuildConfig.SUPPORT_LINKS) {
     val uri = LocalUriHandler.current
     fun open(url: String) { runCatching { uri.openUri(url) } }
+    val language = LocalConfiguration.current.locales[0].language
     val cs = MaterialTheme.colorScheme
     val heart = if (LocalDarkTheme.current) Brand.Green else Brand.GreenOnLight
 
@@ -85,6 +91,8 @@ fun AboutSection(deviceId: String, showSupport: Boolean = BuildConfig.SUPPORT_LI
                 LinkRow(stringResource(R.string.about_license), "MIT") { open(LICENSE_URL) }
                 HorizontalDivider(color = cs.outlineVariant)
                 LinkRow(stringResource(R.string.about_source_code), "github.com/schrodt/tikr") { open(SOURCE_URL) }
+                HorizontalDivider(color = cs.outlineVariant)
+                LinkRow(stringResource(R.string.about_privacy), "") { open(privacyUrl(language)) }
                 HorizontalDivider(color = cs.outlineVariant)
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("tikr ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
