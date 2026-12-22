@@ -19,6 +19,7 @@
         <item>Przypomnienia\nGdy zapomnisz zarejestrować wejście lub wyjście albo pracujesz już długo. Domyślnie wyłączone, w Opcje → Czas pracy.</item>
         <item>Godziny dziesiętne\nPokazuj czas jako 1,75 h zamiast 1:45 h, w Opcje → Wygląd.</item>
         <item>Przegląd projektów\nNowe połączenie dla zespołów: wczytuje wspólne projekty i odsyła tylko ich czas.</item>
+        <item>Połączenia w kopii\nNa życzenie kopia lokalna zapisuje też połączenia i dane logowania, zaszyfrowane hasłem.</item>
         <item>Warto wiedzieć\nPrzy niektórych przekierowaniach webhooków czas przepadał. Teraz tikr zgłasza błąd. Po aktualizacji sprawdź Opcje → Połączenia.</item>
     </string-array>
 </resources>

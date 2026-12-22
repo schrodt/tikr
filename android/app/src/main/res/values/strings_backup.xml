@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Backup</string>
-    <string name="backup_hint">Saves entries, projects, rules and settings to a file, e.g. to move to a new phone or to the Play Store version. Credentials and a running timer are not included.</string>
+    <string name="backup_hint">Saves entries, projects, rules and settings to a file, e.g. to move to a new phone or to the Play Store version. A running timer is not included.</string>
     <string name="backup_create">Create backup</string>
     <string name="backup_restore">Restore backup</string>
     <string name="backup_running_hint">A timer is running. It is not included in the backup; stop it first if it should be.</string>
@@ -39,5 +39,32 @@
     <plurals name="backup_done">
         <item quantity="one">Backup restored: %d change.</item>
         <item quantity="other">Backup restored: %d changes.</item>
+    </plurals>
+    <string name="backup_secure_option">Include connections and credentials</string>
+    <string name="backup_secure_option_desc">Encrypted with a password. You then have to set up hardly anything again on the new device.</string>
+    <string name="backup_password_title">Password for the connections</string>
+    <string name="backup_password_hint">Without this password, the connections cannot be restored. tikr does not store it. Entries and projects in the file remain unencrypted.</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password_repeat">Repeat password</string>
+    <string name="backup_password_min">At least %1$d characters</string>
+    <string name="backup_password_mismatch">The passwords do not match</string>
+    <string name="backup_password_show">Show password</string>
+    <string name="backup_encrypting">Encrypting …</string>
+    <string name="backup_decrypting">Decrypting …</string>
+    <string name="backup_secure_found">The file contains encrypted connections. Without the password, only the other data is restored.</string>
+    <string name="backup_unlock">Decrypt</string>
+    <string name="backup_password_wrong">Wrong password or damaged file</string>
+    <string name="backup_secure_unsupported">This tikr version cannot decrypt the connections; they are skipped.</string>
+    <string name="backup_connections">Restore connections</string>
+    <string name="backup_connections_check">Check the addresses: this is where tikr sends your times.</string>
+    <string name="backup_connection_exists">Already set up, stays unchanged</string>
+    <string name="backup_connections_both">If you keep using the old device, both will send with the same credentials.</string>
+    <string name="backup_command_token">Token for commands from other apps</string>
+    <string name="settings_token_missing">The token is missing after a restore. tikr rejects commands until you enter a new token or allow commands without one.</string>
+    <string name="settings_token_missing_short">Token missing, commands are rejected</string>
+    <string name="settings_token_none">Allow without token</string>
+    <plurals name="backup_connections_done">
+        <item quantity="one">%d connection restored.</item>
+        <item quantity="other">%d connections restored.</item>
     </plurals>
 </resources>

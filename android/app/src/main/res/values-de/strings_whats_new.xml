@@ -19,6 +19,7 @@
         <item>Erinnerungen\nBei vergessenem Ein- oder Ausstempeln und bei langer Arbeitszeit. Standardmäßig aus, unter Optionen → Arbeitszeit.</item>
         <item>Dezimalstunden\nZeiten als 1,75 h statt 1:45 h anzeigen, unter Optionen → Darstellung.</item>
         <item>Projektübersicht\nNeue Verbindung für Teams: lädt geteilte Projekte und sendet nur deren Zeiten zurück.</item>
+        <item>Verbindungen im Backup\nDas lokale Backup sichert auf Wunsch auch Verbindungen und Zugangsdaten, mit einem Passwort verschlüsselt.</item>
         <item>Gut zu wissen\nBei manchen Webhook-Weiterleitungen gingen bisher Zeiten verloren. tikr meldet das jetzt als Fehler. Schau nach dem Update unter Optionen → Verbindungen nach.</item>
     </string-array>
 </resources>

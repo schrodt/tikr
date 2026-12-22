@@ -1,6 +1,14 @@
 package app.tikr.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -11,9 +19,11 @@ import androidx.compose.ui.test.performScrollTo
 import app.tikr.backup.BackupFile
 import app.tikr.backup.BackupRead
 import app.tikr.backup.ImportMode
+import app.tikr.backup.RestoreItem
 import app.tikr.data.db.TimeEntryEntity
 import app.tikr.sync.Snapshot
 import app.tikr.sync.SyncEntry
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -74,7 +84,7 @@ class BackupImportDialogTest {
     fun replaceNeedsConfirmation() {
         var chosen: Pair<ImportMode, Boolean>? = null
         compose.setContent {
-            androidx.compose.material3.MaterialTheme { ImportDialog(BackupRead.Ok(file, newerMinor = true), syncActive = true, onDismiss = {}, onImport = { m, s -> chosen = m to s }) }
+            androidx.compose.material3.MaterialTheme { ImportDialog(BackupRead.Ok(file, newerMinor = true), syncActive = true, onDismiss = {}, onImport = { m, s, _, _ -> chosen = m to s }) }
         }
         compose.onNodeWithText("2 Einträge", substring = true).assertExists()
         compose.onNodeWithText("tikr 0.7.0", substring = true).assertExists()
@@ -89,5 +99,61 @@ class BackupImportDialogTest {
         compose.onAllNodesWithText("Ersetzen").fetchSemanticsNodes().let { assert(it.size >= 2) }
         compose.onAllNodesWithText("Ersetzen")[compose.onAllNodesWithText("Ersetzen").fetchSemanticsNodes().size - 1].performClick()
         assertEquals(ImportMode.REPLACE to false, chosen)
+    }
+
+    private fun shot(name: String) {
+        val bmp = android.graphics.Bitmap.createBitmap(1233, 2200, android.graphics.Bitmap.Config.ARGB_8888)
+        root!!.draw(android.graphics.Canvas(bmp))
+        java.io.File("build/screenshots").apply { mkdirs() }.resolve("$name.png").outputStream().use {
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+    private var root: android.view.View? = null
+
+    @androidx.compose.runtime.Composable
+    private fun Page(content: @androidx.compose.runtime.Composable () -> Unit) {
+        root = androidx.compose.ui.platform.LocalView.current
+        androidx.compose.material3.MaterialTheme {
+            androidx.compose.material3.Surface(Modifier.fillMaxSize()) { Column(Modifier.padding(16.dp)) { content() } }
+        }
+    }
+
+    @Test
+    fun choiceShowsTargetsAndLocksExisting() {
+        val items = listOf(
+            RestoreItem("a", RestoreItem.Kind.NEXTCLOUD, "Nextcloud", "alex · cloud.example.com", exists = true),
+            RestoreItem("b", RestoreItem.Kind.CONNECTOR, "Mein Server", "tikr.example.com", exists = false),
+            RestoreItem("c", RestoreItem.Kind.COMMAND_TOKEN, "", "", exists = false),
+        )
+        var keys by mutableStateOf(setOf("b", "c"))
+        compose.setContent { Page { ConnectionChoice(items, keys) { keys = it } } }
+        compose.onNodeWithText("tikr.example.com", substring = true).assertExists()
+        compose.onNodeWithText("Token für Befehle anderer Apps").assertExists()
+        compose.onNodeWithText("Schon vorhanden", substring = true).assertIsNotEnabled()
+        compose.waitForIdle(); shot("71_backup_connections")
+        compose.onNodeWithText("Mein Server").performClick()
+        assertEquals(setOf("c"), keys)
+    }
+
+    @Test
+    fun newPasswordExplainsWhatIsMissing() {
+        compose.setContent { Page { NewPassword("kurz", {}, "anders", {}, busy = false) } }
+        compose.onNodeWithText("Mindestens 12 Zeichen").assertExists()
+        compose.onNodeWithText("Die Passwörter stimmen nicht überein").assertExists()
+        compose.onNodeWithText("tikr speichert es nicht", substring = true).assertExists()
+        compose.waitForIdle(); shot("72_backup_password")
+    }
+
+    @Test
+    fun unlockShowsWrongPasswordAndUnsupported() {
+        var supported by mutableStateOf(true)
+        var clicked = false
+        compose.setContent { Page { UnlockConnections(supported, "falsch", {}, wrong = true, busy = false) { clicked = true } } }
+        compose.onNodeWithText("Passwort falsch oder Datei beschädigt").assertExists()
+        compose.onNodeWithText("Entschlüsseln").performClick()
+        assertEquals(true, clicked)
+        supported = false
+        compose.onNodeWithText("nicht entschlüsseln", substring = true).assertExists()
+        assertEquals(0, compose.onAllNodesWithText("Entschlüsseln").fetchSemanticsNodes().size)
     }
 }

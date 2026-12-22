@@ -24,8 +24,14 @@ als Issue im Repository.
 App.
 
 **Nach dem Umzug auf ein neues Handy übertragen die Verbindungen nichts mehr.**
-Zugangsdaten sind aus Sicherheitsgründen weder im Android-Backup noch im lokalen Backup. Trage Token, HMAC-Geheimnis
-und eigene Header der Verbindungen neu ein und melde dich bei Nextcloud neu an.
+Zugangsdaten sind aus Sicherheitsgründen nicht im Android-Backup und im lokalen Backup nur, wenn du sie
+[verschlüsselt mitgesichert](app.md#verbindungen-im-backup) hast. Trage sonst Token, HMAC-Geheimnis und eigene Header der
+Verbindungen neu ein und melde dich bei Nextcloud neu an.
+
+**Nach dem Wechsel auf ein neues Handy lehnt tikr Befehle von Tasker ab.**
+Das Token für Befehle ist nicht im Android-Backup. Damit danach nicht jede App Befehle senden kann, lehnt tikr sie ab, bis
+du unter *Optionen → Verbindungen → Steuerung durch andere Apps* wieder ein Token einträgst oder „Ohne Token erlauben“
+wählst.
 
 **Ein Webhook meldet eine Weiterleitung.**
 Die Adresse leitet weiter, und dabei würden die Zeiten verloren gehen. Trage die neue Adresse aus der Meldung ein, oft

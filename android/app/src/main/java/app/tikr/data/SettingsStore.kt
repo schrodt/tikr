@@ -23,6 +23,11 @@ data class AppSettings(
     ),
     /** Wenn gesetzt, müssen Befehle von außen (Tasker etc.) dieses Token im Extra "token" mitsenden. */
     val commandToken: String = "",
+    /**
+     * Es war ein Token gesetzt, das nach einer Wiederherstellung aus dem Android-Backup fehlt. Bis ein neues gesetzt
+     * oder bewusst darauf verzichtet wird, lehnt tikr Befehle ab, statt sie plötzlich von jeder App anzunehmen.
+     */
+    val commandTokenMissing: Boolean = false,
     val showTimerNotification: Boolean = true,
     /** Gesetzliche Mindestpausen (ArbZG) beim Ausstempeln automatisch ergänzen. */
     val autoLegalBreaks: Boolean = true,
@@ -60,12 +65,27 @@ data class AppSettings(
 
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    /** Vom Android-Backup ausgenommen, siehe `backup_rules.xml`. */
+    private val secrets = context.getSharedPreferences(SECRETS, Context.MODE_PRIVATE)
     private val state = MutableStateFlow(load().also { DurationStyle.decimal = it.decimalHours })
     val settings: StateFlow<AppSettings> = state.asStateFlow()
 
     val current: AppSettings get() = state.value
 
+    /** Befehls-Token früherer Versionen auslagern; es stand bei den übrigen Einstellungen. */
+    private fun moveCommandToken() {
+        val old = prefs.getString("command_token", null) ?: return
+        if (old.isNotEmpty() && secrets.getString("command_token", "").isNullOrEmpty()) {
+            secrets.edit().putString("command_token", old).commit()
+            prefs.edit().putBoolean("command_token_set", true).commit()
+        }
+        prefs.edit().remove("command_token").commit()
+    }
+
     private fun load(): AppSettings {
+        moveCommandToken()
+        val commandToken = secrets.getString("command_token", "") ?: ""
         val deviceId = prefs.getString("device_id", null) ?: UUID.randomUUID().toString().also {
             prefs.edit().putString("device_id", it).apply()
         }
@@ -76,7 +96,8 @@ class SettingsStore(context: Context) {
             deviceId = deviceId,
             weeklyTargetMinutes = prefs.getInt("weekly_target_minutes", defaults.weeklyTargetMinutes),
             workdays = workdays ?: defaults.workdays,
-            commandToken = prefs.getString("command_token", "") ?: "",
+            commandToken = commandToken,
+            commandTokenMissing = commandToken.isEmpty() && prefs.getBoolean("command_token_set", false),
             showTimerNotification = prefs.getBoolean("show_timer_notification", true),
             autoLegalBreaks = prefs.getBoolean("auto_legal_breaks", true),
             reportName = prefs.getString("report_name", "") ?: "",
@@ -100,11 +121,12 @@ class SettingsStore(context: Context) {
     }
 
     fun update(transform: (AppSettings) -> AppSettings) {
-        val next = transform(state.value)
+        val next = transform(state.value).let { if (it.commandToken.isEmpty()) it else it.copy(commandTokenMissing = false) }
+        if (next.commandToken != state.value.commandToken) secrets.edit().putString("command_token", next.commandToken).apply()
         prefs.edit()
             .putInt("weekly_target_minutes", next.weeklyTargetMinutes)
             .putStringSet("workdays", next.workdays.map { it.name }.toSet())
-            .putString("command_token", next.commandToken)
+            .putBoolean("command_token_set", next.commandToken.isNotEmpty() || next.commandTokenMissing)
             .putBoolean("show_timer_notification", next.showTimerNotification)
             .putBoolean("auto_legal_breaks", next.autoLegalBreaks)
             .putString("report_name", next.reportName)
@@ -127,5 +149,9 @@ class SettingsStore(context: Context) {
             .apply()
         DurationStyle.decimal = next.decimalHours
         state.value = next
+    }
+
+    companion object {
+        const val SECRETS = "settings_secrets"
     }
 }

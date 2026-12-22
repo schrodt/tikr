@@ -24,8 +24,13 @@ Older versions did not allow connections without HTTPS. Since 0.5.1, `http://` a
 app.
 
 **After moving to a new phone, the connections no longer send anything.**
-For security reasons, credentials are neither in the Android backup nor in the local backup. Enter the tokens, HMAC
-secrets and custom headers of your connections again and sign in to Nextcloud again.
+For security reasons, credentials are not in the Android backup, and only in the local backup if you
+[included them encrypted](app.md#connections-in-the-backup). Otherwise, enter the tokens, HMAC secrets and custom
+headers of your connections again and sign in to Nextcloud again.
+
+**After moving to a new phone, tikr rejects commands from Tasker.**
+The token for commands is not in the Android backup. So that not every app can send commands afterwards, tikr rejects them
+until you enter a token again under *Options → Connections → Control by other apps* or choose “Allow without token”.
 
 **A webhook reports a redirect.**
 The address redirects, and your times would get lost on the way. Enter the new address from the message – often only

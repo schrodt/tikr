@@ -252,8 +252,8 @@ several sources can be combined:
 fails, e.g. because a server is unreachable, the suggestions from the others still arrive; the error shows up in
 the issues card. Each suggestion shows which calendar it comes from.
 
-The selection of device and CalDAV calendars and the CalDAV passwords stay on the device; they are not part of the
-local backup.
+The selection of device calendars stays on the device. CalDAV accounts including the password are only added to the
+local backup if you ask for it, and then [encrypted](#connections-in-the-backup).
 
 <img src="../images/en/calendars.png" width="240" alt="Calendars page">
 
@@ -278,10 +278,11 @@ to a new phone or to switch between the GitHub version and a later Play Store ve
 
 | In the backup | Not in the backup |
 |---|---|
-| Clients, projects, tags, entries, deletions, days without target | Credentials (TMetric token, Nextcloud app password, webhook and command tokens) |
+| Clients, projects, tags, entries, deletions, days without target | Device calendars: the selection only applies to the phone it was made on |
 | Assignment rules, accepted and dismissed event suggestions | A running timer – the backup might be restored weeks later |
-| Settings (see above) | The connections themselves: you set up Nextcloud, TMetric, the project overview and webhooks again |
-| Links to TMetric and the TMetric project mapping | Device ID, delivery queue |
+| Settings (see above) | Device ID, delivery queue |
+| Links to TMetric and the TMetric project mapping | |
+| **If you like, encrypted:** [connections and credentials](#connections-in-the-backup) | |
 
 **No duplicate entries:** Restored entries are not sent to TMetric, webhooks or the calendar. tikr also remembers
 which TMetric entry belongs to which tikr entry. As soon as you connect the same TMetric account in the new app –
@@ -293,7 +294,24 @@ recognize their entries by the entry ID anyway.
 fundamentally; data the older version does not know yet is skipped, and the preview tells you so. If the format
 cannot be read, tikr rejects the file with a message instead of reading it halfway.
 
-The file is not encrypted. Keep it as safe as other personal data.
+### Connections in the backup
+
+With **Include connections and credentials** (off by default, visible once a connection is set up), the file also
+contains Nextcloud, TMetric, the project overview, own servers, webhooks, broadcasts, CalDAV accounts and the token for
+commands from other apps, including passwords and tokens.
+
+- **Create:** You choose a password with at least 12 characters. **tikr does not store it.** Without the password, the
+  connections cannot be restored; the other data can.
+- **Restore:** Enter the password and tap **Decrypt**. tikr shows each connection with its address. Check them, because
+  this is where your times are sent, and uncheck what you do not need. Connections that already exist on the device
+  stay unchanged.
+- **Still using the old device:** Both then send with the same credentials. Revoking them affects both.
+
+The encryption is AES-256-GCM; the key is derived from the password (PBKDF2-HMAC-SHA256, 600,000 rounds). Anyone who has
+the file can guess as often as they like, so use a long password that you do not use anywhere else.
+
+**Everything else in the file is not encrypted**, including clients, projects and notes. Keep it as safe as other
+personal data.
 
 ## Updates
 

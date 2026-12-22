@@ -99,7 +99,7 @@ class WhatsNewDialogTest {
     fun showsAllNotesAndCloses() {
         val res = compose.activity.resources
         val notes = res.getStringArray(R.array.whats_new_0_8_0)
-        assertEquals(7, notes.size)
+        assertEquals(8, notes.size)
         var open by androidx.compose.runtime.mutableStateOf(true)
         compose.setContent {
             androidx.compose.runtime.CompositionLocalProvider(LocalContainer provides app.container) {

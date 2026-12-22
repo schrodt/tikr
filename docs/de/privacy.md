@@ -66,12 +66,12 @@ Suche lässt sich unter **Optionen → Über tikr** abschalten. Die Version aus 
 ## Dateien, Export und Backup
 
 PDF, CSV, JSON, iCal und Backups erstellt tikr nur auf deine Anweisung und speichert oder teilt sie dort, wo du es
-im Android-Dialog auswählst. Backups enthalten keine Zugangsdaten.
+im Android-Dialog auswählst. Backups enthalten Zugangsdaten nur, wenn du das ausdrücklich auswählst, und dann mit
+deinem Passwort verschlüsselt.
 
 Ist das Android-Backup eingeschaltet, sichert Android die Daten von tikr in deinem Google-Konto. Passwörter, Tokens,
 HMAC-Geheimnisse und eigene Header sind davon ausgenommen; nach einer Wiederherstellung trägst du sie neu ein.
-Adressen von Webhooks sind enthalten, auch wenn darin ein Schlüssel steht, ebenso das Token für Befehle anderer Apps,
-das nur auf dem Gerät gilt.
+Adressen von Webhooks sind enthalten, auch wenn darin ein Schlüssel steht.
 
 ## Links zu anderen Seiten
 

@@ -19,6 +19,7 @@
         <item>Recordatorios\nSi olvidas fichar la entrada o la salida, o si llevas mucho tiempo trabajando. Desactivados por defecto, en Opciones → Jornada laboral.</item>
         <item>Horas decimales\nMuestra los tiempos como 1,75 h en lugar de 1:45 h, en Opciones → Apariencia.</item>
         <item>Resumen de proyectos\nNueva conexión para equipos: carga proyectos compartidos y solo devuelve su tiempo.</item>
+        <item>Conexiones en la copia\nSi quieres, la copia local también guarda las conexiones y credenciales, cifradas con una contraseña.</item>
         <item>Bueno saber\nAlgunas redirecciones de webhooks hacían perder tiempos. Ahora tikr muestra un error. Revisa Opciones → Conexiones después de actualizar.</item>
     </string-array>
 </resources>

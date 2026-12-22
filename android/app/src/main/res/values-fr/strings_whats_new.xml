@@ -19,6 +19,7 @@
         <item>Rappels\nEn cas d’oubli de pointage à l’arrivée ou au départ, ou après une longue durée de travail. Désactivés par défaut, dans Options → Temps de travail.</item>
         <item>Heures décimales\nAffichez les durées sous la forme 1,75 h au lieu de 1:45 h, dans Options → Apparence.</item>
         <item>Vue des projets\nNouvelle connexion pour les équipes : charge les projets partagés et ne renvoie que leur temps.</item>
+        <item>Connexions dans la sauvegarde\nSur demande, la sauvegarde locale inclut aussi les connexions et identifiants, chiffrés avec un mot de passe.</item>
         <item>Bon à savoir\nCertaines redirections de webhooks faisaient perdre des temps. tikr signale désormais une erreur. Vérifiez Options → Connexions après la mise à jour.</item>
     </string-array>
 </resources>

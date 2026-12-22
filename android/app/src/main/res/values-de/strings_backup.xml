@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Backup</string>
-    <string name="backup_hint">Sichert Einträge, Projekte, Regeln und Einstellungen in eine Datei, z. B. für ein neues Handy oder den Wechsel zur Play-Store-Version. Zugangsdaten und ein laufender Timer sind nicht enthalten.</string>
+    <string name="backup_hint">Sichert Einträge, Projekte, Regeln und Einstellungen in eine Datei, z. B. für ein neues Handy oder den Wechsel zur Play-Store-Version. Ein laufender Timer ist nicht enthalten.</string>
     <string name="backup_create">Backup erstellen</string>
     <string name="backup_restore">Backup einspielen</string>
     <string name="backup_running_hint">Ein Timer läuft. Er ist nicht im Backup; stoppe ihn vorher, wenn er dazugehören soll.</string>
@@ -39,5 +39,32 @@
     <plurals name="backup_done">
         <item quantity="one">Backup eingespielt: %d Änderung.</item>
         <item quantity="other">Backup eingespielt: %d Änderungen.</item>
+    </plurals>
+    <string name="backup_secure_option">Verbindungen und Zugangsdaten mitsichern</string>
+    <string name="backup_secure_option_desc">Mit einem Passwort verschlüsselt. Auf dem neuen Gerät musst du dann kaum etwas neu einrichten.</string>
+    <string name="backup_password_title">Passwort für die Verbindungen</string>
+    <string name="backup_password_hint">Ohne dieses Passwort lassen sich die Verbindungen nicht wiederherstellen. tikr speichert es nicht. Einträge und Projekte in der Datei bleiben unverschlüsselt.</string>
+    <string name="backup_password">Passwort</string>
+    <string name="backup_password_repeat">Passwort wiederholen</string>
+    <string name="backup_password_min">Mindestens %1$d Zeichen</string>
+    <string name="backup_password_mismatch">Die Passwörter stimmen nicht überein</string>
+    <string name="backup_password_show">Passwort anzeigen</string>
+    <string name="backup_encrypting">Wird verschlüsselt …</string>
+    <string name="backup_decrypting">Wird entschlüsselt …</string>
+    <string name="backup_secure_found">Die Datei enthält verschlüsselte Verbindungen. Ohne Passwort werden nur die übrigen Daten eingespielt.</string>
+    <string name="backup_unlock">Entschlüsseln</string>
+    <string name="backup_password_wrong">Passwort falsch oder Datei beschädigt</string>
+    <string name="backup_secure_unsupported">Die Verbindungen lassen sich mit dieser tikr-Version nicht entschlüsseln und werden übersprungen.</string>
+    <string name="backup_connections">Verbindungen wiederherstellen</string>
+    <string name="backup_connections_check">Prüfe die Adressen: Dorthin sendet tikr deine Zeiten.</string>
+    <string name="backup_connection_exists">Schon vorhanden, bleibt unverändert</string>
+    <string name="backup_connections_both">Nutzt du das alte Gerät weiter, senden beide mit denselben Zugangsdaten.</string>
+    <string name="backup_command_token">Token für Befehle anderer Apps</string>
+    <string name="settings_token_missing">Das Token fehlt nach einer Wiederherstellung. tikr lehnt Befehle ab, bis du ein neues Token einträgst oder Befehle ohne Token erlaubst.</string>
+    <string name="settings_token_missing_short">Token fehlt, Befehle werden abgelehnt</string>
+    <string name="settings_token_none">Ohne Token erlauben</string>
+    <plurals name="backup_connections_done">
+        <item quantity="one">%d Verbindung wiederhergestellt.</item>
+        <item quantity="other">%d Verbindungen wiederhergestellt.</item>
     </plurals>
 </resources>

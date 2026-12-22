@@ -19,6 +19,7 @@
         <item>Hatırlatıcılar\nGiriş veya çıkış yapmayı unuttuğunda ya da uzun süredir çalıştığında. Varsayılan olarak kapalı, Seçenekler → Çalışma süresi altında.</item>
         <item>Ondalık saat\nSüreleri 1:45 h yerine 1,75 h olarak göster, Seçenekler → Görünüm altında.</item>
         <item>Proje özeti\nEkipler için yeni bağlantı: paylaşılan projeleri yükler ve yalnızca onların süresini geri gönderir.</item>
+        <item>Yedekte bağlantılar\nİstersen yerel yedek, bağlantıları ve erişim bilgilerini de bir parolayla şifreleyerek kaydeder.</item>
         <item>Bilmekte fayda var\nBazı webhook yönlendirmelerinde süreler kayboluyordu. tikr artık hata bildirir. Güncellemeden sonra Seçenekler → Bağlantılar altına bak.</item>
     </string-array>
 </resources>

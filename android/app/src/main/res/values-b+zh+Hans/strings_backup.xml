@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">备份</string>
-    <string name="backup_hint">将记录、项目、规则和设置保存到文件中，例如换新手机或改用 Play 商店版本时使用。不包含登录凭据和正在运行的计时器。</string>
+    <string name="backup_hint">将记录、项目、规则和设置保存到文件中，例如换新手机或改用 Play 商店版本时使用。不包含正在运行的计时器。</string>
     <string name="backup_create">创建备份</string>
     <string name="backup_restore">恢复备份</string>
     <string name="backup_running_hint">有计时器正在运行。它不会包含在备份中；如需包含，请先停止。</string>
@@ -35,5 +35,31 @@
     </plurals>
     <plurals name="backup_done">
         <item quantity="other">备份已恢复：%d 项更改。</item>
+    </plurals>
+    <string name="backup_secure_option">同时备份连接和登录凭据</string>
+    <string name="backup_secure_option_desc">使用密码加密。这样在新设备上几乎无需重新设置。</string>
+    <string name="backup_password_title">连接的密码</string>
+    <string name="backup_password_hint">没有此密码就无法恢复连接。tikr 不会保存密码。文件中的记录和项目不加密。</string>
+    <string name="backup_password">密码</string>
+    <string name="backup_password_repeat">重复密码</string>
+    <string name="backup_password_min">至少 %1$d 个字符</string>
+    <string name="backup_password_mismatch">两次输入的密码不一致</string>
+    <string name="backup_password_show">显示密码</string>
+    <string name="backup_encrypting">正在加密…</string>
+    <string name="backup_decrypting">正在解密…</string>
+    <string name="backup_secure_found">文件包含加密的连接。没有密码时只恢复其他数据。</string>
+    <string name="backup_unlock">解密</string>
+    <string name="backup_password_wrong">密码错误或文件已损坏</string>
+    <string name="backup_secure_unsupported">此版本的 tikr 无法解密这些连接，将跳过。</string>
+    <string name="backup_connections">恢复连接</string>
+    <string name="backup_connections_check">请检查地址：tikr 会将您的时间发送到这些地址。</string>
+    <string name="backup_connection_exists">已存在，保持不变</string>
+    <string name="backup_connections_both">如果继续使用旧设备，两台设备将使用相同的凭据发送。</string>
+    <string name="backup_command_token">其他应用命令的令牌</string>
+    <string name="settings_token_missing">恢复后缺少令牌。在您输入新令牌或允许无令牌命令之前，tikr 会拒绝命令。</string>
+    <string name="settings_token_missing_short">缺少令牌，命令被拒绝</string>
+    <string name="settings_token_none">允许无令牌命令</string>
+    <plurals name="backup_connections_done">
+        <item quantity="other">已恢复 %d 个连接。</item>
     </plurals>
 </resources>

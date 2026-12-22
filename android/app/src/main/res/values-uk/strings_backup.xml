@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Резервна копія</string>
-    <string name="backup_hint">Зберігає записи, проєкти, правила й налаштування у файл, напр. для нового телефона або переходу на версію з Play Store. Облікові дані та запущений таймер не зберігаються.</string>
+    <string name="backup_hint">Зберігає записи, проєкти, правила й налаштування у файл, напр. для нового телефона або переходу на версію з Play Store. Запущений таймер не зберігається.</string>
     <string name="backup_create">Створити копію</string>
     <string name="backup_restore">Відновити копію</string>
     <string name="backup_running_hint">Таймер запущено. Він не потрапляє до копії; зупиніть його заздалегідь, якщо він має там бути.</string>
@@ -47,5 +47,34 @@
         <item quantity="few">Копію відновлено: %d зміни.</item>
         <item quantity="many">Копію відновлено: %d змін.</item>
         <item quantity="other">Копію відновлено: %d зміни.</item>
+    </plurals>
+    <string name="backup_secure_option">Додати з’єднання та облікові дані</string>
+    <string name="backup_secure_option_desc">Зашифровано паролем. На новому пристрої майже нічого не доведеться налаштовувати заново.</string>
+    <string name="backup_password_title">Пароль для з’єднань</string>
+    <string name="backup_password_hint">Без цього пароля з’єднання неможливо відновити. tikr його не зберігає. Записи та проєкти у файлі залишаються незашифрованими.</string>
+    <string name="backup_password">Пароль</string>
+    <string name="backup_password_repeat">Повторіть пароль</string>
+    <string name="backup_password_min">Щонайменше %1$d символів</string>
+    <string name="backup_password_mismatch">Паролі не збігаються</string>
+    <string name="backup_password_show">Показати пароль</string>
+    <string name="backup_encrypting">Шифрування …</string>
+    <string name="backup_decrypting">Розшифрування …</string>
+    <string name="backup_secure_found">Файл містить зашифровані з’єднання. Без пароля буде відновлено лише решту даних.</string>
+    <string name="backup_unlock">Розшифрувати</string>
+    <string name="backup_password_wrong">Неправильний пароль або пошкоджений файл</string>
+    <string name="backup_secure_unsupported">Ця версія tikr не може розшифрувати з’єднання; їх буде пропущено.</string>
+    <string name="backup_connections">Відновити з’єднання</string>
+    <string name="backup_connections_check">Перевірте адреси: туди tikr надсилає ваш час.</string>
+    <string name="backup_connection_exists">Уже є, залишається без змін</string>
+    <string name="backup_connections_both">Якщо ви й далі користуєтеся старим пристроєм, обидва надсилатимуть з тими самими обліковими даними.</string>
+    <string name="backup_command_token">Токен для команд інших застосунків</string>
+    <string name="settings_token_missing">Після відновлення бракує токена. tikr відхиляє команди, доки ви не введете новий токен або не дозволите команди без токена.</string>
+    <string name="settings_token_missing_short">Бракує токена, команди відхиляються</string>
+    <string name="settings_token_none">Дозволити без токена</string>
+    <plurals name="backup_connections_done">
+        <item quantity="one">Відновлено %d з’єднання.</item>
+        <item quantity="few">Відновлено %d з’єднання.</item>
+        <item quantity="many">Відновлено %d з’єднань.</item>
+        <item quantity="other">Відновлено %d з’єднання.</item>
     </plurals>
 </resources>

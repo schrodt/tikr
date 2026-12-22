@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_title">Kopia zapasowa</string>
-    <string name="backup_hint">Zapisuje wpisy, projekty, reguły i ustawienia w pliku, np. na nowy telefon lub przy przejściu na wersję ze Sklepu Play. Dane logowania i działający licznik nie są uwzględniane.</string>
+    <string name="backup_hint">Zapisuje wpisy, projekty, reguły i ustawienia w pliku, np. na nowy telefon lub przy przejściu na wersję ze Sklepu Play. Działający licznik nie jest uwzględniany.</string>
     <string name="backup_create">Utwórz kopię</string>
     <string name="backup_restore">Przywróć kopię</string>
     <string name="backup_running_hint">Licznik jest uruchomiony. Nie trafia do kopii; zatrzymaj go wcześniej, jeśli ma się w niej znaleźć.</string>
@@ -47,5 +47,34 @@
         <item quantity="few">Kopia przywrócona: %d zmiany.</item>
         <item quantity="many">Kopia przywrócona: %d zmian.</item>
         <item quantity="other">Kopia przywrócona: %d zmiany.</item>
+    </plurals>
+    <string name="backup_secure_option">Uwzględnij połączenia i dane logowania</string>
+    <string name="backup_secure_option_desc">Zaszyfrowane hasłem. Na nowym urządzeniu nie trzeba wtedy prawie niczego konfigurować od nowa.</string>
+    <string name="backup_password_title">Hasło do połączeń</string>
+    <string name="backup_password_hint">Bez tego hasła nie można przywrócić połączeń. tikr go nie zapisuje. Wpisy i projekty w pliku pozostają niezaszyfrowane.</string>
+    <string name="backup_password">Hasło</string>
+    <string name="backup_password_repeat">Powtórz hasło</string>
+    <string name="backup_password_min">Co najmniej %1$d znaków</string>
+    <string name="backup_password_mismatch">Hasła nie są zgodne</string>
+    <string name="backup_password_show">Pokaż hasło</string>
+    <string name="backup_encrypting">Szyfrowanie …</string>
+    <string name="backup_decrypting">Odszyfrowywanie …</string>
+    <string name="backup_secure_found">Plik zawiera zaszyfrowane połączenia. Bez hasła zostaną przywrócone tylko pozostałe dane.</string>
+    <string name="backup_unlock">Odszyfruj</string>
+    <string name="backup_password_wrong">Błędne hasło lub uszkodzony plik</string>
+    <string name="backup_secure_unsupported">Ta wersja tikr nie może odszyfrować połączeń; zostaną pominięte.</string>
+    <string name="backup_connections">Przywróć połączenia</string>
+    <string name="backup_connections_check">Sprawdź adresy: tam tikr wysyła Twoje czasy.</string>
+    <string name="backup_connection_exists">Już istnieje, pozostaje bez zmian</string>
+    <string name="backup_connections_both">Jeśli nadal używasz starego urządzenia, oba będą wysyłać z tymi samymi danymi logowania.</string>
+    <string name="backup_command_token">Token dla poleceń innych aplikacji</string>
+    <string name="settings_token_missing">Po przywróceniu brakuje tokenu. tikr odrzuca polecenia, dopóki nie wpiszesz nowego tokenu lub nie zezwolisz na polecenia bez tokenu.</string>
+    <string name="settings_token_missing_short">Brak tokenu, polecenia są odrzucane</string>
+    <string name="settings_token_none">Zezwól bez tokenu</string>
+    <plurals name="backup_connections_done">
+        <item quantity="one">Przywrócono %d połączenie.</item>
+        <item quantity="few">Przywrócono %d połączenia.</item>
+        <item quantity="many">Przywrócono %d połączeń.</item>
+        <item quantity="other">Przywrócono %d połączenia.</item>
     </plurals>
 </resources>

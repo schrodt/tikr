@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="backup_title">Sauvegarde</string>
-    <string name="backup_hint">Enregistre entrées, projets, règles et réglages dans un fichier, p. ex. pour un nouveau téléphone ou pour passer à la version Play Store. Les identifiants et un minuteur en cours ne sont pas inclus.</string>
+    <string name="backup_hint">Enregistre entrées, projets, règles et réglages dans un fichier, p. ex. pour un nouveau téléphone ou pour passer à la version Play Store. Un minuteur en cours n’est pas inclus.</string>
     <string name="backup_create">Créer une sauvegarde</string>
     <string name="backup_restore">Restaurer une sauvegarde</string>
     <string name="backup_running_hint">Un minuteur est en cours. Il n’est pas inclus dans la sauvegarde ; arrête-le avant s’il doit en faire partie.</string>
@@ -43,5 +43,33 @@
         <item quantity="one">Sauvegarde restaurée : %d modification.</item>
         <item quantity="many">Sauvegarde restaurée : %d modifications.</item>
         <item quantity="other">Sauvegarde restaurée : %d modifications.</item>
+    </plurals>
+    <string name="backup_secure_option">Inclure les connexions et les identifiants</string>
+    <string name="backup_secure_option_desc">Chiffrés avec un mot de passe. Vous n’aurez presque rien à reconfigurer sur le nouvel appareil.</string>
+    <string name="backup_password_title">Mot de passe pour les connexions</string>
+    <string name="backup_password_hint">Sans ce mot de passe, les connexions ne peuvent pas être restaurées. tikr ne l’enregistre pas. Les entrées et projets du fichier restent non chiffrés.</string>
+    <string name="backup_password">Mot de passe</string>
+    <string name="backup_password_repeat">Répéter le mot de passe</string>
+    <string name="backup_password_min">Au moins %1$d caractères</string>
+    <string name="backup_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="backup_password_show">Afficher le mot de passe</string>
+    <string name="backup_encrypting">Chiffrement …</string>
+    <string name="backup_decrypting">Déchiffrement …</string>
+    <string name="backup_secure_found">Le fichier contient des connexions chiffrées. Sans mot de passe, seules les autres données sont restaurées.</string>
+    <string name="backup_unlock">Déchiffrer</string>
+    <string name="backup_password_wrong">Mot de passe incorrect ou fichier endommagé</string>
+    <string name="backup_secure_unsupported">Cette version de tikr ne peut pas déchiffrer les connexions ; elles sont ignorées.</string>
+    <string name="backup_connections">Restaurer les connexions</string>
+    <string name="backup_connections_check">Vérifiez les adresses : c’est là que tikr envoie vos temps.</string>
+    <string name="backup_connection_exists">Déjà présente, reste inchangée</string>
+    <string name="backup_connections_both">Si vous continuez à utiliser l’ancien appareil, les deux enverront avec les mêmes identifiants.</string>
+    <string name="backup_command_token">Jeton pour les commandes d’autres applis</string>
+    <string name="settings_token_missing">Le jeton manque après une restauration. tikr refuse les commandes jusqu’à ce que vous saisissiez un nouveau jeton ou autorisiez les commandes sans jeton.</string>
+    <string name="settings_token_missing_short">Jeton manquant, commandes refusées</string>
+    <string name="settings_token_none">Autoriser sans jeton</string>
+    <plurals name="backup_connections_done">
+        <item quantity="one">%d connexion restaurée.</item>
+        <item quantity="many">%d de connexions restaurées.</item>
+        <item quantity="other">%d connexions restaurées.</item>
     </plurals>
 </resources>

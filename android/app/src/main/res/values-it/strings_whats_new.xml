@@ -19,6 +19,7 @@
         <item>Promemoria\nSe dimentichi di timbrare l’entrata o l’uscita, o se lavori da molto tempo. Disattivati per impostazione predefinita, in Opzioni → Orario di lavoro.</item>
         <item>Ore decimali\nMostra i tempi come 1,75 h invece di 1:45 h, in Opzioni → Aspetto.</item>
         <item>Panoramica progetti\nNuova connessione per i team: carica i progetti condivisi e rimanda solo il loro tempo.</item>
+        <item>Connessioni nel backup\nSe vuoi, il backup locale salva anche connessioni e credenziali, cifrate con una password.</item>
         <item>Buono a sapersi\nAlcuni reindirizzamenti dei webhook facevano perdere dei tempi. Ora tikr segnala un errore. Dopo l’aggiornamento controlla Opzioni → Connessioni.</item>
     </string-array>
 </resources>
