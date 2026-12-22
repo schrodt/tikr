@@ -163,6 +163,9 @@ class TargetsTest {
         val id = finished(work.id, 1000)
         repo.saveEntry(EntryDraft(id = id, projectId = private.id, startEpochMs = 1000, endEpochMs = 3_601_000))
         assertEquals(listOf("entry.created", "entry.deleted"), events("hook"))
+        // Die Löschmeldung verrät nichts über das abgewählte Projekt.
+        val payload = db.integrationDao().getPending().last().payloadJson
+        assertFalse(payload, payload.contains("Privat"))
     }
 
     @Test

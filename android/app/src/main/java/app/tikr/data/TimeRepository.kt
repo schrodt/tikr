@@ -22,6 +22,7 @@ import app.tikr.sync.SyncEntry
 import app.tikr.sync.SyncMerge
 import app.tikr.integration.ConnectorFactory
 import app.tikr.integration.EventMapper
+import app.tikr.integration.EventMapper.withoutContent
 import app.tikr.integration.EventType
 import app.tikr.integration.OwnServer
 import app.tikr.integration.TargetStep
@@ -471,7 +472,7 @@ class TimeRepository(
             for (details in list) {
                 val eventId = UUID.randomUUID().toString()
                 val event = EventMapper.toEvent(
-                    type, eventId, EventMapper.toEntryDto(details), now,
+                    type, eventId, EventMapper.toEntryDto(details).let { if (type == EventType.ENTRY_DELETED) it.withoutContent() else it }, now,
                     settings.current.deviceId, appVersion,
                 )
                 integration.insertEvent(
@@ -569,8 +570,11 @@ class TimeRepository(
         for ((eventType, connectors) in listOf(type to receivers, EventType.ENTRY_DELETED to dropped)) {
             if (connectors.isEmpty()) continue
             val eventId = UUID.randomUUID().toString()
+            val dto = EventMapper.toEntryDto(details)
             val event = EventMapper.toEvent(
-                eventType, eventId, EventMapper.toEntryDto(details), now, settings.current.deviceId, appVersion,
+                // Herausgefallene Ziele erfahren nur, welcher Eintrag weg ist, nicht seinen neuen Inhalt.
+                eventType, eventId, if (connectors === dropped) dto.withoutContent() else dto, now,
+                settings.current.deviceId, appVersion,
             )
             integration.insertEvent(
                 OutboxEventEntity(
