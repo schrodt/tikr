@@ -12,4 +12,13 @@
         <item>TMetric\nIn TMetric archivierte Projekte werden erkannt und mit einer klaren Meldung angezeigt.</item>
         <item>Gut zu wissen\nDen Kalenderzugriff erfragt tikr erst, wenn du Gerätekalender nutzt. Die neuen Einstellungen kommen mit ins Backup.</item>
     </string-array>
+    <string-array name="whats_new_0_8_0">
+        <item>Übertragen an\nWähle je Projekt, welche Verbindungen seine Zeiten bekommen. Einzelne Einträge können abweichen.</item>
+        <item>Private Projekte\nFür Haus, Garten oder Ehrenamt. Private Zeit zählt nicht zum Tagessoll und erscheint unter „Heute“ als eigener Ring.</item>
+        <item>Tage ohne Soll\nMarkiere freie Tage, auch im Voraus. An ihnen gilt kein Tagessoll.</item>
+        <item>Erinnerungen\nBei vergessenem Ein- oder Ausstempeln und bei langer Arbeitszeit. Standardmäßig aus, unter Optionen → Arbeitszeit.</item>
+        <item>Dezimalstunden\nZeiten als 1,75 h statt 1:45 h anzeigen, unter Optionen → Darstellung.</item>
+        <item>Projektübersicht\nNeue Verbindung für Teams: lädt geteilte Projekte und sendet nur deren Zeiten zurück.</item>
+        <item>Gut zu wissen\nBei manchen Webhook-Weiterleitungen gingen bisher Zeiten verloren. tikr meldet das jetzt als Fehler. Schau nach dem Update unter Optionen → Verbindungen nach.</item>
+    </string-array>
 </resources>

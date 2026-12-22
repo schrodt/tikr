@@ -24,6 +24,7 @@ object WhatsNew {
     /** Hinweise je Version (ohne Zusatz wie „-rc1“). Für eine neue Version hier und in strings_whats_new.xml ergänzen. */
     val notes: Map<String, Int> = mapOf(
         "0.7.0" to R.array.whats_new_0_7_0,
+        "0.8.0" to R.array.whats_new_0_8_0,
     )
 
     private const val PREFS = "whats_new"

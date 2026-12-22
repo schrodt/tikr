@@ -12,4 +12,13 @@
         <item>TMetric\nTMetric’te arşivlenen projeler tanınır ve açıkça bildirilir.</item>
         <item>Bilmekte fayda var\ntikr takvim erişimini yalnızca cihaz takvimlerini kullandığında ister. Yeni ayarlar yedeğe dahildir.</item>
     </string-array>
+    <string-array name="whats_new_0_8_0">
+        <item>Şuraya gönder\nHer proje için sürelerini hangi bağlantıların alacağını seç. Tek tek kayıtlar farklı olabilir.</item>
+        <item>Özel projeler\nEv, bahçe veya gönüllü işler için. Özel süre hedefe sayılmaz ve Bugün ekranında ayrı bir halka olarak görünür.</item>
+        <item>Hedefsiz günler\nBoş günlerini önceden de işaretle. O günlerde günlük hedef yoktur.</item>
+        <item>Hatırlatıcılar\nGiriş veya çıkış yapmayı unuttuğunda ya da uzun süredir çalıştığında. Varsayılan olarak kapalı, Seçenekler → Çalışma süresi altında.</item>
+        <item>Ondalık saat\nSüreleri 1:45 h yerine 1,75 h olarak göster, Seçenekler → Görünüm altında.</item>
+        <item>Proje özeti\nEkipler için yeni bağlantı: paylaşılan projeleri yükler ve yalnızca onların süresini geri gönderir.</item>
+        <item>Bilmekte fayda var\nBazı webhook yönlendirmelerinde süreler kayboluyordu. tikr artık hata bildirir. Güncellemeden sonra Seçenekler → Bağlantılar altına bak.</item>
+    </string-array>
 </resources>

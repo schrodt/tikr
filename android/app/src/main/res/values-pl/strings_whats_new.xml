@@ -12,4 +12,13 @@
         <item>TMetric\nProjekty zarchiwizowane w TMetric są rozpoznawane i jasno zgłaszane.</item>
         <item>Warto wiedzieć\ntikr prosi o dostęp do kalendarza dopiero, gdy korzystasz z kalendarzy urządzenia. Nowe ustawienia trafiają do kopii zapasowej.</item>
     </string-array>
+    <string-array name="whats_new_0_8_0">
+        <item>Wysyłaj do\nWybierz dla każdego projektu, które połączenia otrzymują jego czas. Pojedyncze wpisy mogą się różnić.</item>
+        <item>Projekty prywatne\nDom, ogród lub wolontariat. Czas prywatny nie liczy się do normy i pojawia się na ekranie „Dziś” jako osobny pierścień.</item>
+        <item>Dni bez normy\nOznacz dni wolne, także z wyprzedzeniem. Nie obowiązuje w nie norma dzienna.</item>
+        <item>Przypomnienia\nGdy zapomnisz zarejestrować wejście lub wyjście albo pracujesz już długo. Domyślnie wyłączone, w Opcje → Czas pracy.</item>
+        <item>Godziny dziesiętne\nPokazuj czas jako 1,75 h zamiast 1:45 h, w Opcje → Wygląd.</item>
+        <item>Przegląd projektów\nNowe połączenie dla zespołów: wczytuje wspólne projekty i odsyła tylko ich czas.</item>
+        <item>Warto wiedzieć\nPrzy niektórych przekierowaniach webhooków czas przepadał. Teraz tikr zgłasza błąd. Po aktualizacji sprawdź Opcje → Połączenia.</item>
+    </string-array>
 </resources>
