@@ -1,5 +1,7 @@
 package app.tikr.domain
 
+import app.tikr.R
+import app.tikr.i18n.tr
 import app.tikr.integration.EntryDto
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -59,12 +61,15 @@ data class Timesheet(
             weeklyTargetMinutes: Int,
             workdays: Set<DayOfWeek>,
             includeEmptyWorkdays: Boolean = true,
+            /** Private Einträge (#63): als Zeile aufgeführt, zählen aber nicht in Summen, Soll und Betrag. */
+            privateIds: Set<String> = emptySet(),
         ): Timesheet {
             val byDay = entries
                 .filter { !it.running && it.durationSeconds != null }
                 .groupBy { LocalDate.parse(it.localDate) }
             val days = generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.mapNotNull { date ->
                 val list = byDay[date].orEmpty().sortedBy { it.start }
+                val work = list.filter { it.id !in privateIds }
                 val target = Reports.dailyTargetSeconds(weeklyTargetMinutes, workdays, date)
                 if (list.isEmpty() && (!includeEmptyWorkdays || target == 0L)) return@mapNotNull null
                 Day(
@@ -75,16 +80,19 @@ data class Timesheet(
                             end = e.end?.substring(11, 16) ?: "",
                             breakSeconds = e.breakSeconds,
                             seconds = e.durationSeconds ?: 0,
-                            project = listOfNotNull(e.project?.name, e.project?.client?.name).joinToString(" · "),
+                            project = listOfNotNull(
+                                e.project?.name, e.project?.client?.name,
+                                if (e.id in privateIds) tr(R.string.label_private_short) else null,
+                            ).joinToString(" · "),
                             note = e.note,
                         )
                     },
-                    seconds = list.sumOf { it.durationSeconds ?: 0 },
+                    seconds = work.sumOf { it.durationSeconds ?: 0 },
                     targetSeconds = target,
-                    breakSeconds = list.sumOf { it.breakSeconds } + gapSeconds(list),
+                    breakSeconds = work.sumOf { it.breakSeconds } + gapSeconds(work),
                 )
             }.toList()
-            val all = byDay.filterKeys { it in from..to }.values.flatten()
+            val all = byDay.filterKeys { it in from..to }.values.flatten().filter { it.id !in privateIds }
             return Timesheet(
                 from = from,
                 to = to,

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_private">Privato</string>
+    <string name="project_private_hint">Non conta come tempo di lavoro e non viene mai inviato a TMetric.</string>
+    <string name="label_private_short">privato</string>
+    <string name="today_private">Privato %1$s</string>
+    <string name="today_private_since">Privato dalle %1$s · %2$s</string>
+    <string name="target_kind_own">Progetti creati in tikr</string>
+    <string name="target_kind_tmetric">Progetti da TMetric</string>
+    <string name="target_kind_private">Progetti privati</string>
+    <string name="reports_include_private">Includi il tempo privato</string>
+</resources>

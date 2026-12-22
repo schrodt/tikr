@@ -47,8 +47,9 @@ data class QuickState(
 ) {
     val paused get() = running?.entry?.pauseStartedAtMs != null
     val title get() = running?.project?.project?.name ?: tr(R.string.timer_clocked_in)
-    /** Heute insgesamt inkl. laufendem Eintrag. */
-    val totalSeconds get() = todaySeconds + (running?.entry?.netSeconds(now) ?: 0)
+    /** Heutige Arbeitszeit inkl. laufendem Eintrag; Privates zählt nicht. */
+    val totalSeconds get() = todaySeconds +
+        (running?.takeIf { it.project?.project?.isPrivate != true }?.entry?.netSeconds(now) ?: 0)
 
     companion object {
         suspend fun load(context: Context, now: Long = System.currentTimeMillis()): QuickState {
@@ -58,7 +59,8 @@ data class QuickState(
             val today = repo.getRange(dayStart, now + 1)
             val running = today.lastOrNull { it.entry.endEpochMs == null }
                 ?: repo.getRange(0, now + 1).lastOrNull { it.entry.endEpochMs == null }
-            val done = today.filter { it.entry.endEpochMs != null }.sumOf { it.entry.netSeconds(now) }
+            val done = today.filter { it.entry.endEpochMs != null && it.project?.project?.isPrivate != true }
+                .sumOf { it.entry.netSeconds(now) }
             val settings = (context.applicationContext as TikrApp).container.settings.current
             val target = Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, LocalDate.now(zone))
             val projects = repo.observeProjects().first()

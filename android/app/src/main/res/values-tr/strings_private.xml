@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_private">Özel</string>
+    <string name="project_private_hint">Çalışma süresine sayılmaz ve TMetric’e hiç gönderilmez.</string>
+    <string name="label_private_short">özel</string>
+    <string name="today_private">Özel %1$s</string>
+    <string name="today_private_since">%1$s’den beri özel · %2$s</string>
+    <string name="target_kind_own">tikr’de oluşturulan projeler</string>
+    <string name="target_kind_tmetric">TMetric projeleri</string>
+    <string name="target_kind_private">Özel projeler</string>
+    <string name="reports_include_private">Özel süreyi dahil et</string>
+</resources>

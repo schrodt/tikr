@@ -110,7 +110,7 @@ class NextcloudScreenTest {
         waitForText("Zuordnungsregeln")
         // Selten gebrauchte Einstellungen liegen eingeklappt unter „Erweitert“.
         // Die Bestätigung unten kann „Erweitert“ verdecken: erst abwarten, bis sie weg ist.
-        compose.waitUntil(15_000) { compose.onAllNodesWithText("angelegt", substring = true).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("“ angelegt", substring = true).fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText("Erweitert").performScrollTo().performClick()
         waitForText("Bisherige Einträge übertragen")
         compose.onNodeWithText("Bisherige Einträge übertragen").performScrollTo()

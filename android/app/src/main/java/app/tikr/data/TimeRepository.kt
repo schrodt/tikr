@@ -25,6 +25,7 @@ import app.tikr.integration.EventMapper
 import app.tikr.integration.EventMapper.withoutContent
 import app.tikr.integration.EventType
 import app.tikr.integration.OwnServer
+import app.tikr.integration.ProjectDirectory
 import app.tikr.integration.TargetStep
 import app.tikr.integration.Targets
 import app.tikr.integration.ConnectorType
@@ -144,7 +145,7 @@ class TimeRepository(
     private suspend fun stopRunningInTx(end: Long, now: Long = end): Boolean {
         var queued = false
         for (running in entries.getRunning()) {
-            val done = finish(running, end).copy(updatedAt = now)
+            val done = finish(running, end, isPrivate(running.projectId)).copy(updatedAt = now)
             if (done.netSeconds(end) < minEntrySeconds) {
                 // Zu kurz (z. B. versehentlich gestartet oder gleich wieder gewechselt): verwerfen.
                 val details = entries.getDetails(running.id)
@@ -173,12 +174,16 @@ class TimeRepository(
     /** Meldet verworfene Einträge (ID), z. B. für einen Hinweis in der Oberfläche. */
     val discardedShort = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 4)
 
+    private suspend fun isPrivate(projectId: String?): Boolean =
+        projectId != null && catalog.findProject(projectId)?.isPrivate == true
+
     /** Laufenden Eintrag beenden: offene Pause abschließen, ggf. gesetzliche Mindestpause anwenden. */
-    private fun finish(running: TimeEntryEntity, now: Long): TimeEntryEntity {
+    private fun finish(running: TimeEntryEntity, now: Long, private: Boolean): TimeEntryEntity {
         val end = maxOf(now, running.startEpochMs)
         var breakSeconds = running.copy(endEpochMs = end).effectiveBreakSeconds(end)
         val breaks = running.breaks + listOfNotNull(running.pauseStartedAtMs?.let { BreakPeriod(it, end) })
-        if (settings.current.autoLegalBreaks) {
+        // Gesetzliche Pausen gelten nur für Arbeitszeit.
+        if (settings.current.autoLegalBreaks && !private) {
             breakSeconds = LegalBreaks.apply((end - running.startEpochMs) / 1000, breakSeconds)
         }
         return running.copy(
@@ -230,7 +235,7 @@ class TimeRepository(
                 // Ein Eintrag ohne Ende ist ein laufender Timer; es darf nur einen geben.
                 for (other in entries.getRunning()) {
                     if (other.id != id) {
-                        entries.upsert(finish(other, now))
+                        entries.upsert(finish(other, now, isPrivate(other.projectId)))
                         q = enqueueInTx(EventType.TIMER_STOPPED, other.id, now) || q
                     }
                 }
@@ -385,13 +390,24 @@ class TimeRepository(
 
     // ------------------------------------------------------------ Ziele je Projekt (#55)
 
+    /** Was die Ziel-Regeln über die Projekte wissen müssen. */
+    suspend fun projectDirectory(): ProjectDirectory =
+        Targets.directory(catalog.observeProjects().first().map { it.project }, integration.observeConnectors().first())
+
     /**
      * Was eine Änderung der Verbindung von [old] zu [new] für vorhandene Einträge bedeutet: was dort schon
      * liegen kann und wegfällt, und was neu dazukommt. Leer = keine Rückfrage nötig.
      */
-    suspend fun planTargetChange(old: ConnectorEntity, new: ConnectorEntity): List<TargetStep> {
+    suspend fun planTargetChange(
+        old: ConnectorEntity,
+        new: ConnectorEntity,
+        /** Projektangaben nach der Änderung, falls sich auch ein Projekt ändert (z. B. privat wird). */
+        after: ProjectDirectory? = null,
+    ): List<TargetStep> {
         val all = entries.getAll().map { it.entry }
-        var removed = all.filter { Targets.sends(old, it) && !Targets.sends(new, it) }
+        val before = projectDirectory()
+        val then = after ?: before
+        var removed = all.filter { Targets.sends(old, it, before) && !Targets.sends(new, it, then) }
         if (old.type == ConnectorType.TMETRIC.name) {
             // TMetric merkt sich, was dort liegt. Von dort Übernommenes bleibt unangetastet.
             val links = integration.getLinks(old.id).associateBy { it.entryId }
@@ -404,8 +420,8 @@ class TimeRepository(
         val forced = Targets.newlyForced(old, new)
         val added = if (!new.enabled) emptyList()
         else all.filter {
-            it.endEpochMs != null && Targets.sends(new, it) &&
-                (!Targets.sends(old, it) || (it.projectId in forced && it.sendToTMetric == null))
+            it.endEpochMs != null && Targets.sends(new, it, then) &&
+                (!Targets.sends(old, it, before) || (it.projectId in forced && it.sendToTMetric == null))
         }
         val reportOnly = new.type == ConnectorType.BROADCAST.name ||
             (new.type == ConnectorType.WEBHOOK.name && !OwnServer.isOwnServer(new))
@@ -467,7 +483,8 @@ class TimeRepository(
 
     private suspend fun resend(connectorId: String, list: List<EntryWithDetails>): Int {
         val c = integration.getConnector(connectorId) ?: return 0
-        return queue(connectorId, list.filter { Targets.sends(c, it.entry) }, EventType.ENTRY_UPDATED)
+        val projects = projectDirectory()
+        return queue(connectorId, list.filter { Targets.sends(c, it.entry, projects) }, EventType.ENTRY_UPDATED)
     }
 
     private suspend fun queue(connectorId: String, list: List<EntryWithDetails>, type: EventType): Int {
@@ -565,10 +582,11 @@ class TimeRepository(
         val enabled = integration.getEnabledConnectors()
         if (enabled.isEmpty()) return false
         val details = preloaded ?: entries.getDetails(entryId) ?: return false
-        val receivers = enabled.filter { Targets.sends(it, details.entry) && ConnectorFactory.accepts(it, type.wire) }
+        val projects = projectDirectory()
+        val receivers = enabled.filter { Targets.sends(it, details.entry, projects) && ConnectorFactory.accepts(it, type.wire) }
         // Durch Projektwechsel oder eigene Wahl herausgefallen: dort entfernen.
         val dropped = if (previous == null) emptyList() else enabled.filter {
-            Targets.sends(it, previous) && !Targets.sends(it, details.entry) &&
+            Targets.sends(it, previous, projects) && !Targets.sends(it, details.entry, projects) &&
                 ConnectorFactory.accepts(it, EventType.ENTRY_DELETED.wire)
         }
         for ((eventType, connectors) in listOf(type to receivers, EventType.ENTRY_DELETED to dropped)) {

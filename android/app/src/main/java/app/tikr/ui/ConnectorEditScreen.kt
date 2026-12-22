@@ -132,7 +132,8 @@ fun ConnectorEditScreen(idOrNewType: String, onDone: () -> Unit) {
     var targetPackage by rememberSaveable { mutableStateOf("") }
     // TMetric (als JSON gehalten, damit es Bildschirmdrehungen übersteht)
     var tmetricJson by rememberSaveable {
-        mutableStateOf(PayloadJson.encodeToString(TMetricConfig.serializer(), TMetricConfig()))
+        // Neu eingerichtet: nur Projekte mit Gegenstück in TMetric (#63).
+        mutableStateOf(PayloadJson.encodeToString(TMetricConfig.serializer(), TMetricConfig(sendUnmatched = false)))
     }
     val tmetric = PayloadJson.decodeFromString(TMetricConfig.serializer(), tmetricJson)
 

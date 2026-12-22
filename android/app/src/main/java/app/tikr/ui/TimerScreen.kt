@@ -128,7 +128,9 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
 
     fun dayOf(e: EntryWithDetails) = Instant.ofEpochMilli(e.entry.startEpochMs).atZone(zone).toLocalDate()
     val todayEntries = weekEntries.filter { dayOf(it) == today }.sortedByDescending { it.entry.startEpochMs }
-    val todaySeconds = todayEntries.sumOf { netSeconds(it, now) }
+    // Arbeitszeit; Privates (#63) läuft getrennt und zählt nicht zum Soll.
+    val todaySeconds = todayEntries.filter { !isPrivate(it) }.sumOf { netSeconds(it, now) }
+    val privateSeconds = todayEntries.filter { isPrivate(it) }.sumOf { netSeconds(it, now) }
     val dailyTarget = Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, today)
     val r = running
     val paused = r?.entry?.pauseStartedAtMs != null
@@ -179,12 +181,15 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                     }
                     val ringWorked = if (dailyTarget > 0) stringResource(R.string.a11y_ring, Fmt.spoken(todaySeconds), Fmt.spoken(dailyTarget))
                     else stringResource(R.string.a11y_ring_day_off, Fmt.spoken(todaySeconds))
+                    val spokenPrivate =
+                        if (privateSeconds > 0) ". " + stringResource(R.string.today_private, Fmt.spoken(privateSeconds)) else ""
                     ProgressRing(
+                        privateSeconds = privateSeconds,
                         worked = todaySeconds,
                         target = dailyTarget,
                         paused = paused,
                         active = r != null,
-                        description = "$ringWorked. $ringStatus",
+                        description = "$ringWorked. $ringStatus$spokenPrivate",
                     ) {
                         Text(Fmt.clock(todaySeconds), fontSize = if (isCompactHeight()) 30.sp else 36.sp, fontWeight = FontWeight.SemiBold)
                         Text(
@@ -197,11 +202,21 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                                 r == null -> stringResource(R.string.today_not_clocked_in)
                                 paused -> stringResource(R.string.today_paused_since, Fmt.time(r.entry.pauseStartedAtMs!!),
                                     Fmt.duration((now - r.entry.pauseStartedAtMs!!) / 1000))
+                                isPrivate(r) -> stringResource(R.string.today_private_since, Fmt.time(r.entry.startEpochMs), Fmt.duration(netSeconds(r, now)))
                                 else -> stringResource(R.string.today_running_since, Fmt.time(r.entry.startEpochMs), Fmt.duration(netSeconds(r, now)))
                             },
                             highlight = r != null,
                             paused = paused,
                         )
+                    }
+
+                    if (privateSeconds > 0) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(Brand.GreenOnLight))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.today_private, Fmt.duration(privateSeconds)),
+                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
 
                     if (r != null) {
@@ -350,7 +365,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
             WeekCard(
                 week = week,
                 today = today,
-                secondsByDay = weekEntries.groupBy { dayOf(it) }.mapValues { (_, l) -> l.sumOf { netSeconds(it, now) } },
+                secondsByDay = weekEntries.filter { !isPrivate(it) }.groupBy { dayOf(it) }.mapValues { (_, l) -> l.sumOf { netSeconds(it, now) } },
                 targetFor = { Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, it) },
             )
 
@@ -396,6 +411,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
 
 @Composable
 private fun ProgressRing(
+    privateSeconds: Long,
     worked: Long,
     target: Long,
     paused: Boolean,
@@ -410,6 +426,7 @@ private fun ProgressRing(
         label = "fortschritt",
     )
     val track = MaterialTheme.colorScheme.surfaceVariant
+    val highContrast = LocalHighContrast.current
     val color by animateColorAsState(
         when {
             paused -> MaterialTheme.colorScheme.tertiary
@@ -433,6 +450,18 @@ private fun ProgressRing(
             if (animated > 0f) {
                 drawArc(color, 135f, 270f * animated, false, topLeft, arcSize,
                     style = Stroke(stroke, cap = StrokeCap.Round))
+            }
+            // Innerer Ring für private Zeit, gleicher Maßstab wie der Arbeitsring (an freien Tagen 8 h).
+            if (privateSeconds > 0) {
+                val thin = 8.dp.toPx()
+                val margin = stroke + 5.dp.toPx() + thin / 2
+                val innerSize = androidx.compose.ui.geometry.Size(size.width - 2 * margin, size.height - 2 * margin)
+                val innerTopLeft = androidx.compose.ui.geometry.Offset(margin, margin)
+                val share = (privateSeconds.toFloat() / (if (target > 0) target else 8 * 3600L)).coerceIn(0f, 1f)
+                drawArc(Brand.GreenOnLight.copy(alpha = if (highContrast) 0.4f else 0.2f), 135f, 270f, false,
+                    innerTopLeft, innerSize, style = Stroke(thin, cap = StrokeCap.Round))
+                drawArc(Brand.GreenOnLight, 135f, 270f * share, false, innerTopLeft, innerSize,
+                    style = Stroke(thin, cap = StrokeCap.Round))
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) { content() }
@@ -548,9 +577,12 @@ fun BalanceChip(balance: Long) {
 
 fun netSeconds(e: EntryWithDetails, now: Long): Long = e.entry.entryNetSeconds(now)
 
+private fun isPrivate(e: EntryWithDetails) = e.project?.project?.isPrivate == true
+
 @Composable
 fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit, tmetric: TMetricConfig? = null) {
-    val notSent = tmetric != null && !tmetric.shouldSend(e.entry.projectId, e.entry.sendToTMetric)
+    // Bei privaten Einträgen versteht es sich, dass sie nicht bei TMetric landen.
+    val notSent = tmetric != null && !isPrivate(e) && !tmetric.shouldSend(e.entry.projectId, e.entry.sendToTMetric)
     val spokenPause = e.entry.effectiveBreakSeconds(now)
     val spoken = listOfNotNull(
         e.project?.let { projectLabel(it) } ?: stringResource(R.string.common_no_project),
@@ -645,6 +677,7 @@ private fun TodayByProject(entries: List<EntryWithDetails>, now: Long, runningPr
                                 style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                             val sub = listOfNotNull(
+                                if (row.project?.project?.isPrivate == true) stringResource(R.string.label_private_short) else null,
                                 row.project?.client?.name,
                                 pluralStringResource(R.plurals.today_entry_count, row.count, row.count),
                                 if (active) stringResource(R.string.today_running) else null,

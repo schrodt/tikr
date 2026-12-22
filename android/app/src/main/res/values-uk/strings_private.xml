@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_private">Особисте</string>
+    <string name="project_private_hint">Не рахується як робочий час і ніколи не надсилається в TMetric.</string>
+    <string name="label_private_short">особисте</string>
+    <string name="today_private">Особисте %1$s</string>
+    <string name="today_private_since">Особисте з %1$s · %2$s</string>
+    <string name="target_kind_own">Проєкти, створені в tikr</string>
+    <string name="target_kind_tmetric">Проєкти з TMetric</string>
+    <string name="target_kind_private">Особисті проєкти</string>
+    <string name="reports_include_private">Враховувати особистий час</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_private">私人</string>
+    <string name="project_private_hint">不计入工作时间，也绝不发送到 TMetric。</string>
+    <string name="label_private_short">私人</string>
+    <string name="today_private">私人 %1$s</string>
+    <string name="today_private_since">私人时间始于 %1$s · %2$s</string>
+    <string name="target_kind_own">在 tikr 中创建的项目</string>
+    <string name="target_kind_tmetric">来自 TMetric 的项目</string>
+    <string name="target_kind_private">私人项目</string>
+    <string name="reports_include_private">包含私人时间</string>
+</resources>

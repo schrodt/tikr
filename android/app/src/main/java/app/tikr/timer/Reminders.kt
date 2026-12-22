@@ -62,9 +62,12 @@ class Reminders(
             return
         }
         val zone = ZoneId.systemDefault()
-        val running = repository.getRunning()
+        val current = repository.getRunning()
         val dayStart = Instant.ofEpochMilli(now).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
-        val entries = repository.getRange(minOf(dayStart, running?.startEpochMs ?: dayStart) - 2 * DAY, now + DAY)
+        // Erinnerungen drehen sich um Arbeitszeit; private Einträge (#63) zählen nicht.
+        val all = repository.getRange(minOf(dayStart, current?.startEpochMs ?: dayStart) - 2 * DAY, now + DAY)
+        val entries = all.filter { it.project?.project?.isPrivate != true }
+        val running = current?.takeIf { c -> all.none { it.entry.id == c.id && it.project?.project?.isPrivate == true } }
         val session = running?.let { r ->
             ReminderRules.sessionStart(r.startEpochMs, entries.mapNotNull { e -> e.entry.endEpochMs?.let { e.entry.startEpochMs to it } })
         }

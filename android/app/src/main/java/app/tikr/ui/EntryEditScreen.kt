@@ -218,7 +218,11 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                 Text(stringResource(R.string.common_billable), modifier = Modifier.weight(1f))
                 Switch(checked = effectiveBillable, onCheckedChange = { billable = it })
             }
-            if (tmetric != null) {
+            val projects by repo.observeProjects().collectAsStateWithLifecycle(emptyList())
+            val directory = Targets.directory(projects.map { it.project }, connectors)
+            val privateProject = directory[projectId]?.isPrivate == true
+            // Private Projekte gehen nie an TMetric, dann gibt es auch nichts zu wählen.
+            if (tmetric != null && !privateProject) {
                 val default = tmetric.projectDefault(projectId)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -236,7 +240,7 @@ fun EntryEditScreen(entryId: String?, onDone: () -> Unit) {
                 }
             }
             connectors.filter { it.enabled && it.type != ConnectorType.TMETRIC.name }.forEach { c ->
-                val default = Targets.includesProject(c, projectId)
+                val default = Targets.includesProject(c, projectId, directory)
                 val own = overrides()[c.id]
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

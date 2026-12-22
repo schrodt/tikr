@@ -120,6 +120,7 @@ class TMetricEntryImport(
             )
             val excluded = !Targets.includesProject(
                 connector.copy(configJson = PayloadJson.encodeToString(TMetricConfig.serializer(), cfg)), projectId,
+                repo.projectDirectory(),
             )
             repo.saveEntry(
                 EntryDraft(
@@ -143,9 +144,13 @@ class TMetricEntryImport(
     /** tikr-Projekt zum TMetric-Projekt; legt es bei Bedarf an und ordnet es zu. */
     private suspend fun localProject(remote: TMetricProject?, config: TMetricConfig): Pair<String?, TMetricConfig> {
         remote ?: return null to config
-        config.projectMap.entries.firstOrNull { it.value == remote.id }?.let { return it.key to config }
-        val local = repo.observeProjects().first()
-        val candidate = TMetricImport.candidates(listOf(remote.copy(active = true)), local, config.projectMap).single()
+        // Private Projekte (#63) bekommen nichts aus TMetric zugeordnet, auch nicht über eine frühere Zuordnung.
+        val all = repo.observeProjects().first()
+        val private = all.filter { it.project.isPrivate }.map { it.project.id }.toSet()
+        val map = config.projectMap - private
+        map.entries.firstOrNull { it.value == remote.id }?.let { return it.key to config }
+        val local = all.filter { it.project.id !in private }
+        val candidate = TMetricImport.candidates(listOf(remote.copy(active = true)), local, map).single()
         val id = candidate.existingId
             ?: TMetricImport.apply(repo, listOf(remote), repo.observeClients().first(), colors(), local.size).keys.single()
         return id to config.copy(projectMap = config.projectMap + (id to remote.id), excludedProjects = config.excludedProjects - id)

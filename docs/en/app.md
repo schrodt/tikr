@@ -84,16 +84,34 @@ Switching tabs clears the search.
 ### Send to
 
 Once connections are set up (TMetric, own server, webhook, broadcast, Nextcloud calendar), the project dialog shows
-**Send to** with one checkbox per enabled connection. Unless you change it, everything goes everywhere.
+**Send to** with one checkbox per enabled connection. Unless you change it, your own server, calendars, webhooks
+and broadcasts get all projects except private ones.
 
 - **Deselecting:** If entries may already be there, tikr asks: **Remove there** or **Keep there**. tikr no longer
   touches kept entries there. Webhooks and broadcasts cannot delete anything; tikr only reports to them that the
   entries were deleted.
 - **Selecting:** **Future ones only** or **Existing ones too**.
-- **Per connection** (on its settings page): whether new projects and entries without a project are sent.
+- **Per connection** (on its settings page): which projects it gets without a checkbox of their own – projects
+  created in tikr, projects from TMetric, private ones (off by default) and entries without a project. For TMetric
+  itself: whether new projects are sent.
+- **TMetric:** A newly set up connection sends only projects that also exist in TMetric, plus entries without a
+  project. Existing connections stay as they are.
 - **Per entry:** When editing, you can override the project default.
 
 Backup and device sync are not affected and always contain everything.
+
+### Private projects
+
+The **Private** switch in the project dialog makes a project private, e.g. for house, garden or volunteering.
+
+- Private time does **not** count towards the daily target, overtime or legal breaks.
+- **Today** shows it as a thin inner ring and a line below. While it runs, the big number stays your work time.
+- **Reports, PDF and exports** show work time only. Under *Reports* you can include private time; target and balance
+  stay work time. Exporting all data under *Options* always contains everything.
+- Private projects are **never sent to TMetric**. Other connections only get them if you switch that on for the
+  connection or the project.
+- When a project becomes private, its previous checkboxes are dropped. If entries are already at a destination, tikr
+  asks: **Remove there** or **Keep there**.
 
 ## Widget, quick settings tile and notification
 

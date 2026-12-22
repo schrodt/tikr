@@ -81,7 +81,10 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
                 onNext = { anchor = period.shift(1).from.toString() },
                 onLabelClick = { anchor = LocalDate.now(zone).toString() },
             )
-            val total = entries.sumOf { netSeconds(it, now) }
+            // Summen sind Arbeitszeit; Privates wird je Tag zusätzlich genannt (#63).
+            fun work(list: List<app.tikr.data.db.EntryWithDetails>) =
+                list.filter { it.project?.project?.isPrivate != true }.sumOf { netSeconds(it, now) }
+            val total = work(entries)
             Text(
                 pluralStringResource(R.plurals.entries_total, entries.size, Fmt.duration(total), entries.size),
                 style = MaterialTheme.typography.bodyMedium,
@@ -98,12 +101,17 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
             LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 byDay.forEach { (day, list) ->
                     item(key = "h$day") {
-                        val daySeconds = list.sumOf { netSeconds(it, now) }
+                        val daySeconds = work(list)
+                        val dayPrivate = list.sumOf { netSeconds(it, now) } - daySeconds
                         Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp)
                             .readAs("${Fmt.day(day)}, ${Fmt.spoken(daySeconds)}").heading()) {
                             Text(Fmt.day(day), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f),
                                 color = MaterialTheme.colorScheme.primary)
-                            Text(Fmt.duration(list.sumOf { netSeconds(it, now) }), fontWeight = FontWeight.SemiBold,
+                            if (dayPrivate > 0) {
+                                Text(stringResource(R.string.today_private, Fmt.duration(dayPrivate)) + "   ",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                            }
+                            Text(Fmt.duration(daySeconds), fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary)
                         }
                         HorizontalDivider()

@@ -63,6 +63,8 @@ data class ReportItem(
     val billable: Boolean,
     val hourlyRate: Double?,
     val tags: List<String> = emptyList(),
+    /** Privat (#63): zählt nie für Soll und Saldo. */
+    val isPrivate: Boolean = false,
 )
 
 data class GroupTotal(val key: String, val label: String, val seconds: Long, val amount: Double, val color: Long?)
@@ -83,6 +85,8 @@ data class Report(
     val targetToDateSeconds: Long,
     /** Ist bis einschließlich heute minus Soll bis heute; positiv = Überstunden. */
     val balanceSeconds: Long,
+    /** Private Zeit im Zeitraum, unabhängig davon, ob sie eingerechnet ist. */
+    val privateSeconds: Long = 0,
 )
 
 private class Acc(val label: String, val color: Long?) {
@@ -102,6 +106,8 @@ object Reports {
         workdays: Set<DayOfWeek>,
         today: LocalDate,
         nowMs: Long,
+        /** Private Zeit in Summen und Gruppen zeigen; Soll und Saldo bleiben reine Arbeitszeit. */
+        includePrivate: Boolean = false,
     ): Report {
         val perDay = mutableMapOf<LocalDate, Long>()
         val projects = linkedMapOf<String, Acc>()
@@ -110,6 +116,7 @@ object Reports {
         var total = 0L
         var billable = 0L
         var amount = 0.0
+        var private = 0L
 
         for (item in items) {
             // Eintrag wird dem Tag seines Beginns zugeordnet.
@@ -118,10 +125,14 @@ object Reports {
             val end = item.endMs ?: nowMs
             val seconds = maxOf(0L, (end - item.startMs) / 1000 - item.breakSeconds)
             val money = if (item.billable && item.hourlyRate != null) seconds / 3600.0 * item.hourlyRate else 0.0
+            if (item.isPrivate) {
+                private += seconds
+                if (!includePrivate) continue
+            }
             total += seconds
             if (item.billable) billable += seconds
             amount += money
-            perDay[date] = (perDay[date] ?: 0L) + seconds
+            if (!item.isPrivate) perDay[date] = (perDay[date] ?: 0L) + seconds
 
             fun add(map: MutableMap<String, Acc>, key: String, label: String, color: Long?) {
                 val acc = map.getOrPut(key) { Acc(label, color) }
@@ -160,6 +171,7 @@ object Reports {
             targetSeconds = target,
             targetToDateSeconds = targetToDate,
             balanceSeconds = workedToDate - targetToDate,
+            privateSeconds = private,
         )
     }
 }
