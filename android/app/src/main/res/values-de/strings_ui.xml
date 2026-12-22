@@ -190,4 +190,16 @@
     <string name="update_check_now">Jetzt prüfen</string>
     <string name="settings_decimal_hours">Zeiten als Dezimalstunden</string>
     <string name="settings_decimal_hours_hint">1,75 h statt 1:45 h</string>
+    <string name="remind_title">Erinnerungen</string>
+    <string name="remind_long">Noch eingestempelt nach langer Zeit</string>
+    <string name="remind_after">Nach</string>
+    <string name="remind_out">Ausstempeln vergessen</string>
+    <string name="remind_in">Einstempeln vergessen (Arbeitstage)</string>
+    <string name="remind_time">Uhrzeit: %1$s</string>
+    <string name="remind_hint">Android kann Erinnerungen um einige Minuten verzögern.</string>
+    <string name="remind_notif_out_title">Noch eingestempelt?</string>
+    <string name="remind_notif_out_text">Eingestempelt seit %1$s</string>
+    <string name="remind_notif_in_title">Einstempeln vergessen?</string>
+    <string name="remind_notif_in_text">Heute ist noch keine Zeit erfasst.</string>
+    <string name="remind_continue">Weiter</string>
 </resources>

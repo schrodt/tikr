@@ -190,4 +190,16 @@
     <string name="update_check_now">Nu controleren</string>
     <string name="settings_decimal_hours">Tijden in decimale uren</string>
     <string name="settings_decimal_hours_hint">1,75 h in plaats van 1:45 h</string>
+    <string name="remind_title">Herinneringen</string>
+    <string name="remind_long">Na lange tijd nog ingeklokt</string>
+    <string name="remind_after">Na</string>
+    <string name="remind_out">Uitklokken vergeten</string>
+    <string name="remind_in">Inklokken vergeten (werkdagen)</string>
+    <string name="remind_time">Tijd: %1$s</string>
+    <string name="remind_hint">Android kan herinneringen enkele minuten vertragen.</string>
+    <string name="remind_notif_out_title">Nog ingeklokt?</string>
+    <string name="remind_notif_out_text">Ingeklokt sinds %1$s</string>
+    <string name="remind_notif_in_title">Inklokken vergeten?</string>
+    <string name="remind_notif_in_text">Vandaag is nog geen tijd geregistreerd.</string>
+    <string name="remind_continue">Doorgaan</string>
 </resources>

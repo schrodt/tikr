@@ -83,6 +83,12 @@ class BackupService(
                 checkUpdates = s.checkUpdates,
                 updatePrereleases = s.updatePrereleases,
                 decimalHours = s.decimalHours,
+                remindLong = s.remindLong,
+                remindLongHours = s.remindLongHours,
+                remindClockOut = s.remindClockOut,
+                remindClockOutMinute = s.remindClockOutMinute,
+                remindClockIn = s.remindClockIn,
+                remindClockInMinute = s.remindClockInMinute,
             ),
             tmetric = withPending,
         )
@@ -152,6 +158,12 @@ class BackupService(
                     checkUpdates = s.checkUpdates ?: it.checkUpdates,
                     updatePrereleases = s.updatePrereleases ?: it.updatePrereleases,
                     decimalHours = s.decimalHours ?: it.decimalHours,
+                    remindLong = s.remindLong ?: it.remindLong,
+                    remindLongHours = s.remindLongHours ?: it.remindLongHours,
+                    remindClockOut = s.remindClockOut ?: it.remindClockOut,
+                    remindClockOutMinute = s.remindClockOutMinute ?: it.remindClockOutMinute,
+                    remindClockIn = s.remindClockIn ?: it.remindClockIn,
+                    remindClockInMinute = s.remindClockInMinute ?: it.remindClockInMinute,
                 )
             }
             if (s.language != getLanguage()) {

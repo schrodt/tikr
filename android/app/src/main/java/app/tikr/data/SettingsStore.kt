@@ -47,6 +47,15 @@ data class AppSettings(
     val updatePrereleases: Boolean = false,
     /** Dauern als Dezimalstunden (1,75 h) statt Stunden:Minuten (1:45 h). */
     val decimalHours: Boolean = false,
+    /** Erinnerung „Noch eingestempelt?“ nach dieser Anwesenheit. */
+    val remindLong: Boolean = false,
+    val remindLongHours: Int = 10,
+    /** Erinnerung zu einer Uhrzeit, wenn noch eingestempelt (Minuten seit Mitternacht). */
+    val remindClockOut: Boolean = false,
+    val remindClockOutMinute: Int = 18 * 60,
+    /** Erinnerung an Arbeitstagen, wenn noch nichts erfasst ist. */
+    val remindClockIn: Boolean = false,
+    val remindClockInMinute: Int = 9 * 60,
 )
 
 class SettingsStore(context: Context) {
@@ -81,6 +90,12 @@ class SettingsStore(context: Context) {
             checkUpdates = prefs.getBoolean("check_updates", true),
             updatePrereleases = prefs.getBoolean("update_prereleases", false),
             decimalHours = prefs.getBoolean("decimal_hours", false),
+            remindLong = prefs.getBoolean("remind_long", false),
+            remindLongHours = prefs.getInt("remind_long_hours", defaults.remindLongHours),
+            remindClockOut = prefs.getBoolean("remind_clock_out", false),
+            remindClockOutMinute = prefs.getInt("remind_clock_out_minute", defaults.remindClockOutMinute),
+            remindClockIn = prefs.getBoolean("remind_clock_in", false),
+            remindClockInMinute = prefs.getInt("remind_clock_in_minute", defaults.remindClockInMinute),
         )
     }
 
@@ -103,6 +118,12 @@ class SettingsStore(context: Context) {
             .putBoolean("check_updates", next.checkUpdates)
             .putBoolean("update_prereleases", next.updatePrereleases)
             .putBoolean("decimal_hours", next.decimalHours)
+            .putBoolean("remind_long", next.remindLong)
+            .putInt("remind_long_hours", next.remindLongHours)
+            .putBoolean("remind_clock_out", next.remindClockOut)
+            .putInt("remind_clock_out_minute", next.remindClockOutMinute)
+            .putBoolean("remind_clock_in", next.remindClockIn)
+            .putInt("remind_clock_in_minute", next.remindClockInMinute)
             .apply()
         DurationStyle.decimal = next.decimalHours
         state.value = next

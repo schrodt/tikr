@@ -196,4 +196,16 @@
     <string name="update_check_now">Verificar agora</string>
     <string name="settings_decimal_hours">Tempos em horas decimais</string>
     <string name="settings_decimal_hours_hint">1,75 h em vez de 1:45 h</string>
+    <string name="remind_title">Lembretes</string>
+    <string name="remind_long">Ainda registrado após muito tempo</string>
+    <string name="remind_after">Após</string>
+    <string name="remind_out">Esqueci de registrar a saída</string>
+    <string name="remind_in">Esqueci de registrar a entrada (dias úteis)</string>
+    <string name="remind_time">Horário: %1$s</string>
+    <string name="remind_hint">O Android pode atrasar os lembretes em alguns minutos.</string>
+    <string name="remind_notif_out_title">Ainda registrando?</string>
+    <string name="remind_notif_out_text">Registrando desde %1$s</string>
+    <string name="remind_notif_in_title">Esqueceu de registrar a entrada?</string>
+    <string name="remind_notif_in_text">Nenhum tempo registrado hoje.</string>
+    <string name="remind_continue">Continuar</string>
 </resources>

@@ -55,7 +55,9 @@ address and that the request comes from tikr; no data from the app is sent. You 
 ## Permissions
 
 - **Internet and network state:** for the connections above.
-- **Notifications:** the running timer and, if turned on, hints about connection problems.
+- **Notifications:** the running timer and, if turned on, hints about connection problems and reminders to clock
+  in or out.
+- **Run at startup:** to schedule enabled reminders again after a restart.
 - **Read calendar:** only if you select device calendars for working time suggestions. tikr only reads the selected
   calendars and never changes them.
 - **Vibration:** only if you turn it on under accessibility.

@@ -191,4 +191,16 @@
     <string name="update_check_now">Şimdi denetle</string>
     <string name="settings_decimal_hours">Süreler ondalık saat olarak</string>
     <string name="settings_decimal_hours_hint">1:45 h yerine 1,75 h</string>
+    <string name="remind_title">Hatırlatıcılar</string>
+    <string name="remind_long">Uzun süre sonra hâlâ giriş yapılmış</string>
+    <string name="remind_after">Süre</string>
+    <string name="remind_out">Çıkış yapmayı unutma</string>
+    <string name="remind_in">Giriş yapmayı unutma (iş günleri)</string>
+    <string name="remind_time">Saat: %1$s</string>
+    <string name="remind_hint">Android hatırlatıcıları birkaç dakika geciktirebilir.</string>
+    <string name="remind_notif_out_title">Hâlâ çalışıyor musunuz?</string>
+    <string name="remind_notif_out_text">%1$s saatinden beri giriş yapılmış</string>
+    <string name="remind_notif_in_title">Giriş yapmayı mı unuttunuz?</string>
+    <string name="remind_notif_in_text">Bugün henüz süre kaydedilmedi.</string>
+    <string name="remind_continue">Devam</string>
 </resources>

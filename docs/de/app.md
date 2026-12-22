@@ -148,6 +148,18 @@ dasselbe Problem kommt nur eine Benachrichtigung; ein Tipp darauf öffnet die Op
 genauen Zeiten berechnet und erst dann gerundet; gerundete Einzelwerte ergeben addiert deshalb nicht immer genau die
 Summe. Die laufende Uhr und die Eingabe von Zeiten bleiben unverändert. CSV enthält Stunden immer dezimal.
 
+**Erinnerungen:** Unter *Optionen → Arbeitszeit*, alle standardmäßig aus:
+
+- *Noch eingestempelt nach langer Zeit:* nach 4 bis 16 Stunden Anwesenheit (Pausen und Projektwechsel zählen mit).
+- *Ausstempeln vergessen:* zu einer Uhrzeit, wenn noch eingestempelt. Wer erst danach einstempelt, wird am nächsten
+  Tag erinnert.
+- *Einstempeln vergessen:* an Arbeitstagen zu einer Uhrzeit, wenn an dem Tag noch nichts erfasst ist. Urlaub und
+  Feiertage kennt tikr nicht.
+
+Die Benachrichtigung hat die Knöpfe *Gehen* und *Weiter* (in einer Stunde erneut erinnern) bzw. *Kommen*. Sie hat
+einen eigenen Kanal in den Android-Einstellungen. Android kann Erinnerungen um einige Minuten verzögern, im
+Energiesparmodus auch länger.
+
 **Sprache:** tikr gibt es auf Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch,
 Portugiesisch, Türkisch, Ukrainisch und Chinesisch (vereinfacht und traditionell). „Wie das Gerät“ folgt der
 Systemsprache. Ab Android 13 lässt sich die Sprache auch in den Android-Einstellungen der App wählen. Datums- und
