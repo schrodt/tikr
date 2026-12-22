@@ -20,7 +20,7 @@ den Download prüfen willst.
 
 ## Updates
 
-Lade die neue APK herunter und installiere sie über die vorhandene App. Deine Daten bleiben erhalten.
+Gibt es eine neue Version, zeigt tikr auf **Heute** einen Hinweis. Lade die neue APK herunter und installiere sie über die vorhandene App. Deine Daten bleiben erhalten.
 
 - **Versionen mit Bindestrich** wie `0.6.0-rc1` sind Vorabversionen zum Testen.
 - **Umstieg von 0.4.1 oder älter:** Diese Versionen hatten eine andere Paket-ID. tikr 0.4.2 und neuer wird deshalb
@@ -33,7 +33,7 @@ Unter **Optionen** (unten rechts) lohnt sich am Anfang ein Blick auf:
 
 | Bereich | Was du einstellst |
 |---|---|
-| **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen, Mindestdauer für Timer-Einträge |
+| **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen, Mindestdauer für Timer-Einträge, Erinnerungen, Tage ohne Soll |
 | **Verbindungen** | Nextcloud, TMetric und weitere Dienste anbinden (optional) |
 | **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung |
 | **Daten & Export** | Name auf Berichten (steht im PDF-Stundenzettel) |
@@ -47,6 +47,9 @@ Projekte brauchst du nur, wenn du Zeiten zuordnen oder abrechnen willst.
 1. Tippe unten auf **Projekte**.
 2. Lege unter **Kunden** bei Bedarf zuerst einen Kunden an.
 3. Lege unter **Projekte** mit **+** ein Projekt an: Name, Farbe, Kunde, Stundensatz und ob es abrechenbar ist.
+
+Mit dem Schalter **Privat** zählt die Zeit eines Projekts nicht als Arbeitszeit. Sind Verbindungen eingerichtet, legst
+du unter [Übertragen an](app.md#übertragen-an) fest, wohin seine Zeiten gehen.
 
 Arbeitest du mit TMetric, kannst du die Projekte auch [aus TMetric übernehmen](tmetric.md#projekte-übernehmen).
 
@@ -62,4 +65,4 @@ Arbeitest du mit TMetric, kannst du die Projekte auch [aus TMetric übernehmen](
 Vergessene Zeiten trägst du unter **Einträge** mit **+** nach.
 
 Wie es weitergeht, steht unter [App bedienen](app.md). Für die Anbindung anderer Dienste siehe
-[Nextcloud](nextcloud.md), [TMetric](tmetric.md), [Schnittstellen](interfaces.md) und [Server](server.md).
+[Nextcloud](nextcloud.md), [TMetric](tmetric.md), [Projektübersicht](overview.md), [Schnittstellen](interfaces.md) und [Server](server.md).

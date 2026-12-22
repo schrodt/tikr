@@ -77,6 +77,12 @@ domain/       Analyses, statutory breaks, timesheets
 timer/        Notification, home screen widget, quick settings tile
 nextcloud/    Login flow, CalDAV/WebDAV client, calendar integration, event suggestions, backup & sync
 tmetric/      TMetric client, sending, timer and entry import
+overview/     Project overview: load the list, send times
+calendars/    Events from device and CalDAV calendars
+backup/       Local backup as a file
+health/       Notices about connection problems
+update/       Check for new versions (foss only)
+premium/      Premium lock
 sync/         Data state (snapshot) and merging across devices
 i18n/         Language selection and translation helpers
 ```

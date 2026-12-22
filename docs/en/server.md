@@ -87,7 +87,8 @@ ZE_API_TOKEN=secret uvicorn app.main:app --host 0.0.0.0 --port 8000
 4. Tap **Test connection**: the app checks that a tikr server answers at the address and accepts the token, and shows
    the server version. Nothing is stored in the process. Then tap **Save**.
 
-You can add several servers, e.g. one for work and one for private use; each receives all events.
+You can add several servers, e.g. one for work and one for private use; each initially gets all
+projects except private ones. You choose which ones on the server page or [per project](app.md#send-to).
 **Open web interface** opens the server's page in the browser. Event filter, HMAC signature and custom headers of a
 saved server are under **Edit as webhook**. Webhooks that already pointed to `…/api/v1/events` appear under
 *Own server* automatically.

@@ -45,8 +45,9 @@ Jedes tikr-Projekt wird einem TMetric-Projekt zugeordnet, und zwar in dieser Rei
 **Projekte ohne Gegenstück** zeigt tikr in den TMetric-Einstellungen und in der Optionen-Übersicht an. Unter
 *Erweitert* legst du fest, was mit ihren Einträgen passiert:
 
-- **ohne Projekt übertragen** (Voreinstellung): Der Projektname steht vorn in der Notiz, oder
-- **nicht übertragen**, bis das Projekt zugeordnet ist. Einzelne Projekte sendet tikr trotzdem, wenn du sie im Projekt
+- **ohne Projekt übertragen** (Voreinstellung bei Verbindungen aus der Zeit vor 0.8.0): Der Projektname steht vorn in
+  der Notiz, oder
+- **nicht übertragen**, bis das Projekt zugeordnet ist (Voreinstellung bei neuen Verbindungen). Einzelne Projekte sendet tikr trotzdem, wenn du sie im Projekt
   unter [Übertragen an](app.md#übertragen-an) anhakst.
 
 **In TMetric archivierte Projekte:** Wird ein zugeordnetes Projekt in TMetric archiviert, lehnt TMetric alle Einträge
@@ -67,6 +68,8 @@ tikr legt in TMetric keine Projekte oder Kunden an. In vielen Firmenkonten dürf
 - Einträge mit Notiz, Tags (fehlende Tags legt TMetric an) und „abrechenbar“.
 - Welche Projekte an TMetric gehen, legst du je Projekt unter [Übertragen an](app.md#übertragen-an) fest, oder in
   der Projektzuordnung mit **Nicht übertragen**.
+- [Private Projekte](app.md#private-projekte) gehen nie an TMetric, geteilte Projekte aus der
+  [Projektübersicht](overview.md) nur, wenn du sie anhakst.
 - Beim Bearbeiten eines Eintrags weicht **An TMetric senden** davon ab. Steht der Schalter wieder auf dem Wert der
   Projektvorgabe, folgt der Eintrag wieder der Vorgabe. Nicht übertragene Einträge tragen in den Listen ein
   Wolken-Symbol.

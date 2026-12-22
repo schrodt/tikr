@@ -107,6 +107,8 @@ Backup und Geräteabgleich sind davon nicht betroffen und bleiben vollständig.
 
 ### Private Projekte
 
+<img src="../images/de/today-private.png" width="240" align="right" alt="Heute mit privater Zeit">
+
 Im Projekt-Dialog macht der Schalter **Privat** ein Projekt privat, etwa für Haus, Garten oder Ehrenamt.
 
 - Private Zeit zählt **nicht** zum Tagessoll, zu Überstunden oder zu gesetzlichen Pausen.
@@ -118,6 +120,8 @@ Im Projekt-Dialog macht der Schalter **Privat** ein Projekt privat, etwa für Ha
   beim Projekt einschaltest.
 - Wird ein Projekt privat, verfallen seine bisherigen Haken. Liegen Einträge schon in einem Ziel, fragt tikr:
   **Dort entfernen** oder **Dort belassen**.
+
+<br clear="right">
 
 ## Widget, Schnellkachel und Benachrichtigung
 
@@ -140,11 +144,11 @@ Die Übersicht zeigt zu jedem Bereich eine Zeile mit dem aktuellen Stand.
 
 | Bereich | Inhalt |
 |---|---|
-| **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen ergänzen (ArbZG § 4), Mindestdauer für Timer-Einträge |
-| **Verbindungen** | Nextcloud, TMetric, Kalender, eigener Server, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
+| **Arbeitszeit** | Sollstunden pro Woche, Arbeitstage, gesetzliche Pausen ergänzen (ArbZG § 4), Mindestdauer für Timer-Einträge, Erinnerungen, Tage ohne Soll |
+| **Verbindungen** | Nextcloud, TMetric, Kalender, eigener Server, Projektübersicht, Webhooks und Broadcasts, Steuerung durch andere Apps, „Verbindung hinzufügen“, Benachrichtigung bei anhaltenden Problemen |
 | **Darstellung** | Design (System, Hell, Dunkel), Systemfarben, Sprache, Benachrichtigung für den laufenden Timer, Dezimalstunden, Barrierefreiheit |
 | **Daten & Export** | alle Daten exportieren (CSV, JSON, iCal, PDF), Name auf Berichten, [lokales Backup](#lokales-backup) |
-| **Über tikr** | „tikr unterstützen“ (Ko-fi, GitHub Sponsors), „Neu in Version …“, Lizenz, Quellcode, Version und Geräte-ID |
+| **Über tikr** | „tikr unterstützen“ (Ko-fi, GitHub Sponsors), „Neu in Version …“, Lizenz, Quellcode, Version und Geräte-ID, [Suche nach Updates](#updates) |
 
 Unter **Verbindungen** stehen alle Anbindungen an andere Dienste:
 
@@ -154,9 +158,10 @@ Unter **Verbindungen** stehen alle Anbindungen an andere Dienste:
 | **TMetric** | Verbindung, Projektzuordnung, Timer und Einträge übernehmen → [TMetric](tmetric.md) |
 | **Kalender** | Termine als Arbeitszeit aus Gerätekalendern, CalDAV-Konten und Nextcloud → [Kalender](#kalender) |
 | **Eigener Server** | ein oder mehrere [tikr-Server](server.md) mit Adresse und Token, Verbindungstest, Weboberfläche öffnen |
+| **Projektübersicht** | geteilte Projekte laden und deren Zeiten senden, höchstens eine → [Projektübersicht](overview.md) |
 | **Webhooks und Broadcasts** | jede Schnittstelle mit Schalter und Stand, fehlgeschlagene Übertragungen erneut senden → [Schnittstellen](interfaces.md) |
 | **Steuerung durch andere Apps** | Befehlsliste und Token für Tasker & Co. → [Schnittstellen](interfaces.md#befehls-intents-rein) |
-| **Verbindung hinzufügen** | Auswahl: Nextcloud, TMetric, Kalender, Eigener Server, Webhook / REST, Android-Broadcast |
+| **Verbindung hinzufügen** | Auswahl: Nextcloud, TMetric, Kalender, Eigener Server, Webhook / REST, Android-Broadcast, Projektübersicht |
 
 Nextcloud und TMetric haben jeweils einen eingeklappten Bereich **Erweitert** für selten gebrauchte Einstellungen.
 
@@ -191,8 +196,8 @@ Summe. Die laufende Uhr und die Eingabe von Zeiten bleiben unverändert. CSV ent
 - *Noch eingestempelt nach langer Zeit:* nach 4 bis 16 Stunden Anwesenheit (Pausen und Projektwechsel zählen mit).
 - *Ausstempeln vergessen:* zu einer Uhrzeit, wenn noch eingestempelt. Wer erst danach einstempelt, wird am nächsten
   Tag erinnert.
-- *Einstempeln vergessen:* an Arbeitstagen zu einer Uhrzeit, wenn an dem Tag noch nichts erfasst ist. Urlaub und
-  Feiertage kennt tikr nicht.
+- *Einstempeln vergessen:* an Arbeitstagen zu einer Uhrzeit, wenn an dem Tag noch nichts erfasst ist. An
+  [Tagen ohne Soll](#heute) kommt keine Erinnerung.
 
 Die Benachrichtigung hat die Knöpfe *Gehen* und *Weiter* (in einer Stunde erneut erinnern) bzw. *Kommen*. Sie hat
 einen eigenen Kanal in den Android-Einstellungen. Android kann Erinnerungen um einige Minuten verzögern, im
@@ -219,7 +224,7 @@ Farben aus dem Hintergrundbild statt der tikr-Farben.
 - **Symbole:** Unabhängig von den Einstellungen zeigt tikr die Bedeutung immer zusätzlich als Symbol, z. B. ✓ im
   Ring bei erreichtem Tagesziel und ▲/▼ beim Saldo.
 
-Beide Einstellungen werden im lokalen Backup mitgesichert.
+Diese Einstellungen werden im lokalen Backup mitgesichert.
 
 **Bildschirmleser (TalkBack):** tikr liest Zeiten als Wörter vor („7 Stunden 5 Minuten“ statt „7:05 h“), fasst
 Zeilen zu einem Satz zusammen (z. B. Projekt, Zeitraum, Notiz und Dauer eines Eintrags), markiert Überschriften
@@ -272,13 +277,13 @@ auf ein neues Handy mit oder wechselst zwischen der GitHub- und einer späteren 
     Sicherheitsabfrage). Ein gerade laufender Timer bleibt erhalten. Ist der
     [Nextcloud-Abgleich](nextcloud.md#backup-und-abgleich) aktiv, können gelöschte Daten von dort zurückkommen.
   - **Einstellungen übernehmen** (Haken, voreingestellt): Sollstunden, Arbeitstage, Pausenregeln, Mindestdauer,
-    Design, Sprache und Name auf Berichten.
+    Erinnerungen, Darstellung samt Barrierefreiheit, Sprache, Update-Suche und Name auf Berichten.
 
 | Im Backup | Nicht im Backup |
 |---|---|
-| Kunden, Projekte, Tags, Einträge, Löschungen | Zugangsdaten (TMetric-Token, Nextcloud-App-Passwort, Webhook- und Befehls-Token) |
+| Kunden, Projekte, Tags, Einträge, Löschungen, Tage ohne Soll | Zugangsdaten (TMetric-Token, Nextcloud-App-Passwort, Webhook- und Befehls-Token) |
 | Zuordnungsregeln, übernommene und verworfene Terminvorschläge | ein laufender Timer – das Backup kann ja auch Wochen später eingespielt werden |
-| Einstellungen (siehe oben) | Verbindungen selbst: Nextcloud, TMetric und Webhooks richtest du neu ein |
+| Einstellungen (siehe oben) | Verbindungen selbst: Nextcloud, TMetric, Projektübersicht und Webhooks richtest du neu ein |
 | Verknüpfungen zu TMetric und die TMetric-Projektzuordnung | Geräte-ID, Warteschlange der Übertragungen |
 
 **Keine doppelten Einträge:** Eingespielte Einträge werden nicht an TMetric, Webhooks oder den Kalender gesendet.

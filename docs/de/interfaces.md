@@ -8,12 +8,12 @@ Die App hat drei Wege nach außen und einen Weg nach innen:
 |---|---|---|
 | raus | **Webhook / REST** | Jedes Ereignis per HTTP an eine URL: eigener Server, n8n, Make, Zapier, Home Assistant, Tool-APIs |
 | raus | **Android-Broadcast** | Ereignisse an Apps auf dem Gerät (Tasker, Automate, MacroDroid) |
-| raus | **Nextcloud, TMetric** | eigene Seiten: [Nextcloud](nextcloud.md), [TMetric](tmetric.md) |
+| raus | **Nextcloud, TMetric, Projektübersicht** | eigene Seiten: [Nextcloud](nextcloud.md), [TMetric](tmetric.md), [Projektübersicht](overview.md) |
 | raus | **Export** | CSV, JSON oder iCal über das Teilen-Menü oder als Datei |
 | rein | **Befehls-Intents** | Andere Apps starten oder stoppen den Timer oder legen Einträge an |
 
 Webhooks und Broadcasts legst du unter *Optionen → Verbindungen → Verbindung hinzufügen* an. Es können beliebig viele parallel aktiv sein,
-jede mit eigenem Ereignisfilter. Den [tikr-Server](server.md) richtest du unter *Optionen → Verbindungen → Eigener Server* ein.
+jede mit eigenem Ereignisfilter und eigener [Projektauswahl](app.md#übertragen-an). Den [tikr-Server](server.md) richtest du unter *Optionen → Verbindungen → Eigener Server* ein.
 
 ## Zuverlässigkeit
 
@@ -76,7 +76,8 @@ Jede Änderung an einem Eintrag schreibt in derselben Datenbanktransaktion ein E
   (beim Ausstempeln ggf. auf die gesetzliche Mindestpause aufgefüllt).
 - `breaks` listet die gestempelten Pausen mit Beginn und Ende. Pausen ohne Uhrzeit (von Hand eingetragen oder
   gesetzlich aufgefüllt) zählen nur in `break_seconds`; die Liste kann deshalb kürzer sein oder leer.
-- Bei `entry.deleted` enthält `entry` den letzten Stand vor dem Löschen.
+- Bei `entry.deleted` enthält `entry` den letzten Stand vor dem Löschen. Das Ereignis kommt auch, wenn der Eintrag in
+  tikr noch besteht, aber nicht mehr an dieses Ziel gehen soll; dann fehlen Projekt, Notiz und Tags.
 - `duration_seconds` ist die Nettozeit (ohne Pause); `null`, solange der Timer läuft (`end` ist dann `null`).
 - `updated_at` eignet sich für „letzter Stand gewinnt“, falls Ereignisse in anderer Reihenfolge ankommen.
 - `project.external_ref` ist ein frei pflegbares Feld je Projekt, z. B. Ticketnummer, Kostenstelle oder die

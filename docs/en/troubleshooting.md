@@ -23,6 +23,18 @@ as an issue in the repository.
 Older versions did not allow connections without HTTPS. Since 0.5.1, `http://` addresses work; update the
 app.
 
+**After moving to a new phone, the connections no longer send anything.**
+For security reasons, credentials are neither in the Android backup nor in the local backup. Enter the tokens, HMAC
+secrets and custom headers of your connections again and sign in to Nextcloud again.
+
+**A webhook reports a redirect.**
+The address redirects, and your times would get lost on the way. Enter the new address from the message – often only
+`https://` is missing – and resend the failed transfers.
+
+**A project's times do not reach a connection.**
+Check the boxes under [Send to](app.md#send-to) in the project. Private projects never go to TMetric, and to other
+connections only if you switch that on.
+
 ## Nextcloud
 
 **No suggestions come from the calendar.**
@@ -61,7 +73,7 @@ An image older than 0.5.3 is running. See [Updates](server.md#updates).
 TrueNAS assigns this number to custom apps. `/health` and the web interface show the actual version.
 
 **`latest` does not bring a new version.**
-Docker does not download an existing image again. Use a fixed version or set `pull_policy: always`, see
+`latest` only points to final versions, not to pre-releases. Docker also does not download an existing image again. Use a fixed version or set `pull_policy: always`, see
 [Updates](server.md#updates).
 
 **The image cannot be downloaded (“denied” or “unauthorized”).**

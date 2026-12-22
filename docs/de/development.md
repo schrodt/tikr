@@ -77,6 +77,12 @@ domain/       Auswertungen, gesetzliche Pausen, Stundenzettel
 timer/        Benachrichtigung, Homescreen-Widget, Schnellkachel
 nextcloud/    Login-Flow, CalDAV-/WebDAV-Client, Kalender-Schnittstelle, Terminvorschläge, Backup & Abgleich
 tmetric/      TMetric-Client, Übertragung, Timer- und Einträge-Übernahme
+overview/     Projektübersicht: Liste laden, Zeiten senden
+calendars/    Termine aus Geräte- und CalDAV-Kalendern
+backup/       lokales Backup als Datei
+health/       Hinweise auf Verbindungsprobleme
+update/       Suche nach neuen Versionen (nur foss)
+premium/      Premium-Sperre
 sync/         Datenstand (Snapshot) und Zusammenführen mehrerer Geräte
 i18n/         Sprachwahl und Übersetzungshilfen
 ```
