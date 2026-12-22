@@ -1,0 +1,48 @@
+# Tests des Servers. Für Pull Requests nur, wenn sich der Server ändert; sonst wie ci.yml.
+name: Server-Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/server-tests.yml"
+  schedule:
+    - cron: "47 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Neuer Push in denselben Pull Request: den überholten Lauf abbrechen.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    if: >-
+      (github.event_name != 'push' || github.repository != 'schrodt/tikr-dev') &&
+      (github.event_name != 'schedule' || github.repository == 'schrodt/tikr-dev')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      # Klonen per git statt actions/checkout: das Repository nutzt SHA-256-Objekte, und git clone
+      # erkennt das Format selbst. Die Server-Adresse kommt aus dem Kontext (GitHub oder Gitea).
+      - name: Code holen
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+        run: |
+          git clone --depth 1 "${SERVER/:\/\//://x-access-token:${TOKEN}@}/${{ github.repository }}.git" src
+          git -C src fetch --depth 1 origin "${{ github.sha }}" && git -C src checkout --quiet "${{ github.sha }}"
+          shopt -s dotglob && mv src/* . && rmdir src
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
