@@ -445,12 +445,12 @@ fun SettingsSectionScreen(
                                 Text(format.label, Modifier.weight(1f))
                                 OutlinedButton(onClick = {
                                     scope.launch {
-                                        ExportActions.share(context, container.exporter.render(format, null, null), format, "tikr")
+                                        ExportActions.share(context, container.exporter.render(format, null, null, includePrivate = true), format, "tikr")
                                     }
                                 }) { Icon(Icons.Default.Share, stringResource(R.string.export_share)) }
                                 OutlinedButton(onClick = {
                                     scope.launch {
-                                        pendingSave = format to container.exporter.render(format, null, null)
+                                        pendingSave = format to container.exporter.render(format, null, null, includePrivate = true)
                                         saveLauncher.launch("tikr.${format.extension}")
                                     }
                                 }) { Icon(Icons.Default.Save, stringResource(R.string.common_save)) }

@@ -2,6 +2,9 @@
 
 package app.tikr.ui
 
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -68,6 +71,7 @@ fun ReportsScreen() {
     var kind by rememberSaveable { mutableStateOf(PeriodKind.WEEK) }
     var anchor by rememberSaveable { mutableStateOf(LocalDate.now(zone).toString()) }
     var group by rememberSaveable { mutableStateOf(0) }
+    var includePrivate by rememberSaveable { mutableStateOf(false) }
     val period = Period.of(kind, LocalDate.parse(anchor))
     val entries by remember(period) { repo.observeRange(period.startMs(zone), period.endMs(zone)) }
         .collectAsStateWithLifecycle(emptyList())
@@ -86,6 +90,7 @@ fun ReportsScreen() {
                 billable = it.entry.billable,
                 hourlyRate = it.project?.project?.hourlyRate,
                 tags = it.tags.map { t -> t.name },
+                isPrivate = it.project?.project?.isPrivate == true,
             )
         },
         period = period,
@@ -93,6 +98,7 @@ fun ReportsScreen() {
         workdays = settings.workdays,
         today = LocalDate.now(zone),
         nowMs = System.currentTimeMillis(),
+        includePrivate = includePrivate,
     )
 
     var pendingSave by remember { mutableStateOf<Pair<ExportFormat, ByteArray>?>(null) }
@@ -124,6 +130,20 @@ fun ReportsScreen() {
                 onNext = { anchor = period.shift(1).from.toString() },
                 onLabelClick = { anchor = LocalDate.now(zone).toString() },
             )
+
+            if (report.privateSeconds > 0 || includePrivate) {
+                Row(
+                    Modifier.fillMaxWidth().toggleable(includePrivate, role = Role.Switch) { includePrivate = it },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.reports_include_private))
+                        Text(stringResource(R.string.today_private, Fmt.duration(report.privateSeconds)),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                    }
+                    Switch(includePrivate, onCheckedChange = null)
+                }
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatCard(stringResource(R.string.reports_actual), Fmt.duration(report.totalSeconds), Modifier.weight(1f),
@@ -203,13 +223,13 @@ fun ReportsScreen() {
                     Text(format.label, Modifier.weight(1f))
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val content = container.exporter.render(format, period.from, period.to)
+                            val content = container.exporter.render(format, period.from, period.to, includePrivate)
                             ExportActions.share(context, content, format, baseName)
                         }
                     }) { Icon(Icons.Default.Share, format.label + ": " + stringResource(R.string.export_share)) }
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val content = container.exporter.render(format, period.from, period.to)
+                            val content = container.exporter.render(format, period.from, period.to, includePrivate)
                             pendingSave = format to content
                             saveLauncher.launch("$baseName.${format.extension}")
                         }

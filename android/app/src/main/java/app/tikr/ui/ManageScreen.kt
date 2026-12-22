@@ -2,6 +2,7 @@
 
 package app.tikr.ui
 
+import androidx.compose.foundation.selection.toggleable
 import app.tikr.integration.Targets
 import app.tikr.integration.TargetStep
 import app.tikr.data.db.ConnectorEntity
@@ -144,6 +145,7 @@ fun ManageScreen() {
                             ListRow(
                                 title = if (p.project.archived) stringResource(R.string.manage_archived_suffix, p.project.name) else p.project.name,
                                 subtitle = listOfNotNull(
+                                    if (p.project.isPrivate) stringResource(R.string.label_private_short) else null,
                                     p.client?.name,
                                     p.project.hourlyRate?.let { Fmt.money(it) + "/h" },
                                     if (p.project.billable) stringResource(R.string.manage_billable_lower) else null,
@@ -262,6 +264,11 @@ internal fun ProjectDialog(
     // Neue Projekte bekommen schon beim Anlegen eine ID, damit die Vorgaben der Verbindungen gelten.
     val projectId = remember { project.id.ifEmpty { java.util.UUID.randomUUID().toString() } }
     var targetChoices by remember { mutableStateOf(emptyMap<String, Boolean>()) }
+    var private by remember { mutableStateOf(project.isPrivate) }
+    val allProjects by container.repository.observeProjects().collectAsStateWithLifecycle(emptyList())
+    // Projektangaben, wie sie nach dem Speichern gelten.
+    fun edited() = project.copy(id = projectId, isPrivate = private, externalRef = ref.trim().ifEmpty { null })
+    fun directory() = Targets.directory(allProjects.map { it.project }.filter { it.id != projectId } + edited(), connectors)
     var pending by remember { mutableStateOf<Pair<List<ConnectorEntity>, List<TargetStep>>?>(null) }
     val scope = rememberCoroutineScope()
     // Projekt ohne Gegenstück in TMetric, während solche nicht übertragen werden: Haken leer, bis man ihn setzt.
@@ -270,11 +277,13 @@ internal fun ProjectDialog(
         app.tikr.tmetric.TMetricConnector.matchProject(name, clients.firstOrNull { it.id == clientId }?.name, tmetricRemote) == null &&
         ref.trim().removePrefix("tmetric:").toLongOrNull() == null
     fun isTMetric(c: ConnectorEntity) = c.type == app.tikr.integration.ConnectorType.TMETRIC.name
+    // Wird das Projekt privat, verfallen die bisherigen Einzelhaken.
+    fun base(c: ConnectorEntity) = if (private && !project.isPrivate) Targets.withoutChoice(c, projectId) else c
     fun checked(c: ConnectorEntity) =
-        targetChoices[c.id] ?: (Targets.includesProject(c, projectId) && !(noCounterpart && isTMetric(c)))
+        targetChoices[c.id] ?: (Targets.includesProject(base(c), projectId, directory()) && !(noCounterpart && isTMetric(c)))
     // Die bewusste Wahl merkt sich auch, dass trotz fehlendem Gegenstück gesendet werden soll.
     fun chosen(c: ConnectorEntity): ConnectorEntity {
-        val next = Targets.withProject(c, projectId, checked(c))
+        val next = Targets.withProject(base(c), projectId, checked(c), directory())
         val own = targetChoices[c.id] ?: return next
         return Targets.withoutCounterpart(next, projectId, own && tmetric?.sendUnmatched == false)
     }
@@ -299,6 +308,7 @@ internal fun ProjectDialog(
                 billable = billable,
                 archived = archived,
                 externalRef = ref.trim().ifEmpty { null },
+                isPrivate = private,
             ),
         )
         onDismiss()
@@ -341,7 +351,17 @@ internal fun ProjectDialog(
                 )
                 OutlinedTextField(ref, { ref = it }, label = { Text(stringResource(R.string.manage_external_ref)) }, singleLine = true,
                     supportingText = { Text(stringResource(R.string.manage_external_ref_hint)) })
-                if (tmetric != null && tmetricRemote != null) {
+                Row(Modifier.fillMaxWidth().toggleable(private, role = androidx.compose.ui.semantics.Role.Switch) { private = it },
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.project_private))
+                        Text(stringResource(R.string.project_private_hint), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.outline)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Switch(private, onCheckedChange = null)
+                }
+                if (tmetric != null && tmetricRemote != null && !private) {
                     val clientName = clients.firstOrNull { it.id == clientId }?.name
                     val auto = app.tikr.tmetric.TMetricConnector.matchProject(name, clientName, tmetricRemote)
                     val autoLabel = auto?.let { stringResource(R.string.manage_tmetric_auto, it.name) }
@@ -365,7 +385,9 @@ internal fun ProjectDialog(
                         onSelect = { tmetricChoice = it },
                     )
                 }
-                ProjectTargets(connectors, ::checked) { c, on -> targetChoices = targetChoices + (c.id to on) }
+                ProjectTargets(connectors.filter { !(private && Targets.neverPrivate(it)) }, ::checked) { c, on ->
+                    targetChoices = targetChoices + (c.id to on)
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.common_billable), Modifier.weight(1f))
                     Switch(billable, { billable = it })
@@ -387,8 +409,11 @@ internal fun ProjectDialog(
                 onClick = {
                     scope.launch {
                         val changed = connectors.mapNotNull { c -> chosen(c).takeIf { it != c } }
-                        val steps = changed.flatMap { next ->
-                            container.repository.planTargetChange(connectors.first { it.id == next.id }, next)
+                        // Auch ohne geänderte Einstellung kann „privat“ ändern, was ein Ziel bekommt.
+                        val affected = if (private != project.isPrivate) connectors.filter { it.enabled } else changed
+                        val steps = affected.flatMap { c ->
+                            val old = connectors.first { it.id == c.id }
+                            container.repository.planTargetChange(old, changed.firstOrNull { it.id == c.id } ?: old, directory())
                         }
                         if (steps.isEmpty()) save(changed, emptyList()) else pending = changed to steps
                     }

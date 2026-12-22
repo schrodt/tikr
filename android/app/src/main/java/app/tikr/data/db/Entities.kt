@@ -45,6 +45,8 @@ data class ProjectEntity(
     /** Frei wählbare Kennung im Zielsystem (z. B. Jira-Ticket, Kostenstelle). */
     val externalRef: String? = null,
     @ColumnInfo(defaultValue = "0") val updatedAt: Long = 0,
+    /** Privat (#63): zählt nicht als Arbeitszeit und geht nie an TMetric. */
+    @ColumnInfo(defaultValue = "0") val isPrivate: Boolean = false,
 )
 
 @Serializable

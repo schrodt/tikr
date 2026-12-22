@@ -314,7 +314,8 @@ fun rememberTMetricConfig(): TMetricConfig? {
             runCatching { app.tikr.integration.PayloadJson.decodeFromString(TMetricConfig.serializer(), it.configJson) }.getOrNull()
         }?.let { config ->
             // Für die Anzeige zählen auch Projekte als ausgeschlossen, die nach der Vorgabe nicht gewählt sind.
-            val off = projects.map { it.project.id }.filter { !app.tikr.integration.Targets.includesProject(connector, it) }
+            val directory = app.tikr.integration.Targets.directory(projects.map { it.project }, connectors)
+            val off = projects.map { it.project.id }.filter { !app.tikr.integration.Targets.includesProject(connector, it, directory) }
             config.copy(excludedProjects = config.excludedProjects + off)
                 .withUnmatched(projects, TMetricProjectCache.get(context, config.accountId))
         }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_private">Privé</string>
+    <string name="project_private_hint">Telt niet als werktijd en gaat nooit naar TMetric.</string>
+    <string name="label_private_short">privé</string>
+    <string name="today_private">Privé %1$s</string>
+    <string name="today_private_since">Privé sinds %1$s · %2$s</string>
+    <string name="target_kind_own">Zelf aangemaakte projecten</string>
+    <string name="target_kind_tmetric">Projecten uit TMetric</string>
+    <string name="target_kind_private">Privéprojecten</string>
+    <string name="reports_include_private">Privétijd meenemen</string>
+</resources>

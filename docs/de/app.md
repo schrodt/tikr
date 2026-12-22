@@ -84,16 +84,35 @@ alle vorkommen. Beim Wechsel des Reiters wird die Suche geleert.
 ### Übertragen an
 
 Sind Verbindungen eingerichtet (TMetric, eigener Server, Webhook, Broadcast, Nextcloud-Kalender), steht im
-Projekt-Dialog **Übertragen an** mit einem Haken je eingeschalteter Verbindung. Ohne Änderung geht alles an alle.
+Projekt-Dialog **Übertragen an** mit einem Haken je eingeschalteter Verbindung. Ohne Änderung bekommen eigener
+Server, Kalender, Webhooks und Broadcasts alle Projekte außer den privaten.
 
 - **Abwählen:** Liegen dort möglicherweise schon Einträge, fragt tikr: **Dort entfernen** oder **Dort belassen**.
   Belassene Einträge fasst tikr dort nicht mehr an. Webhooks und Broadcasts können nichts löschen; tikr meldet
   dorthin nur, dass die Einträge gelöscht wurden.
 - **Anwählen:** **Nur künftige** oder **Auch vorhandene**.
-- **Je Verbindung** (auf ihrer Einstellungsseite): ob neue Projekte und Einträge ohne Projekt übertragen werden.
+- **Je Verbindung** (auf ihrer Einstellungsseite): welche Projekte sie ohne eigenen Haken bekommt – selbst
+  angelegte, Projekte aus TMetric, private (Standard aus) und Einträge ohne Projekt. Bei TMetric selbst: ob neue
+  Projekte übertragen werden.
+- **TMetric:** Eine neu eingerichtete Verbindung sendet nur Projekte, die es auch in TMetric gibt, und Einträge ohne
+  Projekt. Vorhandene Verbindungen bleiben, wie sie sind.
 - **Je Eintrag:** Beim Bearbeiten kannst du von der Projektvorgabe abweichen.
 
 Backup und Geräteabgleich sind davon nicht betroffen und bleiben vollständig.
+
+### Private Projekte
+
+Im Projekt-Dialog macht der Schalter **Privat** ein Projekt privat, etwa für Haus, Garten oder Ehrenamt.
+
+- Private Zeit zählt **nicht** zum Tagessoll, zu Überstunden oder zu gesetzlichen Pausen.
+- **Heute** zeigt sie als dünnen inneren Ring und als Zeile darunter. Während sie läuft, bleibt die große Zahl die
+  Arbeitszeit.
+- **Berichte, PDF und Exporte** zeigen nur Arbeitszeit. Unter *Berichte* kannst du private Zeit einbeziehen; Soll und
+  Saldo bleiben reine Arbeitszeit. Der Export aller Daten unter *Optionen* enthält immer alles.
+- Private Projekte gehen **nie an TMetric**. Andere Verbindungen bekommen sie nur, wenn du es bei der Verbindung oder
+  beim Projekt einschaltest.
+- Wird ein Projekt privat, verfallen seine bisherigen Haken. Liegen Einträge schon in einem Ziel, fragt tikr:
+  **Dort entfernen** oder **Dort belassen**.
 
 ## Widget, Schnellkachel und Benachrichtigung
 

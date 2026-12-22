@@ -16,7 +16,13 @@ import java.time.ZoneId
 class ExportService(private val repo: TimeRepository, private val settings: SettingsStore) {
 
     /** @param from/to inklusive; null = alle Daten. */
-    suspend fun render(format: ExportFormat, from: LocalDate?, to: LocalDate?): ByteArray = withContext(Dispatchers.IO) {
+    suspend fun render(
+        format: ExportFormat,
+        from: LocalDate?,
+        to: LocalDate?,
+        /** Private Zeit (#63) mit ausgeben; sonst nur Arbeitszeit. */
+        includePrivate: Boolean = false,
+    ): ByteArray = withContext(Dispatchers.IO) {
         val zone = ZoneId.systemDefault()
         val details = if (from != null && to != null) {
             repo.getRange(from.atStartOfDay(zone).toInstant().toEpochMilli(),
@@ -24,7 +30,7 @@ class ExportService(private val repo: TimeRepository, private val settings: Sett
         } else {
             repo.getAll()
         }
-        val entries = details.map(EventMapper::toEntryDto)
+        val entries = details.filter { includePrivate || it.project?.project?.isPrivate != true }.map(EventMapper::toEntryDto)
             .filter { e -> (from == null || LocalDate.parse(e.localDate) >= from) && (to == null || LocalDate.parse(e.localDate) <= to) }
         when (format) {
             ExportFormat.PDF -> {
@@ -32,7 +38,8 @@ class ExportService(private val repo: TimeRepository, private val settings: Sett
                 val start = from ?: dates.minOrNull() ?: LocalDate.now(zone)
                 val end = to ?: dates.maxOrNull() ?: start
                 val s = settings.current
-                val sheet = Timesheet.build(entries, start, end, s.weeklyTargetMinutes, s.workdays)
+                val privateIds = details.filter { it.project?.project?.isPrivate == true }.map { it.entry.id }.toSet()
+                val sheet = Timesheet.build(entries, start, end, s.weeklyTargetMinutes, s.workdays, privateIds = privateIds)
                 PdfReport.render(sheet, s.reportName, title(start, end))
             }
             else -> Exporters.export(format, entries).toByteArray(Charsets.UTF_8)

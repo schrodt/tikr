@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tikr.R
 import app.tikr.data.db.ConnectorEntity
 import app.tikr.integration.ConnectorType
+import app.tikr.integration.ProjectOrigin
 import app.tikr.integration.TargetStep
 import app.tikr.integration.Targets
 import kotlinx.coroutines.launch
@@ -114,17 +115,35 @@ fun ConnectionProjectDefaults(connectorId: String) {
     val connector = connectors.firstOrNull { it.id == connectorId } ?: return
     var pending by remember { mutableStateOf<Pair<ConnectorEntity, List<TargetStep>>?>(null) }
 
-    Column {
-        DefaultSwitch(stringResource(R.string.target_new_projects), Targets.rules(connector).newProjects) { on ->
-            scope.launch { repo.saveConnector(Targets.withNewProjects(connector, on, projects.map { it.project.id })) }
+    fun change(next: ConnectorEntity) {
+        scope.launch {
+            val steps = repo.planTargetChange(connector, next)
+            if (steps.isEmpty()) repo.applyTargetChange(listOf(next)) else pending = next to steps
         }
-        if (connector.type != ConnectorType.TMETRIC.name) {
-            DefaultSwitch(stringResource(R.string.target_without_project), Targets.includesProject(connector, null)) { on ->
-                scope.launch {
-                    val next = Targets.withProject(connector, null, on)
-                    val steps = repo.planTargetChange(connector, next)
-                    if (steps.isEmpty()) repo.applyTargetChange(listOf(next)) else pending = next to steps
+    }
+    val rules = Targets.rules(connector)
+
+    Column {
+        if (connector.type == ConnectorType.TMETRIC.name) {
+            // TMetric ist eine Quelle mit eigener Projektliste; private Projekte gehen nie dorthin.
+            DefaultSwitch(stringResource(R.string.target_new_projects), rules.newProjects) { on ->
+                val directory = Targets.directory(projects.map { it.project }, connectors)
+                scope.launch { repo.saveConnector(Targets.withNewProjects(connector, on, projects.map { it.project.id }, directory)) }
+            }
+        } else {
+            DefaultSwitch(stringResource(R.string.target_kind_own), Targets.kindDefault(rules, ProjectOrigin.OWN)) { on ->
+                change(Targets.withRules(connector, rules.copy(own = on)))
+            }
+            if (connectors.any { it.enabled && it.type == ConnectorType.TMETRIC.name }) {
+                DefaultSwitch(stringResource(R.string.target_kind_tmetric), Targets.kindDefault(rules, ProjectOrigin.TMETRIC)) { on ->
+                    change(Targets.withRules(connector, rules.copy(fromTMetric = on)))
                 }
+            }
+            DefaultSwitch(stringResource(R.string.target_kind_private), rules.privateProjects) { on ->
+                change(Targets.withRules(connector, rules.copy(privateProjects = on)))
+            }
+            DefaultSwitch(stringResource(R.string.target_without_project), Targets.includesProject(connector, null)) { on ->
+                change(Targets.withProject(connector, null, on))
             }
         }
     }
