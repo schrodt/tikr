@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">Panoramica progetti</string>
+    <string name="conn_type_overview_desc">Carica i progetti condivisi da un elenco e vi invia solo il loro tempo.</string>
+    <string name="overview_url">Indirizzo</string>
+    <string name="overview_url_hint">HTTPS; tikr aggiunge /projects e /events</string>
+    <string name="overview_token">Token di accesso</string>
+    <string name="overview_person">Persona</string>
+    <string name="overview_person_hint">ad es. il nome utente Nextcloud; inviato con ogni voce. Senza non viene inviato nulla.</string>
+    <string name="overview_error_https">La panoramica progetti richiede un indirizzo https://.</string>
+    <string name="overview_error_format">L’elenco dei progetti ha un formato sconosciuto.</string>
+    <string name="overview_error_person">Inserisci una persona nelle impostazioni della panoramica progetti.</string>
+    <string name="overview_line">Posizione d’ordine</string>
+    <string name="overview_no_line">Nessuna posizione</string>
+    <string name="overview_type">Tipo di tempo</string>
+    <string name="overview_shared_hint">Progetto condiviso dalla panoramica progetti. Nome e cliente si gestiscono lì.</string>
+    <string name="overview_shared_label">Condiviso %1$s</string>
+    <string name="target_kind_overview">Progetti condivisi</string>
+</resources>

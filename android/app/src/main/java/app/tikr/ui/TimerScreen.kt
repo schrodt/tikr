@@ -254,6 +254,9 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                             }
                             Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.outline)
                         }
+                        OverviewFields(r.project?.project, r.entry.orderLine, r.entry.timeType) { line, type ->
+                            scope.launch { repo.setOverviewFields(r.entry.id, line, type) }
+                        }
                     }
 
                     // Aktionen

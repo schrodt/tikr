@@ -97,6 +97,10 @@ data class TimeEntryEntity(
      * Verbindungs-ID → übertragen.
      */
     @ColumnInfo(defaultValue = "{}") val targetOverrides: Map<String, Boolean> = emptyMap(),
+    /** Auftragsposition (#59), Kennung aus der Projektübersicht. */
+    val orderLine: String? = null,
+    /** Art der Zeit (#60), Kennung aus der Projektübersicht. */
+    val timeType: String? = null,
 )
 
 /** Eine Pause mit Uhrzeit (Epoch-Millisekunden). */

@@ -178,6 +178,9 @@ interface IntegrationDao {
     )
     suspend fun retryFailed(now: Long)
 
+    @Query("UPDATE deliveries SET nextAttemptAt = :now, attempts = 0 WHERE connectorId = :connectorId AND status = 'PENDING'")
+    suspend fun retryPending(connectorId: String, now: Long)
+
     @Query(
         """SELECT connectorId,
              SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END) AS pending,

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">Resumen de proyectos</string>
+    <string name="conn_type_overview_desc">Carga proyectos compartidos de una lista y solo envía allí su tiempo.</string>
+    <string name="overview_url">Dirección</string>
+    <string name="overview_url_hint">HTTPS; tikr añade /projects y /events</string>
+    <string name="overview_token">Token de acceso</string>
+    <string name="overview_person">Persona</string>
+    <string name="overview_person_hint">p. ej. tu usuario de Nextcloud; se envía con cada entrada. Sin él no se envía nada.</string>
+    <string name="overview_error_https">El resumen de proyectos necesita una dirección https://.</string>
+    <string name="overview_error_format">La lista de proyectos tiene un formato desconocido.</string>
+    <string name="overview_error_person">Indica una persona en los ajustes del resumen de proyectos.</string>
+    <string name="overview_line">Partida del pedido</string>
+    <string name="overview_no_line">Sin partida</string>
+    <string name="overview_type">Tipo de tiempo</string>
+    <string name="overview_shared_hint">Proyecto compartido del resumen de proyectos. Allí se mantienen nombre y cliente.</string>
+    <string name="overview_shared_label">Compartido %1$s</string>
+    <string name="target_kind_overview">Proyectos compartidos</string>
+</resources>

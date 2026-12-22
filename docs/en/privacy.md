@@ -40,6 +40,7 @@ Only when you set up a connection does tikr send data directly to that service:
 |---|---|---|
 | Nextcloud | time entries as calendar events, reports as files, backup and sync data; reading the selected calendars | your Nextcloud |
 | Calendars (CalDAV) | reading the selected calendars only | your CalDAV provider |
+| Project overview | time entries of shared projects with note and person identifier; reading the project list | the address you entered |
 | TMetric | time entries and running timers; reading projects, entries and timers | TMetric (Devart) |
 | Webhooks and own server | events about time entries including project, note, tags and device ID | the address you entered |
 

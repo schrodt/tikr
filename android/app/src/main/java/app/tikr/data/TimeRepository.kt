@@ -60,6 +60,10 @@ data class EntryDraft(
     val breaks: List<BreakPeriod>? = null,
     /** Abweichungen je Verbindung außer TMetric; null = bisherige behalten. */
     val targetOverrides: Map<String, Boolean>? = null,
+    /** Position und Art (#59, #60) ausdrücklich setzen. */
+    val orderLine: String? = null,
+    val timeType: String? = null,
+    val setOverview: Boolean = false,
 )
 
 /**
@@ -73,6 +77,8 @@ class TimeRepository(
     private val appVersion: String,
     private val onEventsQueued: () -> Unit,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Zuletzt geladene Liste der Projektübersicht, für Position und Art. */
+    private val overviewList: () -> app.tikr.overview.OverviewList? = { null },
 ) {
     private val catalog = db.catalogDao()
     private val entries = db.entryDao()
@@ -121,6 +127,7 @@ class TimeRepository(
         val queued = db.withTransaction {
             val q = stopRunningInTx(start, now)
             val project = projectId?.let { catalog.findProject(it) }
+            val (orderLine, timeType) = overviewFields(project, null, null)
             entries.upsert(
                 TimeEntryEntity(
                     id = id,
@@ -133,6 +140,8 @@ class TimeRepository(
                     createdAt = now,
                     updatedAt = now,
                     sendToTMetric = sendToTMetric,
+                    orderLine = orderLine,
+                    timeType = timeType,
                 ),
             )
             setTags(id, tagNames)
@@ -187,6 +196,33 @@ class TimeRepository(
 
     /** Meldet verworfene Einträge (ID), z. B. für einen Hinweis in der Oberfläche. */
     val discardedShort = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 4)
+
+    /** Position und Art passend zum Projekt; ohne eingeschaltete Projektübersicht bleibt alles, wie es ist. */
+    private suspend fun overviewFields(project: ProjectEntity?, line: String?, type: String?): Pair<String?, String?> {
+        if (integration.getEnabledConnectors().none { it.type == ConnectorType.PROJECT_OVERVIEW.name }) return line to type
+        val list = overviewList() ?: return line to type
+        return app.tikr.overview.overviewFields(list, project != null, app.tikr.overview.overviewNumber(project?.externalRef), line, type)
+    }
+
+    /** Position und Art des Eintrags ändern (Schnellwahl auf „Heute“). */
+    suspend fun setOverviewFields(entryId: String, line: String?, type: String?) {
+        val now = clock()
+        val queued = db.withTransaction {
+            val entry = entries.get(entryId) ?: return@withTransaction false
+            val (l, t) = overviewFields(entry.projectId?.let { catalog.findProject(it) }, line, type)
+            entries.upsert(entry.copy(orderLine = l, timeType = t, updatedAt = now))
+            enqueueInTx(EventType.ENTRY_UPDATED, entryId, now, previous = entry)
+        }
+        if (queued) onEventsQueued()
+    }
+
+    /** Tage ohne Soll aus der Projektübersicht (#64). Eine Wahl von Hand hat Vorrang. */
+    suspend fun applyRemoteDaysOff(dates: List<String>) = db.withTransaction {
+        val known = sync.daysOff().map { it.date }.toSet()
+        dates.mapNotNull(::parseDay).map { it.toString() }.filter { it !in known }
+            // updatedAt 0 = von außen; jede Wahl von Hand ist neuer.
+            .forEach { catalog.upsertDayOff(DayOffEntity(it, true, 0)) }
+    }
 
     private suspend fun isPrivate(projectId: String?): Boolean =
         projectId != null && catalog.findProject(projectId)?.isPrivate == true
@@ -245,6 +281,13 @@ class TimeRepository(
             val existing = draft.id?.let { entries.get(it) }
             val project = draft.projectId?.let { catalog.findProject(it) }
             var q = false
+            // Ohne eigene Angabe bleiben Position und Art; bei Projektwechsel gilt wieder die Voreinstellung.
+            val moved = existing != null && existing.projectId != project?.id
+            val (orderLine, timeType) = overviewFields(
+                project,
+                if (draft.setOverview) draft.orderLine else existing?.orderLine.takeUnless { moved },
+                if (draft.setOverview) draft.timeType else existing?.timeType.takeUnless { moved },
+            )
             if (draft.endEpochMs == null) {
                 // Ein Eintrag ohne Ende ist ein laufender Timer; es darf nur einen geben.
                 for (other in entries.getRunning()) {
@@ -273,6 +316,8 @@ class TimeRepository(
                         draft.breakSeconds.coerceAtLeast(0),
                     ),
                     targetOverrides = draft.targetOverrides ?: existing?.targetOverrides.orEmpty(),
+                    orderLine = orderLine,
+                    timeType = timeType,
                 ),
             )
             setTags(id, draft.tagNames)
@@ -529,6 +574,12 @@ class TimeRepository(
         if (list.isNotEmpty()) onEventsQueued()
         return list.size
     }
+    /** Wartende Zustellungen sofort erneut versuchen, z. B. nachdem die Einrichtung ergänzt wurde. */
+    suspend fun retryWaiting(connectorId: String) {
+        integration.retryPending(connectorId, clock())
+        onEventsQueued()
+    }
+
     suspend fun getConnector(id: String) = integration.getConnector(id)
 
     /**

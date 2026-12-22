@@ -22,12 +22,14 @@ data class ProjectRules(
     val own: Boolean? = null,
     /** Projekte aus TMetric ohne eigene Wahl; null = [newProjects]. Nicht bei TMetric. */
     val fromTMetric: Boolean? = null,
+    /** Geteilte Projekte aus der Projektübersicht ohne eigene Wahl; null = [newProjects]. Nicht bei TMetric. */
+    val fromOverview: Boolean? = null,
     /** Private Projekte ohne eigene Wahl; voreingestellt aus. */
     val privateProjects: Boolean = false,
 )
 
 /** Woher ein Projekt stammt (#63). */
-enum class ProjectOrigin { OWN, TMETRIC }
+enum class ProjectOrigin { OWN, TMETRIC, OVERVIEW }
 
 /** Was die Ziel-Regeln über ein Projekt wissen müssen. */
 data class ProjectInfo(val isPrivate: Boolean = false, val origin: ProjectOrigin = ProjectOrigin.OWN)
@@ -41,13 +43,20 @@ object Targets {
     fun directory(projects: List<ProjectEntity>, connectors: List<ConnectorEntity>): ProjectDirectory {
         val mapped = connectors.flatMap { tmetric(it)?.projectMap?.keys.orEmpty() }.toSet()
         return projects.associate { p ->
-            val fromTMetric = p.id in mapped || p.externalRef?.trim()?.startsWith("tmetric:") == true
-            p.id to ProjectInfo(p.isPrivate, if (fromTMetric) ProjectOrigin.TMETRIC else ProjectOrigin.OWN)
+            val origin = when {
+                app.tikr.overview.overviewNumber(p.externalRef) != null -> ProjectOrigin.OVERVIEW
+                p.id in mapped || p.externalRef?.trim()?.startsWith("tmetric:") == true -> ProjectOrigin.TMETRIC
+                else -> ProjectOrigin.OWN
+            }
+            p.id to ProjectInfo(p.isPrivate, origin)
         }
     }
 
     /** Ziele, an die private Projekte nie gehen. */
-    fun neverPrivate(c: ConnectorEntity) = c.type == ConnectorType.TMETRIC.name
+    fun neverPrivate(c: ConnectorEntity) = c.type == ConnectorType.TMETRIC.name || isOverview(c)
+
+    /** Die Projektübersicht bekommt nur geteilte Projekte; daran ändert keine Einzelwahl etwas. */
+    fun isOverview(c: ConnectorEntity) = c.type == ConnectorType.PROJECT_OVERVIEW.name
 
     fun rules(c: ConnectorEntity): ProjectRules =
         c.projectRules?.let { runCatching { PayloadJson.decodeFromString(ProjectRules.serializer(), it) }.getOrNull() }
@@ -68,9 +77,12 @@ object Targets {
         val rules = rules(c)
         val tm = tmetric(c)
         val info = projectId?.let { projects[it] }
+        if (isOverview(c)) return info != null && !info.isPrivate && info.origin == ProjectOrigin.OVERVIEW
         return when {
             info?.isPrivate == true -> !neverPrivate(c) && (rules.choices[projectId] ?: rules.privateProjects)
             tm != null && projectId == null -> tm.sendWithoutProject
+            // Geteilte Projekte gehen nur an TMetric, wenn die Person es anhakt, auch bei gleichem Namen.
+            tm != null && info?.origin == ProjectOrigin.OVERVIEW -> rules.choices[projectId] == true
             tm != null -> projectId !in tm.excludedProjects &&
                 (rules.newProjects || rules.choices[projectId] == true || projectId in tm.projectMap)
             projectId == null -> rules.withoutProject
@@ -82,11 +94,14 @@ object Targets {
     fun kindDefault(rules: ProjectRules, origin: ProjectOrigin): Boolean = when (origin) {
         ProjectOrigin.OWN -> rules.own ?: rules.newProjects
         ProjectOrigin.TMETRIC -> rules.fromTMetric ?: rules.newProjects
+        ProjectOrigin.OVERVIEW -> rules.fromOverview ?: rules.newProjects
     }
 
     /** Ob dieser Eintrag an die Verbindung geht: eigene Wahl des Eintrags, sonst die Vorgabe seines Projekts. */
     fun sends(c: ConnectorEntity, entry: TimeEntryEntity, projects: ProjectDirectory = emptyMap()): Boolean {
         if (neverPrivate(c) && entry.projectId?.let { projects[it] }?.isPrivate == true) return false
+        // Ohne Projekt nur Zeiten, deren Art das erlaubt (nur dann ist eine gesetzt).
+        if (isOverview(c)) return if (entry.projectId == null) entry.timeType != null else includesProject(c, entry.projectId, projects)
         val override = if (c.type == ConnectorType.TMETRIC.name) entry.sendToTMetric else entry.targetOverrides[c.id]
         return override ?: includesProject(c, entry.projectId, projects)
     }
@@ -102,6 +117,11 @@ object Targets {
     fun withProject(c: ConnectorEntity, projectId: String?, on: Boolean, projects: ProjectDirectory = emptyMap()): ConnectorEntity {
         if (includesProject(c, projectId, projects) == on) return c
         if (neverPrivate(c) && projectId?.let { projects[it] }?.isPrivate == true) return c
+        if (isOverview(c)) return c
+        if (c.type == ConnectorType.TMETRIC.name && projectId != null && projects[projectId]?.origin == ProjectOrigin.OVERVIEW) {
+            val rules = rules(c)
+            return withRules(c, rules.copy(choices = rules.choices + (projectId to on)))
+        }
         val rules = rules(c)
         val tm = tmetric(c)
         if (tm != null && projectId == null) return withTMetric(c, tm.copy(sendWithoutProject = on))

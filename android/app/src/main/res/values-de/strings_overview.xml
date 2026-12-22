@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_type_overview">Projektübersicht</string>
+    <string name="conn_type_overview_desc">Lädt geteilte Projekte aus einer Liste und sendet nur deren Zeiten dorthin.</string>
+    <string name="overview_url">Adresse</string>
+    <string name="overview_url_hint">HTTPS; tikr hängt /projects und /events an</string>
+    <string name="overview_token">Zugangsschlüssel</string>
+    <string name="overview_person">Person</string>
+    <string name="overview_person_hint">z. B. dein Nextcloud-Benutzername; steht an jedem Eintrag. Ohne sie wird nichts gesendet.</string>
+    <string name="overview_error_https">Die Projektübersicht braucht eine Adresse mit https://.</string>
+    <string name="overview_error_format">Die Projektliste hat ein unbekanntes Format.</string>
+    <string name="overview_error_person">Trage in der Einrichtung der Projektübersicht eine Person ein.</string>
+    <string name="overview_line">Auftragsposition</string>
+    <string name="overview_no_line">Keine Position</string>
+    <string name="overview_type">Art der Zeit</string>
+    <string name="overview_shared_hint">Geteiltes Projekt aus der Projektübersicht. Name und Kunde werden dort gepflegt.</string>
+    <string name="overview_shared_label">Geteilt %1$s</string>
+    <string name="target_kind_overview">Geteilte Projekte</string>
+</resources>

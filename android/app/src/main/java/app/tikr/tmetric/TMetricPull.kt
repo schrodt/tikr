@@ -1,5 +1,6 @@
 package app.tikr.tmetric
 
+import app.tikr.overview.overviewNumber
 import android.content.Context
 import android.util.Log
 import androidx.work.Constraints
@@ -166,7 +167,12 @@ class TMetricTimerPull(
         remote ?: return null to config
         // Private Projekte (#63) bekommen nichts aus TMetric zugeordnet, auch nicht über eine frühere Zuordnung.
         val all = repo.observeProjects().first()
-        val private = all.filter { it.project.isPrivate }.map { it.project.id }.toSet()
+        // Geteilte Projekte nur, wenn sie ausdrücklich für TMetric angehakt sind (#57).
+        val chosen = repo.observeConnectors().first().filter { it.type == ConnectorType.TMETRIC.name }
+            .flatMap { c -> Targets.rules(c).choices.filterValues { it }.keys }.toSet()
+        val private = all.filter {
+            it.project.isPrivate || (overviewNumber(it.project.externalRef) != null && it.project.id !in chosen)
+        }.map { it.project.id }.toSet()
         val map = config.projectMap - private
         map.entries.firstOrNull { it.value == remote.id }?.let { return it.key to config }
         val local = all.filter { it.project.id !in private }
