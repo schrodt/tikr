@@ -69,10 +69,9 @@ fun AboutSection(deviceId: String, showSupport: Boolean = BuildConfig.SUPPORT_LI
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SupportButton("Ko-fi", Modifier.weight(1f)) { open(KOFI_URL) }
-                    SupportButton("GitHub Sponsors", Modifier.weight(1f)) { open(SPONSOR_URL) }
-                }
+                ButtonPair(spacing = 8.dp,
+                    first = { width -> SupportButton("Ko-fi", width) { open(KOFI_URL) } },
+                    second = { width -> SupportButton("GitHub Sponsors", width) { open(SPONSOR_URL) } })
             }
         }
 
@@ -110,7 +109,7 @@ fun AboutSection(deviceId: String, showSupport: Boolean = BuildConfig.SUPPORT_LI
 @Composable
 private fun SupportButton(label: String, modifier: Modifier, onClick: () -> Unit) {
     FilledTonalButton(onClick = onClick, modifier = modifier) {
-        Text(label, maxLines = 1)
+        FitText(label)
     }
 }
 
@@ -118,8 +117,15 @@ private fun SupportButton(label: String, modifier: Modifier, onClick: () -> Unit
 private fun LinkRow(label: String, value: String, onClick: () -> Unit) {
     Surface(onClick = onClick, color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, modifier = Modifier.weight(1f))
-            Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            val secondary: @Composable () -> Unit = {
+                if (value.isNotEmpty()) Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (isLargeFont()) {
+                Column(Modifier.weight(1f)) { FitText(label); secondary() }
+            } else {
+                Text(label, modifier = Modifier.weight(1f))
+                secondary()
+            }
             Spacer(Modifier.width(8.dp))
             Icon(
                 Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null,

@@ -1,5 +1,6 @@
 package app.tikr.ui
 
+import androidx.compose.foundation.layout.Box
 import android.app.Activity
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -138,22 +139,23 @@ fun BackupSection() {
                 stringResource(R.string.backup_secure_option_desc), Modifier.padding(top = 8.dp),
             ) { withConnections = it }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.padding(top = 8.dp)) { ButtonPair(spacing = 8.dp, first = { width ->
             OutlinedButton(
                 onClick = { if (hasConnections && withConnections) askPassword = true else create(null) },
-                modifier = Modifier.weight(1f),
+                modifier = width,
             ) {
                 Icon(Icons.Default.Download, null)
                 Text(stringResource(R.string.backup_create), Modifier.padding(start = 8.dp))
             }
+        }, second = { width ->
             OutlinedButton(
                 onClick = { openLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*")) },
-                modifier = Modifier.weight(1f),
+                modifier = width,
             ) {
                 Icon(Icons.Default.Upload, null)
                 Text(stringResource(R.string.backup_restore), Modifier.padding(start = 8.dp))
             }
-        }
+        }) }
         if (running) {
             Text(
                 stringResource(R.string.backup_running_hint),

@@ -249,7 +249,7 @@ private fun SettingsRow(
                 summary,
                 style = MaterialTheme.typography.bodySmall,
                 color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
-                maxLines = 2,
+                maxLines = if (isLargeFont()) 6 else 2,
             )
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline)
@@ -380,7 +380,8 @@ fun SettingsSectionScreen(
                                     selected = settings.themeMode == mode,
                                     onClick = { store.update { it.copy(themeMode = mode) } },
                                     shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                                ) { Text(stringResource(themeLabel(mode))) }
+                                    icon = { if (!isLargeFont()) SegmentedButtonDefaults.Icon(settings.themeMode == mode) },
+                                ) { FitText(stringResource(themeLabel(mode))) }
                             }
                         }
                         Text(
@@ -441,9 +442,7 @@ fun SettingsSectionScreen(
                 SettingsSection.DATA -> {
                     SectionHeader(stringResource(R.string.settings_export_all))
                         ExportFormat.entries.forEach { format ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Text(format.label, Modifier.weight(1f))
+                            LabeledActions(format.label) {
                                 OutlinedButton(onClick = {
                                     scope.launch {
                                         ExportActions.share(context, container.exporter.render(format, null, null, includePrivate = true), format, "tikr")

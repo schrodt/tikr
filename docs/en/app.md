@@ -219,6 +219,8 @@ colors from your wallpaper instead of the tikr colors.
   “reached”/“plus”, errors and pause with colors that remain distinguishable with that color vision deficiency
   (e.g. blue instead of green, orange instead of red). This also applies to the stop button in the widget.
   New projects then get colors from a color-safe palette; existing projects keep their color.
+- **Large text:** tikr follows the Android font size up to 200 %. From 130 % on, buttons and tiles are stacked.
+  In the widget, text only grows as far as its size allows (130 % at most).
 - **High contrast:** pure black and white, stronger text and outlines around cards and buttons; also in the widget.
 - **Vibration:** short vibration when you clock in (one short), clock out (two short), start a break (one long), end a break (long, then short) and switch projects (three very short) – in the app, the widget, the notification and the quick tile. Off by default. If touch vibration is turned off in Android, tikr does not vibrate either. Tasker commands and timers taken over from TMetric never vibrate.
 - **Symbols:** Regardless of these settings, tikr always shows the meaning as a symbol as well, e.g. ✓ in the

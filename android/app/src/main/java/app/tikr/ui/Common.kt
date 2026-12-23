@@ -2,6 +2,7 @@
 
 package app.tikr.ui
 
+import androidx.compose.ui.text.style.TextAlign
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -211,8 +212,9 @@ fun PeriodNavigator(label: String, onPrev: () -> Unit, onNext: () -> Unit, onLab
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         IconButton(onClick = onPrev) { Icon(Icons.Default.ChevronLeft, stringResource(R.string.common_back)) }
-        TextButton(onClick = { onLabelClick?.invoke() }, enabled = onLabelClick != null) {
-            Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        // Die Beschriftung nimmt nur den Rest ein, damit „weiter“ auch bei großer Schrift sichtbar bleibt.
+        TextButton(onClick = { onLabelClick?.invoke() }, enabled = onLabelClick != null, modifier = Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
         }
         IconButton(onClick = onNext) { Icon(Icons.Default.ChevronRight, stringResource(R.string.ui_next)) }
     }
