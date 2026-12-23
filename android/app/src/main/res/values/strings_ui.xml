@@ -102,9 +102,7 @@
     <string name="settings_section_info">About tikr</string>
     <string name="settings_crash_title">The app crashed</string>
     <string name="settings_crash_text">There is a report from the last crash. It contains the app version, device and the technical error message, but no entries. Feel free to include it when you report the bug.</string>
-    <string name="settings_crash_subject">tikr crash report</string>
-    <string name="settings_crash_share_chooser">Share crash report</string>
-    <string name="settings_crash_share">Share report</string>
+    <string name="settings_crash_share">Report</string>
     <string name="settings_crash_copied">Crash report copied</string>
     <string name="settings_crash_dismiss">Dismiss</string>
     <string name="settings_copy">Copy</string>
@@ -232,4 +230,11 @@
     <string name="remind_notif_in_title">Forgot to clock in?</string>
     <string name="remind_notif_in_text">No time tracked today yet.</string>
     <string name="remind_continue">Continue</string>
+    <string name="report_title">Report a problem</string>
+    <string name="report_intro">Opens an e-mail to %1$s. Below you can see what it will contain. Nothing is sent automatically.</string>
+    <string name="report_attach">Attach diagnostic report</string>
+    <string name="report_send">Open e-mail</string>
+    <string name="report_no_mail">No e-mail app found. The text was copied; please send it to %1$s.</string>
+    <string name="report_prompt">What happened? Please describe it here:</string>
+    <string name="report_subject">tikr %1$s: problem report</string>
 </resources>

@@ -101,9 +101,7 @@
     <string name="settings_section_info">Over tikr</string>
     <string name="settings_crash_title">De app is gecrasht</string>
     <string name="settings_crash_text">Er is een rapport van de laatste crash. Het bevat de appversie, het apparaat en de technische foutmelding, maar geen registraties. Voeg het gerust toe als je de fout meldt.</string>
-    <string name="settings_crash_subject">tikr-crashrapport</string>
-    <string name="settings_crash_share_chooser">Crashrapport delen</string>
-    <string name="settings_crash_share">Rapport delen</string>
+    <string name="settings_crash_share">Melden</string>
     <string name="settings_crash_copied">Crashrapport gekopieerd</string>
     <string name="settings_crash_dismiss">Negeren</string>
     <string name="settings_copy">Kopiëren</string>
@@ -219,4 +217,11 @@
     <string name="remind_notif_in_title">Inklokken vergeten?</string>
     <string name="remind_notif_in_text">Vandaag is nog geen tijd geregistreerd.</string>
     <string name="remind_continue">Doorgaan</string>
+    <string name="report_title">Probleem melden</string>
+    <string name="report_intro">Opent een e-mail aan %1$s. Hieronder zie je wat erin staat. Er wordt niets automatisch verzonden.</string>
+    <string name="report_attach">Diagnoserapport toevoegen</string>
+    <string name="report_send">E-mail openen</string>
+    <string name="report_no_mail">Geen e-mailapp gevonden. De tekst is gekopieerd; stuur hem naar %1$s.</string>
+    <string name="report_prompt">Wat is er gebeurd? Beschrijf het hier:</string>
+    <string name="report_subject">tikr %1$s: foutrapport</string>
 </resources>

@@ -104,9 +104,7 @@
     <string name="settings_section_info">Sobre o tikr</string>
     <string name="settings_crash_title">O app travou</string>
     <string name="settings_crash_text">Há um relatório da última falha. Ele contém a versão do app, o dispositivo e a mensagem de erro técnica, mas nenhum registro. Fique à vontade para anexá-lo ao relatar o problema.</string>
-    <string name="settings_crash_subject">Relatório de falha do tikr</string>
-    <string name="settings_crash_share_chooser">Compartilhar relatório de falha</string>
-    <string name="settings_crash_share">Compartilhar relatório</string>
+    <string name="settings_crash_share">Comunicar</string>
     <string name="settings_crash_copied">Relatório de falha copiado</string>
     <string name="settings_crash_dismiss">Descartar</string>
     <string name="settings_copy">Copiar</string>
@@ -227,4 +225,11 @@
     <string name="remind_notif_in_title">Esqueceu de registrar a entrada?</string>
     <string name="remind_notif_in_text">Nenhum tempo registrado hoje.</string>
     <string name="remind_continue">Continuar</string>
+    <string name="report_title">Comunicar um problema</string>
+    <string name="report_intro">Abre um e-mail para %1$s. Abaixo vê o que vai conter. Nada é enviado automaticamente.</string>
+    <string name="report_attach">Anexar relatório de diagnóstico</string>
+    <string name="report_send">Abrir e-mail</string>
+    <string name="report_no_mail">Nenhuma app de e-mail encontrada. O texto foi copiado; envie-o para %1$s.</string>
+    <string name="report_prompt">O que aconteceu? Descreva aqui:</string>
+    <string name="report_subject">tikr %1$s: relatório de erro</string>
 </resources>

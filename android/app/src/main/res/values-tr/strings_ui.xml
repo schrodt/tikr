@@ -102,9 +102,7 @@
     <string name="settings_section_info">tikr hakkında</string>
     <string name="settings_crash_title">Uygulama çöktü</string>
     <string name="settings_crash_text">Son çökmeye ait bir rapor var. Uygulama sürümünü, cihazı ve teknik hata mesajını içerir, ancak hiçbir kayıt içermez. Hatayı bildirirken eklemekten çekinme.</string>
-    <string name="settings_crash_subject">tikr çökme raporu</string>
-    <string name="settings_crash_share_chooser">Çökme raporunu paylaş</string>
-    <string name="settings_crash_share">Raporu paylaş</string>
+    <string name="settings_crash_share">Bildir</string>
     <string name="settings_crash_copied">Çökme raporu kopyalandı</string>
     <string name="settings_crash_dismiss">Yok say</string>
     <string name="settings_copy">Kopyala</string>
@@ -220,4 +218,11 @@
     <string name="remind_notif_in_title">Giriş yapmayı mı unuttunuz?</string>
     <string name="remind_notif_in_text">Bugün henüz süre kaydedilmedi.</string>
     <string name="remind_continue">Devam</string>
+    <string name="report_title">Sorun bildir</string>
+    <string name="report_intro">%1$s adresine bir e-posta açar. İçeriği aşağıda görebilirsiniz. Hiçbir şey otomatik gönderilmez.</string>
+    <string name="report_attach">Tanılama raporunu ekle</string>
+    <string name="report_send">E-postayı aç</string>
+    <string name="report_no_mail">E-posta uygulaması bulunamadı. Metin kopyalandı; lütfen %1$s adresine gönderin.</string>
+    <string name="report_prompt">Ne oldu? Lütfen burada anlatın:</string>
+    <string name="report_subject">tikr %1$s: hata raporu</string>
 </resources>

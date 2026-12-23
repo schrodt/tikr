@@ -104,9 +104,7 @@
     <string name="settings_section_info">Acerca de tikr</string>
     <string name="settings_crash_title">La app se cerró inesperadamente</string>
     <string name="settings_crash_text">Hay un informe del último fallo. Contiene la versión de la app, el dispositivo y el mensaje de error técnico, pero ningún registro. Puedes adjuntarlo cuando informes del error.</string>
-    <string name="settings_crash_subject">Informe de fallo de tikr</string>
-    <string name="settings_crash_share_chooser">Compartir informe de fallo</string>
-    <string name="settings_crash_share">Compartir informe</string>
+    <string name="settings_crash_share">Informar</string>
     <string name="settings_crash_copied">Informe de fallo copiado</string>
     <string name="settings_crash_dismiss">Descartar</string>
     <string name="settings_copy">Copiar</string>
@@ -227,4 +225,11 @@
     <string name="remind_notif_in_title">¿Olvidaste fichar la entrada?</string>
     <string name="remind_notif_in_text">Hoy aún no hay tiempo registrado.</string>
     <string name="remind_continue">Continuar</string>
+    <string name="report_title">Informar de un problema</string>
+    <string name="report_intro">Abre un correo a %1$s. Abajo ves lo que contendrá. No se envía nada automáticamente.</string>
+    <string name="report_attach">Adjuntar informe de diagnóstico</string>
+    <string name="report_send">Abrir correo</string>
+    <string name="report_no_mail">No hay ninguna app de correo. El texto se ha copiado; envíalo a %1$s.</string>
+    <string name="report_prompt">¿Qué ha pasado? Descríbelo aquí:</string>
+    <string name="report_subject">tikr %1$s: informe de error</string>
 </resources>

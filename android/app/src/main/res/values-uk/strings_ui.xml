@@ -106,9 +106,7 @@
     <string name="settings_section_info">Про tikr</string>
     <string name="settings_crash_title">Застосунок аварійно завершився</string>
     <string name="settings_crash_text">Є звіт про останній збій. Він містить версію застосунку, пристрій і технічне повідомлення про помилку, але жодних записів. Можеш додати його, коли повідомлятимеш про помилку.</string>
-    <string name="settings_crash_subject">Звіт про збій tikr</string>
-    <string name="settings_crash_share_chooser">Поділитися звітом про збій</string>
-    <string name="settings_crash_share">Поділитися звітом</string>
+    <string name="settings_crash_share">Повідомити</string>
     <string name="settings_crash_copied">Звіт про збій скопійовано</string>
     <string name="settings_crash_dismiss">Закрити</string>
     <string name="settings_copy">Копіювати</string>
@@ -234,4 +232,11 @@
     <string name="remind_notif_in_title">Забули відмітити прихід?</string>
     <string name="remind_notif_in_text">Сьогодні ще не записано жодного часу.</string>
     <string name="remind_continue">Продовжити</string>
+    <string name="report_title">Повідомити про проблему</string>
+    <string name="report_intro">Відкриває лист на %1$s. Нижче видно, що в ньому буде. Нічого не надсилається автоматично.</string>
+    <string name="report_attach">Додати діагностичний звіт</string>
+    <string name="report_send">Відкрити пошту</string>
+    <string name="report_no_mail">Поштовий застосунок не знайдено. Текст скопійовано; надішліть його на %1$s.</string>
+    <string name="report_prompt">Що сталося? Опишіть тут:</string>
+    <string name="report_subject">tikr %1$s: звіт про помилку</string>
 </resources>
