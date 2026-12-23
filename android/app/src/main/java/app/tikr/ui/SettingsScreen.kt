@@ -72,6 +72,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -827,13 +828,9 @@ private fun ProblemsCard(problems: List<Problem>, onOpen: (Problem) -> Unit) {
                         Text(p.line, style = MaterialTheme.typography.bodyMedium)
                         Text(stringResource(R.string.settings_crash_text), style = MaterialTheme.typography.bodySmall)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = {
-                                val send = android.content.Intent(android.content.Intent.ACTION_SEND)
-                                    .setType("text/plain")
-                                    .putExtra(android.content.Intent.EXTRA_SUBJECT, tr(R.string.settings_crash_subject))
-                                    .putExtra(android.content.Intent.EXTRA_TEXT, report)
-                                context.startActivity(android.content.Intent.createChooser(send, tr(R.string.settings_crash_share_chooser)))
-                            }) { Text(stringResource(R.string.settings_crash_share)) }
+                            var reporting by rememberSaveable { mutableStateOf(false) }
+                            Button(onClick = { reporting = true }) { Text(stringResource(R.string.settings_crash_share)) }
+                            if (reporting) ReportDialog { reporting = false }
                             TextButton(onClick = {
                                 clipboard.setText(AnnotatedString(report))
                                 scope.launch { snackbar.showSnackbar(tr(R.string.settings_crash_copied)) }

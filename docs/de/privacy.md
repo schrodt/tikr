@@ -53,6 +53,16 @@ Die APK von GitHub fragt einmal täglich die öffentliche Release-Liste bei GitH
 erfährt GitHub deine IP-Adresse und dass die Anfrage von tikr kommt; Daten aus der App werden nicht gesendet. Die
 Suche lässt sich unter **Optionen → Über tikr** abschalten. Die Version aus Google Play sucht nicht selbst.
 
+## Fehlerberichte
+
+tikr sendet keine Fehlerberichte von selbst. Unter *Optionen → Über tikr → Fehler melden* oder nach einem Absturz
+kannst du eine E-Mail an tikr@alexschrodt.de öffnen. Vor dem Senden siehst du den Inhalt und kannst ihn ändern.
+Der Diagnosebericht enthält App-, Android- und Geräteangaben, Einstellungen zur Darstellung, Anzahlen, Art und Zustand
+der Verbindungen und Widget-Größen, aber keine Zeiten, Namen, Notizen, Adressen oder Zugangsdaten. Ein
+Absturzbericht enthält die technische Fehlermeldung; darin können in Einzelfällen Angaben aus deinen Daten stehen.
+Deine E-Mail-Adresse und den Inhalt verwenden wir nur, um den Fehler zu bearbeiten, und löschen sie, wenn er erledigt
+ist. Du kannst die Löschung auch früher verlangen.
+
 ## Berechtigungen
 
 - **Internet und Netzwerkstatus:** für die Verbindungen oben.

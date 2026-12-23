@@ -100,9 +100,7 @@
     <string name="settings_section_info">關於 tikr</string>
     <string name="settings_crash_title">應用程式已當機</string>
     <string name="settings_crash_text">有一份上次當機的報告，內含應用程式版本、裝置及技術錯誤訊息，但不包含任何紀錄。回報錯誤時歡迎附上這份報告。</string>
-    <string name="settings_crash_subject">tikr 當機報告</string>
-    <string name="settings_crash_share_chooser">分享當機報告</string>
-    <string name="settings_crash_share">分享報告</string>
+    <string name="settings_crash_share">回報</string>
     <string name="settings_crash_copied">已複製當機報告</string>
     <string name="settings_crash_dismiss">忽略</string>
     <string name="settings_copy">複製</string>
@@ -213,4 +211,11 @@
     <string name="remind_notif_in_title">忘記上班打卡了嗎？</string>
     <string name="remind_notif_in_text">今天還沒有記錄時間。</string>
     <string name="remind_continue">繼續</string>
+    <string name="report_title">回報問題</string>
+    <string name="report_intro">將開啟寄給 %1$s 的電子郵件。下方是郵件內容。不會自動傳送任何內容。</string>
+    <string name="report_attach">附上診斷報告</string>
+    <string name="report_send">開啟郵件</string>
+    <string name="report_no_mail">找不到郵件應用程式。文字已複製，請寄至 %1$s。</string>
+    <string name="report_prompt">發生了什麼事？請在此描述：</string>
+    <string name="report_subject">tikr %1$s：錯誤報告</string>
 </resources>

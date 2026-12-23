@@ -101,9 +101,7 @@
     <string name="settings_section_info">Über tikr</string>
     <string name="settings_crash_title">Die App ist abgestürzt</string>
     <string name="settings_crash_text">Es gibt einen Fehlerbericht vom letzten Absturz. Er enthält App-Version, Gerät und die technische Fehlermeldung, aber keine Einträge. Schick ihn gern mit, wenn du den Fehler meldest.</string>
-    <string name="settings_crash_subject">tikr Fehlerbericht</string>
-    <string name="settings_crash_share_chooser">Fehlerbericht teilen</string>
-    <string name="settings_crash_share">Bericht teilen</string>
+    <string name="settings_crash_share">Melden</string>
     <string name="settings_crash_copied">Fehlerbericht kopiert</string>
     <string name="settings_crash_dismiss">Verwerfen</string>
     <string name="settings_copy">Kopieren</string>
@@ -219,4 +217,11 @@
     <string name="remind_notif_in_title">Einstempeln vergessen?</string>
     <string name="remind_notif_in_text">Heute ist noch keine Zeit erfasst.</string>
     <string name="remind_continue">Weiter</string>
+    <string name="report_title">Fehler melden</string>
+    <string name="report_intro">Öffnet eine E-Mail an %1$s. Unten siehst du, was darin steht. Es wird nichts automatisch gesendet.</string>
+    <string name="report_attach">Diagnosebericht anhängen</string>
+    <string name="report_send">E-Mail öffnen</string>
+    <string name="report_no_mail">Keine Mail-App gefunden. Der Text wurde kopiert; schick ihn bitte an %1$s.</string>
+    <string name="report_prompt">Was ist passiert? Bitte hier beschreiben:</string>
+    <string name="report_subject">tikr %1$s: Fehlerbericht</string>
 </resources>

@@ -105,9 +105,7 @@
     <string name="settings_section_info">O tikr</string>
     <string name="settings_crash_title">Aplikacja uległa awarii</string>
     <string name="settings_crash_text">Jest raport z ostatniej awarii. Zawiera wersję aplikacji, urządzenie i techniczny komunikat błędu, ale żadnych wpisów. Możesz go dołączyć, zgłaszając błąd.</string>
-    <string name="settings_crash_subject">Raport awarii tikr</string>
-    <string name="settings_crash_share_chooser">Udostępnij raport awarii</string>
-    <string name="settings_crash_share">Udostępnij raport</string>
+    <string name="settings_crash_share">Zgłoś</string>
     <string name="settings_crash_copied">Skopiowano raport awarii</string>
     <string name="settings_crash_dismiss">Odrzuć</string>
     <string name="settings_copy">Kopiuj</string>
@@ -233,4 +231,11 @@
     <string name="remind_notif_in_title">Zapomniano rozpocząć pracę?</string>
     <string name="remind_notif_in_text">Dziś nie zapisano jeszcze czasu.</string>
     <string name="remind_continue">Kontynuuj</string>
+    <string name="report_title">Zgłoś problem</string>
+    <string name="report_intro">Otwiera e-mail do %1$s. Poniżej widać jego treść. Nic nie jest wysyłane automatycznie.</string>
+    <string name="report_attach">Dołącz raport diagnostyczny</string>
+    <string name="report_send">Otwórz e-mail</string>
+    <string name="report_no_mail">Nie znaleziono aplikacji pocztowej. Tekst skopiowano; wyślij go na %1$s.</string>
+    <string name="report_prompt">Co się stało? Opisz to tutaj:</string>
+    <string name="report_subject">tikr %1$s: zgłoszenie błędu</string>
 </resources>

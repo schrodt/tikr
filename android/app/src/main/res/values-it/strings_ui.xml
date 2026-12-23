@@ -104,9 +104,7 @@
     <string name="settings_section_info">Informazioni su tikr</string>
     <string name="settings_crash_title">L\'app si è arrestata</string>
     <string name="settings_crash_text">C\'è un report dell\'ultimo arresto anomalo. Contiene versione dell\'app, dispositivo e messaggio di errore tecnico, ma nessuna voce. Allegalo pure quando segnali il bug.</string>
-    <string name="settings_crash_subject">Report arresto anomalo tikr</string>
-    <string name="settings_crash_share_chooser">Condividi report arresto anomalo</string>
-    <string name="settings_crash_share">Condividi report</string>
+    <string name="settings_crash_share">Segnala</string>
     <string name="settings_crash_copied">Report arresto anomalo copiato</string>
     <string name="settings_crash_dismiss">Ignora</string>
     <string name="settings_copy">Copia</string>
@@ -227,4 +225,11 @@
     <string name="remind_notif_in_title">Hai dimenticato di timbrare?</string>
     <string name="remind_notif_in_text">Oggi non è ancora stato registrato tempo.</string>
     <string name="remind_continue">Continua</string>
+    <string name="report_title">Segnala un problema</string>
+    <string name="report_intro">Apre un’e-mail a %1$s. Sotto vedi cosa conterrà. Nulla viene inviato automaticamente.</string>
+    <string name="report_attach">Allega il rapporto diagnostico</string>
+    <string name="report_send">Apri e-mail</string>
+    <string name="report_no_mail">Nessuna app e-mail trovata. Il testo è stato copiato; invialo a %1$s.</string>
+    <string name="report_prompt">Cos’è successo? Descrivilo qui:</string>
+    <string name="report_subject">tikr %1$s: segnalazione di errore</string>
 </resources>

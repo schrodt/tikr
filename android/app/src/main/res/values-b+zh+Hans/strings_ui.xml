@@ -100,9 +100,7 @@
     <string name="settings_section_info">关于 tikr</string>
     <string name="settings_crash_title">应用崩溃了</string>
     <string name="settings_crash_text">存在上次崩溃的报告。其中包含应用版本、设备和技术错误信息，但不包含任何记录。报告问题时欢迎一并附上。</string>
-    <string name="settings_crash_subject">tikr 崩溃报告</string>
-    <string name="settings_crash_share_chooser">分享崩溃报告</string>
-    <string name="settings_crash_share">分享报告</string>
+    <string name="settings_crash_share">报告</string>
     <string name="settings_crash_copied">已复制崩溃报告</string>
     <string name="settings_crash_dismiss">忽略</string>
     <string name="settings_copy">复制</string>
@@ -213,4 +211,11 @@
     <string name="remind_notif_in_title">忘记上班打卡了吗？</string>
     <string name="remind_notif_in_text">今天还没有记录时间。</string>
     <string name="remind_continue">继续</string>
+    <string name="report_title">报告问题</string>
+    <string name="report_intro">将打开一封发给 %1$s 的电子邮件。下方是邮件内容。不会自动发送任何内容。</string>
+    <string name="report_attach">附上诊断报告</string>
+    <string name="report_send">打开邮件</string>
+    <string name="report_no_mail">未找到邮件应用。文本已复制，请发送至 %1$s。</string>
+    <string name="report_prompt">发生了什么？请在此描述：</string>
+    <string name="report_subject">tikr %1$s：错误报告</string>
 </resources>

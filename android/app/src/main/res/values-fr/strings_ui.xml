@@ -104,9 +104,7 @@
     <string name="settings_section_info">À propos de tikr</string>
     <string name="settings_crash_title">L\'application a planté</string>
     <string name="settings_crash_text">Un rapport du dernier plantage est disponible. Il contient la version de l\'application, l\'appareil et le message d\'erreur technique, mais aucune saisie. N\'hésitez pas à le joindre lorsque vous signalez le bug.</string>
-    <string name="settings_crash_subject">Rapport de plantage tikr</string>
-    <string name="settings_crash_share_chooser">Partager le rapport de plantage</string>
-    <string name="settings_crash_share">Partager le rapport</string>
+    <string name="settings_crash_share">Signaler</string>
     <string name="settings_crash_copied">Rapport de plantage copié</string>
     <string name="settings_crash_dismiss">Ignorer</string>
     <string name="settings_copy">Copier</string>
@@ -227,4 +225,11 @@
     <string name="remind_notif_in_title">Oublié de pointer ?</string>
     <string name="remind_notif_in_text">Aucun temps saisi aujourd’hui.</string>
     <string name="remind_continue">Continuer</string>
+    <string name="report_title">Signaler un problème</string>
+    <string name="report_intro">Ouvre un e-mail à %1$s. Son contenu est affiché ci-dessous. Rien n’est envoyé automatiquement.</string>
+    <string name="report_attach">Joindre le rapport de diagnostic</string>
+    <string name="report_send">Ouvrir l’e-mail</string>
+    <string name="report_no_mail">Aucune application e-mail trouvée. Le texte a été copié ; envoyez-le à %1$s.</string>
+    <string name="report_prompt">Que s’est-il passé ? Décrivez-le ici :</string>
+    <string name="report_subject">tikr %1$s : rapport d’erreur</string>
 </resources>

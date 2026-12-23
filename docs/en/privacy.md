@@ -52,6 +52,15 @@ The APK from GitHub reads the public release list on GitHub (`api.github.com`) o
 address and that the request comes from tikr; no data from the app is sent. You can turn the check off under
 **Options → About tikr**. The Google Play version does not check itself.
 
+## Problem reports
+
+tikr never sends problem reports on its own. Under *Options → About tikr → Report a problem*, or after a crash, you can
+open an e-mail to tikr@alexschrodt.de. You see its content before sending and can change it. The diagnostic report
+contains app, Android and device details, display settings, counts, the type and state of connections and widget
+sizes, but no times, names, notes, addresses or credentials. A crash report contains the technical error message,
+which can in rare cases include details from your data. We use your e-mail address and the content only to handle the
+problem and delete them once it is resolved. You can ask for deletion earlier.
+
 ## Permissions
 
 - **Internet and network state:** for the connections above.

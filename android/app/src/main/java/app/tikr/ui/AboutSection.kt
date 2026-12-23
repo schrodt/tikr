@@ -23,6 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -92,6 +96,12 @@ fun AboutSection(deviceId: String, showSupport: Boolean = BuildConfig.SUPPORT_LI
                 LinkRow(stringResource(R.string.about_source_code), "github.com/schrodt/tikr") { open(SOURCE_URL) }
                 HorizontalDivider(color = cs.outlineVariant)
                 LinkRow(stringResource(R.string.about_privacy), "") { open(privacyUrl(language)) }
+                HorizontalDivider(color = cs.outlineVariant)
+                var reporting by rememberSaveable { mutableStateOf(false) }
+                Surface(onClick = { reporting = true }, color = cs.surfaceContainer) {
+                    Text(stringResource(R.string.report_title), Modifier.fillMaxWidth().padding(16.dp))
+                }
+                if (reporting) ReportDialog { reporting = false }
                 HorizontalDivider(color = cs.outlineVariant)
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("tikr ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
