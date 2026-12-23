@@ -105,7 +105,7 @@ class TimerWidget : AppWidgetProvider() {
         /** Stufe für eine Widgetgröße in dp. */
         fun stage(widthDp: Float, heightDp: Float): WidgetStage = when {
             heightDp < 100f || widthDp < 140f -> WidgetStage.SMALL
-            (heightDp >= 170f && widthDp >= 200f) || (widthDp >= 280f && heightDp >= 140f) -> WidgetStage.LARGE
+            (heightDp >= 170f && widthDp >= 200f) || (widthDp >= 280f && heightDp >= 150f) -> WidgetStage.LARGE
             else -> WidgetStage.MEDIUM
         }
 
@@ -117,23 +117,41 @@ class TimerWidget : AppWidgetProvider() {
                     val o = manager.getAppWidgetOptions(id)
                     val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).toFloat()
                     val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110).toFloat()
-                    views(context, state, stage(w, h))
+                    views(context, state, stage(w, h), h, w)
                 }
                 manager.updateAppWidget(id, views)
             }
         }
 
-        @RequiresApi(31)
-        private fun responsive(context: Context, state: QuickState) = RemoteViews(
-            mapOf(
-                SizeF(40f, 40f) to views(context, state, WidgetStage.SMALL),
-                SizeF(140f, 100f) to views(context, state, WidgetStage.MEDIUM),
-                SizeF(200f, 170f) to views(context, state, WidgetStage.LARGE),
-                SizeF(280f, 140f) to views(context, state, WidgetStage.LARGE),
-            ),
+        /** Höhen in dp, ab denen mehr ins Widget passt – alle Knöpfe und Kacheln bleiben dabei 48 dp hoch. */
+        /** Darunter haben im mittleren Widget neben der Zeit weder Symbol noch Projektname Platz. */
+        private const val MEDIUM_NARROW = 180f
+        /** Darunter braucht der Kopf des großen Widgets den Platz für die Zeit: ohne Symbol, kleinere Schrift. */
+        private const val LARGE_NARROW = 280f
+        private const val MEDIUM_BARS = 115f
+        private const val MEDIUM_PRIVATE_BAR = 130f
+        private const val MEDIUM_TEXT = 145f
+        private const val LARGE_TWO_ROWS = 210f
+
+        /** Ab Android 12 wählt der Startbildschirm aus diesen Größen (Breite × Höhe) die passende Ansicht. */
+        private val sizes = listOf(
+            40f to 40f,
+            140f to 100f, 140f to MEDIUM_BARS, 140f to MEDIUM_PRIVATE_BAR, 140f to MEDIUM_TEXT,
+            MEDIUM_NARROW to 100f, MEDIUM_NARROW to MEDIUM_BARS, MEDIUM_NARROW to MEDIUM_PRIVATE_BAR, MEDIUM_NARROW to MEDIUM_TEXT,
+            200f to 170f, 200f to LARGE_TWO_ROWS,
+            280f to 150f, 280f to LARGE_TWO_ROWS,
         )
 
-        fun views(context: Context, s: QuickState, stage: WidgetStage = WidgetStage.MEDIUM): RemoteViews {
+        @RequiresApi(31)
+        private fun responsive(context: Context, state: QuickState) = RemoteViews(
+            sizes.associate { (w, h) -> SizeF(w, h) to views(context, state, stage(w, h), h, w) },
+        )
+
+        fun views(
+            context: Context, s: QuickState, stage: WidgetStage = WidgetStage.MEDIUM,
+            heightDp: Float = if (stage == WidgetStage.LARGE) LARGE_TWO_ROWS else MEDIUM_TEXT,
+            widthDp: Float = if (stage == WidgetStage.LARGE) 320f else 250f,
+        ): RemoteViews {
             val layout = when (stage) {
                 WidgetStage.SMALL -> R.layout.widget_small
                 WidgetStage.MEDIUM -> R.layout.widget_medium
@@ -186,15 +204,46 @@ class TimerWidget : AppWidgetProvider() {
                         else -> project ?: noProject
                     },
                 )
-                v.setTextViewText(R.id.w_client, client.orEmpty())
-                v.setViewVisibility(R.id.w_client, if (client.isNullOrBlank()) View.GONE else View.VISIBLE)
                 if (running == null && s.todaySeconds > 0) v.setTextViewText(R.id.w_sub, progressText(s))
             }
 
-            // Fortschritt zum Tagessoll (mittel und groß).
+            // Fortschritt zum Tagessoll (mittel und groß), darunter die private Zeit im selben Maßstab.
             if (stage != WidgetStage.SMALL) {
+                val bars = stage == WidgetStage.LARGE || heightDp >= MEDIUM_BARS
                 val hasTarget = s.targetSeconds > 0
-                paint.progress(v, if (hasTarget) ((s.totalSeconds * 1000) / s.targetSeconds).toInt().coerceIn(0, 1000) else 0, hasTarget)
+                paint.progress(v, if (hasTarget) ((s.totalSeconds * 1000) / s.targetSeconds).toInt().coerceIn(0, 1000) else 0, hasTarget && bars)
+
+                val private = s.privateSeconds
+                val scale = if (hasTarget) s.targetSeconds else 8 * 3600L // wie der innere Ring auf „Heute“
+                v.setProgressBar(R.id.w_bar_p, 1000, ((private * 1000) / scale).toInt().coerceIn(0, 1000), false)
+                val privateFits = stage == WidgetStage.LARGE || heightDp >= MEDIUM_PRIVATE_BAR
+                v.setViewVisibility(R.id.w_bar_p, if (private > 0 && privateFits) View.VISIBLE else View.GONE)
+                v.setContentDescription(R.id.w_bar_p, tr(R.string.today_private, QuickControls.hm(private)))
+
+                // Bei wenig Höhe schmalerer Rand, damit Knöpfe und Kacheln ganz hineinpassen.
+                val vertical = when {
+                    stage == WidgetStage.MEDIUM -> if (heightDp < MEDIUM_TEXT) 8 else 10
+                    else -> if (heightDp < LARGE_TWO_ROWS) 10 else 14
+                }
+                val density = context.resources.displayMetrics.density
+                val side = ((if (stage == WidgetStage.LARGE && widthDp < LARGE_NARROW) 10 else 14) * density).toInt()
+                v.setViewPadding(R.id.w_root, side, (vertical * density).toInt(), side, (vertical * density).toInt())
+            }
+            if (stage == WidgetStage.LARGE) {
+                val narrow = widthDp < LARGE_NARROW
+                v.setViewVisibility(R.id.w_mark, if (narrow) View.GONE else View.VISIBLE)
+                listOf(R.id.w_time, R.id.w_time_static).forEach {
+                    v.setTextViewTextSize(it, android.util.TypedValue.COMPLEX_UNIT_SP, if (narrow) 16f else 26f)
+                }
+            }
+            if (stage == WidgetStage.MEDIUM) {
+                v.setViewVisibility(R.id.w_sub, if (heightDp >= MEDIUM_TEXT) View.VISIBLE else View.GONE)
+                val wide = if (widthDp >= MEDIUM_NARROW) View.VISIBLE else View.GONE
+                v.setViewVisibility(R.id.w_mark, wide)
+                v.setViewVisibility(R.id.w_title, wide)
+                listOf(R.id.w_time, R.id.w_time_static).forEach {
+                    v.setTextViewTextSize(it, android.util.TypedValue.COMPLEX_UNIT_SP, if (widthDp >= MEDIUM_NARROW) 26f else 22f)
+                }
             }
 
             // Hauptknopf: Kommen (primär) bzw. Gehen (rot).
@@ -222,7 +271,7 @@ class TimerWidget : AppWidgetProvider() {
             }
 
             paint.base(v, stage)
-            if (stage == WidgetStage.LARGE) chips(context, v, s, paint)
+            if (stage == WidgetStage.LARGE) chips(context, v, s, paint, twoRows = heightDp >= LARGE_TWO_ROWS)
             return v
         }
 
@@ -237,7 +286,7 @@ class TimerWidget : AppWidgetProvider() {
             Triple(R.id.w_chip3, R.id.w_chip3_dot, R.id.w_chip3_text),
         )
 
-        private fun chips(context: Context, v: RemoteViews, s: QuickState, paint: Painter) {
+        private fun chips(context: Context, v: RemoteViews, s: QuickState, paint: Painter, twoRows: Boolean) {
             val runningProject = s.running?.entry?.projectId
             chipIds.forEachIndexed { i, (chip, dot, text) ->
                 val p = s.recent.getOrNull(i)
@@ -264,7 +313,8 @@ class TimerWidget : AppWidgetProvider() {
             }
             val any = s.recent.isNotEmpty()
             v.setViewVisibility(R.id.w_row0, if (any) View.VISIBLE else View.GONE)
-            v.setViewVisibility(R.id.w_row1, if (s.recent.size > 2) View.VISIBLE else View.GONE)
+            // Zweite Reihe nur, wenn sie ganz hineinpasst.
+            v.setViewVisibility(R.id.w_row1, if (twoRows && s.recent.size > 2) View.VISIBLE else View.GONE)
             v.setViewVisibility(R.id.w_empty, if (any) View.GONE else View.VISIBLE)
         }
     }
@@ -321,12 +371,12 @@ sealed interface Painter {
         }
 
         private val textIds = listOf(R.id.w_time, R.id.w_time_static, R.id.w_title, R.id.w_empty)
-        private val mutedIds = listOf(R.id.w_sub, R.id.w_client, R.id.w_empty)
+        private val mutedIds = listOf(R.id.w_sub, R.id.w_empty)
         internal fun idsIn(stage: WidgetStage, ids: List<Int>) = ids.filter { id ->
             when (stage) {
                 WidgetStage.SMALL -> id == R.id.w_time || id == R.id.w_time_static || id == R.id.w_sub
                 WidgetStage.MEDIUM -> id != R.id.w_empty
-                WidgetStage.LARGE -> id != R.id.w_title && id != R.id.w_client
+                WidgetStage.LARGE -> id != R.id.w_title
             }
         }
         internal fun texts(stage: WidgetStage) = idsIn(stage, textIds - R.id.w_empty)

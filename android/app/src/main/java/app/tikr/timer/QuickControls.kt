@@ -44,12 +44,18 @@ data class QuickState(
     val dynamicColors: Boolean = false,
     val colorVision: app.tikr.data.ColorVision = app.tikr.data.ColorVision.STANDARD,
     val highContrast: Boolean = false,
+    /** Heute abgeschlossene private Zeit (ohne den laufenden Eintrag). */
+    val privateDoneSeconds: Long = 0,
 ) {
     val paused get() = running?.entry?.pauseStartedAtMs != null
     val title get() = running?.project?.project?.name ?: tr(R.string.timer_clocked_in)
     /** Heutige Arbeitszeit inkl. laufendem Eintrag; Privates zählt nicht. */
     val totalSeconds get() = todaySeconds +
         (running?.takeIf { it.project?.project?.isPrivate != true }?.entry?.netSeconds(now) ?: 0)
+
+    /** Heutige private Zeit inkl. laufendem Eintrag. */
+    val privateSeconds get() = privateDoneSeconds +
+        (running?.takeIf { it.project?.project?.isPrivate == true }?.entry?.netSeconds(now) ?: 0)
 
     companion object {
         suspend fun load(context: Context, now: Long = System.currentTimeMillis()): QuickState {
@@ -59,8 +65,9 @@ data class QuickState(
             val today = repo.getRange(dayStart, now + 1)
             // Ein laufender Eintrag ist auch dann dabei, wenn er vor heute begonnen hat.
             val running = today.lastOrNull { it.entry.endEpochMs == null }
-            val done = today.filter { it.entry.endEpochMs != null && it.project?.project?.isPrivate != true }
-                .sumOf { it.entry.netSeconds(now) }
+            val (private, work) = today.filter { it.entry.endEpochMs != null }
+                .partition { it.project?.project?.isPrivate == true }
+            val done = work.sumOf { it.entry.netSeconds(now) }
             val settings = (context.applicationContext as TikrApp).container.settings.current
             val target = Reports.dailyTargetSeconds(settings.weeklyTargetMinutes, settings.workdays, LocalDate.now(zone), repo.daysOff())
             val projects = repo.observeProjects().first()
@@ -68,7 +75,7 @@ data class QuickState(
                 .mapNotNull { id -> projects.firstOrNull { it.project.id == id && !it.project.archived } }
                 .take(4)
             return QuickState(running, done, now, target, recent, settings.themeMode, settings.dynamicColors,
-                settings.colorVision, settings.highContrast)
+                settings.colorVision, settings.highContrast, private.sumOf { it.entry.netSeconds(now) })
         }
     }
 }
