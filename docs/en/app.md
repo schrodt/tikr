@@ -128,10 +128,12 @@ The **Private** switch in the project dialog makes a project private, e.g. for h
 
 - **Widget:** Place the tikr widget on your home screen. It adapts to its size:
   - **small** (1 row high): time, project and a button for clock in/clock out
-  - **medium** (2 rows): plus daily target and break
-  - **large** (3 rows or 4×2): plus your most recently used projects to switch directly
+  - **medium** (2 rows): plus daily target and break; the line “Today … of …” appears if there is enough height
+  - **large** (3 rows or 4×2): plus your most recently used projects to switch directly, two rows if there is
+    enough height
 
-  It follows the theme chosen in the app and the system colors.
+  Buttons and project fields are at least 48 dp high. Private time is shown as a second, dark green bar below the
+  working time. It follows the theme chosen in the app and the system colors.
 - **Quick settings tile “Clock in/out”:** Add it in the Android quick settings via “Edit”. One tap clocks you in
   or out.
 - **Notification:** shows the running time with the buttons “Break” and “Clock out”. You can turn it off under

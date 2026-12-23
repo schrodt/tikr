@@ -69,6 +69,36 @@ import app.tikr.data.db.ProjectEntity
 import app.tikr.data.db.TagEntity
 import kotlinx.coroutines.launch
 import java.util.UUID
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.draw.clip
+
+/** Testmarke der Farbfelder im Projekt-Dialog. */
+const val COLOR_SWATCH = "color-swatch"
+
+/** Farbfelder mit 48 dp Tippfläche, der Farbpunkt selbst bleibt 32 dp. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ColorPicker(colors: List<Long>, selected: Long, onSelect: (Long) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        colors.forEach { c ->
+            Box(
+                Modifier.size(48.dp).testTag(COLOR_SWATCH).clip(CircleShape).clickable { onSelect(c) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .background(Color(c), CircleShape)
+                        .border(
+                            width = if (c == selected) 3.dp else 0.dp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            shape = CircleShape,
+                        ),
+                )
+            }
+        }
+    }
+}
 
 @Composable
 fun ManageScreen() {
@@ -342,21 +372,7 @@ internal fun ProjectDialog(
                         onSelect = { clientId = it?.id },
                     )
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    projectColors().forEach { c ->
-                        Box(
-                            Modifier
-                                .size(32.dp)
-                                .background(Color(c), CircleShape)
-                                .border(
-                                    width = if (c == color) 3.dp else 0.dp,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    shape = CircleShape,
-                                )
-                                .clickable { color = c },
-                        )
-                    }
-                }
+                ColorPicker(projectColors(), color) { color = it }
                 OutlinedTextField(
                     rate, { v -> rate = v.filter { it.isDigit() || it == ',' || it == '.' } },
                     label = { Text(stringResource(R.string.manage_hourly_rate)) }, singleLine = true,

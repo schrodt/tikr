@@ -129,10 +129,12 @@ Im Projekt-Dialog macht der Schalter **Privat** ein Projekt privat, etwa für Ha
 
 - **Widget:** Lege das tikr-Widget auf den Startbildschirm. Es passt sich der Größe an:
   - **klein** (1 Reihe hoch): Zeit, Projekt und ein Knopf für Kommen/Gehen
-  - **mittel** (2 Reihen): dazu Tagessoll und Pause
-  - **groß** (3 Reihen oder 4×2): dazu die zuletzt genutzten Projekte zum direkten Wechseln
+  - **mittel** (2 Reihen): dazu Tagessoll und Pause; die Zeile „Heute … von …“ erscheint, wenn genug Höhe da ist
+  - **groß** (3 Reihen oder 4×2): dazu die zuletzt genutzten Projekte zum direkten Wechseln, zwei Reihen ab
+    genügend Höhe
 
-  Es folgt dem in der App gewählten Design und den Systemfarben.
+  Knöpfe und Projektfelder sind mindestens 48 dp hoch. Private Zeit erscheint als zweiter, dunkelgrüner Balken unter
+  der Arbeitszeit. Es folgt dem in der App gewählten Design und den Systemfarben.
 - **Schnellkachel „Stempeln“:** In den Android-Schnelleinstellungen über „Bearbeiten“ hinzufügen. Ein Tipp stempelt
   ein oder aus.
 - **Benachrichtigung:** zeigt die laufende Zeit mit den Knöpfen „Pause“ und „Gehen“. Abschaltbar unter
