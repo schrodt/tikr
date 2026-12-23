@@ -54,6 +54,10 @@ Play baut `./gradlew bundlePlayRelease`.
 `PremiumLock { … }` umschließen und in der Logik mit `container.premium.has(feature)` prüfen. Der Premium-Status
 bleibt auf dem Gerät und kommt nicht ins Backup. Einrichtung des Play-Store-Eintrags: [Google Play](play-store.md).
 
+**Absturzberichte lesbar machen:** Release-Builds sind mit R8 verkürzt. An jedem Release hängt die passende
+Zuordnung (`tikr-<version>-mapping.txt.gz` für die APK, `…-mapping-play.txt.gz` für Google Play). Entpacken und mit
+`retrace` aus dem Android SDK anwenden: `$ANDROID_HOME/cmdline-tools/latest/bin/retrace mapping.txt stacktrace.txt`.
+
 ## Server entwickeln
 
 ```bash
