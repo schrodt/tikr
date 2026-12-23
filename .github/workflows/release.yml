@@ -141,6 +141,8 @@ jobs:
           mkdir -p ../dist
           cp app/build/outputs/apk/foss/release/app-foss-release.apk "../dist/tikr-${{ steps.version.outputs.version }}.apk"
           cd ../dist && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
+          # R8 verkürzt Namen: Ohne diese Zuordnung sind Stacktraces aus Absturzberichten kaum lesbar (#86).
+          gzip -9 -c ../android/app/build/outputs/mapping/fossRelease/mapping.txt > "tikr-${{ steps.version.outputs.version }}-mapping.txt.gz"
 
       # App Bundle für Google Play (Variante „play“). Nur mit echtem Signaturschlüssel, weil Google Play
       # den Upload-Schlüssel prüft. Landet als Artefakt des Laufs, nicht im Release.
@@ -155,6 +157,7 @@ jobs:
           ./gradlew --no-daemon bundlePlayRelease -PappVersion=${{ steps.version.outputs.version }}
           mkdir -p ../dist-play
           cp app/build/outputs/bundle/playRelease/app-play-release.aab "../dist-play/tikr-${{ steps.version.outputs.version }}-play.aab"
+          gzip -9 -c app/build/outputs/mapping/playRelease/mapping.txt > "../dist/tikr-${{ steps.version.outputs.version }}-mapping-play.txt.gz"
 
       - name: App Bundle als Artefakt ablegen
         if: steps.check.outputs.done != 'true' && steps.signing.outputs.signed == 'true'
@@ -192,4 +195,4 @@ jobs:
             exit 1
           fi
           bash .github/scripts/publish-release.sh "$TAG" "$RUNNER_TEMP/install.md" "$PRERELEASE" \
-            "dist/tikr-$VERSION.apk" dist/SHA256SUMS.txt
+            "dist/tikr-$VERSION.apk" dist/SHA256SUMS.txt dist/tikr-"$VERSION"-mapping*.txt.gz

@@ -54,6 +54,10 @@ app bundle for Google Play.
 `PremiumLock { … }` and check them in logic with `container.premium.has(feature)`. The premium status stays on the
 device and is not part of the backup. Setting up the Play Store listing: [Google Play](../de/play-store.md) (German).
 
+**Reading crash reports:** release builds are shrunk with R8. Each release has the matching mapping attached
+(`tikr-<version>-mapping.txt.gz` for the APK, `…-mapping-play.txt.gz` for Google Play). Unpack it and use `retrace`
+from the Android SDK: `$ANDROID_HOME/cmdline-tools/latest/bin/retrace mapping.txt stacktrace.txt`.
+
 ## Developing the server
 
 ```bash
