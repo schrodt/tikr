@@ -1,5 +1,8 @@
 package app.tikr.ui
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.style.TextAlign
 import app.tikr.R
 import app.tikr.timer.Haptics
 import androidx.compose.foundation.clickable
@@ -95,37 +98,39 @@ fun QuickSwitch(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
             )
         }
-        recent.chunked(2).forEach { row ->
+        val large = isLargeFont()
+        recent.chunked(if (large) 1 else 2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { p ->
                     ProjectTile(p, active = running && p.project.id == runningProjectId, Modifier.weight(1f)) {
                         start(p.project.id)
                     }
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+                if (row.size == 1 && !large) Spacer(Modifier.weight(1f))
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ButtonPair(spacing = 8.dp, first = { width ->
             FilledTonalButton(
                 onClick = { pick = true }, shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                modifier = width.heightIn(min = 52.dp),
             ) {
                 Icon(Icons.Default.Search, null)
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.quick_other_project), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.quick_other_project), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
+        }, second = { width ->
             OutlinedButton(
                 onClick = {
                     create = ProjectEntity(id = "", name = "", color = palette[all.size % palette.size])
                 },
                 shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                modifier = width.heightIn(min = 52.dp),
             ) {
                 Icon(Icons.Default.Add, null)
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.quick_new_project), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.quick_new_project), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
-        }
+        })
     }
 
     if (pick) {
@@ -166,11 +171,17 @@ private fun ProjectTile(p: ProjectWithClient, active: Boolean, modifier: Modifie
             ColorDot(p.project.color)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(p.project.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Ein einzelnes langes Wort wird lieber etwas kleiner als mitten im Wort umgebrochen.
+                val oneWord = !isLargeFont() && ' ' !in p.project.name
+                Text(
+                    breakable(p.project.name), style = MaterialTheme.typography.titleSmall.wrapping(),
+                    maxLines = if (oneWord) 1 else 2, softWrap = !oneWord, overflow = TextOverflow.Ellipsis,
+                    autoSize = if (oneWord) TextAutoSize.StepBased(11.sp, MaterialTheme.typography.titleSmall.fontSize, 0.5.sp) else null,
+                )
                 val sub = if (active) stringResource(R.string.today_running) else p.client?.name
                 if (sub != null) {
                     Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

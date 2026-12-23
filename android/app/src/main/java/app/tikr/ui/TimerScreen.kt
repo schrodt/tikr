@@ -2,6 +2,8 @@
 
 package app.tikr.ui
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.heightIn
 import app.tikr.i18n.tr
 import app.tikr.R
 import app.tikr.timer.Haptics
@@ -184,20 +186,8 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                     else stringResource(R.string.a11y_ring_day_off, Fmt.spoken(todaySeconds))
                     val spokenPrivate =
                         if (privateSeconds > 0) ". " + stringResource(R.string.today_private, Fmt.spoken(privateSeconds)) else ""
-                    ProgressRing(
-                        privateSeconds = privateSeconds,
-                        worked = todaySeconds,
-                        target = dailyTarget,
-                        paused = paused,
-                        active = r != null,
-                        description = "$ringWorked. $ringStatus$spokenPrivate",
-                    ) {
-                        Text(Fmt.clock(todaySeconds), fontSize = if (isCompactHeight()) 30.sp else 36.sp, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            if (dailyTarget > 0) stringResource(R.string.today_of_target, Fmt.duration(dailyTarget)) else stringResource(R.string.today_day_off),
-                            color = MaterialTheme.colorScheme.outline,
-                        )
-                        Spacer(Modifier.height(6.dp))
+                    val large = isLargeFont()
+                    val statusPill: @Composable () -> Unit = {
                         StatusPill(
                             when {
                                 r == null -> stringResource(R.string.today_not_clocked_in)
@@ -210,6 +200,29 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                             paused = paused,
                         )
                     }
+                    ProgressRing(
+                        privateSeconds = privateSeconds,
+                        worked = todaySeconds,
+                        target = dailyTarget,
+                        paused = paused,
+                        active = r != null,
+                        description = "$ringWorked. $ringStatus$spokenPrivate",
+                    ) {
+                        CappedFontScale(LargeFontScale) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(Fmt.clock(todaySeconds), fontSize = if (isCompactHeight()) 30.sp else 36.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    if (dailyTarget > 0) stringResource(R.string.today_of_target, Fmt.duration(dailyTarget)) else stringResource(R.string.today_day_off),
+                                    color = MaterialTheme.colorScheme.outline,
+                                )
+                            }
+                        }
+                        if (!large) {
+                            Spacer(Modifier.height(6.dp))
+                            statusPill()
+                        }
+                    }
+                    if (large) statusPill()
 
                     if (privateSeconds > 0) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -238,8 +251,8 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                             ColorDot(r.project?.project?.color)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(r.project?.let { projectLabel(it) } ?: stringResource(R.string.common_no_project),
-                                    style = MaterialTheme.typography.titleMedium, maxLines = 1,
+                                Text(breakable(r.project?.let { projectLabel(it) } ?: stringResource(R.string.common_no_project)),
+                                    style = MaterialTheme.typography.titleMedium.wrapping(), maxLines = if (large) 4 else 2,
                                     overflow = TextOverflow.Ellipsis)
                                 val breakSeconds = r.entry.effectiveBreakSeconds(now)
                                 val breakLabel = if (breakSeconds > 0) stringResource(R.string.today_break_duration, Fmt.duration(breakSeconds)) else null
@@ -249,7 +262,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                                 ).joinToString(" · ")
                                 if (sub.isNotEmpty()) {
                                     Text(sub, style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.outline, maxLines = 1)
+                                        color = MaterialTheme.colorScheme.outline, maxLines = if (large) 4 else 2)
                                 }
                             }
                             Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.outline)
@@ -278,23 +291,24 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                                     }
                                 },
                                 shape = RoundedCornerShape(20.dp),
-                                modifier = Modifier.fillMaxWidth().height(64.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.Login, null)
                                 Spacer(Modifier.width(10.dp))
                                 Text(stringResource(R.string.timer_clock_in), fontSize = 18.sp)
                             }
                         } else {
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ButtonPair(first = { width ->
                                 FilledTonalButton(
                                     onClick = { scope.launch { Haptics.around(context) { repo.togglePause() } } },
                                     shape = RoundedCornerShape(20.dp),
-                                    modifier = Modifier.weight(1f).height(64.dp),
+                                    modifier = width.heightIn(min = 64.dp),
                                 ) {
                                     Icon(if (paused) Icons.Default.PlayArrow else Icons.Default.Coffee, null)
                                     Spacer(Modifier.width(8.dp))
                                     Text(if (paused) stringResource(R.string.timer_resume) else stringResource(R.string.timer_break), fontSize = 18.sp)
                                 }
+                            }, second = { width ->
                                 Button(
                                     onClick = { scope.launch { Haptics.around(context) { repo.stopTimer() } } },
                                     shape = RoundedCornerShape(20.dp),
@@ -302,13 +316,13 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                                         containerColor = MaterialTheme.colorScheme.error,
                                         contentColor = MaterialTheme.colorScheme.onError,
                                     ),
-                                    modifier = Modifier.weight(1f).height(64.dp),
+                                    modifier = width.heightIn(min = 64.dp),
                                 ) {
                                     Icon(Icons.AutoMirrored.Filled.Logout, null)
                                     Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.timer_clock_out), fontSize = 18.sp)
                                 }
-                            }
+                            })
                         }
                     }
 
@@ -356,7 +370,7 @@ fun TimerScreen(onEdit: (String) -> Unit, onOpenSuggestions: () -> Unit = {}) {
                             )
                             Text(
                                 suggestions.take(3).joinToString(", ") { it.item.title.ifBlank { appointment } },
-                                style = MaterialTheme.typography.bodySmall, maxLines = 1,
+                                style = MaterialTheme.typography.bodySmall, maxLines = 2,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
                         }
@@ -444,7 +458,9 @@ private fun ProgressRing(
     // TalkBack liest den Ring als einen Satz vor; die sekündlich laufende Uhr wird nicht einzeln angesagt.
     val reached = if (target in 1..worked) stringResource(R.string.a11y_target_reached) else null
     val spoken = listOfNotNull(description, reached).joinToString(". ")
-    Box(Modifier.size(if (isCompactHeight()) 200.dp else 240.dp).readAs(spoken), contentAlignment = Alignment.Center) {
+    // Der Ring wächst mit der Schrift mit, soweit die Karte Platz hat.
+    val grow = LocalDensity.current.fontScale.coerceIn(1f, 1.15f)
+    Box(Modifier.size((if (isCompactHeight()) 200.dp else 240.dp) * grow).readAs(spoken), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 18.dp.toPx()
             val inset = stroke / 2
@@ -526,7 +542,8 @@ private fun WeekCard(
                 BalanceChip(balance)
             }
             Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val labelGrow = 16.dp * (LocalDensity.current.fontScale - 1f).coerceAtLeast(0f)
+            Row(Modifier.fillMaxWidth().height(96.dp + labelGrow), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 days.forEach { d ->
                     val sec = secondsByDay[d] ?: 0L
                     val isToday = d == today
@@ -548,6 +565,7 @@ private fun WeekCard(
                         Spacer(Modifier.height(4.dp))
                         Text(
                             Fmt.weekdayShort(d.dayOfWeek),
+                            maxLines = 1, softWrap = false,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
                             color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
@@ -615,9 +633,9 @@ fun EntryRow(e: EntryWithDetails, now: Long, onClick: () -> Unit, tmetric: TMetr
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                e.project?.let { projectLabel(it) } ?: stringResource(R.string.common_no_project),
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
+                breakable(e.project?.let { projectLabel(it) } ?: stringResource(R.string.common_no_project)),
+                style = MaterialTheme.typography.bodyLarge.wrapping(),
+                maxLines = if (isLargeFont()) 4 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
             val runningLabel = stringResource(R.string.today_running)
@@ -677,8 +695,8 @@ private fun TodayByProject(entries: List<EntryWithDetails>, now: Long, runningPr
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                row.project?.project?.name ?: stringResource(R.string.common_no_project),
-                                style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                breakable(row.project?.project?.name ?: stringResource(R.string.common_no_project)),
+                                style = MaterialTheme.typography.bodyLarge.wrapping(), maxLines = if (isLargeFont()) 4 else 2, overflow = TextOverflow.Ellipsis,
                             )
                             val sub = listOfNotNull(
                                 if (row.project?.project?.isPrivate == true) stringResource(R.string.label_private_short) else null,

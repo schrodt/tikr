@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = TestApp::class, sdk = [34], qualifiers = "de-w411dp-h891dp-xxhdpi")
-class WidgetSizeTest {
+open class WidgetSizeTest {
     private val app get() = ApplicationProvider.getApplicationContext<TestApp>()
     private val repo get() = app.container.repository
     private val targets = listOf(R.id.w_main, R.id.w_pause, R.id.w_chip0, R.id.w_chip1, R.id.w_chip2, R.id.w_chip3)
@@ -104,3 +104,9 @@ class WidgetSizeTest {
         assertEquals(120L, state.privateSeconds)
     }
 }
+
+/** Dieselben Prüfungen mit größter Systemschrift (#15). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestApp::class, sdk = [34], qualifiers = "de-w411dp-h891dp-xxhdpi", fontScale = 2.0f)
+class WidgetSizeLargeFontTest : WidgetSizeTest()

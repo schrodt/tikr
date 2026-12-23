@@ -1,5 +1,6 @@
 package app.tikr.timer
 
+import android.util.TypedValue
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -128,6 +129,10 @@ class TimerWidget : AppWidgetProvider() {
         private const val MEDIUM_NARROW = 180f
         /** Darunter braucht der Kopf des großen Widgets den Platz für die Zeit: ohne Symbol, kleinere Schrift. */
         private const val LARGE_NARROW = 280f
+        private const val MAX_TEXT_SCALE = 1.3f
+        /** Ab diesen Breiten ist bei normaler Schrift reichlich Platz. */
+        private const val MEDIUM_WIDE = 250f
+        private const val LARGE_WIDE = 320f
         private const val MEDIUM_BARS = 115f
         private const val MEDIUM_PRIVATE_BAR = 130f
         private const val MEDIUM_TEXT = 145f
@@ -146,6 +151,41 @@ class TimerWidget : AppWidgetProvider() {
         private fun responsive(context: Context, state: QuickState) = RemoteViews(
             sizes.associate { (w, h) -> SizeF(w, h) to views(context, state, stage(w, h), h, w) },
         )
+
+        /**
+         * Schriftgrößen (#15). Das Widget hat eine feste Größe: Die Schrift wächst mit der Systemschrift nur so weit,
+         * wie Höhe und Breite Platz lassen, höchstens auf 130 %. Deshalb in dp gesetzt statt in sp.
+         */
+        private fun textSizes(context: Context, v: RemoteViews, stage: WidgetStage, heightDp: Float, widthDp: Float) {
+            val room = when (stage) {
+                WidgetStage.SMALL -> 1f
+                WidgetStage.MEDIUM -> minOf(heightDp / MEDIUM_TEXT, widthDp / MEDIUM_WIDE)
+                WidgetStage.LARGE -> minOf(heightDp / LARGE_TWO_ROWS, widthDp / LARGE_WIDE)
+            }
+            // Kleiner gestellte Systemschrift wird wie gewohnt übernommen.
+            val system = context.resources.configuration.fontScale
+            val scale = minOf(system, room.coerceIn(1f, MAX_TEXT_SCALE))
+            fun size(base: Float, vararg ids: Int) =
+                ids.forEach { v.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_DIP, base * scale) }
+            val time = intArrayOf(R.id.w_time, R.id.w_time_static)
+            when (stage) {
+                WidgetStage.SMALL -> {
+                    size(24f, *time)
+                    size(12f, R.id.w_sub)
+                }
+                WidgetStage.MEDIUM -> {
+                    size(if (widthDp >= MEDIUM_NARROW) 26f else 22f, *time)
+                    size(13f, R.id.w_title)
+                    size(12f, R.id.w_sub)
+                    size(14f, R.id.w_pause, R.id.w_main)
+                }
+                WidgetStage.LARGE -> {
+                    size(if (widthDp >= LARGE_NARROW) 26f else 16f, *time)
+                    size(12f, R.id.w_sub, R.id.w_empty)
+                    size(13f, R.id.w_chip0_text, R.id.w_chip1_text, R.id.w_chip2_text, R.id.w_chip3_text)
+                }
+            }
+        }
 
         fun views(
             context: Context, s: QuickState, stage: WidgetStage = WidgetStage.MEDIUM,
@@ -232,19 +272,15 @@ class TimerWidget : AppWidgetProvider() {
             if (stage == WidgetStage.LARGE) {
                 val narrow = widthDp < LARGE_NARROW
                 v.setViewVisibility(R.id.w_mark, if (narrow) View.GONE else View.VISIBLE)
-                listOf(R.id.w_time, R.id.w_time_static).forEach {
-                    v.setTextViewTextSize(it, android.util.TypedValue.COMPLEX_UNIT_SP, if (narrow) 16f else 26f)
-                }
             }
             if (stage == WidgetStage.MEDIUM) {
                 v.setViewVisibility(R.id.w_sub, if (heightDp >= MEDIUM_TEXT) View.VISIBLE else View.GONE)
                 val wide = if (widthDp >= MEDIUM_NARROW) View.VISIBLE else View.GONE
                 v.setViewVisibility(R.id.w_mark, wide)
                 v.setViewVisibility(R.id.w_title, wide)
-                listOf(R.id.w_time, R.id.w_time_static).forEach {
-                    v.setTextViewTextSize(it, android.util.TypedValue.COMPLEX_UNIT_SP, if (widthDp >= MEDIUM_NARROW) 26f else 22f)
-                }
             }
+
+            textSizes(context, v, stage, heightDp, widthDp)
 
             // Hauptknopf: Kommen (primär) bzw. Gehen (rot).
             val textButtons = stage == WidgetStage.MEDIUM

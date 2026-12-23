@@ -212,7 +212,7 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                                 selected = route == tab.route,
                                 onClick = { openTab(tab) },
                                 icon = { tabIcon(tab) },
-                                label = { Text(stringResource(tab.label), maxLines = 1) },
+                                label = { CappedFontScale(LargeFontScale) { FitText(stringResource(tab.label)) } },
                             )
                         }
                     }
@@ -231,7 +231,7 @@ private fun AppRoot(openRequests: kotlinx.coroutines.flow.Flow<String> = kotlinx
                             selected = route == tab.route,
                             onClick = { openTab(tab) },
                             icon = { tabIcon(tab) },
-                            label = { Text(stringResource(tab.label), maxLines = 1) },
+                            label = { CappedFontScale(LargeFontScale) { FitText(stringResource(tab.label)) } },
                         )
                     }
                     Spacer(Modifier.weight(1f))

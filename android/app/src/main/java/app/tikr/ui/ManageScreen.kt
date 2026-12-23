@@ -133,7 +133,7 @@ fun ManageScreen() {
                     stringResource(R.string.manage_tab_clients),
                     stringResource(R.string.common_tags),
                 ).forEachIndexed { i, t ->
-                    Tab(selected = tab == i, onClick = { tab = i; query = "" }, text = { Text(t) })
+                    Tab(selected = tab == i, onClick = { tab = i; query = "" }, text = { FitText(t) })
                 }
             }
             val hasItems = when (tab) {

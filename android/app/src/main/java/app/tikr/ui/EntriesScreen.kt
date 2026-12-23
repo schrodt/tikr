@@ -72,7 +72,8 @@ fun EntriesScreen(onEdit: (String) -> Unit) {
                         selected = kind == k,
                         onClick = { kind = k },
                         shape = SegmentedButtonDefaults.itemShape(i, kinds.size),
-                    ) { Text(k.label) }
+                        icon = { if (!isLargeFont()) SegmentedButtonDefaults.Icon(kind == k) },
+                    ) { FitText(k.label) }
                 }
             }
             PeriodNavigator(

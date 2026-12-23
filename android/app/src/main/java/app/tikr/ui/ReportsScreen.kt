@@ -124,7 +124,8 @@ fun ReportsScreen() {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 kinds.forEachIndexed { i, k ->
                     SegmentedButton(selected = kind == k, onClick = { kind = k },
-                        shape = SegmentedButtonDefaults.itemShape(i, kinds.size)) { Text(k.label) }
+                        shape = SegmentedButtonDefaults.itemShape(i, kinds.size),
+                        icon = { if (!isLargeFont()) SegmentedButtonDefaults.Icon(kind == k) }) { FitText(k.label) }
                 }
             }
             PeriodNavigator(
@@ -148,14 +149,15 @@ fun ReportsScreen() {
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatCard(stringResource(R.string.reports_actual), Fmt.duration(report.totalSeconds), Modifier.weight(1f),
+            ButtonPair(spacing = 8.dp, first = { width ->
+                StatCard(stringResource(R.string.reports_actual), Fmt.duration(report.totalSeconds), width,
                     spokenValue = Fmt.spoken(report.totalSeconds))
-                StatCard(stringResource(R.string.reports_target), Fmt.duration(report.targetSeconds), Modifier.weight(1f),
+            }, second = { width ->
+                StatCard(stringResource(R.string.reports_target), Fmt.duration(report.targetSeconds), width,
                     spokenValue = Fmt.spoken(report.targetSeconds))
-            }
+            })
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ButtonPair(spacing = 8.dp, first = { width ->
                 StatCard(
                     stringResource(R.string.reports_balance),
                     when {
@@ -163,7 +165,7 @@ fun ReportsScreen() {
                         report.balanceSeconds < 0 -> "▼ "
                         else -> ""
                     } + Fmt.duration(report.balanceSeconds),
-                    Modifier.weight(1f),
+                    width,
                     spokenValue = when {
                         report.balanceSeconds > 0 -> stringResource(R.string.a11y_plus, Fmt.spoken(report.balanceSeconds))
                         report.balanceSeconds < 0 -> stringResource(R.string.a11y_minus, Fmt.spoken(report.balanceSeconds))
@@ -175,8 +177,9 @@ fun ReportsScreen() {
                         else -> null
                     },
                 )
-                StatCard(stringResource(R.string.common_billable), Fmt.money(report.amount), Modifier.weight(1f))
-            }
+            }, second = { width ->
+                StatCard(stringResource(R.string.common_billable), Fmt.money(report.amount), width)
+            })
 
             SectionHeader(stringResource(R.string.reports_distribution))
             val groups = listOf(
@@ -187,7 +190,8 @@ fun ReportsScreen() {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 groups.forEachIndexed { i, g ->
                     SegmentedButton(selected = group == i, onClick = { group = i },
-                        shape = SegmentedButtonDefaults.itemShape(i, groups.size)) { Text(g) }
+                        shape = SegmentedButtonDefaults.itemShape(i, groups.size),
+                        icon = { if (!isLargeFont()) SegmentedButtonDefaults.Icon(group == i) }) { FitText(g) }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -203,27 +207,35 @@ fun ReportsScreen() {
             if (kind != PeriodKind.YEAR) {
                 SectionHeader(stringResource(R.string.reports_per_day))
                 val dayMax = report.byDay.maxOfOrNull { maxOf(it.seconds, it.targetSeconds) }?.coerceAtLeast(1) ?: 1
+                val large = isLargeFont()
                 report.byDay.forEach { d ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 4.dp).readAs("${Fmt.weekdayLong(d.date)}: ${Fmt.spoken(d.seconds)}"),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(Fmt.shortDay(d.date), Modifier.width(96.dp), style = MaterialTheme.typography.bodySmall)
-                        LinearProgressIndicator(
-                            progress = { d.seconds.toFloat() / dayMax },
-                            modifier = Modifier.weight(1f).height(8.dp),
-                        )
-                        Text(Fmt.duration(d.seconds), Modifier.width(72.dp).padding(start = 8.dp),
-                            style = MaterialTheme.typography.bodySmall)
+                    val bar: @Composable (Modifier) -> Unit = { m ->
+                        LinearProgressIndicator(progress = { d.seconds.toFloat() / dayMax }, modifier = m.height(8.dp))
+                    }
+                    val row = Modifier.fillMaxWidth().padding(vertical = 4.dp).readAs("${Fmt.weekdayLong(d.date)}: ${Fmt.spoken(d.seconds)}")
+                    if (large) {
+                        // Datum und Dauer in einer Zeile, der Balken darunter.
+                        Column(row) {
+                            Row {
+                                Text(Fmt.shortDay(d.date), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                                Text(Fmt.duration(d.seconds), style = MaterialTheme.typography.bodySmall)
+                            }
+                            bar(Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        Row(row, verticalAlignment = Alignment.CenterVertically) {
+                            Text(Fmt.shortDay(d.date), Modifier.width(96.dp), style = MaterialTheme.typography.bodySmall)
+                            bar(Modifier.weight(1f))
+                            Text(Fmt.duration(d.seconds), Modifier.width(72.dp).padding(start = 8.dp),
+                                style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             }
 
             SectionHeader(stringResource(R.string.reports_export))
             ExportFormat.entries.forEach { format ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(format.label, Modifier.weight(1f))
+                LabeledActions(format.label) {
                     OutlinedButton(onClick = {
                         scope.launch {
                             val content = container.exporter.render(format, period.from, period.to, includePrivate)
@@ -259,16 +271,21 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
 private fun GroupRow(g: GroupTotal, max: Long) {
     val spoken = listOfNotNull(g.label, if (g.amount > 0) Fmt.money(g.amount) else null, Fmt.spoken(g.seconds)).joinToString(", ")
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).readAs(spoken)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ColorDot(g.color)
-            Spacer(Modifier.width(8.dp))
-            Text(g.label, Modifier.weight(1f))
+        val large = isLargeFont()
+        val values: @Composable () -> Unit = {
             if (g.amount > 0) {
                 Text(Fmt.money(g.amount), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(end = 12.dp))
             }
             Text(Fmt.duration(g.seconds), fontWeight = FontWeight.Medium)
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ColorDot(g.color)
+            Spacer(Modifier.width(8.dp))
+            Text(g.label, Modifier.weight(1f))
+            if (!large) values()
+        }
+        if (large) Row { values() }
         LinearProgressIndicator(
             progress = { g.seconds.toFloat() / max },
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(6.dp),
